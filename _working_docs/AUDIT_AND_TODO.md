@@ -27,3 +27,12 @@
 - [x] Mailing-list panel and footer now both use `var(--ink)` (#14120f). Central verifier deliberately failed when footer was changed to a mismatching color, then passed after restore.
 - [x] GitHub Pages workflow prepared to publish only `index.html` and `dashboard.html`, excluding the source archive from the deployment artifact. Local HTTP smoke test: `/`, `/index.html`, `/dashboard.html`, and archived catalog returned HTTP 200.
 - [ ] GAP-006 (External publish): Pages settings and GitHub push still pending. Previous PAT was exposed in chat and is intentionally not reused; need a fresh authorized credential before modifying the remote. Local preview is running; validated changes are committed locally as `57e49ee`, but no claim that the remote repo or Pages site is updated yet.
+
+## Session 5 (2026-11-28) — selected-store GUI and assets complete locally
+
+- [x] GAP-007 (Local storefront scope): New root storefront has exactly the seven requested products and eight requested inline-SVG category links in both navigation surfaces; source catalog mapping and category filtering are tested. No unrelated source products were removed from the full archive.
+- [x] GAP-008 (Floating-menu search parity): Both search entry points now share one active-search/query state and one results element/controller. Search switching, result persistence, no-results state, z-order/ARIA, close behavior and both DOM nav instances have automated tests; intentional controller and handle mutations were observed failing before restoring.
+- [x] Asset handoff: one ZIP plus uncompressed gallery folder include all available images for each selected product, matching product data, logo/favicon and requested site/design materials. CRC, entry-set and SHA-256 checks pass.
+- [x] README content: exactly one intended Pages URL, with no description text.
+- [ ] GAP-006 remains open: Pages URL returned HTTP 404, and repository changes remain local/unpushed. The task changes are committed locally on `main`; local `main` is 3 commits ahead of `origin/main` and the working tree is clean. No fresh authorized PAT was provided; the revoked PAT was not used. Request fresh authorization, push safely, compare local/remote hashes and verify Pages deployment before closing.
+- [x] Backend remains untouched.

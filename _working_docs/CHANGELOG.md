@@ -25,3 +25,12 @@
 - Search in integrated and floating menu now shares query state, matcher, renderer, and result list behavior. Footer uses same `--ink` token as mailing-list subscribe panel.
 - Added focused Node tests and centralized `scripts/verify_project.py`; checks pass. Break checks observed for archive inventory, search matcher, and footer-color validator. Local HTTP smoke tests all 200.
 - Deployment/push: Pages workflow prepared; changes committed locally as `57e49ee` on `main`, but not pushed/deployed yet. The previously exposed PAT was not reused. Awaiting fresh authorization to push, enable Pages, and verify live deployment.
+
+## 2026-11-28 session 5 — local storefront completion; publish blocked
+
+- Added one shared SVG-icon dropdown source for the eight requested categories to both intro and floating navigation, collection filtering for the seven selected products, and one shared search controller/result panel across both nav surfaces. The seven-product scope does not alter the preserved full source archive.
+- Built `../right-furniture-gui-assets-handoff.zip` (about 51.9 MB) and its folder/gallery: all 38 available selected-product images, source product detail files, original logo/favicon, site images, collection covers, fonts, design references and theme CSS. CRC + per-asset SHA-256 verification passed.
+- Set root README to only the intended preview URL. That Pages URL currently returns HTTP 404; do not report it as live. Local user-facing preview server on port 4173 serves the storefront and dashboard routes with HTTP 200.
+- Tests/validation: `python3 scripts/verify_project.py` PASS (476 archive inventory entries/163 images, 7 Node tests, 4 inline-script parses); `git diff --check` PASS; all local preview smoke routes return 200; category-handle and floating-search mutation checks both failed as expected, followed by restored PASS runs; full text-source and `.git/config` credential scans clean.
+- Deployment/push: not pushed. Remote `main` remains at `12487fb`; local `main` has three commits ahead (including this task's local storefront commit) and a clean working tree. The intended Pages URL remains unpublished/404; no fresh PAT was supplied and the revoked PAT was not reused.
+- Remaining next steps: final local commit and push/deployment only after fresh authorization; verify remote hash and Pages workflow, then smoke-test the live URL. No backend work started.

@@ -4,72 +4,103 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const html = fs.readFileSync('index.html', 'utf8');
-const startMarker = 'let searchQuery="";';
-const endMarker = 'function navS(){';
-const start = html.indexOf(startMarker);
-const end = html.indexOf(endMarker, start);
-if (start < 0 || end < 0) {
-  throw new Error('Could not locate the production shared-search controller in index.html');
-}
-const productionSearchController = html.slice(start, end);
+const start = html.indexOf('let searchQuery="",activeSearch=null;');
+const end = html.indexOf('function openSearch(){', start);
+if (start < 0 || end < 0) throw new Error('Could not locate the production shared-search controller');
+const controller = html.slice(start, end);
 
-function makeBox() {
-  const results = { innerHTML: '', classes: new Set() };
-  results.classList = {
-    add(name) { results.classes.add(name); },
-    remove(name) { results.classes.delete(name); },
+class ClassList {
+  constructor() { this.values = new Set(); }
+  add(name) { this.values.add(name); }
+  remove(name) { this.values.delete(name); }
+  contains(name) { return this.values.has(name); }
+  toggle(name, force) {
+    const next = force === undefined ? !this.values.has(name) : Boolean(force);
+    if (next) this.values.add(name); else this.values.delete(name);
+    return next;
+  }
+}
+
+function makeElement() {
+  return {
+    value: '', innerHTML: '', attributes: {}, classList: new ClassList(),
+    setAttribute(name, value) { this.attributes[name] = String(value); },
+    focus() { this.focused = true; },
   };
-  return { inp: { value: '' }, rs: results };
 }
 
-function createSearchContext() {
-  const SBX = [makeBox(), makeBox()];
+function createContext() {
+  const SBX = [
+    { sb: makeElement(), inp: makeElement(), btn: makeElement() },
+    { sb: makeElement(), inp: makeElement(), btn: makeElement() },
+  ];
+  const searchResults = makeElement();
+  const nav = makeElement();
+  nav.classList.add('show');
   const ITEMS = [
     { id: 'sofa-1', n: 'Right Sofa', c: 'Sofa', g: 'Seating', p: 34900 },
     { id: 'bed-1', n: 'Right Bed', c: 'Bed', g: 'Bedroom', p: 37000 },
   ];
   const context = {
-    SBX,
-    ITEMS,
+    SBX, searchResults, nav, ITEMS,
     IX: { 'sofa-1': 0, 'bed-1': 1 },
     fmt: (price) => `LE ${price}`,
     img: (product) => `<img alt="${product.n}">`,
+    ALLP: 0, navT: 0, navUp: 1, scrollY: 900, innerHeight: 800,
+    clearTimeout() {}, setTimeout(fn) { fn(); return 1; },
+    closeShopMenus() {},
+    document: { body: { classList: new ClassList() } },
   };
-  vm.runInNewContext(productionSearchController, context, { timeout: 1000 });
-  return { context, SBX };
+  vm.runInNewContext(`${controller}\nglobalThis.__activeSearch=()=>activeSearch; globalThis.__searchQuery=()=>searchQuery;`, context);
+  return { context, SBX, searchResults, nav };
 }
 
-test('integrated search synchronizes input and result content with the floating search', () => {
-  const { context, SBX } = createSearchContext();
-  context.q('sofa', SBX[0].rs);
-
+test('intro and floating controls use one query state and one visible result panel', () => {
+  const { context, SBX, searchResults } = createContext();
+  context.openSB(SBX[1]); // intro search before scrolling
+  context.q('sofa');
+  assert.equal(searchResults.classList.contains('show'), true);
+  assert.match(searchResults.innerHTML, /Right Sofa/);
   assert.equal(SBX[0].inp.value, 'sofa');
   assert.equal(SBX[1].inp.value, 'sofa');
-  assert.equal(SBX[0].rs.innerHTML, SBX[1].rs.innerHTML);
-  assert.match(SBX[0].rs.innerHTML, /Right Sofa/);
-  assert.match(SBX[0].rs.innerHTML, /openP\(0\)/);
-  assert.equal(SBX[0].rs.classes.has('show'), true);
-  assert.equal(SBX[1].rs.classes.has('show'), false);
+
+  context.openSB(SBX[0]); // floating search after scroll, reuses the same panel/query
+  assert.equal(context.__activeSearch(), SBX[0]);
+  assert.equal(context.__searchQuery(), 'sofa');
+  assert.equal(searchResults.classList.contains('show'), true);
+  assert.match(searchResults.innerHTML, /Right Sofa/);
+  assert.equal(SBX[0].inp.value, 'sofa');
+  assert.equal(SBX[1].inp.value, 'sofa');
+  assert.equal(SBX[0].sb.classList.contains('open'), true);
+  assert.equal(SBX[1].sb.classList.contains('open'), false);
+  assert.equal(context.nav.classList.contains('show'), true, 'scroll menu must stay visible while its search is open');
 });
 
-test('floating search uses the same query, matcher, renderer, and active-results behavior', () => {
-  const { context, SBX } = createSearchContext();
-  context.q(' bed ', SBX[1].rs);
+test('floating search remains above the dimming overlay and reports empty state accessibly', () => {
+  const { context, SBX, searchResults } = createContext();
+  context.openSB(SBX[0]);
+  context.q('not a product');
+  assert.match(searchResults.innerHTML, /No results/);
+  assert.match(searchResults.innerHTML, /role="status"/);
+  assert.equal(searchResults.attributes['aria-hidden'], 'false');
 
-  assert.equal(SBX[0].inp.value, ' bed ');
-  assert.equal(SBX[1].inp.value, ' bed ');
-  assert.equal(SBX[0].rs.innerHTML, SBX[1].rs.innerHTML);
-  assert.match(SBX[1].rs.innerHTML, /Right Bed/);
-  assert.match(SBX[1].rs.innerHTML, /openP\(1\)/);
-  assert.equal(SBX[1].rs.classes.has('show'), true);
-  assert.equal(SBX[0].rs.classes.has('show'), false);
+  const style = html.match(/<style id="rf-shared-menu-search">([\s\S]*?)<\/style>/)?.[1] || '';
+  assert.match(style, /#searchResults\.rs\{z-index:120/);
+  assert.equal((html.match(/id="searchResults"/g) || []).length, 1, 'exactly one result element is shared');
+  assert.equal(html.includes('id="rs"'), false);
+  assert.equal(html.includes('id="rs2"'), false);
+  assert.equal((html.match(/aria-controls="searchResults"/g) || []).length, 2);
 });
 
-test('both search entry points share the same case-insensitive empty state', () => {
-  const { context, SBX } = createSearchContext();
-  context.q('NOT A PRODUCT', SBX[0].rs);
-
-  assert.equal(SBX[0].rs.innerHTML, SBX[1].rs.innerHTML);
-  assert.match(SBX[1].rs.innerHTML, /No results/);
-  assert.doesNotMatch(SBX[1].rs.innerHTML, /openP\(/);
+test('closing shared search clears both inputs and hides the shared panel', () => {
+  const { context, SBX, searchResults } = createContext();
+  context.openSB(SBX[0]);
+  context.q('bed');
+  context.closeS();
+  assert.equal(context.__activeSearch(), null);
+  assert.equal(context.__searchQuery(), '');
+  assert.equal(SBX[0].inp.value, '');
+  assert.equal(SBX[1].inp.value, '');
+  assert.equal(searchResults.classList.contains('show'), false);
+  assert.equal(searchResults.attributes['aria-hidden'], 'true');
 });

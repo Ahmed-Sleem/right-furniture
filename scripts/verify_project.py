@@ -45,19 +45,33 @@ def main() -> None:
     dashboard = ROOT / "dashboard.html"
     backend_plan = ROOT / "docs/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md"
     pages_workflow = ROOT / ".github/workflows/pages.yml"
-    for required in (index, dashboard, backend_plan, pages_workflow):
+    readme = ROOT / "README.md"
+    for required in (index, dashboard, backend_plan, pages_workflow, readme):
         if not required.is_file() or required.stat().st_size == 0:
             fail(f"required file missing or empty: {required.relative_to(ROOT)}")
+    if readme.read_text(encoding="utf-8").strip() != "https://ahmed-sleem.github.io/right-furniture/":
+        fail("repository README must contain only the requested preview URL")
 
     html = index.read_text(encoding="utf-8")
     if html.count('id="sb"') != 1 or html.count('id="sb2"') != 1:
         fail("expected exactly one integrated and one floating search input")
-    if html.count('aria-label="Search"') != 2:
-        fail("both search controls must retain accessible names")
+    if html.count('aria-label="Search"') != 2 or html.count('aria-label="Search furniture"') != 2:
+        fail("both search buttons and comboboxes must retain accessible names")
     if '<meta name="viewport"' not in html or "@media" not in html:
         fail("viewport metadata or responsive CSS is missing")
     if 'e.key=="Escape"' not in html:
         fail("keyboard Escape handling for closing search/dialogs is missing")
+    if html.count('id="searchResults"') != 1 or 'id="rs"' in html or 'id="rs2"' in html:
+        fail("search must use one shared result panel, not duplicated result lists")
+    if html.count('aria-controls="searchResults"') != 2:
+        fail("both search inputs must control the one shared results panel")
+    shared_style = re.search(r'<style id="rf-shared-menu-search">(.*?)</style>', html, re.S)
+    if not shared_style or "#searchResults.rs{z-index:120" not in shared_style.group(1):
+        fail("shared search panel must stack above the dimming overlay/floating nav")
+    if html.count('class="rf-menu__panel" data-rf-menu-panel') != 2 or html.count('class="rf-menu__trigger" type="button" data-rf-menu-trigger') != 2:
+        fail("both nav surfaces must render the shared category dropdown component")
+    if html.count("function collectionMenuMarkup()") != 1 or html.count('handle:"right-beds"') != 1:
+        fail("category menu data must have one shared source of truth")
     if html.count("function matchingProducts(term)") != 1 or html.count("function searchResultMarkup(m)") != 1:
         fail("search matcher/renderer must each have one shared implementation")
 
@@ -102,7 +116,7 @@ def main() -> None:
 
     print(f"PASS: {len(executable)} inline JavaScript blocks parse successfully")
     subprocess.run([sys.executable, str(ROOT / "archive/scripts/verify_inventory.py")], check=True)
-    subprocess.run(["node", "--test", "tests/search.test.js"], cwd=ROOT, check=True)
+    subprocess.run(["node", "--test", "tests/search.test.js", "tests/navigation.test.js"], cwd=ROOT, check=True)
     print("PASS: storefront project checks complete")
 
 
