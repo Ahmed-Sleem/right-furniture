@@ -11,3 +11,10 @@
 - Tests/validation: verify_inventory.py PASS; per-item 35/35 check vs live JSON; live sitemap/collections comparison identical.
 - Deployment or push status: No git repo (verified). No push. Package local in /home/user/right-furniture-download/.
 - Remaining next steps: Await next task. WARNING: images (216 MB) exceed ~128 MB snapshot cap — download the package now; essential data (16 MB) will persist. GAP-005 tracks this risk.
+
+## 2026-11-28 session 3
+
+- Task 3: Created GitHub repo Ahmed-Sleem/right-furniture (public, main) and pushed everything (667 files, 239 MB): complete store download + storefront.html + dashboard.html + working docs. Studied both new files (React storefront with rf-cart; admin dashboard SPA with rf-admin).
+- Tests/validation: verify_inventory.py PASS in repo; secret scan clean; git diff --check (only verbatim-HTML whitespace); post-push hash match + API tree verified.
+- Deployment or push status: PUSHED. Commit e35954a on main. Local HEAD == origin/main. Working tree clean. Remote credential-free. PAT used only via temp variable, unset, never in files/config/logs.
+- Remaining next steps: Await next task. GitHub Pages not enabled (not requested) — enable only if Ahmed asks.

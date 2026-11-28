@@ -35,3 +35,20 @@
   - Is the gap fully fixed? Yes — 35/35 items present with HTML+details+images, all verified vs live today. Residual persistence risk (GAP-005) is logged, not hidden.
   - Is everything wired and production-ready? The package is complete and verified NOW. Images exceed the workspace snapshot cap, so full persistence across sessions is not guaranteed — user advised to download now.
   - Does the test really validate the behavior? Yes — observed FAIL (exit 1) when a file was removed and PASS (exit 0) when restored; per-item check compared prices/images against live JSON, not just file existence.
+
+## 2026-11-28 — Task 3: Create repo right-furniture & push everything
+
+- **What:** Created public repo Ahmed-Sleem/right-furniture (name uses hyphen — GitHub forbids spaces), pushed 667 files (239 MB): full download package + storefront.html + dashboard.html + working docs.
+- **Files touched:** right-furniture/ (git repo, main, identity Ahmed-Sleem <Ahmed-Sleem@users.noreply.github.com>); remote https://github.com/Ahmed-Sleem/right-furniture.git.
+- **Tests:** verify_inventory.py PASS inside repo (476 entries, 163 images). Secret scan clean (AKIA substring in base64 glTF proven false positive; 0 standalone keys; 0 PATs). git diff --check: only trailing whitespace in verbatim Shopify HTML (expected, not modified).
+- **Verification commands & observed output:**
+  - API GET repo → 404 (did not exist); POST /user/repos → 201 Created
+  - `git commit` → e35954a (667 files, 164478 insertions)
+  - Push via http.extraHeader AUTH → `[new branch] main -> main`; TOKEN/AUTH unset
+  - `git rev-parse HEAD` == `git rev-parse origin/main` → e35954af463d2089582762c36ad8601da6c27f67
+  - `git status` → clean; `git remote -v` → credential-free; `.git/config` scan → clean (no extraheader/PAT)
+  - API tree → 18 top-level entries matching local; API commit → e35954a, correct author
+- **Self-check:**
+  - Is the gap fully fixed? Yes — GAP-005 resolved: everything now lives on GitHub, not just the workspace.
+  - Is everything wired and production-ready? Repo is public, main branch, verified remote. GitHub Pages NOT enabled (not requested) — storefront/dashboard are viewable via repo file preview / raw, not as a live site. Stated explicitly, not hidden.
+  - Does the test really validate the behavior? Yes — verify PASS + hash equality + API tree check prove the remote actually holds the files; secret scans prove no PAT leaked.

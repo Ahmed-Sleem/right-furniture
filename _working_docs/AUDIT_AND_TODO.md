@@ -14,3 +14,7 @@
 ## Session 2 (2026-11-28) — verification & restore
 
 - [x] GAP-005 (Persistence risk — RESTORED, risk remains): Between sessions the package shrank 656→463 files (394MB→123MB); 193 files missing (191 images + ucp.html + 1 text file). Root cause: workspace snapshot cap ~128MB vs 231–394MB package (best-effort persistence). All 193 restored from live URLs this session; verify PASS. Residual risk: images (216MB) still exceed the cap and may truncate again next snapshot. Essential data (16MB: HTML/CSS/JS/products/design/text) is safe. Mitigation: user should download the package now; restore script (scripts/restore_missing.py) can re-fetch anything lost. Status: RESTORED — risk OPEN.
+
+## Session 3 (2026-11-28) — GitHub repo created & pushed
+
+- [x] GAP-005 (Persistence risk): RESOLVED by pushing everything to GitHub (Ahmed-Sleem/right-furniture, commit e35954a). Workspace snapshot cap no longer matters — repo is the permanent home. Evidence: local HEAD == origin/main (e35954a), remote tree 18 entries, working tree clean, credential-free remote.
