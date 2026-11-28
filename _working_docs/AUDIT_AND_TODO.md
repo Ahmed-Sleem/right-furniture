@@ -18,3 +18,12 @@
 ## Session 3 (2026-11-28) — GitHub repo created & pushed
 
 - [x] GAP-005 (Persistence risk): RESOLVED by pushing everything to GitHub (Ahmed-Sleem/right-furniture, commit e35954a). Workspace snapshot cap no longer matters — repo is the permanent home. Evidence: local HEAD == origin/main (e35954a), remote tree 18 entries, working tree clean, credential-free remote.
+
+## Session 4 (2026-11-28) — storefront entry + archive layout (publication pending)
+
+- [x] Original downloaded Right Furniture package moved under `archive/` without changing its internal paths; archive has 657 files / ~231 MB. `python3 archive/scripts/verify_inventory.py` PASS; break-check (temporarily move `archive/02_css/base.css`) FAIL exit 1 as expected, restore → PASS.
+- [x] Root `index.html` is the supplied new storefront; `dashboard.html` retained. The backend checklist is preserved at `docs/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md` (all text retained; its extra trailing blank line was normalized for clean diffs); it was read but no backend/API/database/payment/VPS implementation was started.
+- [x] Integrated and floating search now use one shared query state, matcher, renderer, and result markup. `tests/search.test.js` tests both entry points and no-results behavior; deliberate broken-matcher test failed as expected, restored test PASS.
+- [x] Mailing-list panel and footer now both use `var(--ink)` (#14120f). Central verifier deliberately failed when footer was changed to a mismatching color, then passed after restore.
+- [x] GitHub Pages workflow prepared to publish only `index.html` and `dashboard.html`, excluding the source archive from the deployment artifact. Local HTTP smoke test: `/`, `/index.html`, `/dashboard.html`, and archived catalog returned HTTP 200.
+- [ ] GAP-006 (External publish): Pages settings and GitHub push still pending. Previous PAT was exposed in chat and is intentionally not reused; need a fresh authorized credential before modifying the remote. Local preview is running; no claim that the GitHub repo or Pages site is updated yet.

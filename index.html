@@ -170,7 +170,7 @@ body.ld{overflow:hidden}
 body.sopen #sov{opacity:1;visibility:visible}body.sopen .ht{z-index:50}
 .rs{background:rgba(250,249,247,.88);backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%)}
 .more{display:flex;justify-content:center;margin-top:34px}.more .btn{height:50px;padding:0 30px}
-footer{max-width:none;margin:120px 0 0;padding:0;display:block;border:0;background:#1b150e;color:#cfc5b0;font-size:14px;position:relative}
+footer{max-width:none;margin:120px 0 0;padding:0;display:block;border:0;background:var(--ink);color:#cfc5b0;font-size:14px;position:relative}
 footer div{display:block;gap:0}
 footer::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
 .fi{max-width:1440px;margin:auto;padding:clamp(56px,8vw,110px) var(--pad) 36px}
@@ -213,7 +213,7 @@ body.allp #shop{margin-top:96px}
 .wh h3{font-weight:800;letter-spacing:-.055em;line-height:.98;font-size:clamp(34px,5vw,72px);color:#f3ead7}
 .wh em{font-style:normal;background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
 .fi .fv{gap:1px;padding:0;border:1px solid rgba(232,213,163,.16);border-radius:20px;overflow:hidden;background:rgba(232,213,163,.16)}
-.fv .wc{position:relative;isolation:isolate;overflow:hidden;background:#1b150e;padding:38px 30px 42px}.fv .wc.rv{transition-delay:var(--dl,0s)}
+.fv .wc{position:relative;isolation:isolate;overflow:hidden;background:var(--ink);padding:38px 30px 42px}.fv .wc.rv{transition-delay:var(--dl,0s)}
 .fv .wc::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .5s;background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(198,165,92,.22),transparent 70%)}.fv .wc:hover::before{opacity:1}
 .fv .wc::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--acc-hi),transparent);transform:scaleX(0);transition:transform .9s cubic-bezier(.16,1,.3,1)}.fv .wc:hover::after{transform:scaleX(1)}
 .wn{position:absolute;top:22px;right:26px;font-style:normal;font-weight:800;font-size:44px;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1px rgba(232,213,163,.28);transition:transform .7s cubic-bezier(.16,1,.3,1),-webkit-text-stroke-color .5s}.wc:hover .wn{transform:translateY(-4px);-webkit-text-stroke-color:var(--acc-hi)}
@@ -4094,11 +4094,14 @@ function closeO(){if(!ov.classList.contains("full"))return;ov.classList.remove("
 /* search + nav */
 const nav=$("#nav");let navT=0,navUp=0;
 const SBX=[["#sb","#sin","#rs","#sbtn"],["#sb2","#sin2","#rs2","#sbtn2"]].map(a=>({sb:$(a[0]),inp:$(a[1]),rs:$(a[2]),btn:$(a[3])}));SBX.forEach(x=>document.body.appendChild(x.rs));
-function q(v,rs){v=v.toLowerCase();const m=ITEMS.filter(p=>(p.n+p.c+p.g).toLowerCase().includes(v));rs.innerHTML=(m.length?`<p class="rc">${m.length} pieces</p>`:"")+(m.length?m.map(p=>`<button onclick="openP(${IX[p.id]})"><div class="rt">${img(p)}</div><div>${p.n}<small>${p.c} · ${fmt(p.p)}</small></div></button>`).join(""):`<p style="padding:12px;color:var(--ink3);font-size:14px">No results</p>`);rs.classList.add("show")}
+let searchQuery="";
+function matchingProducts(term){const v=term.trim().toLowerCase();return ITEMS.filter(p=>(p.n+p.c+p.g).toLowerCase().includes(v))}
+function searchResultMarkup(m){return (m.length?`<p class="rc">${m.length} pieces</p>`:"")+(m.length?m.map(p=>`<button onclick="openP(${IX[p.id]})"><div class="rt">${img(p)}</div><div>${p.n}<small>${p.c} · ${fmt(p.p)}</small></div></button>`).join(""):`<p style="padding:12px;color:var(--ink3);font-size:14px">No results</p>`)}
+function q(v,rs){searchQuery=v;const html=searchResultMarkup(matchingProducts(searchQuery));SBX.forEach(x=>{x.inp.value=searchQuery;x.rs.innerHTML=html;if(x.rs!==rs)x.rs.classList.remove("show")});if(rs)rs.classList.add("show")}
 function navS(){const y=scrollY,h=innerHeight,so=SBX[0].sb.classList.contains("open"),want=so||ALLP||(navUp?y>h*.42:y>h*.62);if(want===!!navUp)return;navUp=want?1:0;clearTimeout(navT);
  if(want){nav.classList.add("show");navT=setTimeout(()=>nav.classList.add("rdy"),2100)}else{nav.classList.remove("rdy");void nav.offsetWidth;nav.classList.remove("show")}}
-function closeS(){document.body.classList.remove("sopen");SBX.forEach(x=>{x.sb.classList.remove("open");x.rs.classList.remove("show");x.inp.value=""});navS()}
-function openSB(x){SBX.forEach(o=>{if(o!==x){o.sb.classList.remove("open");o.rs.classList.remove("show")}});x.sb.classList.add("open");document.body.classList.add("sopen");setTimeout(()=>x.inp.focus(),250);q("",x.rs);navS()}
+function closeS(){document.body.classList.remove("sopen");searchQuery="";SBX.forEach(x=>{x.sb.classList.remove("open");x.rs.classList.remove("show");x.inp.value=""});navS()}
+function openSB(x){SBX.forEach(o=>{if(o!==x){o.sb.classList.remove("open");o.rs.classList.remove("show")}});x.sb.classList.add("open");document.body.classList.add("sopen");setTimeout(()=>x.inp.focus(),250);q(searchQuery,x.rs);navS()}
 function openSearch(){openSB(navUp?SBX[0]:SBX[1])}
 SBX.forEach(x=>{x.btn.onclick=()=>x.sb.classList.contains("open")?closeS():openSB(x);x.inp.oninput=()=>q(x.inp.value,x.rs)});
 document.addEventListener("pointerdown",e=>{if(!e.target.closest(".sw2,.rs")&&SBX.some(x=>x.sb.classList.contains("open")))closeS()});

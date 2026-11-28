@@ -18,3 +18,10 @@
 - Tests/validation: verify_inventory.py PASS in repo; secret scan clean; git diff --check (only verbatim-HTML whitespace); post-push hash match + API tree verified.
 - Deployment or push status: PUSHED. Commit e35954a on main. Local HEAD == origin/main. Working tree clean. Remote credential-free. PAT used only via temp variable, unset, never in files/config/logs.
 - Remaining next steps: Await next task. GitHub Pages not enabled (not requested) — enable only if Ahmed asks.
+
+## 2026-11-28 session 4 — in progress; publication pending
+
+- Reorganized original 657-file, ~231 MB public-store download under `archive/`; set new supplied storefront as root `index.html`; preserved dashboard; preserved backend checklist in `docs/backend/` with content intact (trailing blank line normalized; read, but backend work not started).
+- Search in integrated and floating menu now shares query state, matcher, renderer, and result list behavior. Footer uses same `--ink` token as mailing-list subscribe panel.
+- Added focused Node tests and centralized `scripts/verify_project.py`; checks pass. Break checks observed for archive inventory, search matcher, and footer-color validator. Local HTTP smoke tests all 200.
+- Deployment/push: Pages workflow prepared, but not pushed/deployed yet. The previously exposed PAT was not reused. Awaiting fresh authorization to push, enable Pages, and verify live deployment.

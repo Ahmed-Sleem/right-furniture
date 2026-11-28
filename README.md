@@ -1,114 +1,63 @@
-# Right Furniture — Repository
+# Right Furniture — ecommerce project
 
-**Repo:** https://github.com/Ahmed-Sleem/right-furniture (public, `main`)
-**Store:** https://right-furniture.com/ (Shopify Dawn, Egypt / EGP)
+This repository is the working home for the new Right Furniture ecommerce experience. The supplied single-file storefront is the root entry page (`index.html`) and the existing admin UI is `dashboard.html`.
 
-This repo is the permanent home for everything Right Furniture — so nothing depends on a local workspace. It contains:
+> **Backend status:** not started. The attached backend build checklist is preserved at [`docs/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md`](docs/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md) (the extra trailing blank line was normalized) for later, step-by-step implementation. This frontend currently uses browser-side demo/local storage behavior; it is not connected to real checkout, payments, inventory, customer accounts, or an API.
 
-- **Complete store download** (folders `00_`–`08_text/`, `INVENTORY.md`, `inventory.json/csv`): 58 pages, 35 products with full details, 337 images/media, 46 CSS, 29 JS, 6 fonts, design system. Start with `INVENTORY.md` and `06_products_data/CATALOG.md`.
-- **`storefront.html`** — single-file React storefront (original: `RIGHT_FURNITURE (2).html`, 7.8 MB). Inter font, EGP prices, cart in `localStorage` (`rf-cart`), embedded images. Open directly in a browser.
-- **`dashboard.html`** — single-file admin dashboard SPA (original: `RIGHT_FURNITURE_dashboard.html`, 50 KB). Hash routing (`#/orders`, `#/products`, `#/customers`), login, `localStorage` (`rf-admin`). Open directly in a browser.
-- **`scripts/`** — downloader, extractors, and `verify_inventory.py` (run it: must print PASS).
-- **`_working_docs/`** — agent rules, audit/gaps, implementation log, changelog, roadmap.
+## Project files
 
-> Note: repo name uses a hyphen (`right-furniture`) because GitHub forbids spaces in repo names.
+- **[`index.html`](index.html)** — new storefront; single-file app with its embedded graphics and product data. This is the GitHub Pages entry point when Pages is enabled.
+- **[`dashboard.html`](dashboard.html)** — supplied admin/dashboard UI. Backend integration is out of scope for now.
+- **[`archive/`](archive/)** — complete, organized download of the existing public right-furniture.com website, kept together as a reference archive (HTML snapshots, styles/scripts, images/videos/fonts, product and collection data, design tokens, text extracts, original sitemaps, inventories, and downloader/verification scripts).
+- **[`docs/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md`](docs/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md)** — owner's backend plan, read and preserved without beginning backend work.
+- **[`_working_docs/`](_working_docs/)** — project rules, audit, changelog, implementation record, and roadmap.
 
----
+## Working with the archive
 
-# Right Furniture — Complete Download & Organization
+The archive preserves the original package layout under `archive/`:
 
-**Source:** https://right-furniture.com/ (Shopify Dawn theme, Egypt / EGP)
-**Downloaded:** 2026-11-28
-**Total:** 650+ files, ~395 MB — everything discoverable on the public storefront.
-
-This package contains the complete public content of the store: every page, every product with full details, every image/video/font, the full CSS/JS design system, and readable text extracts — organized so each item is findable in seconds.
-
----
-
-## Quick start
-
-| I want… | Go to |
-|---------|-------|
-| Browse the catalog (all 35 products, prices) | `06_products_data/CATALOG.md` |
-| Spreadsheet of all products | `06_products_data/products.csv` |
-| Details of one item (specs, variants, images) | `06_products_data/products/{handle}.md` (e.g. `right.md`) |
-| Full raw data for one item | `06_products_data/products/{handle}.json` |
-| Photos of one item | `04_images/products/{handle}/` |
-| Web design (colors, fonts, layout) | `07_design/DESIGN.md` + `07_design/design-tokens.json` |
-| Any page as it looked live (HTML) | `01_html/` (mirrors URL structure) |
-| Readable text of any page | `08_text/` (same structure, `.md`) |
-| Master file list | `INVENTORY.md` / `inventory.csv` / `inventory.json` |
-| Verify nothing is missing | `python3 scripts/verify_inventory.py` |
-
----
-
-## Folder map
-
-```
-right-furniture-download/
-├── README.md                  ← you are here
-├── INVENTORY.md               ← master inventory (human-readable)
-├── inventory.json / .csv      ← master inventory (machine-readable)
-├── 00_sitemaps_and_meta/      ← sitemaps, robots.txt, agents.md, products.json, collections.json
-├── 01_html/                   ← 58 pages mirrored (index, products/, collections/, pages/, policies/, blogs/, search, cart…)
-├── 02_css/                    ← 46 theme CSS files (base.css + components)
-├── 03_js/                     ← 29 theme JS files
+```text
+archive/
+├── 00_sitemaps_and_meta/
+├── 01_html/
+├── 02_css/
+├── 03_js/
 ├── 04_images/
-│   ├── products/{handle}/     ← 163 product photos (35 folders, one per item)
-│   ├── collections/           ← 7 collection cover images
-│   ├── site/                  ← logo, favicon, homepage banners, dimension drawings, etc.
-│   └── videos/                ← 3 product videos (.mp4)
-├── 05_fonts/                  ← 6 Trirong font files (400/700, normal/italic, woff2+woff)
+├── 05_fonts/
 ├── 06_products_data/
-│   ├── CATALOG.md             ← all 35 products in one table
-│   ├── products.csv           ← all 35 products (spreadsheet)
-│   ├── products.json          ← full Shopify catalog (raw)
-│   ├── collections.csv / .json
-│   ├── collections_json/      ← per-collection product lists
-│   └── products/{handle}.md/.json  ← per-item details (35 × 2)
 ├── 07_design/
-│   ├── DESIGN.md              ← design documentation (brand, type, color, layout, nav)
-│   ├── design-tokens.json     ← single source of truth (machine-readable)
-│   └── design-tokens.css      ← single source of truth (CSS variables)
-├── 08_text/                   ← 55 readable text extracts (one per page)
-└── scripts/
-    ├── download_all.py        ← downloader (re-runnable, resumable)
-    ├── extract_products.py    ← catalog builder
-    ├── extract_design.py      ← design extractor
-    ├── extract_text.py        ← text extractor
-    ├── fix_product_images.py  ← shared-image fixer
-    ├── build_inventory.py     ← inventory builder
-    └── verify_inventory.py    ← verification (must PASS; fails if any file missing)
+├── 08_text/
+├── scripts/
+├── _raw_sitemaps/
+└── INVENTORY.md / inventory.json / inventory.csv / README.md
 ```
 
----
-
-## What's inside (counts verified 2026-11-28)
-
-- **58 HTML pages:** homepage, 35 products, 9 collections + `all`, 2 pages (contact, about-us), blog index, 3 policies, search, cart, `agents.md`, `.well-known/ucp`, `products.json`, `collections.json`.
-- **35 products** (163 photos, 100+ variants): beds (6), bedsides (4), chairs (5), sofas (8), dining sets (4), wardrobes (4), dressers (2), next-day delivery (2). Prices LE 5,200 – 51,400 EGP. Full table in `06_products_data/CATALOG.md`.
-- **46 CSS + 29 JS:** complete Dawn theme (t/3) + Judge.me reviews app.
-- **337 images/media:** 163 product + 7 collection + 164 site + 3 videos.
-- **6 fonts:** Trirong (the only typeface — body + headings).
-- **Design system:** 5 color schemes, 104 tokens. Light-only (no dark mode). See `07_design/DESIGN.md`.
-
-## Known limitations (honest gaps)
-
-- **Shopify dynamic features** (live cart/checkout, predictive search, account login) are saved as static HTML snapshots — they need the live store to function. This is inherent to any static download.
-- **Blog is empty:** `/blogs/news` exists but has no articles (verified — sitemap + page both empty).
-- **Shipping policy 404:** `/policies/shipping-policy` does not exist on the live site (verified). Only privacy, terms, and refund policies are live.
-- **Collection count mismatch:** `collections.json` says RIGHT SOFAS has 13 products, but the actual product list has 8 (8 + 27 others = 35 total, matching `products.json`). The 13 appears stale in Shopify. Both numbers are preserved as-is in the data files.
-- **Image width variants:** the site serves the same photo at many widths (`&width=…`). One full file per photo is stored (deduplicated by filename); the HTML still references the width URLs.
-
-## Re-running / verifying
+Run the project checks from the repository root (including JavaScript syntax, shared-search tests, and the archive inventory check):
 
 ```bash
-python3 scripts/verify_inventory.py   # must print PASS
-python3 scripts/build_inventory.py    # regenerate inventory from disk
+python3 scripts/verify_project.py
 ```
 
-To re-download: `python3 scripts/download_all.py` (skips files already present).
+To run the archive integrity check by itself:
 
-## Source & attribution
+```bash
+python3 archive/scripts/verify_inventory.py
+```
 
-All content © Right Furniture / Right Angle Company, via their public Shopify storefront. Downloaded for organization/backup. Product descriptions, photos, and design © their respective owners.
+It should print `PASS`. To rebuild the archive's file inventory, run `python3 archive/scripts/build_inventory.py`.
+
+## Preview and publishing
+
+Open `index.html` locally, or serve this repository root with a static web server. The repository's intended GitHub Pages URL is:
+
+```text
+https://ahmed-sleem.github.io/right-furniture/
+```
+
+GitHub Pages must be enabled for that URL to go live; don't treat it as published until the deployment and live smoke test are verified. Keep the archive's original homepage at `archive/01_html/index.html`; it is separate from the new app entry page.
+
+## Scope notes
+
+- The `archive/` folder contains source-store material and scripts; the app is being built from the supplied new storefront and dashboard.
+- No backend/API, database, payment integration, VPS setup, or backend scaffold is part of the current work.
+- Original store content is © Right Furniture / Right Angle Company and its respective owners; archived for reference and project planning.

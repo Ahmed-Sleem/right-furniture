@@ -52,3 +52,12 @@
   - Is the gap fully fixed? Yes — GAP-005 resolved: everything now lives on GitHub, not just the workspace.
   - Is everything wired and production-ready? Repo is public, main branch, verified remote. GitHub Pages NOT enabled (not requested) — storefront/dashboard are viewable via repo file preview / raw, not as a live site. Stated explicitly, not hidden.
   - Does the test really validate the behavior? Yes — verify PASS + hash equality + API tree check prove the remote actually holds the files; secret scans prove no PAT leaked.
+
+## 2026-11-28 — Task 4: archive organization + storefront entry + search parity
+
+- **What:** Moved the original complete website download into `archive/`; set supplied new storefront as root `index.html`; retained root `dashboard.html`; saved the supplied backend checklist under `docs/backend/` (content retained; trailing blank line normalized); unified integrated/floating search state and result generation; matched footer background to newsletter panel through the shared `--ink` design token; prepared a Pages workflow that publishes only the app pages.
+- **Backend scope:** Checklist fully read and preserved. No backend/API/database/auth/payment/VPS code or scaffold started.
+- **Tests:** `python3 scripts/verify_project.py` PASS (4 inline JS blocks parse; archive verifier checks 476 entries/163 product images; 3 Node search tests pass). Archive break-check FAIL exit 1 on missing CSS → restore PASS. Search test broken-matcher check FAIL exit 1 → restored PASS. Footer mismatch check FAIL exit 1 → restored PASS. Local HTTP smoke: `/`, `/index.html`, `/dashboard.html`, and `/archive/06_products_data/CATALOG.md` all HTTP 200.
+- **Pages:** `.github/workflows/pages.yml` configured to package only `index.html` and `dashboard.html`; remote Pages source still must be enabled and deployment smoke-tested.
+- **Push status:** Not pushed in this session. Prior PAT was exposed in chat and is not reused. Waiting for a fresh authorized credential; do not store it in files or Git config.
+- **Open item:** GAP-006 — push validated changes, enable Pages, observe workflow deployment, and verify live URL after receiving fresh authorization.
