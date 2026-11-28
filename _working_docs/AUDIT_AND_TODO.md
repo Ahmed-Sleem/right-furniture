@@ -41,4 +41,5 @@
 
 - [x] GAP-009 (Outgoing visuals disappear before clearing view): fixed in local source. The 3D model exit distance accounts for the viewport frustum and item size; fallback poster travels beyond the viewport and fades only after its exit. Four focused regression tests cover exit geometry, deferred scene removal, poster exit/replacement and serialized requests; each was observed failing under an intentional mutation and passed after restoration.
 - [x] Existing project checks and local preview: `python3 scripts/verify_project.py` PASS (11 Node tests, 4 inline scripts parse, archive inventory PASS); local port 4173 response hash matches the changed `index.html`.
-- [ ] GAP-006 / publication: push the validated change to `main` and verify the Pages workflow/live response. Live site currently still serves the prior SHA until deployment. The old exposed PAT was not reused.
+- [x] Push: commit `a57aef25309ef36894a6d184a34640c6dac5df35` is on `main`; post-push fetch confirms local/remote hash equality, clean worktree, credential-free Git config.
+- [ ] GAP-006 / Pages deployment: workflow run `46201396775` is queued; live URL currently still serves the previous hash. Verify successful workflow completion and byte-identical live `index.html`.
