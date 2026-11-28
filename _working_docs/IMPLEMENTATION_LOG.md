@@ -59,5 +59,5 @@
 - **Backend scope:** Checklist fully read and preserved. No backend/API/database/auth/payment/VPS code or scaffold started.
 - **Tests:** `python3 scripts/verify_project.py` PASS (4 inline JS blocks parse; archive verifier checks 476 entries/163 product images; 3 Node search tests pass). Archive break-check FAIL exit 1 on missing CSS → restore PASS. Search test broken-matcher check FAIL exit 1 → restored PASS. Footer mismatch check FAIL exit 1 → restored PASS. Local HTTP smoke: `/`, `/index.html`, `/dashboard.html`, and `/archive/06_products_data/CATALOG.md` all HTTP 200.
 - **Pages:** `.github/workflows/pages.yml` configured to package only `index.html` and `dashboard.html`; remote Pages source still must be enabled and deployment smoke-tested.
-- **Push status:** Not pushed in this session. Prior PAT was exposed in chat and is not reused. Waiting for a fresh authorized credential; do not store it in files or Git config.
+- **Commit/push status:** Validated local commit `57e49ee` on `main`; working tree clean. Not pushed in this session. Prior PAT was exposed in chat and is not reused. Waiting for a fresh authorized credential; do not store it in files or Git config.
 - **Open item:** GAP-006 — push validated changes, enable Pages, observe workflow deployment, and verify live URL after receiving fresh authorization.

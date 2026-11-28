@@ -24,4 +24,4 @@
 - Reorganized original 657-file, ~231 MB public-store download under `archive/`; set new supplied storefront as root `index.html`; preserved dashboard; preserved backend checklist in `docs/backend/` with content intact (trailing blank line normalized; read, but backend work not started).
 - Search in integrated and floating menu now shares query state, matcher, renderer, and result list behavior. Footer uses same `--ink` token as mailing-list subscribe panel.
 - Added focused Node tests and centralized `scripts/verify_project.py`; checks pass. Break checks observed for archive inventory, search matcher, and footer-color validator. Local HTTP smoke tests all 200.
-- Deployment/push: Pages workflow prepared, but not pushed/deployed yet. The previously exposed PAT was not reused. Awaiting fresh authorization to push, enable Pages, and verify live deployment.
+- Deployment/push: Pages workflow prepared; changes committed locally as `57e49ee` on `main`, but not pushed/deployed yet. The previously exposed PAT was not reused. Awaiting fresh authorization to push, enable Pages, and verify live deployment.
