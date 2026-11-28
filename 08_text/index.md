@@ -1,0 +1,157 @@
+# Right Furniture
+
+- **Source file:** `01_html/index.html`
+- **Meta description:** Simplifying Complexity through, right, simple & smooth furniture for Minimalist Homes.
+
+## Headings
+
+- H2: MINIMALIST DESIGNS WITH RELIABLE QUALITY
+- H3: RIGHT CHAIRS
+- H3: RIGHT CHAIRS
+- H3: RIGHT SOFAS
+- H3: RIGHT SOFAS
+- H3: RIGHT BEDS
+- H3: RIGHT BEDS
+- H3: RIGHT DINING SETS
+- H3: RIGHT DINING SETS
+- H3: RIGHT WARDROBES
+- H3: RIGHT WARDROBES
+- H3: RIGHT DRESSERS
+- H3: RIGHT DRESSERS
+- H3: AAD
+- H3: AAD
+- H3: AEX SIDE
+- H3: AEX SIDE
+- H3: ASCH
+- H3: ASCH
+- H3: CHICO
+- H3: CHICO
+- H3: CLEO
+- H3: CLEO
+- H3: COUCHY
+- H3: COUCHY
+- H3: CUBE
+- H3: CUBE
+- H3: DECO
+- H3: DECO
+- H3: DEE 1
+- H3: DEE 1
+- H3: DEE 2
+- H3: DEE 2
+- H3: DROBE 1
+- H3: DROBE 1
+- H3: DROBE 2
+- H3: DROBE 2
+- H3: DROBE 3
+- H3: DROBE 3
+- H3: DROBE 4
+- H3: DROBE 4
+- H3: EAST
+- H3: EAST
+- H3: ECO
+- H3: ECO
+- H3: ECO SIDE
+- H3: ECO SIDE
+- H3: ETY
+- H3: ETY
+- H3: FIT
+- H3: FIT
+- H3: FLICK
+- H3: FLICK
+- H2: Subscribe to our emails
+
+## Body text (paragraphs >20 chars, first 80)
+
+HOME RIGHT BEDS RIGHT BEDSIDES RIGHT DINING SETS RIGHT CHAIRS RIGHT SOFAS RIGHT WARDROBES RIGHT DRESSERS NEXT-DAY DELIVERY CONTACT ABOUT US Log in Facebook Instagram Search HOME RIGHT BEDS RIGHT BEDSIDES RIGHT DINING SETS RIGHT CHAIRS RIGHT SOFAS RIGHT WARDROBES RIGHT DRESSERS NEXT-DAY DELIVERY CONTACT ABOUT US Search Log in Cart MINIMALIST DESIGNS WITH RELIABLE QUALITY RIGHT CHAIRS RIGHT CHAIRS RIGHT SOFAS RIGHT SOFAS RIGHT BEDS RIGHT BEDS RIGHT DINING SETS RIGHT DINING SETS RIGHT WARDROBES RIGHT WARDROBES RIGHT DRESSERS RIGHT DRESSERS AAD AAD Regular price LE 37,000.00 EGP Regular price LE 0.00 EGP Sale price LE 37,000.00 EGP Unit price / per AEX SIDE AEX SIDE Regular price LE 5,200.00 EGP Regular price LE 0.00 EGP Sale price LE 5,200.00 EGP Unit price / per ASCH Sold out ASCH Regular price LE 16,800.00 EGP Regular price LE 0.00 EGP Sale price LE 16,800.00 EGP Unit price / per Sold out CHICO CHICO Regular price LE 19,500.00 EGP Regular price LE 0.00 EGP Sale price LE 19,500.00 EGP Unit price / per CLEO CLEO Regular price From LE 30,500.00 EGP Regular price LE 0.00 EGP Sale price From LE 30,500.00 EGP Unit price / per COUCHY COUCHY Regular price From LE 27,900.00 EGP Regular price LE 0.00 EGP Sale price From LE 27,900.00 EGP Unit price / per CUBE CUBE Regular price From LE 27,500.00 EGP Regular price LE 0.00 EGP Sale price From LE 27,500.00 EGP Unit price / per DECO DECO Regular price LE 24,400.00 EGP Regular price LE 0.00 EGP Sale price LE 24,400.00 EGP Unit price / per DEE 1 DEE 1 Regular price LE 28,200.00 EGP Regular price LE 0.00 EGP Sale price LE 28,200.00 EGP Unit price / per DEE 2 DEE 2 Regular price LE 24,800.00 EGP Regular price LE 0.00 EGP Sale price LE 24,800.00 EGP Unit price / per DROBE 1 DROBE 1 Regular price From LE 32,000.00 EGP Regular price LE 0.00 EGP Sale price From LE 32,000.00 EGP Unit price / per DROBE 2 DROBE 2 Regular price From LE 32,000.00 EGP Regular price LE 0.00 EGP Sale price From LE 32,000.00 EGP Unit price / per DROBE 3 DROBE 3 Regular price From LE 28,000.00 EGP Regular price LE 0.00 EGP Sale price From LE 28,000.00 EGP Unit price / per DROBE 4 DROBE 4 Regular price From LE 30,000.00 EGP Regular price LE 0.00 EGP Sale price From LE 30,000.00 EGP Unit price / per EAST EAST Regular price LE 46,200.00 EGP Regular price LE 0.00 EGP Sale price LE 46,200.00 EGP Unit price / per ECO ECO Regular price From LE 18,500.00 EGP Regular price LE 0.00 EGP Sale price From LE 18,500.00 EGP Unit price / per ECO SIDE ECO SIDE Regular price LE 8,800.00 EGP Regular price LE 0.00 EGP Sale price LE 8,800.00 EGP Unit price / per ETY ETY Regular price LE 39,800.00 EGP Regular price LE 0.00 EGP Sale price LE 39,800.00 EGP Unit price / per FIT Sold out FIT Regular price LE 30,950.00 EGP Regular price LE 0.00 EGP Sale price LE 30,950.00 EGP Unit price / per Sold out FLICK FLICK Regular price LE 17,800.00 EGP Regular price LE 0.00 EGP Sale price LE 17,800.00 EGP Unit price / per View all Subscribe to our emails Subscribe to our mailing list for insider news, product launches, and more.
+
+## Prices found
+
+- LE 0.00 EGP
+- LE 16,800.00 EGP
+- LE 17,800.00 EGP
+- LE 18,500.00 EGP
+- LE 19,500.00 EGP
+- LE 24,400.00 EGP
+- LE 24,800.00 EGP
+- LE 27,500.00 EGP
+- LE 27,900.00 EGP
+- LE 28,000.00 EGP
+- LE 28,200.00 EGP
+- LE 30,000.00 EGP
+- LE 30,500.00 EGP
+- LE 30,950.00 EGP
+- LE 32,000.00 EGP
+- LE 37,000.00 EGP
+- LE 39,800.00 EGP
+- LE 46,200.00 EGP
+- LE 5,200.00 EGP
+- LE 8,800.00 EGP
+
+## Internal links
+
+- `/.well-known/ucp`
+- `//right-furniture.com/cdn/fonts/trirong/trirong_n4.46b40419aaa69bf77077c3108d75dad5a0318d4b.woff2`
+- `//right-furniture.com/cdn/fonts/trirong/trirong_n7.a33ed6536f9a7c6d7a9d0b52e1e13fd44f544eff.woff2`
+- `//right-furniture.com/cdn/shop/files/RF_Favicon_Logo.png?crop=center&height=32&v=1724061704&width=32`
+- `//right-furniture.com/cdn/shop/t/3/assets/base.css?v=144968985024194912401720193257`
+- `//right-furniture.com/cdn/shop/t/3/assets/collage.css?v=146639449248111028491720193257`
+- `//right-furniture.com/cdn/shop/t/3/assets/component-card.css?v=120341546515895839841720193258`
+- `//right-furniture.com/cdn/shop/t/3/assets/component-cart-items.css?v=127384614032664249911720193258`
+- `//right-furniture.com/cdn/shop/t/3/assets/component-cart-notification.css?v=54116361853792938221720193258`
+- `//right-furniture.com/cdn/shop/t/3/assets/component-deferred-media.css?v=14096082462203297471720193258`
+- `//right-furniture.com/cdn/shop/t/3/assets/component-list-menu.css?v=151968516119678728991720193258`
+- `//right-furniture.com/cdn/shop/t/3/assets/component-list-payment.css?v=69253961410771838501720193258`
+- `//right-furniture.com/cdn/shop/t/3/assets/component-list-social.css?v=35792976012981934991720193258`
+- `//right-furniture.com/cdn/shop/t/3/assets/component-menu-drawer.css?v=110695408305392539491720193258`
+- `//right-furniture.com/cdn/shop/t/3/assets/component-modal-video.css?v=48762958730556882751720193258`
+- `//right-furniture.com/cdn/shop/t/3/assets/component-newsletter.css?v=4727253280200485261720193258`
+- `//right-furniture.com/cdn/shop/t/3/assets/component-predictive-search.css?v=118923337488134913561720193258`
+- `//right-furniture.com/cdn/shop/t/3/assets/component-price.css?v=70172745017360139101720193258`
+- `//right-furniture.com/cdn/shop/t/3/assets/component-rating.css?v=179577762467860590411720193258`
+- `//right-furniture.com/cdn/shop/t/3/assets/component-search.css?v=165164710990765432851720193258`
+- `//right-furniture.com/cdn/shop/t/3/assets/component-slider.css?v=14039311878856620671720193258`
+- `//right-furniture.com/cdn/shop/t/3/assets/component-slideshow.css?v=170654395204511176521720193258`
+- `//right-furniture.com/cdn/shop/t/3/assets/component-volume-pricing.css?v=111870094811454961941720193258`
+- `//right-furniture.com/cdn/shop/t/3/assets/newsletter-section.css?v=62410470717655853621720193259`
+- `//right-furniture.com/cdn/shop/t/3/assets/quantity-popover.css?v=78745769908715669131720193259`
+- `//right-furniture.com/cdn/shop/t/3/assets/quick-order-list.css?v=38387008350345892421720193259`
+- `//right-furniture.com/cdn/shop/t/3/assets/section-footer.css?v=61390616271034004541720193259`
+- `//right-furniture.com/cdn/shop/t/3/assets/section-rich-text.css?v=155250126305810049721720193259`
+- `//right-furniture.com/cdn/shop/t/3/assets/template-collection.css?v=58558206033505836701720193259`
+- `/cart`
+- `/collections/all`
+- `/collections/next-day-delivery`
+- `/collections/right-beds`
+- `/collections/right-bedsides`
+- `/collections/right-chairs`
+- `/collections/right-couches`
+- `/collections/right-dressers`
+- `/collections/right-tables`
+- `/collections/right-wardrobes`
+- `/pages/about-us`
+- `/pages/contact`
+- `/policies/contact-information`
+- `/policies/privacy-policy`
+- `/policies/refund-policy`
+- `/policies/terms-of-service`
+- `/products/aad`
+- `/products/aex-side`
+- `/products/asch`
+- `/products/chico`
+- `/products/cleo`
+- `/products/couchy`
+- `/products/cube`
+- `/products/deco`
+- `/products/dee-1`
+- `/products/dee-2`
+- `/products/drobe-1`
+- `/products/drobe-2`
+- `/products/drobe-3-copy`
+- `/products/drobe-4`
+- `/products/east`
+- `/products/eco`
+- `/products/eco-side`
+- `/products/ety`
+- `/products/fit`
+- `/products/flick`
+- `/search`

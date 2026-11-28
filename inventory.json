@@ -1,0 +1,2103 @@
+{
+  "generated_from_disk": true,
+  "counts": {
+    "pages_html": 58,
+    "css": 46,
+    "js": 29,
+    "fonts": 6,
+    "images_media": 337,
+    "text_md": 55,
+    "products_data": 85,
+    "design": 3,
+    "meta": 19
+  },
+  "pages": [
+    {
+      "local": "01_html/.well-known/ucp.html",
+      "url": "https://right-furniture.com/.well-known/ucp"
+    },
+    {
+      "local": "01_html/agents.md",
+      "url": "https://right-furniture.com/agents.md"
+    },
+    {
+      "local": "01_html/blogs/news.html",
+      "url": "https://right-furniture.com/blogs/news"
+    },
+    {
+      "local": "01_html/cart.html",
+      "url": "https://right-furniture.com/cart"
+    },
+    {
+      "local": "01_html/collections.json",
+      "url": "https://right-furniture.com/collections.json"
+    },
+    {
+      "local": "01_html/collections/all.html",
+      "url": "https://right-furniture.com/collections/all"
+    },
+    {
+      "local": "01_html/collections/frontpage.html",
+      "url": "https://right-furniture.com/collections/frontpage"
+    },
+    {
+      "local": "01_html/collections/next-day-delivery.html",
+      "url": "https://right-furniture.com/collections/next-day-delivery"
+    },
+    {
+      "local": "01_html/collections/right-beds.html",
+      "url": "https://right-furniture.com/collections/right-beds"
+    },
+    {
+      "local": "01_html/collections/right-bedsides.html",
+      "url": "https://right-furniture.com/collections/right-bedsides"
+    },
+    {
+      "local": "01_html/collections/right-chairs.html",
+      "url": "https://right-furniture.com/collections/right-chairs"
+    },
+    {
+      "local": "01_html/collections/right-couches.html",
+      "url": "https://right-furniture.com/collections/right-couches"
+    },
+    {
+      "local": "01_html/collections/right-dressers.html",
+      "url": "https://right-furniture.com/collections/right-dressers"
+    },
+    {
+      "local": "01_html/collections/right-tables.html",
+      "url": "https://right-furniture.com/collections/right-tables"
+    },
+    {
+      "local": "01_html/collections/right-wardrobes.html",
+      "url": "https://right-furniture.com/collections/right-wardrobes"
+    },
+    {
+      "local": "01_html/index.html",
+      "url": "https://right-furniture.com/"
+    },
+    {
+      "local": "01_html/pages/about-us.html",
+      "url": "https://right-furniture.com/pages/about-us"
+    },
+    {
+      "local": "01_html/pages/contact.html",
+      "url": "https://right-furniture.com/pages/contact"
+    },
+    {
+      "local": "01_html/policies/privacy-policy.html",
+      "url": "https://right-furniture.com/policies/privacy-policy"
+    },
+    {
+      "local": "01_html/policies/refund-policy.html",
+      "url": "https://right-furniture.com/policies/refund-policy"
+    },
+    {
+      "local": "01_html/policies/terms-of-service.html",
+      "url": "https://right-furniture.com/policies/terms-of-service"
+    },
+    {
+      "local": "01_html/products.json",
+      "url": "https://right-furniture.com/products.json?limit=250"
+    },
+    {
+      "local": "01_html/products/aad.html",
+      "url": "https://right-furniture.com/products/aad"
+    },
+    {
+      "local": "01_html/products/aex-side.html",
+      "url": "https://right-furniture.com/products/aex-side"
+    },
+    {
+      "local": "01_html/products/asch.html",
+      "url": "https://right-furniture.com/products/asch"
+    },
+    {
+      "local": "01_html/products/chico.html",
+      "url": "https://right-furniture.com/products/chico"
+    },
+    {
+      "local": "01_html/products/cleo.html",
+      "url": "https://right-furniture.com/products/cleo"
+    },
+    {
+      "local": "01_html/products/couchy.html",
+      "url": "https://right-furniture.com/products/couchy"
+    },
+    {
+      "local": "01_html/products/cube.html",
+      "url": "https://right-furniture.com/products/cube"
+    },
+    {
+      "local": "01_html/products/deco.html",
+      "url": "https://right-furniture.com/products/deco"
+    },
+    {
+      "local": "01_html/products/dee-1.html",
+      "url": "https://right-furniture.com/products/dee-1"
+    },
+    {
+      "local": "01_html/products/dee-2.html",
+      "url": "https://right-furniture.com/products/dee-2"
+    },
+    {
+      "local": "01_html/products/drobe-1.html",
+      "url": "https://right-furniture.com/products/drobe-1"
+    },
+    {
+      "local": "01_html/products/drobe-2.html",
+      "url": "https://right-furniture.com/products/drobe-2"
+    },
+    {
+      "local": "01_html/products/drobe-3-copy.html",
+      "url": "https://right-furniture.com/products/drobe-3-copy"
+    },
+    {
+      "local": "01_html/products/drobe-4.html",
+      "url": "https://right-furniture.com/products/drobe-4"
+    },
+    {
+      "local": "01_html/products/east.html",
+      "url": "https://right-furniture.com/products/east"
+    },
+    {
+      "local": "01_html/products/eco-side.html",
+      "url": "https://right-furniture.com/products/eco-side"
+    },
+    {
+      "local": "01_html/products/eco.html",
+      "url": "https://right-furniture.com/products/eco"
+    },
+    {
+      "local": "01_html/products/ety.html",
+      "url": "https://right-furniture.com/products/ety"
+    },
+    {
+      "local": "01_html/products/fit.html",
+      "url": "https://right-furniture.com/products/fit"
+    },
+    {
+      "local": "01_html/products/flick.html",
+      "url": "https://right-furniture.com/products/flick"
+    },
+    {
+      "local": "01_html/products/kai.html",
+      "url": "https://right-furniture.com/products/kai"
+    },
+    {
+      "local": "01_html/products/lax.html",
+      "url": "https://right-furniture.com/products/lax"
+    },
+    {
+      "local": "01_html/products/moon.html",
+      "url": "https://right-furniture.com/products/moon"
+    },
+    {
+      "local": "01_html/products/panda.html",
+      "url": "https://right-furniture.com/products/panda"
+    },
+    {
+      "local": "01_html/products/right-1.html",
+      "url": "https://right-furniture.com/products/right-1"
+    },
+    {
+      "local": "01_html/products/right-bed-express.html",
+      "url": "https://right-furniture.com/products/right-bed-express"
+    },
+    {
+      "local": "01_html/products/right-side.html",
+      "url": "https://right-furniture.com/products/right-side"
+    },
+    {
+      "local": "01_html/products/right-sofa-express.html",
+      "url": "https://right-furniture.com/products/right-sofa-express"
+    },
+    {
+      "local": "01_html/products/right.html",
+      "url": "https://right-furniture.com/products/right"
+    },
+    {
+      "local": "01_html/products/ski-side.html",
+      "url": "https://right-furniture.com/products/ski-side"
+    },
+    {
+      "local": "01_html/products/ski.html",
+      "url": "https://right-furniture.com/products/ski"
+    },
+    {
+      "local": "01_html/products/tali.html",
+      "url": "https://right-furniture.com/products/tali"
+    },
+    {
+      "local": "01_html/products/tri.html",
+      "url": "https://right-furniture.com/products/tri"
+    },
+    {
+      "local": "01_html/products/upo.html",
+      "url": "https://right-furniture.com/products/upo"
+    },
+    {
+      "local": "01_html/products/zedex.html",
+      "url": "https://right-furniture.com/products/zedex"
+    },
+    {
+      "local": "01_html/search.html",
+      "url": "https://right-furniture.com/search"
+    }
+  ],
+  "css": [
+    {
+      "local": "02_css/accelerated-checkout-backwards-compat.css",
+      "url": "https://right-furniture.com/cdn/shopifycloud/portable-wallets/latest/accelerated-checkout-backwards-compat.css"
+    },
+    {
+      "local": "02_css/base.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/base.css?v=144968985024194912401720193257"
+    },
+    {
+      "local": "02_css/collage.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/collage.css?v=146639449248111028491720193257"
+    },
+    {
+      "local": "02_css/component-accordion.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-accordion.css?v=180964204318874863811720193258"
+    },
+    {
+      "local": "02_css/component-article-card.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-article-card.css?v=47105078945762260691720193258"
+    },
+    {
+      "local": "02_css/component-card.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-card.css?v=120341546515895839841720193258"
+    },
+    {
+      "local": "02_css/component-cart-items.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-cart-items.css?v=127384614032664249911720193258"
+    },
+    {
+      "local": "02_css/component-cart-notification.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-cart-notification.css?v=54116361853792938221720193258"
+    },
+    {
+      "local": "02_css/component-cart.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-cart.css?v=165982380921400067651720193258"
+    },
+    {
+      "local": "02_css/component-collection-hero.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-collection-hero.css?v=125511329265726850081720193258"
+    },
+    {
+      "local": "02_css/component-deferred-media.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-deferred-media.css?v=14096082462203297471720193258"
+    },
+    {
+      "local": "02_css/component-discounts.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-discounts.css?v=152760482443307489271720193258"
+    },
+    {
+      "local": "02_css/component-facets.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-facets.css?v=150625133492632618911720193258"
+    },
+    {
+      "local": "02_css/component-list-menu.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-list-menu.css?v=151968516119678728991720193258"
+    },
+    {
+      "local": "02_css/component-list-payment.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-list-payment.css?v=69253961410771838501720193258"
+    },
+    {
+      "local": "02_css/component-list-social.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-list-social.css?v=35792976012981934991720193258"
+    },
+    {
+      "local": "02_css/component-menu-drawer.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-menu-drawer.css?v=110695408305392539491720193258"
+    },
+    {
+      "local": "02_css/component-modal-video.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-modal-video.css?v=48762958730556882751720193258"
+    },
+    {
+      "local": "02_css/component-newsletter.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-newsletter.css?v=4727253280200485261720193258"
+    },
+    {
+      "local": "02_css/component-pagination.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-pagination.css?v=136206814810731739951720193258"
+    },
+    {
+      "local": "02_css/component-pickup-availability.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-pickup-availability.css?v=34645222959864780961720193258"
+    },
+    {
+      "local": "02_css/component-predictive-search.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-predictive-search.css?v=118923337488134913561720193258"
+    },
+    {
+      "local": "02_css/component-price.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-price.css?v=70172745017360139101720193258"
+    },
+    {
+      "local": "02_css/component-product-variant-picker.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-product-variant-picker.css?v=101198305663325844211720193258"
+    },
+    {
+      "local": "02_css/component-rating.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-rating.css?v=179577762467860590411720193258"
+    },
+    {
+      "local": "02_css/component-search.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-search.css?v=165164710990765432851720193258"
+    },
+    {
+      "local": "02_css/component-show-more.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-show-more.css?v=139536189637226996221720193258"
+    },
+    {
+      "local": "02_css/component-slider.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-slider.css?v=14039311878856620671720193258"
+    },
+    {
+      "local": "02_css/component-slideshow.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-slideshow.css?v=170654395204511176521720193258"
+    },
+    {
+      "local": "02_css/component-swatch-input.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-swatch-input.css?v=61683592951238328641720193258"
+    },
+    {
+      "local": "02_css/component-swatch.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-swatch.css?v=6811383713633888781720193258"
+    },
+    {
+      "local": "02_css/component-totals.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-totals.css?v=15906652033866631521720193258"
+    },
+    {
+      "local": "02_css/component-volume-pricing.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/component-volume-pricing.css?v=111870094811454961941720193258"
+    },
+    {
+      "local": "02_css/newsletter-section.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/newsletter-section.css?v=62410470717655853621720193259"
+    },
+    {
+      "local": "02_css/policy-0e156355.css",
+      "url": "https://right-furniture.com/cdn/shopifycloud/storefront/assets/storefront/policy-0e156355.css"
+    },
+    {
+      "local": "02_css/quantity-popover.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/quantity-popover.css?v=78745769908715669131720193259"
+    },
+    {
+      "local": "02_css/quick-order-list.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/quick-order-list.css?v=38387008350345892421720193259"
+    },
+    {
+      "local": "02_css/section-contact-form.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/section-contact-form.css?v=124756058432495035521720193259"
+    },
+    {
+      "local": "02_css/section-footer.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/section-footer.css?v=61390616271034004541720193259"
+    },
+    {
+      "local": "02_css/section-main-blog.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/section-main-blog.css?v=94217760973989691871720193259"
+    },
+    {
+      "local": "02_css/section-main-page.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/section-main-page.css?v=848677459125201531720193259"
+    },
+    {
+      "local": "02_css/section-main-product.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/section-main-product.css?v=47478639964717600871720193259"
+    },
+    {
+      "local": "02_css/section-related-products.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/section-related-products.css?v=80324771040738084201720193259"
+    },
+    {
+      "local": "02_css/section-rich-text.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/section-rich-text.css?v=155250126305810049721720193259"
+    },
+    {
+      "local": "02_css/shopify_v2.css",
+      "url": "https://cdn.shopify.com/extensions/01a21bc6-a839-72ff-b3cd-38fc3404ef42/judgeme-882/assets/shopify_v2.css"
+    },
+    {
+      "local": "02_css/template-collection.css",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/template-collection.css?v=58558206033505836701720193259"
+    }
+  ],
+  "js": [
+    {
+      "local": "03_js/animations.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/animations.js?v=88693664871331136111720193257"
+    },
+    {
+      "local": "03_js/cart-notification.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/cart-notification.js?v=133508293167896966491720193257"
+    },
+    {
+      "local": "03_js/cart.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/cart.js?v=107864062532657556931720193257"
+    },
+    {
+      "local": "03_js/constants.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/constants.js?v=132983761750457495441720193258"
+    },
+    {
+      "local": "03_js/details-disclosure.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/details-disclosure.js?v=13653116266235556501720193258"
+    },
+    {
+      "local": "03_js/details-modal.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/details-modal.js?v=25581673532751508451720193258"
+    },
+    {
+      "local": "03_js/facets.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/facets.js?v=42798985796066624181720193258"
+    },
+    {
+      "local": "03_js/global.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/global.js?v=88558128918567037191720193259"
+    },
+    {
+      "local": "03_js/load_feature-ed94c51f.js",
+      "url": "https://right-furniture.com/cdn/shopifycloud/storefront/assets/storefront/load_feature-ed94c51f.js"
+    },
+    {
+      "local": "03_js/loader.init-shop-cart-sync.en.esm.js",
+      "url": "https://cdn.shopify.com/shopifycloud/shop-js/modules/v2/loader.init-shop-cart-sync.en.esm.js"
+    },
+    {
+      "local": "03_js/loader.js",
+      "url": "https://cdn.shopify.com/extensions/01a21bc6-a839-72ff-b3cd-38fc3404ef42/judgeme-882/assets/loader.js"
+    },
+    {
+      "local": "03_js/main-search.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/main-search.js?v=42397476564096725661720193259"
+    },
+    {
+      "local": "03_js/media-gallery.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/media-gallery.js?v=53998976194532824491720193259"
+    },
+    {
+      "local": "03_js/origin_trials-6af5f5e9.js",
+      "url": "https://cdn.shopify.com/shopifycloud/storefront/assets/storefront/origin_trials-6af5f5e9.js"
+    },
+    {
+      "local": "03_js/pickup-availability.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/pickup-availability.js?v=78418059211521962961720193259"
+    },
+    {
+      "local": "03_js/portable-wallets.en.js",
+      "url": "https://right-furniture.com/cdn/shopifycloud/portable-wallets/latest/portable-wallets.en.js"
+    },
+    {
+      "local": "03_js/predictive-search.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/predictive-search.js?v=162273246065392412141720193259"
+    },
+    {
+      "local": "03_js/preloads.js",
+      "url": "https://right-furniture.com/checkouts/internal/preloads.js?locale=en-EG"
+    },
+    {
+      "local": "03_js/product-form.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/product-form.js?v=82553749319723712671720193259"
+    },
+    {
+      "local": "03_js/product-info.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/product-info.js?v=149160427226008204701720193259"
+    },
+    {
+      "local": "03_js/product-modal.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/product-modal.js?v=116616134454508949461720193259"
+    },
+    {
+      "local": "03_js/pubsub.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/pubsub.js?v=158357773527763999511720193259"
+    },
+    {
+      "local": "03_js/quantity-popover.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/quantity-popover.js?v=987015268078116491720193259"
+    },
+    {
+      "local": "03_js/scripts.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/compiled_assets/scripts.js?v=184325197989695213571789422611"
+    },
+    {
+      "local": "03_js/search-form.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/search-form.js?v=133129549252120666541720193259"
+    },
+    {
+      "local": "03_js/share.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/share.js?v=13024540447964430191720193259"
+    },
+    {
+      "local": "03_js/shopify-perf-kit-3.16.1.min.js",
+      "url": "https://right-furniture.com/cdn/shopifycloud/perf-kit/shopify-perf-kit-3.16.1.min.js"
+    },
+    {
+      "local": "03_js/show-more.js",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/show-more.js?v=135784227224860024771720193259"
+    },
+    {
+      "local": "03_js/standard-actions.js",
+      "url": "https://cdn.shopify.com/storefront/standard-actions.js"
+    }
+  ],
+  "fonts": [
+    {
+      "local": "05_fonts/trirong_i7.0a12b233073555ab8fbb6a4daaa950731de27544.woff2",
+      "url": "https://right-furniture.com/cdn/fonts/trirong/trirong_i7.0a12b233073555ab8fbb6a4daaa950731de27544.woff2"
+    },
+    {
+      "local": "05_fonts/trirong_i7.3425495581434e8c758c3f19251e34b0b1f89e77.woff",
+      "url": "https://right-furniture.com/cdn/fonts/trirong/trirong_i7.3425495581434e8c758c3f19251e34b0b1f89e77.woff"
+    },
+    {
+      "local": "05_fonts/trirong_n4.46b40419aaa69bf77077c3108d75dad5a0318d4b.woff2",
+      "url": "https://right-furniture.com/cdn/fonts/trirong/trirong_n4.46b40419aaa69bf77077c3108d75dad5a0318d4b.woff2"
+    },
+    {
+      "local": "05_fonts/trirong_n4.97753898e63cd7e164ad614681eba2c7fe577190.woff",
+      "url": "https://right-furniture.com/cdn/fonts/trirong/trirong_n4.97753898e63cd7e164ad614681eba2c7fe577190.woff"
+    },
+    {
+      "local": "05_fonts/trirong_n7.a33ed6536f9a7c6d7a9d0b52e1e13fd44f544eff.woff2",
+      "url": "https://right-furniture.com/cdn/fonts/trirong/trirong_n7.a33ed6536f9a7c6d7a9d0b52e1e13fd44f544eff.woff2"
+    },
+    {
+      "local": "05_fonts/trirong_n7.cdb88d0f8e5c427b393745c8cdeb8bc085cbacff.woff",
+      "url": "https://right-furniture.com/cdn/fonts/trirong/trirong_n7.cdb88d0f8e5c427b393745c8cdeb8bc085cbacff.woff"
+    }
+  ],
+  "images": [
+    {
+      "local": "04_images/collections/579967064a0e786f94e62823a13a9355.jpg",
+      "url": "https://right-furniture.com/cdn/shop/collections/579967064a0e786f94e62823a13a9355.jpg?v=1724936484&width=535"
+    },
+    {
+      "local": "04_images/collections/8d4e8535e609abed4ccae9132bdce9a7.jpg",
+      "url": "https://right-furniture.com/cdn/shop/collections/8d4e8535e609abed4ccae9132bdce9a7.jpg?v=1720198209&width=330"
+    },
+    {
+      "local": "04_images/collections/Thuma_Nightstand.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/collections/Thuma_Nightstand.png?v=1724832602"
+    },
+    {
+      "local": "04_images/collections/Trial1cover.jpg",
+      "url": "https://right-furniture.com/cdn/shop/collections/Trial1cover.jpg?v=1730984498&width=750"
+    },
+    {
+      "local": "04_images/collections/ca13f45916b7cf718b6b3bd3702cea0e.jpg",
+      "url": "https://right-furniture.com/cdn/shop/collections/ca13f45916b7cf718b6b3bd3702cea0e.jpg?v=1730125090&width=750"
+    },
+    {
+      "local": "04_images/collections/cf169203e988174ebeb30ee966767417.jpg",
+      "url": "https://right-furniture.com/cdn/shop/collections/cf169203e988174ebeb30ee966767417.jpg?v=1724934987&width=535"
+    },
+    {
+      "local": "04_images/collections/d020c62f6227aa93dab3b4cfd001875a.jpg",
+      "url": "https://right-furniture.com/cdn/shop/collections/d020c62f6227aa93dab3b4cfd001875a.jpg?v=1726578605&width=750"
+    },
+    {
+      "local": "04_images/products/aad/DiningTableADD.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DiningTableADD.png?v=1730206666"
+    },
+    {
+      "local": "04_images/products/aad/Dining_Table_ADD.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Dining_Table_ADD.png?v=1730206757"
+    },
+    {
+      "local": "04_images/products/aex-side/BEDSIDE3.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BEDSIDE3.jpg?v=1726906074"
+    },
+    {
+      "local": "04_images/products/aex-side/BEDSIDE3ALEXY-DIM-Layout1_page-0001.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BEDSIDE3ALEXY-DIM-Layout1_page-0001.jpg?v=1728129654"
+    },
+    {
+      "local": "04_images/products/aex-side/b30b7378ca77405071aee5e9e9398217.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/b30b7378ca77405071aee5e9e9398217.jpg?v=1724918116"
+    },
+    {
+      "local": "04_images/products/asch/00042.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/00042.jpg?v=1726574585"
+    },
+    {
+      "local": "04_images/products/asch/UPDATED_ARM_CHAIR.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/UPDATED_ARM_CHAIR.jpg?v=1726574001"
+    },
+    {
+      "local": "04_images/products/asch/armchair_2.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/armchair_2.jpg?v=1726574004"
+    },
+    {
+      "local": "04_images/products/chico/26.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/26.png?v=1730138932"
+    },
+    {
+      "local": "04_images/products/chico/27.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/27.png?v=1730138963"
+    },
+    {
+      "local": "04_images/products/chico/28_-_Copy.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/28_-_Copy.png?v=1730139442"
+    },
+    {
+      "local": "04_images/products/chico/CHICOShopdrawing-Layout1_page-0001.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/CHICOShopdrawing-Layout1_page-0001.jpg?v=1753305754"
+    },
+    {
+      "local": "04_images/products/cleo/2f1ae4059f2c19c812f2357bd62df55c_d82509e4-4f6a-48fe-85f9-127b48964744.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/2f1ae4059f2c19c812f2357bd62df55c_d82509e4-4f6a-48fe-85f9-127b48964744.jpg?v=1753459601"
+    },
+    {
+      "local": "04_images/products/cleo/UPOLESTER1BEIGE.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/UPOLESTER1BEIGE.jpg?v=1753459601"
+    },
+    {
+      "local": "04_images/products/cleo/UPOLESTER1BEIGE3.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/UPOLESTER1BEIGE3.jpg?v=1726574880"
+    },
+    {
+      "local": "04_images/products/cleo/UPOLESTER1DARKGREY.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/UPOLESTER1DARKGREY.jpg?v=1726574880"
+    },
+    {
+      "local": "04_images/products/cleo/UPOLESTER1DARKGREY3.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/UPOLESTER1DARKGREY3.jpg?v=1726574880"
+    },
+    {
+      "local": "04_images/products/cleo/upolesterd_bed_1_CLEO_DIM-Layout1_page-0001_c484e0c3-3393-4b8d-a7d8-291e98901d0a.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/upolesterd_bed_1_CLEO_DIM-Layout1_page-0001_c484e0c3-3393-4b8d-a7d8-291e98901d0a.jpg?v=1728120380"
+    },
+    {
+      "local": "04_images/products/couchy/BEIGESOFA.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BEIGESOFA.jpg?v=1731249089"
+    },
+    {
+      "local": "04_images/products/couchy/BLUE_SOFA.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BLUE_SOFA.jpg?v=1726570478"
+    },
+    {
+      "local": "04_images/products/couchy/ChatGPT_Image_Jun_10_2026_08_54_30_PM.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ChatGPT_Image_Jun_10_2026_08_54_30_PM.png?v=1781121653"
+    },
+    {
+      "local": "04_images/products/couchy/ChatGPT_Image_Jun_10_2026_09_01_17_PM.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ChatGPT_Image_Jun_10_2026_09_01_17_PM.png?v=1781121663"
+    },
+    {
+      "local": "04_images/products/couchy/ChatGPT_Image_Jun_10_2026_11_02_51_PM.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ChatGPT_Image_Jun_10_2026_11_02_51_PM.png?v=1781121829"
+    },
+    {
+      "local": "04_images/products/couchy/Couchy.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Couchy.png?v=1767986738"
+    },
+    {
+      "local": "04_images/products/couchy/GREYSOFA.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/GREYSOFA.jpg?v=1731249089"
+    },
+    {
+      "local": "04_images/products/cube/1_8c38bc01-90b3-46a9-b56f-33aecfad27c0.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/1_8c38bc01-90b3-46a9-b56f-33aecfad27c0.png?v=1767994342"
+    },
+    {
+      "local": "04_images/products/cube/2_131b5933-19e1-4c43-8439-638752439772.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/2_131b5933-19e1-4c43-8439-638752439772.png?v=1767994342"
+    },
+    {
+      "local": "04_images/products/cube/3_8675fbb7-304d-4a85-aa0b-9577c1463b33.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/3_8675fbb7-304d-4a85-aa0b-9577c1463b33.png?v=1767994342"
+    },
+    {
+      "local": "04_images/products/cube/ELA_DIM.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ELA_DIM.png?v=1767995710"
+    },
+    {
+      "local": "04_images/products/deco/LAREDOUTECHAIR-DIM-Layout1_page-0001.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/LAREDOUTECHAIR-DIM-Layout1_page-0001.jpg?v=1728310968"
+    },
+    {
+      "local": "04_images/products/deco/LAREDOUTE_chair_UPDATED_1.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/LAREDOUTE_chair_UPDATED_1.jpg?v=1726685669"
+    },
+    {
+      "local": "04_images/products/deco/LAREDOUTEchair_UPDATED.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/LAREDOUTEchair_UPDATED.jpg?v=1726685635"
+    },
+    {
+      "local": "04_images/products/dee-1/DEE1_DIM.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DEE1_DIM.png?v=1730893897"
+    },
+    {
+      "local": "04_images/products/dee-1/c077ea8013a76bbd74636dd5be7f2c28.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/c077ea8013a76bbd74636dd5be7f2c28.jpg?v=1724936769"
+    },
+    {
+      "local": "04_images/products/dee-2/579967064a0e786f94e62823a13a9355.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/579967064a0e786f94e62823a13a9355.jpg?v=1724936679"
+    },
+    {
+      "local": "04_images/products/dee-2/DEE2_DIM.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DEE2_DIM.png?v=1730891764"
+    },
+    {
+      "local": "04_images/products/drobe-1/DROBE_1_160cm.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DROBE_1_160cm.png?v=1767967246"
+    },
+    {
+      "local": "04_images/products/drobe-1/WARDROBE_1_-_DIM-Model_page-0001.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/WARDROBE_1_-_DIM-Model_page-0001.jpg?v=1767969744"
+    },
+    {
+      "local": "04_images/products/drobe-1/WARDROBE_2.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/WARDROBE_2.jpg?v=1727602789"
+    },
+    {
+      "local": "04_images/products/drobe-2/DROBE2-160.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DROBE2-160.png?v=1767984899"
+    },
+    {
+      "local": "04_images/products/drobe-2/WARDROBE_1.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/WARDROBE_1.jpg?v=1727602853"
+    },
+    {
+      "local": "04_images/products/drobe-2/WARDROBE_2_-_DIM-Model_page-0001.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/WARDROBE_2_-_DIM-Model_page-0001.jpg?v=1767984899"
+    },
+    {
+      "local": "04_images/products/drobe-3-copy/DROBE4-Model_page-0001.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DROBE4-Model_page-0001.jpg?v=1767948991"
+    },
+    {
+      "local": "04_images/products/drobe-3-copy/d40d8f245c4b2df74798cb50305a9cc1.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/d40d8f245c4b2df74798cb50305a9cc1.jpg?v=1767949162"
+    },
+    {
+      "local": "04_images/products/drobe-4/2fb5d84e95987d03ab1f2cd238a5c24f.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/2fb5d84e95987d03ab1f2cd238a5c24f.jpg?v=1767899350"
+    },
+    {
+      "local": "04_images/products/drobe-4/Drobe3-Model_page-0001_d6e378d4-1c2e-44d7-8e96-aee56a823796.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Drobe3-Model_page-0001_d6e378d4-1c2e-44d7-8e96-aee56a823796.jpg?v=1767945348"
+    },
+    {
+      "local": "04_images/products/east/1a.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/1a.png?v=1730379120"
+    },
+    {
+      "local": "04_images/products/east/1b.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/1b.png?v=1730379128"
+    },
+    {
+      "local": "04_images/products/east/1c.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/1c.png?v=1730379134"
+    },
+    {
+      "local": "04_images/products/east/1d.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/1d.png?v=1730379146"
+    },
+    {
+      "local": "04_images/products/east/2b.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/2b.png?v=1730379130"
+    },
+    {
+      "local": "04_images/products/east/2c.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/2c.png?v=1730379136"
+    },
+    {
+      "local": "04_images/products/east/2d.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/2d.png?v=1730379148"
+    },
+    {
+      "local": "04_images/products/east/3a.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/3a.png?v=1730379122"
+    },
+    {
+      "local": "04_images/products/east/3b.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/3b.png?v=1730379132"
+    },
+    {
+      "local": "04_images/products/east/3c.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/3c.png?v=1730379138"
+    },
+    {
+      "local": "04_images/products/east/3d.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/3d.png?v=1730379150"
+    },
+    {
+      "local": "04_images/products/east/4a.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/4a.png?v=1730379123"
+    },
+    {
+      "local": "04_images/products/eco-side/Ecoside1.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Ecoside1.png?v=1728128461"
+    },
+    {
+      "local": "04_images/products/eco-side/EcosideDIM.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/EcosideDIM.png?v=1728128929"
+    },
+    {
+      "local": "04_images/products/eco-side/Screenshot2024-07-03231852-Copy.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Screenshot2024-07-03231852-Copy.png?v=1724917633"
+    },
+    {
+      "local": "04_images/products/eco-side/ecoside2.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ecoside2.png?v=1728128468"
+    },
+    {
+      "local": "04_images/products/eco/Ecosa_BED_DIM-_Copy-Layout1_page-0001.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Ecosa_BED_DIM-_Copy-Layout1_page-0001.jpg?v=1727951948"
+    },
+    {
+      "local": "04_images/products/eco/ecosaSIDEnatural_updated.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ecosaSIDEnatural_updated.jpg?v=1726572784"
+    },
+    {
+      "local": "04_images/products/eco/ecosaSIDEwalnut_updated.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ecosaSIDEwalnut_updated.jpg?v=1726572784"
+    },
+    {
+      "local": "04_images/products/eco/ecosanatural_updated.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ecosanatural_updated.jpg?v=1726572783"
+    },
+    {
+      "local": "04_images/products/eco/ecosawalnut_updated.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ecosawalnut_updated.jpg?v=1726572783"
+    },
+    {
+      "local": "04_images/products/ety/ETY2.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ETY2.png?v=1728132163"
+    },
+    {
+      "local": "04_images/products/ety/ETY3.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ETY3.png?v=1730908487"
+    },
+    {
+      "local": "04_images/products/ety/ETY_CHAIR.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ETY_CHAIR.jpg?v=1730224638"
+    },
+    {
+      "local": "04_images/products/ety/a35c0d5fe4d5c580e4e5f81bb0471628.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/a35c0d5fe4d5c580e4e5f81bb0471628.jpg?v=1724932752"
+    },
+    {
+      "local": "04_images/products/fit/Fabric1_d.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Fabric1_d.jpg?v=1753480222"
+    },
+    {
+      "local": "04_images/products/fit/Productcard.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Productcard.png?v=1751237940"
+    },
+    {
+      "local": "04_images/products/fit/a8bb65ae-8495-48cc-b6c7-11cc37a141481.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/a8bb65ae-8495-48cc-b6c7-11cc37a141481.jpg?v=1751237666"
+    },
+    {
+      "local": "04_images/products/fit/fit_dim_page-0001.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/fit_dim_page-0001.jpg?v=1753480222"
+    },
+    {
+      "local": "04_images/products/flick/FLICKNEWB.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/FLICKNEWB.png?v=1780146978"
+    },
+    {
+      "local": "04_images/products/flick/FLICKNEWF.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/FLICKNEWF.png?v=1780146976"
+    },
+    {
+      "local": "04_images/products/kai/581333e6a48ecd6573f91a6664d389e3.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/581333e6a48ecd6573f91a6664d389e3.jpg?v=1732627411"
+    },
+    {
+      "local": "04_images/products/kai/8f3d92ba90f596a93bac9b6840969d06.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/8f3d92ba90f596a93bac9b6840969d06.jpg?v=1753429275"
+    },
+    {
+      "local": "04_images/products/kai/KAILHS_11763ebf-037c-45cb-b359-54d8083de929.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/KAILHS_11763ebf-037c-45cb-b359-54d8083de929.png?v=1732627943"
+    },
+    {
+      "local": "04_images/products/kai/KAIROVEORIGINALDIM-Model_page-0001.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/KAIROVEORIGINALDIM-Model_page-0001.jpg?v=1767896442"
+    },
+    {
+      "local": "04_images/products/kai/fa08dd3a5012f8f8cf5d98147b9cbddc.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/fa08dd3a5012f8f8cf5d98147b9cbddc.jpg?v=1767896442"
+    },
+    {
+      "local": "04_images/products/kai/fa08dd3a5012f8f8cf5d98147b9cbddc_-_Copy.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/fa08dd3a5012f8f8cf5d98147b9cbddc_-_Copy.jpg?v=1767896442"
+    },
+    {
+      "local": "04_images/products/lax/ChatGPT_Image_Jun_10_2026_11_14_53_PM.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ChatGPT_Image_Jun_10_2026_11_14_53_PM.png?v=1781122726"
+    },
+    {
+      "local": "04_images/products/lax/Couchy_Beige.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Couchy_Beige.png?v=1730124226"
+    },
+    {
+      "local": "04_images/products/lax/Couchy_orange.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Couchy_orange.png?v=1730124099"
+    },
+    {
+      "local": "04_images/products/lax/Couchycurvy.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Couchycurvy.png?v=1730122353"
+    },
+    {
+      "local": "04_images/products/lax/LAX_DIM_page-0001.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/LAX_DIM_page-0001.jpg?v=1753258263"
+    },
+    {
+      "local": "04_images/products/lax/Laxy_Grey.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Laxy_Grey.png?v=1730135629"
+    },
+    {
+      "local": "04_images/products/lax/Laxy_true_blue.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Laxy_true_blue.jpg?v=1730132284"
+    },
+    {
+      "local": "04_images/products/moon/MOONFRY_BED_DIM_and_DRWAING.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/MOONFRY_BED_DIM_and_DRWAING.jpg?v=1730882366"
+    },
+    {
+      "local": "04_images/products/moon/Moonfry_original.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Moonfry_original.png?v=1725351740"
+    },
+    {
+      "local": "04_images/products/moon/NATURAL_BED.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/NATURAL_BED.jpg?v=1725350658"
+    },
+    {
+      "local": "04_images/products/moon/WALNUT_BED.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/WALNUT_BED.jpg?v=1725350657"
+    },
+    {
+      "local": "04_images/products/moon/WALNUT_BED_1.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/WALNUT_BED_1.jpg?v=1725350658"
+    },
+    {
+      "local": "04_images/products/moon/WALNUT_BED_2.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/WALNUT_BED_2.jpg?v=1725350658"
+    },
+    {
+      "local": "04_images/products/panda/1_2b14c588-a1f5-49b6-a14d-94d580819d4b.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/1_2b14c588-a1f5-49b6-a14d-94d580819d4b.png?v=1780838199"
+    },
+    {
+      "local": "04_images/products/panda/2_8836bb62-d444-4277-b6ca-20bbc2294ad6.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/2_8836bb62-d444-4277-b6ca-20bbc2294ad6.png?v=1780838199"
+    },
+    {
+      "local": "04_images/products/panda/3_a2a3d1c8-1902-4df7-a9a7-b72da71f03a7.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/3_a2a3d1c8-1902-4df7-a9a7-b72da71f03a7.png?v=1780838199"
+    },
+    {
+      "local": "04_images/products/panda/4.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/4.png?v=1780838199"
+    },
+    {
+      "local": "04_images/products/panda/5.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/5.png?v=1781113374"
+    },
+    {
+      "local": "04_images/products/panda/6.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/6.png?v=1781113378"
+    },
+    {
+      "local": "04_images/products/panda/Gemini_Generated_Image_e95kohe95kohe95k.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Gemini_Generated_Image_e95kohe95kohe95k.png?v=1781113404"
+    },
+    {
+      "local": "04_images/products/panda/Panda_DIM-Model_page-0001.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Panda_DIM-Model_page-0001.jpg?v=1753428630"
+    },
+    {
+      "local": "04_images/products/panda/grey_boucle.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/grey_boucle.jpg?v=1781113379"
+    },
+    {
+      "local": "04_images/products/right-1/ChatGPTImageMay29_2026_04_00_52PM.png",
+      "url": ""
+    },
+    {
+      "local": "04_images/products/right-1/ChatGPT_Image_Jun_6_2026_08_55_13_PM.png",
+      "url": ""
+    },
+    {
+      "local": "04_images/products/right-1/RIGHTSOFABACK.png",
+      "url": ""
+    },
+    {
+      "local": "04_images/products/right-1/RIGHTSOFAFRONT.png",
+      "url": ""
+    },
+    {
+      "local": "04_images/products/right-bed-express/DIMENSIONS_TABLE_DRAWING.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DIMENSIONS_TABLE_DRAWING.jpg?v=1730880208"
+    },
+    {
+      "local": "04_images/products/right-bed-express/NATURAL4.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/NATURAL4.jpg?v=1780145195"
+    },
+    {
+      "local": "04_images/products/right-bed-express/NATURAL_3.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/NATURAL_3.jpg?v=1725349421"
+    },
+    {
+      "local": "04_images/products/right-bed-express/SHOT_1.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/SHOT_1.jpg?v=1725349422"
+    },
+    {
+      "local": "04_images/products/right-bed-express/SHOT_2.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/SHOT_2.jpg?v=1725349422"
+    },
+    {
+      "local": "04_images/products/right-bed-express/SHOT_3.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/SHOT_3.jpg?v=1725349422"
+    },
+    {
+      "local": "04_images/products/right-side/Right_side_DIM.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Right_side_DIM.png?v=1727944573"
+    },
+    {
+      "local": "04_images/products/right-side/THUMA_GREY_BEDSIDE.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/THUMA_GREY_BEDSIDE.jpg?v=1725353105"
+    },
+    {
+      "local": "04_images/products/right-side/THUMA_NATURAL_BEDSIDE.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/THUMA_NATURAL_BEDSIDE.jpg?v=1725353106"
+    },
+    {
+      "local": "04_images/products/right-side/THUMA_WALNUT_BEDSIDE.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/THUMA_WALNUT_BEDSIDE.jpg?v=1725353105"
+    },
+    {
+      "local": "04_images/products/right-sofa-express/ChatGPTImageMay29_2026_04_00_52PM.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ChatGPTImageMay29_2026_04_00_52PM.png?v=1780141885"
+    },
+    {
+      "local": "04_images/products/right-sofa-express/ChatGPT_Image_Jun_6_2026_08_55_13_PM.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ChatGPT_Image_Jun_6_2026_08_55_13_PM.png?v=1780829821"
+    },
+    {
+      "local": "04_images/products/right-sofa-express/RIGHTSOFABACK.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/RIGHTSOFABACK.png?v=1780063142"
+    },
+    {
+      "local": "04_images/products/right-sofa-express/RIGHTSOFAFRONT.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/RIGHTSOFAFRONT.png?v=1780063120"
+    },
+    {
+      "local": "04_images/products/right/DIMENSIONS_TABLE_DRAWING.jpg",
+      "url": ""
+    },
+    {
+      "local": "04_images/products/right/NATURAL_3.jpg",
+      "url": ""
+    },
+    {
+      "local": "04_images/products/right/SHOT_1.jpg",
+      "url": ""
+    },
+    {
+      "local": "04_images/products/right/SHOT_2.jpg",
+      "url": ""
+    },
+    {
+      "local": "04_images/products/right/SHOT_3.jpg",
+      "url": ""
+    },
+    {
+      "local": "04_images/products/right/THUMA_BED_GREY__DARK_GREY.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/THUMA_BED_GREY__DARK_GREY.jpg?v=1726571593"
+    },
+    {
+      "local": "04_images/products/right/THUMA_BED_GREY__LIGHT_GREY.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/THUMA_BED_GREY__LIGHT_GREY.jpg?v=1726571593"
+    },
+    {
+      "local": "04_images/products/right/THUMA_BED_GREY__OFFWHITE.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/THUMA_BED_GREY__OFFWHITE.jpg?v=1726571594"
+    },
+    {
+      "local": "04_images/products/right/THUMA_BED_NATURAL_LIGHT_GREY.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/THUMA_BED_NATURAL_LIGHT_GREY.jpg?v=1726571593"
+    },
+    {
+      "local": "04_images/products/right/THUMA_BED_NATURAL__DARK_GREY.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/THUMA_BED_NATURAL__DARK_GREY.jpg?v=1726571594"
+    },
+    {
+      "local": "04_images/products/right/THUMA_BED_NATURAL___OFFWHITEE.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/THUMA_BED_NATURAL___OFFWHITEE.jpg?v=1726571593"
+    },
+    {
+      "local": "04_images/products/right/THUMA_BED_WALNUT__DARK_GREY.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/THUMA_BED_WALNUT__DARK_GREY.jpg?v=1726571594"
+    },
+    {
+      "local": "04_images/products/right/THUMA_BED_WALNUT__LIGHT_GREY.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/THUMA_BED_WALNUT__LIGHT_GREY.jpg?v=1726571593"
+    },
+    {
+      "local": "04_images/products/right/THUMA_BED_WALNUT__OFFWHITE.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/THUMA_BED_WALNUT__OFFWHITE.jpg?v=1726571594"
+    },
+    {
+      "local": "04_images/products/ski-side/BEDSIDE4SKI-DIM-Layout1_page-0001.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BEDSIDE4SKI-DIM-Layout1_page-0001.jpg?v=1728131521"
+    },
+    {
+      "local": "04_images/products/ski-side/GREY_BEDSIDE_4.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/GREY_BEDSIDE_4.jpg?v=1726910747"
+    },
+    {
+      "local": "04_images/products/ski-side/NATURAL_BEDSIDE_4.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/NATURAL_BEDSIDE_4.jpg?v=1726910733"
+    },
+    {
+      "local": "04_images/products/ski-side/Screenshot2024-07-03233739.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Screenshot2024-07-03233739.png?v=1724918183"
+    },
+    {
+      "local": "04_images/products/ski-side/WALNUT_BEDSIDE_4.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/WALNUT_BEDSIDE_4.jpg?v=1726910743"
+    },
+    {
+      "local": "04_images/products/ski/4-2.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/4-2.png?v=1753459218"
+    },
+    {
+      "local": "04_images/products/ski/SKI1_1b57725c-f450-4f7e-97d6-f541ac2f66cf.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/SKI1_1b57725c-f450-4f7e-97d6-f541ac2f66cf.png?v=1753459436"
+    },
+    {
+      "local": "04_images/products/ski/SKI2.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/SKI2.png?v=1753459436"
+    },
+    {
+      "local": "04_images/products/tali/TALIBeige.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/TALIBeige.png?v=1753430008"
+    },
+    {
+      "local": "04_images/products/tali/TALIGREY.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/TALIGREY.png?v=1753430008"
+    },
+    {
+      "local": "04_images/products/tali/TALI_DIM_page-0001.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/TALI_DIM_page-0001.jpg?v=1753430008"
+    },
+    {
+      "local": "04_images/products/tri/REPEAT1.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/REPEAT1.png?v=1730668060"
+    },
+    {
+      "local": "04_images/products/tri/REPEAT2.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/REPEAT2.png?v=1730668064"
+    },
+    {
+      "local": "04_images/products/tri/REPEAT_RED.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/REPEAT_RED.png?v=1730670941"
+    },
+    {
+      "local": "04_images/products/tri/REPEAT_washed_grey.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/REPEAT_washed_grey.png?v=1730670938"
+    },
+    {
+      "local": "04_images/products/tri/TRIDIM.png",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/TRIDIM.png?v=1731234664"
+    },
+    {
+      "local": "04_images/products/upo/BIEGE_3_UPOLESTER_2.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BIEGE_3_UPOLESTER_2.jpg?v=1726576462"
+    },
+    {
+      "local": "04_images/products/upo/DARK_GREY_UPOLESTER_2.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DARK_GREY_UPOLESTER_2.jpg?v=1726576472"
+    },
+    {
+      "local": "04_images/products/upo/f9a394fa29560308e4b2d51606a6aaff.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/f9a394fa29560308e4b2d51606a6aaff.jpg?v=1724833597"
+    },
+    {
+      "local": "04_images/products/upo/upolesterd_bed_2_-_DIM-Layout1_page-0001.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/upolesterd_bed_2_-_DIM-Layout1_page-0001.jpg?v=1728120633"
+    },
+    {
+      "local": "04_images/products/zedex/DININGZX-DIM-Chair_page-0001.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DININGZX-DIM-Chair_page-0001.jpg?v=1728139415"
+    },
+    {
+      "local": "04_images/products/zedex/DININGZX-DIM-Table_page-0001.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DININGZX-DIM-Table_page-0001.jpg?v=1728139413"
+    },
+    {
+      "local": "04_images/products/zedex/TABLE_ZX_LIVING.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/TABLE_ZX_LIVING.jpg?v=1725452026"
+    },
+    {
+      "local": "04_images/products/zedex/TABLE_ZX_LIVING_6fb39699-72af-424d-8d4c-90871b69854a.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/TABLE_ZX_LIVING_6fb39699-72af-424d-8d4c-90871b69854a.jpg?v=1726578398"
+    },
+    {
+      "local": "04_images/products/zedex/TABLE_ZX_LIVING_UPDATED.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/TABLE_ZX_LIVING_UPDATED.jpg?v=1726577327"
+    },
+    {
+      "local": "04_images/products/zedex/TABLE_ZX_LIVING_UPDATED_-_Copy.jpg",
+      "url": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/TABLE_ZX_LIVING_UPDATED_-_Copy.jpg?v=1726578268"
+    },
+    {
+      "local": "04_images/site/00042.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/00042.jpg?v=1726574585&width=550"
+    },
+    {
+      "local": "04_images/site/13bfa28b8f36493db4c9d691ef281196.thumbnail.0000000000.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/preview_images/13bfa28b8f36493db4c9d691ef281196.thumbnail.0000000000.jpg?v=1753480916&width=576"
+    },
+    {
+      "local": "04_images/site/13bfa28b8f36493db4c9d691ef281196.thumbnail.0000000000_2048x.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/preview_images/13bfa28b8f36493db4c9d691ef281196.thumbnail.0000000000_2048x.jpg?v=1753480916"
+    },
+    {
+      "local": "04_images/site/1_2b14c588-a1f5-49b6-a14d-94d580819d4b.png",
+      "url": "https://right-furniture.com/cdn/shop/files/1_2b14c588-a1f5-49b6-a14d-94d580819d4b.png?v=1780838199&width=940"
+    },
+    {
+      "local": "04_images/site/1_8c38bc01-90b3-46a9-b56f-33aecfad27c0.png",
+      "url": "https://right-furniture.com/cdn/shop/files/1_8c38bc01-90b3-46a9-b56f-33aecfad27c0.png?v=1767994342&width=720"
+    },
+    {
+      "local": "04_images/site/1a.png",
+      "url": "https://right-furniture.com/cdn/shop/files/1a.png?v=1730379120&width=550"
+    },
+    {
+      "local": "04_images/site/1b.png",
+      "url": "https://right-furniture.com/cdn/shop/files/1b.png?v=1730379128&width=550"
+    },
+    {
+      "local": "04_images/site/1c.png",
+      "url": "https://right-furniture.com/cdn/shop/files/1c.png?v=1730379134&width=940"
+    },
+    {
+      "local": "04_images/site/1d.png",
+      "url": "https://right-furniture.com/cdn/shop/files/1d.png?v=1730379146&width=550"
+    },
+    {
+      "local": "04_images/site/26.png",
+      "url": "https://right-furniture.com/cdn/shop/files/26.png?v=1730138932&width=550"
+    },
+    {
+      "local": "04_images/site/27.png",
+      "url": "https://right-furniture.com/cdn/shop/files/27.png?v=1730138963&width=550"
+    },
+    {
+      "local": "04_images/site/28_-_Copy.png",
+      "url": "https://right-furniture.com/cdn/shop/files/28_-_Copy.png?v=1730139442&width=940"
+    },
+    {
+      "local": "04_images/site/2_131b5933-19e1-4c43-8439-638752439772.png",
+      "url": "https://right-furniture.com/cdn/shop/files/2_131b5933-19e1-4c43-8439-638752439772.png?v=1767994342&width=550"
+    },
+    {
+      "local": "04_images/site/2_8836bb62-d444-4277-b6ca-20bbc2294ad6.png",
+      "url": "https://right-furniture.com/cdn/shop/files/2_8836bb62-d444-4277-b6ca-20bbc2294ad6.png?v=1780838199&width=550"
+    },
+    {
+      "local": "04_images/site/2b.png",
+      "url": "https://right-furniture.com/cdn/shop/files/2b.png?v=1730379130&width=550"
+    },
+    {
+      "local": "04_images/site/2c.png",
+      "url": "https://right-furniture.com/cdn/shop/files/2c.png?v=1730379136&width=550"
+    },
+    {
+      "local": "04_images/site/2d.png",
+      "url": "https://right-furniture.com/cdn/shop/files/2d.png?v=1730379148&width=550"
+    },
+    {
+      "local": "04_images/site/2f1ae4059f2c19c812f2357bd62df55c_d82509e4-4f6a-48fe-85f9-127b48964744.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/2f1ae4059f2c19c812f2357bd62df55c_d82509e4-4f6a-48fe-85f9-127b48964744.jpg?v=1753459601&width=550"
+    },
+    {
+      "local": "04_images/site/2fb5d84e95987d03ab1f2cd238a5c24f.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/2fb5d84e95987d03ab1f2cd238a5c24f.jpg?v=1767899350&width=550"
+    },
+    {
+      "local": "04_images/site/3_8675fbb7-304d-4a85-aa0b-9577c1463b33.png",
+      "url": "https://right-furniture.com/cdn/shop/files/3_8675fbb7-304d-4a85-aa0b-9577c1463b33.png?v=1767994342&width=550"
+    },
+    {
+      "local": "04_images/site/3_a2a3d1c8-1902-4df7-a9a7-b72da71f03a7.png",
+      "url": "https://right-furniture.com/cdn/shop/files/3_a2a3d1c8-1902-4df7-a9a7-b72da71f03a7.png?v=1780838199&width=550"
+    },
+    {
+      "local": "04_images/site/3a.png",
+      "url": "https://right-furniture.com/cdn/shop/files/3a.png?v=1730379122&width=550"
+    },
+    {
+      "local": "04_images/site/3b.png",
+      "url": "https://right-furniture.com/cdn/shop/files/3b.png?v=1730379132&width=550"
+    },
+    {
+      "local": "04_images/site/3c.png",
+      "url": "https://right-furniture.com/cdn/shop/files/3c.png?v=1730379138&width=550"
+    },
+    {
+      "local": "04_images/site/3d.png",
+      "url": "https://right-furniture.com/cdn/shop/files/3d.png?v=1730379150&width=550"
+    },
+    {
+      "local": "04_images/site/3d51ecec221842f383fdc69f67cec078.thumbnail.0000000000.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/preview_images/3d51ecec221842f383fdc69f67cec078.thumbnail.0000000000.jpg?v=1753481082&width=576"
+    },
+    {
+      "local": "04_images/site/3d51ecec221842f383fdc69f67cec078.thumbnail.0000000000_2048x.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/preview_images/3d51ecec221842f383fdc69f67cec078.thumbnail.0000000000_2048x.jpg?v=1753481082"
+    },
+    {
+      "local": "04_images/site/4-2.png",
+      "url": "https://right-furniture.com/cdn/shop/files/4-2.png?v=1753459218&width=1445"
+    },
+    {
+      "local": "04_images/site/4.png",
+      "url": "https://right-furniture.com/cdn/shop/files/4.png?v=1780838199&width=550"
+    },
+    {
+      "local": "04_images/site/4a.png",
+      "url": "https://right-furniture.com/cdn/shop/files/4a.png?v=1730379123&width=550"
+    },
+    {
+      "local": "04_images/site/5.png",
+      "url": "https://right-furniture.com/cdn/shop/files/5.png?v=1781113374&width=550"
+    },
+    {
+      "local": "04_images/site/579967064a0e786f94e62823a13a9355.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/579967064a0e786f94e62823a13a9355.jpg?v=1724936679&width=550"
+    },
+    {
+      "local": "04_images/site/581333e6a48ecd6573f91a6664d389e3.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/581333e6a48ecd6573f91a6664d389e3.jpg?v=1732627411&width=550"
+    },
+    {
+      "local": "04_images/site/6.png",
+      "url": "https://right-furniture.com/cdn/shop/files/6.png?v=1781113378&width=550"
+    },
+    {
+      "local": "04_images/site/8f3d92ba90f596a93bac9b6840969d06.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/8f3d92ba90f596a93bac9b6840969d06.jpg?v=1753429275&width=550"
+    },
+    {
+      "local": "04_images/site/BEDSIDE3.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/BEDSIDE3.jpg?v=1726906074&width=550"
+    },
+    {
+      "local": "04_images/site/BEDSIDE3ALEXY-DIM-Layout1_page-0001.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/BEDSIDE3ALEXY-DIM-Layout1_page-0001.jpg?v=1728129654&width=550"
+    },
+    {
+      "local": "04_images/site/BEDSIDE4SKI-DIM-Layout1_page-0001.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/BEDSIDE4SKI-DIM-Layout1_page-0001.jpg?v=1728131521&width=550"
+    },
+    {
+      "local": "04_images/site/BEIGESOFA.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/BEIGESOFA.jpg?v=1731249089&width=550"
+    },
+    {
+      "local": "04_images/site/BIEGE_3_UPOLESTER_2.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/BIEGE_3_UPOLESTER_2.jpg?v=1726576462&width=550"
+    },
+    {
+      "local": "04_images/site/BLUE_SOFA.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/BLUE_SOFA.jpg?v=1726570478&width=940"
+    },
+    {
+      "local": "04_images/site/CHICOShopdrawing-Layout1_page-0001.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/CHICOShopdrawing-Layout1_page-0001.jpg?v=1753305754&width=550"
+    },
+    {
+      "local": "04_images/site/ChatGPTImageMay29_2026_04_00_52PM.png",
+      "url": "https://right-furniture.com/cdn/shop/files/ChatGPTImageMay29_2026_04_00_52PM.png?v=1780141885&width=550"
+    },
+    {
+      "local": "04_images/site/ChatGPT_Image_Jun_10_2026_08_54_30_PM.png",
+      "url": "https://right-furniture.com/cdn/shop/files/ChatGPT_Image_Jun_10_2026_08_54_30_PM.png?v=1781121653&width=550"
+    },
+    {
+      "local": "04_images/site/ChatGPT_Image_Jun_10_2026_09_01_17_PM.png",
+      "url": "https://right-furniture.com/cdn/shop/files/ChatGPT_Image_Jun_10_2026_09_01_17_PM.png?v=1781121663&width=550"
+    },
+    {
+      "local": "04_images/site/ChatGPT_Image_Jun_10_2026_11_02_51_PM.png",
+      "url": "https://right-furniture.com/cdn/shop/files/ChatGPT_Image_Jun_10_2026_11_02_51_PM.png?v=1781121829&width=550"
+    },
+    {
+      "local": "04_images/site/ChatGPT_Image_Jun_10_2026_11_14_53_PM.png",
+      "url": "https://right-furniture.com/cdn/shop/files/ChatGPT_Image_Jun_10_2026_11_14_53_PM.png?v=1781122726&width=550"
+    },
+    {
+      "local": "04_images/site/ChatGPT_Image_Jun_6_2026_08_55_13_PM.png",
+      "url": "https://right-furniture.com/cdn/shop/files/ChatGPT_Image_Jun_6_2026_08_55_13_PM.png?v=1780829821&width=550"
+    },
+    {
+      "local": "04_images/site/Couchy.png",
+      "url": "https://right-furniture.com/cdn/shop/files/Couchy.png?v=1767986738&width=550"
+    },
+    {
+      "local": "04_images/site/Couchy_Beige.png",
+      "url": "https://right-furniture.com/cdn/shop/files/Couchy_Beige.png?v=1730124226&width=550"
+    },
+    {
+      "local": "04_images/site/Couchy_orange.png",
+      "url": "https://right-furniture.com/cdn/shop/files/Couchy_orange.png?v=1730124099&width=550"
+    },
+    {
+      "local": "04_images/site/Couchycurvy.png",
+      "url": "https://right-furniture.com/cdn/shop/files/Couchycurvy.png?v=1730122353&width=940"
+    },
+    {
+      "local": "04_images/site/DARK_GREY_UPOLESTER_2.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/DARK_GREY_UPOLESTER_2.jpg?v=1726576472&width=550"
+    },
+    {
+      "local": "04_images/site/DEE1_DIM.png",
+      "url": "https://right-furniture.com/cdn/shop/files/DEE1_DIM.png?v=1730893897&width=550"
+    },
+    {
+      "local": "04_images/site/DEE2_DIM.png",
+      "url": "https://right-furniture.com/cdn/shop/files/DEE2_DIM.png?v=1730891764&width=550"
+    },
+    {
+      "local": "04_images/site/DIMENSIONS_TABLE_DRAWING.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/DIMENSIONS_TABLE_DRAWING.jpg?v=1730880208&width=550"
+    },
+    {
+      "local": "04_images/site/DININGZX-DIM-Chair_page-0001.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/DININGZX-DIM-Chair_page-0001.jpg?v=1728139415&width=550"
+    },
+    {
+      "local": "04_images/site/DININGZX-DIM-Table_page-0001.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/DININGZX-DIM-Table_page-0001.jpg?v=1728139413&width=550"
+    },
+    {
+      "local": "04_images/site/DROBE2-160.png",
+      "url": "https://right-furniture.com/cdn/shop/files/DROBE2-160.png?v=1767984899&width=550"
+    },
+    {
+      "local": "04_images/site/DROBE4-Model_page-0001.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/DROBE4-Model_page-0001.jpg?v=1767948991&width=550"
+    },
+    {
+      "local": "04_images/site/DROBE_1_160cm.png",
+      "url": "https://right-furniture.com/cdn/shop/files/DROBE_1_160cm.png?v=1767967246&width=550"
+    },
+    {
+      "local": "04_images/site/DiningTableADD.png",
+      "url": "https://right-furniture.com/cdn/shop/files/DiningTableADD.png?v=1730206666&width=940"
+    },
+    {
+      "local": "04_images/site/Dining_Table_ADD.png",
+      "url": "https://right-furniture.com/cdn/shop/files/Dining_Table_ADD.png?v=1730206757&width=550"
+    },
+    {
+      "local": "04_images/site/Drobe3-Model_page-0001_d6e378d4-1c2e-44d7-8e96-aee56a823796.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/Drobe3-Model_page-0001_d6e378d4-1c2e-44d7-8e96-aee56a823796.jpg?v=1767945348&width=550"
+    },
+    {
+      "local": "04_images/site/ELA_DIM.png",
+      "url": "https://right-furniture.com/cdn/shop/files/ELA_DIM.png?v=1767995710&width=550"
+    },
+    {
+      "local": "04_images/site/ETY2.png",
+      "url": "https://right-furniture.com/cdn/shop/files/ETY2.png?v=1728132163&width=550"
+    },
+    {
+      "local": "04_images/site/ETY3.png",
+      "url": "https://right-furniture.com/cdn/shop/files/ETY3.png?v=1730908487&width=550"
+    },
+    {
+      "local": "04_images/site/ETY_CHAIR.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/ETY_CHAIR.jpg?v=1730224638&width=550"
+    },
+    {
+      "local": "04_images/site/Ecosa_BED_DIM-_Copy-Layout1_page-0001.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/Ecosa_BED_DIM-_Copy-Layout1_page-0001.jpg?v=1727951948&width=550"
+    },
+    {
+      "local": "04_images/site/Ecoside1.png",
+      "url": "https://right-furniture.com/cdn/shop/files/Ecoside1.png?v=1728128461&width=550"
+    },
+    {
+      "local": "04_images/site/EcosideDIM.png",
+      "url": "https://right-furniture.com/cdn/shop/files/EcosideDIM.png?v=1728128929&width=550"
+    },
+    {
+      "local": "04_images/site/FLICKNEWB.png",
+      "url": "https://right-furniture.com/cdn/shop/files/FLICKNEWB.png?v=1780146978&width=550"
+    },
+    {
+      "local": "04_images/site/FLICKNEWF.png",
+      "url": "https://right-furniture.com/cdn/shop/files/FLICKNEWF.png?v=1780146976&width=940"
+    },
+    {
+      "local": "04_images/site/Fabric1_d.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/Fabric1_d.jpg?v=1753480222&width=550"
+    },
+    {
+      "local": "04_images/site/GREYSOFA.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/GREYSOFA.jpg?v=1731249089&width=550"
+    },
+    {
+      "local": "04_images/site/GREY_BEDSIDE_4.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/GREY_BEDSIDE_4.jpg?v=1726910747&width=550"
+    },
+    {
+      "local": "04_images/site/Gemini_Generated_Image_e95kohe95kohe95k.png",
+      "url": "https://right-furniture.com/cdn/shop/files/Gemini_Generated_Image_e95kohe95kohe95k.png?v=1781113404&width=550"
+    },
+    {
+      "local": "04_images/site/KAILHS_11763ebf-037c-45cb-b359-54d8083de929.png",
+      "url": "https://right-furniture.com/cdn/shop/files/KAILHS_11763ebf-037c-45cb-b359-54d8083de929.png?v=1732627943&width=550"
+    },
+    {
+      "local": "04_images/site/KAIROVEORIGINALDIM-Model_page-0001.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/KAIROVEORIGINALDIM-Model_page-0001.jpg?v=1767896442&width=550"
+    },
+    {
+      "local": "04_images/site/LAREDOUTECHAIR-DIM-Layout1_page-0001.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/LAREDOUTECHAIR-DIM-Layout1_page-0001.jpg?v=1728310968&width=550"
+    },
+    {
+      "local": "04_images/site/LAREDOUTE_chair_UPDATED_1.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/LAREDOUTE_chair_UPDATED_1.jpg?v=1726685669&width=550"
+    },
+    {
+      "local": "04_images/site/LAREDOUTEchair_UPDATED.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/LAREDOUTEchair_UPDATED.jpg?v=1726685635&width=940"
+    },
+    {
+      "local": "04_images/site/LAX_DIM_page-0001.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/LAX_DIM_page-0001.jpg?v=1753258263&width=550"
+    },
+    {
+      "local": "04_images/site/Laxy_Grey.png",
+      "url": "https://right-furniture.com/cdn/shop/files/Laxy_Grey.png?v=1730135629&width=550"
+    },
+    {
+      "local": "04_images/site/Laxy_true_blue.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/Laxy_true_blue.jpg?v=1730132284&width=550"
+    },
+    {
+      "local": "04_images/site/MOONFRY_BED_DIM_and_DRWAING.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/MOONFRY_BED_DIM_and_DRWAING.jpg?v=1730882366&width=550"
+    },
+    {
+      "local": "04_images/site/Moonfry_original.png",
+      "url": "https://right-furniture.com/cdn/shop/files/Moonfry_original.png?v=1725351740&width=550"
+    },
+    {
+      "local": "04_images/site/NATURAL4.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/NATURAL4.jpg?v=1780145195&width=550"
+    },
+    {
+      "local": "04_images/site/NATURAL_3.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/NATURAL_3.jpg?v=1725349421&width=550"
+    },
+    {
+      "local": "04_images/site/NATURAL_BED.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/NATURAL_BED.jpg?v=1725350658&width=550"
+    },
+    {
+      "local": "04_images/site/NATURAL_BEDSIDE_4.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/NATURAL_BEDSIDE_4.jpg?v=1726910733&width=550"
+    },
+    {
+      "local": "04_images/site/Panda_DIM-Model_page-0001.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/Panda_DIM-Model_page-0001.jpg?v=1753428630&width=550"
+    },
+    {
+      "local": "04_images/site/Productcard.png",
+      "url": "https://right-furniture.com/cdn/shop/files/Productcard.png?v=1751237940&width=940"
+    },
+    {
+      "local": "04_images/site/REPEAT1.png",
+      "url": "https://right-furniture.com/cdn/shop/files/REPEAT1.png?v=1730668060&width=940"
+    },
+    {
+      "local": "04_images/site/REPEAT2.png",
+      "url": "https://right-furniture.com/cdn/shop/files/REPEAT2.png?v=1730668064&width=550"
+    },
+    {
+      "local": "04_images/site/REPEAT_RED.png",
+      "url": "https://right-furniture.com/cdn/shop/files/REPEAT_RED.png?v=1730670941&width=550"
+    },
+    {
+      "local": "04_images/site/REPEAT_washed_grey.png",
+      "url": "https://right-furniture.com/cdn/shop/files/REPEAT_washed_grey.png?v=1730670938&width=550"
+    },
+    {
+      "local": "04_images/site/RF_Favicon_Logo.png",
+      "url": ""
+    },
+    {
+      "local": "04_images/site/RF_LOGO_trnsprt2_75665338-b304-40fa-bc75-1c15ad5f4926.png",
+      "url": "https://right-furniture.com/cdn/shop/files/RF_LOGO_trnsprt2_75665338-b304-40fa-bc75-1c15ad5f4926.png?v=1724061103&amp;width=600"
+    },
+    {
+      "local": "04_images/site/RIGHTSOFABACK.png",
+      "url": "https://right-furniture.com/cdn/shop/files/RIGHTSOFABACK.png?v=1780063142&width=550"
+    },
+    {
+      "local": "04_images/site/RIGHTSOFAFRONT.png",
+      "url": "https://right-furniture.com/cdn/shop/files/RIGHTSOFAFRONT.png?v=1780063120&width=940"
+    },
+    {
+      "local": "04_images/site/Right_side_DIM.png",
+      "url": "https://right-furniture.com/cdn/shop/files/Right_side_DIM.png?v=1727944573&width=550"
+    },
+    {
+      "local": "04_images/site/SHOT_1.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/SHOT_1.jpg?v=1725349422&width=550"
+    },
+    {
+      "local": "04_images/site/SHOT_2.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/SHOT_2.jpg?v=1725349422&width=940"
+    },
+    {
+      "local": "04_images/site/SHOT_3.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/SHOT_3.jpg?v=1725349422&width=550"
+    },
+    {
+      "local": "04_images/site/SKI1_1b57725c-f450-4f7e-97d6-f541ac2f66cf.png",
+      "url": "https://right-furniture.com/cdn/shop/files/SKI1_1b57725c-f450-4f7e-97d6-f541ac2f66cf.png?v=1753459436&width=550"
+    },
+    {
+      "local": "04_images/site/SKI2.png",
+      "url": "https://right-furniture.com/cdn/shop/files/SKI2.png?v=1753459436&width=940"
+    },
+    {
+      "local": "04_images/site/Screenshot2024-07-03231852-Copy.png",
+      "url": "https://right-furniture.com/cdn/shop/files/Screenshot2024-07-03231852-Copy.png?v=1724917633&width=533"
+    },
+    {
+      "local": "04_images/site/Screenshot2024-07-03233739.png",
+      "url": "https://right-furniture.com/cdn/shop/files/Screenshot2024-07-03233739.png?v=1724918183&width=533"
+    },
+    {
+      "local": "04_images/site/TABLE_ZX_LIVING.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/TABLE_ZX_LIVING.jpg?v=1725452026&width=940"
+    },
+    {
+      "local": "04_images/site/TABLE_ZX_LIVING_6fb39699-72af-424d-8d4c-90871b69854a.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/TABLE_ZX_LIVING_6fb39699-72af-424d-8d4c-90871b69854a.jpg?v=1726578398&width=550"
+    },
+    {
+      "local": "04_images/site/TABLE_ZX_LIVING_UPDATED.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/TABLE_ZX_LIVING_UPDATED.jpg?v=1726577327&width=550"
+    },
+    {
+      "local": "04_images/site/TABLE_ZX_LIVING_UPDATED_-_Copy.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/TABLE_ZX_LIVING_UPDATED_-_Copy.jpg?v=1726578268&width=550"
+    },
+    {
+      "local": "04_images/site/TALIBeige.png",
+      "url": "https://right-furniture.com/cdn/shop/files/TALIBeige.png?v=1753430008&width=550"
+    },
+    {
+      "local": "04_images/site/TALIGREY.png",
+      "url": "https://right-furniture.com/cdn/shop/files/TALIGREY.png?v=1753430008&width=940"
+    },
+    {
+      "local": "04_images/site/TALI_DIM_page-0001.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/TALI_DIM_page-0001.jpg?v=1753430008&width=550"
+    },
+    {
+      "local": "04_images/site/THUMA_BED_GREY__DARK_GREY.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/THUMA_BED_GREY__DARK_GREY.jpg?v=1726571593&width=550"
+    },
+    {
+      "local": "04_images/site/THUMA_BED_GREY__LIGHT_GREY.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/THUMA_BED_GREY__LIGHT_GREY.jpg?v=1726571593&width=550"
+    },
+    {
+      "local": "04_images/site/THUMA_BED_GREY__OFFWHITE.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/THUMA_BED_GREY__OFFWHITE.jpg?v=1726571594&width=550"
+    },
+    {
+      "local": "04_images/site/THUMA_BED_NATURAL_LIGHT_GREY.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/THUMA_BED_NATURAL_LIGHT_GREY.jpg?v=1726571593&width=550"
+    },
+    {
+      "local": "04_images/site/THUMA_BED_NATURAL__DARK_GREY.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/THUMA_BED_NATURAL__DARK_GREY.jpg?v=1726571594&width=550"
+    },
+    {
+      "local": "04_images/site/THUMA_BED_NATURAL___OFFWHITEE.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/THUMA_BED_NATURAL___OFFWHITEE.jpg?v=1726571593&width=550"
+    },
+    {
+      "local": "04_images/site/THUMA_BED_WALNUT__DARK_GREY.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/THUMA_BED_WALNUT__DARK_GREY.jpg?v=1726571594&width=550"
+    },
+    {
+      "local": "04_images/site/THUMA_BED_WALNUT__LIGHT_GREY.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/THUMA_BED_WALNUT__LIGHT_GREY.jpg?v=1726571593&width=550"
+    },
+    {
+      "local": "04_images/site/THUMA_BED_WALNUT__OFFWHITE.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/THUMA_BED_WALNUT__OFFWHITE.jpg?v=1726571594&width=550"
+    },
+    {
+      "local": "04_images/site/THUMA_GREY_BEDSIDE.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/THUMA_GREY_BEDSIDE.jpg?v=1725353105&width=550"
+    },
+    {
+      "local": "04_images/site/THUMA_NATURAL_BEDSIDE.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/THUMA_NATURAL_BEDSIDE.jpg?v=1725353106&width=940"
+    },
+    {
+      "local": "04_images/site/THUMA_WALNUT_BEDSIDE.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/THUMA_WALNUT_BEDSIDE.jpg?v=1725353105&width=550"
+    },
+    {
+      "local": "04_images/site/TRIDIM.png",
+      "url": "https://right-furniture.com/cdn/shop/files/TRIDIM.png?v=1731234664&width=550"
+    },
+    {
+      "local": "04_images/site/UPDATED_ARM_CHAIR.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/UPDATED_ARM_CHAIR.jpg?v=1726574001&width=940"
+    },
+    {
+      "local": "04_images/site/UPOLESTER1BEIGE.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/UPOLESTER1BEIGE.jpg?v=1753459601&width=550"
+    },
+    {
+      "local": "04_images/site/UPOLESTER1BEIGE3.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/UPOLESTER1BEIGE3.jpg?v=1726574880&width=550"
+    },
+    {
+      "local": "04_images/site/UPOLESTER1DARKGREY.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/UPOLESTER1DARKGREY.jpg?v=1726574880&width=550"
+    },
+    {
+      "local": "04_images/site/UPOLESTER1DARKGREY3.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/UPOLESTER1DARKGREY3.jpg?v=1726574880&width=550"
+    },
+    {
+      "local": "04_images/site/WALNUT_BED.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/WALNUT_BED.jpg?v=1725350657&width=940"
+    },
+    {
+      "local": "04_images/site/WALNUT_BEDSIDE_4.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/WALNUT_BEDSIDE_4.jpg?v=1726910743&width=550"
+    },
+    {
+      "local": "04_images/site/WALNUT_BED_1.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/WALNUT_BED_1.jpg?v=1725350658&width=550"
+    },
+    {
+      "local": "04_images/site/WALNUT_BED_2.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/WALNUT_BED_2.jpg?v=1725350658&width=550"
+    },
+    {
+      "local": "04_images/site/WARDROBE_1.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/WARDROBE_1.jpg?v=1727602853&width=940"
+    },
+    {
+      "local": "04_images/site/WARDROBE_1_-_DIM-Model_page-0001.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/WARDROBE_1_-_DIM-Model_page-0001.jpg?v=1767969744&width=550"
+    },
+    {
+      "local": "04_images/site/WARDROBE_2.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/WARDROBE_2.jpg?v=1727602789&width=940"
+    },
+    {
+      "local": "04_images/site/WARDROBE_2_-_DIM-Model_page-0001.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/WARDROBE_2_-_DIM-Model_page-0001.jpg?v=1767984899&width=550"
+    },
+    {
+      "local": "04_images/site/a35c0d5fe4d5c580e4e5f81bb0471628.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/a35c0d5fe4d5c580e4e5f81bb0471628.jpg?v=1724932752&width=550"
+    },
+    {
+      "local": "04_images/site/a8bb65ae-8495-48cc-b6c7-11cc37a141481.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/a8bb65ae-8495-48cc-b6c7-11cc37a141481.jpg?v=1751237666&width=550"
+    },
+    {
+      "local": "04_images/site/armchair_2.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/armchair_2.jpg?v=1726574004&width=550"
+    },
+    {
+      "local": "04_images/site/b30b7378ca77405071aee5e9e9398217.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/b30b7378ca77405071aee5e9e9398217.jpg?v=1724918116&width=550"
+    },
+    {
+      "local": "04_images/site/c077ea8013a76bbd74636dd5be7f2c28.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/c077ea8013a76bbd74636dd5be7f2c28.jpg?v=1724936769&width=550"
+    },
+    {
+      "local": "04_images/site/c9fa6647b8fa43f0a016a7f4f894ed60.thumbnail.0000000000.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/preview_images/c9fa6647b8fa43f0a016a7f4f894ed60.thumbnail.0000000000.jpg?v=1753480006&width=576"
+    },
+    {
+      "local": "04_images/site/c9fa6647b8fa43f0a016a7f4f894ed60.thumbnail.0000000000_2048x.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/preview_images/c9fa6647b8fa43f0a016a7f4f894ed60.thumbnail.0000000000_2048x.jpg?v=1753480006"
+    },
+    {
+      "local": "04_images/site/d40d8f245c4b2df74798cb50305a9cc1.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/d40d8f245c4b2df74798cb50305a9cc1.jpg?v=1767949162&width=533"
+    },
+    {
+      "local": "04_images/site/ecosaSIDEnatural_updated.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/ecosaSIDEnatural_updated.jpg?v=1726572784&width=550"
+    },
+    {
+      "local": "04_images/site/ecosaSIDEwalnut_updated.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/ecosaSIDEwalnut_updated.jpg?v=1726572784&width=550"
+    },
+    {
+      "local": "04_images/site/ecosanatural_updated.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/ecosanatural_updated.jpg?v=1726572783&width=940"
+    },
+    {
+      "local": "04_images/site/ecosawalnut_updated.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/ecosawalnut_updated.jpg?v=1726572783&width=550"
+    },
+    {
+      "local": "04_images/site/ecoside2.png",
+      "url": "https://right-furniture.com/cdn/shop/files/ecoside2.png?v=1728128468&width=550"
+    },
+    {
+      "local": "04_images/site/f9a394fa29560308e4b2d51606a6aaff.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/f9a394fa29560308e4b2d51606a6aaff.jpg?v=1724833597&width=720"
+    },
+    {
+      "local": "04_images/site/fa08dd3a5012f8f8cf5d98147b9cbddc.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/fa08dd3a5012f8f8cf5d98147b9cbddc.jpg?v=1767896442&width=550"
+    },
+    {
+      "local": "04_images/site/fa08dd3a5012f8f8cf5d98147b9cbddc_-_Copy.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/fa08dd3a5012f8f8cf5d98147b9cbddc_-_Copy.jpg?v=1767896442&width=550"
+    },
+    {
+      "local": "04_images/site/fit_dim_page-0001.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/fit_dim_page-0001.jpg?v=1753480222&width=550"
+    },
+    {
+      "local": "04_images/site/grey_boucle.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/grey_boucle.jpg?v=1781113379&width=550"
+    },
+    {
+      "local": "04_images/site/sparkle.gif",
+      "url": "https://right-furniture.com/cdn/shop/t/3/assets/sparkle.gif"
+    },
+    {
+      "local": "04_images/site/upolesterd_bed_1_CLEO_DIM-Layout1_page-0001_c484e0c3-3393-4b8d-a7d8-291e98901d0a.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/upolesterd_bed_1_CLEO_DIM-Layout1_page-0001_c484e0c3-3393-4b8d-a7d8-291e98901d0a.jpg?v=1728120380&width=550"
+    },
+    {
+      "local": "04_images/site/upolesterd_bed_2_-_DIM-Layout1_page-0001.jpg",
+      "url": "https://right-furniture.com/cdn/shop/files/upolesterd_bed_2_-_DIM-Layout1_page-0001.jpg?v=1728120633&width=550"
+    },
+    {
+      "local": "04_images/site/video-placeholder-640x480.jpeg",
+      "url": "https://s3.amazonaws.com/me.judge.public-static-assets/general/video-placeholder-640x480.jpeg"
+    },
+    {
+      "local": "04_images/videos/13bfa28b8f36493db4c9d691ef281196.HD-720p-3.0Mbps-52068079.mp4",
+      "url": ""
+    },
+    {
+      "local": "04_images/videos/3d51ecec221842f383fdc69f67cec078.HD-720p-3.0Mbps-52068790.mp4",
+      "url": ""
+    },
+    {
+      "local": "04_images/videos/c9fa6647b8fa43f0a016a7f4f894ed60.HD-720p-3.0Mbps-52064477.mp4",
+      "url": ""
+    }
+  ],
+  "text": [
+    {
+      "local": "08_text/.well-known/ucp.md"
+    },
+    {
+      "local": "08_text/blogs/news.md"
+    },
+    {
+      "local": "08_text/cart.md"
+    },
+    {
+      "local": "08_text/collections/all.md"
+    },
+    {
+      "local": "08_text/collections/frontpage.md"
+    },
+    {
+      "local": "08_text/collections/next-day-delivery.md"
+    },
+    {
+      "local": "08_text/collections/right-beds.md"
+    },
+    {
+      "local": "08_text/collections/right-bedsides.md"
+    },
+    {
+      "local": "08_text/collections/right-chairs.md"
+    },
+    {
+      "local": "08_text/collections/right-couches.md"
+    },
+    {
+      "local": "08_text/collections/right-dressers.md"
+    },
+    {
+      "local": "08_text/collections/right-tables.md"
+    },
+    {
+      "local": "08_text/collections/right-wardrobes.md"
+    },
+    {
+      "local": "08_text/index.md"
+    },
+    {
+      "local": "08_text/pages/about-us.md"
+    },
+    {
+      "local": "08_text/pages/contact.md"
+    },
+    {
+      "local": "08_text/policies/privacy-policy.md"
+    },
+    {
+      "local": "08_text/policies/refund-policy.md"
+    },
+    {
+      "local": "08_text/policies/terms-of-service.md"
+    },
+    {
+      "local": "08_text/products/aad.md"
+    },
+    {
+      "local": "08_text/products/aex-side.md"
+    },
+    {
+      "local": "08_text/products/asch.md"
+    },
+    {
+      "local": "08_text/products/chico.md"
+    },
+    {
+      "local": "08_text/products/cleo.md"
+    },
+    {
+      "local": "08_text/products/couchy.md"
+    },
+    {
+      "local": "08_text/products/cube.md"
+    },
+    {
+      "local": "08_text/products/deco.md"
+    },
+    {
+      "local": "08_text/products/dee-1.md"
+    },
+    {
+      "local": "08_text/products/dee-2.md"
+    },
+    {
+      "local": "08_text/products/drobe-1.md"
+    },
+    {
+      "local": "08_text/products/drobe-2.md"
+    },
+    {
+      "local": "08_text/products/drobe-3-copy.md"
+    },
+    {
+      "local": "08_text/products/drobe-4.md"
+    },
+    {
+      "local": "08_text/products/east.md"
+    },
+    {
+      "local": "08_text/products/eco-side.md"
+    },
+    {
+      "local": "08_text/products/eco.md"
+    },
+    {
+      "local": "08_text/products/ety.md"
+    },
+    {
+      "local": "08_text/products/fit.md"
+    },
+    {
+      "local": "08_text/products/flick.md"
+    },
+    {
+      "local": "08_text/products/kai.md"
+    },
+    {
+      "local": "08_text/products/lax.md"
+    },
+    {
+      "local": "08_text/products/moon.md"
+    },
+    {
+      "local": "08_text/products/panda.md"
+    },
+    {
+      "local": "08_text/products/right-1.md"
+    },
+    {
+      "local": "08_text/products/right-bed-express.md"
+    },
+    {
+      "local": "08_text/products/right-side.md"
+    },
+    {
+      "local": "08_text/products/right-sofa-express.md"
+    },
+    {
+      "local": "08_text/products/right.md"
+    },
+    {
+      "local": "08_text/products/ski-side.md"
+    },
+    {
+      "local": "08_text/products/ski.md"
+    },
+    {
+      "local": "08_text/products/tali.md"
+    },
+    {
+      "local": "08_text/products/tri.md"
+    },
+    {
+      "local": "08_text/products/upo.md"
+    },
+    {
+      "local": "08_text/products/zedex.md"
+    },
+    {
+      "local": "08_text/search.md"
+    }
+  ],
+  "download_log_counts": {
+    "pages": 58,
+    "css": 46,
+    "js": 29,
+    "images": 337,
+    "fonts": 6
+  },
+  "failed": []
+}

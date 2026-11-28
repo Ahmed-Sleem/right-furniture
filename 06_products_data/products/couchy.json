@@ -1,0 +1,319 @@
+{
+  "id": 7681215037510,
+  "title": "COUCHY",
+  "handle": "couchy",
+  "body_html": "<p><span style=\"color: rgb(0, 0, 0);\"><strong>Dimensions (Width x Height x Depth)</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>SIZE 1 = 180cm x 70cm x 95cm<br>SIZE 2 = 200cm x 70cm x 95cm</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>Delivery Time: 14 to 21 Days.</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>2 Years Warranty.</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>Product Overview:</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>An upholstered cushion-shaped sofa with soft geometric lines and generous padding with high-density foam makes the seat welcoming and comfortable, while the main frame and legs are made from solid premium beechwood upholstered with high-quality linen fabric that comes with different trending colors to meet all design moods. Seats and backrests carry on the same lines as the soft armrests, seat, and cushions which are framed and shaped with a recess in the padding with neat and decent stitching on the cover.</strong></span><span style=\"color: rgb(0, 0, 0);\"><strong></strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>The exact color and grain pattern may slightly vary from the images shown.</strong></span></p>",
+  "published_at": "2024-08-29T10:41:25+03:00",
+  "created_at": "2024-08-29T10:41:25+03:00",
+  "updated_at": "2026-11-28T23:04:42+02:00",
+  "vendor": "Right Furniture",
+  "product_type": "",
+  "tags": [],
+  "variants": [
+    {
+      "id": 42109800972358,
+      "title": "Blue / SIZE 1 (180cm)",
+      "option1": "Blue",
+      "option2": "SIZE 1 (180cm)",
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32473526534214,
+        "product_id": 7681215037510,
+        "position": 1,
+        "created_at": "2024-09-17T13:54:36+03:00",
+        "updated_at": "2024-09-17T13:54:38+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BLUE_SOFA.jpg?v=1726570478",
+        "variant_ids": [
+          42109800972358,
+          44442674987078
+        ]
+      },
+      "available": true,
+      "price": "27900.00",
+      "grams": 40000,
+      "compare_at_price": "0.00",
+      "position": 1,
+      "product_id": 7681215037510,
+      "created_at": "2024-08-29T10:41:27+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 44442674987078,
+      "title": "Blue / SIZE 2 (200cm)",
+      "option1": "Blue",
+      "option2": "SIZE 2 (200cm)",
+      "option3": null,
+      "sku": null,
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32473526534214,
+        "product_id": 7681215037510,
+        "position": 1,
+        "created_at": "2024-09-17T13:54:36+03:00",
+        "updated_at": "2024-09-17T13:54:38+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BLUE_SOFA.jpg?v=1726570478",
+        "variant_ids": [
+          42109800972358,
+          44442674987078
+        ]
+      },
+      "available": true,
+      "price": "29900.00",
+      "grams": 40000,
+      "compare_at_price": "0.00",
+      "position": 2,
+      "product_id": 7681215037510,
+      "created_at": "2026-01-09T21:25:51+02:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42160602382406,
+      "title": "Beige / SIZE 1 (180cm)",
+      "option1": "Beige",
+      "option2": "SIZE 1 (180cm)",
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32871767015494,
+        "product_id": 7681215037510,
+        "position": 3,
+        "created_at": "2024-11-10T16:31:27+02:00",
+        "updated_at": "2024-11-10T16:31:29+02:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BEIGESOFA.jpg?v=1731249089",
+        "variant_ids": [
+          42160602382406,
+          44442675019846
+        ]
+      },
+      "available": true,
+      "price": "27900.00",
+      "grams": 40000,
+      "compare_at_price": "0.00",
+      "position": 3,
+      "product_id": 7681215037510,
+      "created_at": "2024-09-17T13:58:13+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 44442675019846,
+      "title": "Beige / SIZE 2 (200cm)",
+      "option1": "Beige",
+      "option2": "SIZE 2 (200cm)",
+      "option3": null,
+      "sku": null,
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32871767015494,
+        "product_id": 7681215037510,
+        "position": 3,
+        "created_at": "2024-11-10T16:31:27+02:00",
+        "updated_at": "2024-11-10T16:31:29+02:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BEIGESOFA.jpg?v=1731249089",
+        "variant_ids": [
+          42160602382406,
+          44442675019846
+        ]
+      },
+      "available": true,
+      "price": "29900.00",
+      "grams": 40000,
+      "compare_at_price": "0.00",
+      "position": 4,
+      "product_id": 7681215037510,
+      "created_at": "2026-01-09T21:25:51+02:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42109801005126,
+      "title": "Grey / SIZE 1 (180cm)",
+      "option1": "Grey",
+      "option2": "SIZE 1 (180cm)",
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32871766982726,
+        "product_id": 7681215037510,
+        "position": 2,
+        "created_at": "2024-11-10T16:31:27+02:00",
+        "updated_at": "2024-11-10T16:31:29+02:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/GREYSOFA.jpg?v=1731249089",
+        "variant_ids": [
+          42109801005126,
+          44442675052614
+        ]
+      },
+      "available": true,
+      "price": "27900.00",
+      "grams": 40000,
+      "compare_at_price": "0.00",
+      "position": 5,
+      "product_id": 7681215037510,
+      "created_at": "2024-08-29T10:41:27+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 44442675052614,
+      "title": "Grey / SIZE 2 (200cm)",
+      "option1": "Grey",
+      "option2": "SIZE 2 (200cm)",
+      "option3": null,
+      "sku": null,
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32871766982726,
+        "product_id": 7681215037510,
+        "position": 2,
+        "created_at": "2024-11-10T16:31:27+02:00",
+        "updated_at": "2024-11-10T16:31:29+02:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/GREYSOFA.jpg?v=1731249089",
+        "variant_ids": [
+          42109801005126,
+          44442675052614
+        ]
+      },
+      "available": true,
+      "price": "29900.00",
+      "grams": 40000,
+      "compare_at_price": "0.00",
+      "position": 6,
+      "product_id": 7681215037510,
+      "created_at": "2026-01-09T21:25:51+02:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    }
+  ],
+  "images": [
+    {
+      "id": 32473526534214,
+      "created_at": "2024-09-17T13:54:36+03:00",
+      "position": 1,
+      "updated_at": "2024-09-17T13:54:38+03:00",
+      "product_id": 7681215037510,
+      "variant_ids": [
+        42109800972358,
+        44442674987078
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BLUE_SOFA.jpg?v=1726570478",
+      "width": 3000,
+      "height": 2250
+    },
+    {
+      "id": 32871766982726,
+      "created_at": "2024-11-10T16:31:27+02:00",
+      "position": 2,
+      "updated_at": "2024-11-10T16:31:29+02:00",
+      "product_id": 7681215037510,
+      "variant_ids": [
+        42109801005126,
+        44442675052614
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/GREYSOFA.jpg?v=1731249089",
+      "width": 3000,
+      "height": 2250
+    },
+    {
+      "id": 32871767015494,
+      "created_at": "2024-11-10T16:31:27+02:00",
+      "position": 3,
+      "updated_at": "2024-11-10T16:31:29+02:00",
+      "product_id": 7681215037510,
+      "variant_ids": [
+        42160602382406,
+        44442675019846
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BEIGESOFA.jpg?v=1731249089",
+      "width": 3000,
+      "height": 2250
+    },
+    {
+      "id": 38822663848006,
+      "created_at": "2026-06-10T23:00:52+03:00",
+      "position": 4,
+      "updated_at": "2026-06-10T23:00:53+03:00",
+      "product_id": 7681215037510,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ChatGPT_Image_Jun_10_2026_08_54_30_PM.png?v=1781121653",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "id": 38822665453638,
+      "created_at": "2026-06-10T23:01:01+03:00",
+      "position": 5,
+      "updated_at": "2026-06-10T23:01:03+03:00",
+      "product_id": 7681215037510,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ChatGPT_Image_Jun_10_2026_09_01_17_PM.png?v=1781121663",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "id": 38822678888518,
+      "created_at": "2026-06-10T23:03:47+03:00",
+      "position": 6,
+      "updated_at": "2026-06-10T23:03:49+03:00",
+      "product_id": 7681215037510,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ChatGPT_Image_Jun_10_2026_11_02_51_PM.png?v=1781121829",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "id": 36947253723206,
+      "created_at": "2026-01-09T21:25:36+02:00",
+      "position": 7,
+      "updated_at": "2026-01-09T21:25:38+02:00",
+      "product_id": 7681215037510,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Couchy.png?v=1767986738",
+      "width": 5120,
+      "height": 3618
+    }
+  ],
+  "options": [
+    {
+      "name": "Color",
+      "position": 1,
+      "values": [
+        "Blue",
+        "Beige",
+        "Grey"
+      ]
+    },
+    {
+      "name": "SIZE",
+      "position": 2,
+      "values": [
+        "SIZE 1 (180cm)",
+        "SIZE 2 (200cm)"
+      ]
+    }
+  ]
+}

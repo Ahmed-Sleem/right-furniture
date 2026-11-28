@@ -1,0 +1,192 @@
+/* Right Furniture — design tokens extracted from live site (Shopify Dawn t/3). Source of truth: 07_design/design-tokens.json */
+:root {
+  --badge-corner-radius: 0.6rem;
+  --blog-card-border-opacity: 0.1;
+  --blog-card-border-width: 0.1rem;
+  --blog-card-corner-radius: 0.6rem;
+  --blog-card-image-padding: 0.0rem;
+  --blog-card-shadow-blur-radius: 0.5rem;
+  --blog-card-shadow-horizontal-offset: 0.0rem;
+  --blog-card-shadow-opacity: 0.0;
+  --blog-card-shadow-vertical-offset: 0.4rem;
+  --blog-card-shadow-visible: 0;
+  --blog-card-text-alignment: left;
+  --buttons-border-offset: 0.3px;
+  --buttons-border-opacity: 1.0;
+  --buttons-border-width: 1px;
+  --buttons-radius: 6px;
+  --buttons-radius-outset: 7px;
+  --buttons-shadow-blur-radius: 5px;
+  --buttons-shadow-horizontal-offset: 0px;
+  --buttons-shadow-opacity: 0.0;
+  --buttons-shadow-vertical-offset: 4px;
+  --buttons-shadow-visible: 0;
+  --collection-card-border-opacity: 0.1;
+  --collection-card-border-width: 0.1rem;
+  --collection-card-corner-radius: 0.6rem;
+  --collection-card-image-padding: 0.0rem;
+  --collection-card-shadow-blur-radius: 0.5rem;
+  --collection-card-shadow-horizontal-offset: 0.0rem;
+  --collection-card-shadow-opacity: 0.0;
+  --collection-card-shadow-vertical-offset: 0.4rem;
+  --collection-card-shadow-visible: 0;
+  --collection-card-text-alignment: left;
+  --drawer-border-opacity: 0.1;
+  --drawer-border-width: 1px;
+  --drawer-shadow-blur-radius: 5px;
+  --drawer-shadow-horizontal-offset: 0px;
+  --drawer-shadow-opacity: 0.0;
+  --drawer-shadow-vertical-offset: 4px;
+  --font-body-family: Trirong, serif;
+  --font-body-scale: 1.0;
+  --font-body-style: normal;
+  --font-body-weight: 700;
+  --font-body-weight-bold: 1000;
+  --font-heading-family: Trirong, serif;
+  --font-heading-scale: 1.0;
+  --font-heading-style: normal;
+  --font-heading-weight: 400;
+  --grid-desktop-horizontal-spacing: 20px;
+  --grid-desktop-vertical-spacing: 20px;
+  --grid-mobile-horizontal-spacing: 10px;
+  --grid-mobile-vertical-spacing: 10px;
+  --inputs-border-opacity: 0.55;
+  --inputs-border-width: 1px;
+  --inputs-margin-offset: 0px;
+  --inputs-radius: 6px;
+  --inputs-radius-outset: 7px;
+  --inputs-shadow-blur-radius: 5px;
+  --inputs-shadow-horizontal-offset: 0px;
+  --inputs-shadow-opacity: 0.0;
+  --inputs-shadow-vertical-offset: 4px;
+  --media-border-opacity: 0.1;
+  --media-border-width: 0px;
+  --media-padding: px;
+  --media-radius: 6px;
+  --media-shadow-blur-radius: 5px;
+  --media-shadow-horizontal-offset: 0px;
+  --media-shadow-opacity: 0.0;
+  --media-shadow-vertical-offset: 4px;
+  --media-shadow-visible: 0;
+  --page-width: 120rem;
+  --page-width-margin: 0rem;
+  --popup-border-opacity: 0.5;
+  --popup-border-width: 1px;
+  --popup-corner-radius: 6px;
+  --popup-shadow-blur-radius: 5px;
+  --popup-shadow-horizontal-offset: 0px;
+  --popup-shadow-opacity: 0.0;
+  --popup-shadow-vertical-offset: 4px;
+  --product-card-border-opacity: 0.1;
+  --product-card-border-width: 0.1rem;
+  --product-card-corner-radius: 0.6rem;
+  --product-card-image-padding: 0.0rem;
+  --product-card-shadow-blur-radius: 0.5rem;
+  --product-card-shadow-horizontal-offset: 0.0rem;
+  --product-card-shadow-opacity: 0.0;
+  --product-card-shadow-vertical-offset: 0.4rem;
+  --product-card-shadow-visible: 0;
+  --product-card-text-alignment: left;
+  --spacing-sections-desktop: 0px;
+  --spacing-sections-mobile: 0px;
+  --text-boxes-border-opacity: 0.1;
+  --text-boxes-border-width: 0px;
+  --text-boxes-radius: 6px;
+  --text-boxes-shadow-blur-radius: 5px;
+  --text-boxes-shadow-horizontal-offset: 0px;
+  --text-boxes-shadow-opacity: 0.0;
+  --text-boxes-shadow-vertical-offset: 4px;
+  --text-boxes-shadow-visible: 0;
+  --variant-pills-border-opacity: 0.55;
+  --variant-pills-border-width: 1px;
+  --variant-pills-radius: 40px;
+  --variant-pills-shadow-blur-radius: 5px;
+  --variant-pills-shadow-horizontal-offset: 0px;
+  --variant-pills-shadow-opacity: 0.0;
+  --variant-pills-shadow-vertical-offset: 4px;
+}
+
+.color-scheme-1 {
+  --color-background: 239,236,236;
+  --color-background-contrast: 181,167,167;
+  --color-badge-background: 239,236,236;
+  --color-badge-border: 37,37,37;
+  --color-badge-foreground: 37,37,37;
+  --color-button: 44,51,47;
+  --color-button-text: 255,255,255;
+  --color-foreground: 37,37,37;
+  --color-link: 80,86,85;
+  --color-secondary-button: 239,236,236;
+  --color-secondary-button-text: 80,86,85;
+  --color-shadow: 37,37,37;
+  --gradient-background: #efecec;
+  --payment-terms-background-color: rgb(239 236 236);
+}
+
+.color-scheme-2 {
+  --color-background: 255,255,255;
+  --color-background-contrast: 191,191,191;
+  --color-badge-background: 255,255,255;
+  --color-badge-border: 37,37,37;
+  --color-badge-foreground: 37,37,37;
+  --color-button: 37,37,37;
+  --color-button-text: 255,255,255;
+  --color-foreground: 37,37,37;
+  --color-link: 37,37,37;
+  --color-secondary-button: 255,255,255;
+  --color-secondary-button-text: 37,37,37;
+  --color-shadow: 37,37,37;
+  --gradient-background: #ffffff;
+  --payment-terms-background-color: rgb(255 255 255);
+}
+
+.color-scheme-3 {
+  --color-background: 113,106,86;
+  --color-background-contrast: 41,38,31;
+  --color-badge-background: 113,106,86;
+  --color-badge-border: 239,236,236;
+  --color-badge-foreground: 239,236,236;
+  --color-button: 239,236,236;
+  --color-button-text: 113,106,86;
+  --color-foreground: 239,236,236;
+  --color-link: 239,236,236;
+  --color-secondary-button: 113,106,86;
+  --color-secondary-button-text: 239,236,236;
+  --color-shadow: 37,37,37;
+  --gradient-background: #716a56;
+  --payment-terms-background-color: rgb(113 106 86);
+}
+
+.color-scheme-4 {
+  --color-background: 0,0,0;
+  --color-background-contrast: 128,128,128;
+  --color-badge-background: 0,0,0;
+  --color-badge-border: 239,236,236;
+  --color-badge-foreground: 239,236,236;
+  --color-button: 239,236,236;
+  --color-button-text: 44,51,47;
+  --color-foreground: 239,236,236;
+  --color-link: 239,236,236;
+  --color-secondary-button: 0,0,0;
+  --color-secondary-button-text: 239,236,236;
+  --color-shadow: 37,37,37;
+  --gradient-background: #000000;
+  --payment-terms-background-color: rgb(0 0 0);
+}
+
+.color-scheme-5 {
+  --color-background: 63,81,71;
+  --color-background-contrast: 7,9,8;
+  --color-badge-background: 63,81,71;
+  --color-badge-border: 239,236,236;
+  --color-badge-foreground: 239,236,236;
+  --color-button: 239,236,236;
+  --color-button-text: 63,81,71;
+  --color-foreground: 239,236,236;
+  --color-link: 239,236,236;
+  --color-secondary-button: 63,81,71;
+  --color-secondary-button-text: 239,236,236;
+  --color-shadow: 37,37,37;
+  --gradient-background: #3f5147;
+  --payment-terms-background-color: rgb(63 81 71);
+}

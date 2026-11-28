@@ -1,0 +1,127 @@
+{
+  "id": 7681669070918,
+  "title": "ASCH",
+  "handle": "asch",
+  "body_html": "<p><span style=\"color: rgb(0, 0, 0);\"><strong>Delivery Time: 14 to 21 Days.</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>2 Years Warranty.</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>Product Overview:</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>An antique armchair with high-density foam upholstery and linen fabric.</strong></span><br><span style=\"color: rgb(0, 0, 0);\"><strong>A classy armchair with a lovely, motivating dream. Its frame made of solid beechwood gives it a traditional look. Its cozy seat is also a genuine welcome for rest and relaxation.</strong></span></p>",
+  "published_at": "2024-08-29T15:53:25+03:00",
+  "created_at": "2024-08-29T15:53:25+03:00",
+  "updated_at": "2026-11-28T23:04:42+02:00",
+  "vendor": "Right Furniture",
+  "product_type": "",
+  "tags": [],
+  "variants": [
+    {
+      "id": 42160669032518,
+      "title": "Natural",
+      "option1": "Natural",
+      "option2": null,
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32473846054982,
+        "product_id": 7681669070918,
+        "position": 1,
+        "created_at": "2024-09-17T14:53:19+03:00",
+        "updated_at": "2024-09-17T14:53:21+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/UPDATED_ARM_CHAIR.jpg?v=1726574001",
+        "variant_ids": [
+          42160669032518
+        ]
+      },
+      "available": false,
+      "price": "16800.00",
+      "grams": 20000,
+      "compare_at_price": "0.00",
+      "position": 3,
+      "product_id": 7681669070918,
+      "created_at": "2024-09-17T14:55:23+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42160669065286,
+      "title": "Walnut Brown",
+      "option1": "Walnut Brown",
+      "option2": null,
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32473846087750,
+        "product_id": 7681669070918,
+        "position": 2,
+        "created_at": "2024-09-17T14:53:23+03:00",
+        "updated_at": "2024-09-17T14:53:24+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/armchair_2.jpg?v=1726574004",
+        "variant_ids": [
+          42160669065286
+        ]
+      },
+      "available": false,
+      "price": "16800.00",
+      "grams": 20000,
+      "compare_at_price": "0.00",
+      "position": 4,
+      "product_id": 7681669070918,
+      "created_at": "2024-09-17T14:55:23+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    }
+  ],
+  "images": [
+    {
+      "id": 32473846054982,
+      "created_at": "2024-09-17T14:53:19+03:00",
+      "position": 1,
+      "updated_at": "2024-09-17T14:53:21+03:00",
+      "product_id": 7681669070918,
+      "variant_ids": [
+        42160669032518
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/UPDATED_ARM_CHAIR.jpg?v=1726574001",
+      "width": 3000,
+      "height": 2250
+    },
+    {
+      "id": 32473846087750,
+      "created_at": "2024-09-17T14:53:23+03:00",
+      "position": 2,
+      "updated_at": "2024-09-17T14:53:24+03:00",
+      "product_id": 7681669070918,
+      "variant_ids": [
+        42160669065286
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/armchair_2.jpg?v=1726574004",
+      "width": 3000,
+      "height": 2250
+    },
+    {
+      "id": 32473885114438,
+      "created_at": "2024-09-17T15:03:04+03:00",
+      "position": 3,
+      "updated_at": "2024-09-17T15:03:05+03:00",
+      "product_id": 7681669070918,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/00042.jpg?v=1726574585",
+      "width": 600,
+      "height": 600
+    }
+  ],
+  "options": [
+    {
+      "name": "Color",
+      "position": 1,
+      "values": [
+        "Natural",
+        "Walnut Brown"
+      ]
+    }
+  ]
+}

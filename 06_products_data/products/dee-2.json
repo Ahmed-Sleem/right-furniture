@@ -1,0 +1,66 @@
+{
+  "id": 7681677066310,
+  "title": "DEE 2",
+  "handle": "dee-2",
+  "body_html": "<p><span style=\"text-decoration: underline;\"><strong>Dimensions (Length x Height x Depth):</strong></span></p>\n<p><strong>Drawers unit = 120cm x 65cm x 50cm</strong></p>\n<p><strong>Top Table unit= 120cm x 15cm x 50cm</strong></p>\n<p><strong>Chair (Diameter x Height) = 40cm x 50cm</strong></p>\n<p><strong>Delivery Time: 14 to 21 Days.</strong></p>\n<p><strong>2 Years Warranty.</strong></p>\n<p><strong>Product Overview:</strong></p>\n<p><strong>A simple dresser made from high-quality MDF covered with melamine veneer in addition to a soft-close set of drawers, anchored to the wall with a clean look and nice colors combination that fits right in, in a bedroom, or wherever you place it. There’s also room for both your favorite clothes and extra bedding storage.</strong><span style=\"text-decoration: underline;\"><strong></strong></span></p>",
+  "published_at": "2024-08-29T16:05:47+03:00",
+  "created_at": "2024-08-29T16:05:47+03:00",
+  "updated_at": "2026-11-28T23:04:42+02:00",
+  "vendor": "Right Furniture",
+  "product_type": "",
+  "tags": [],
+  "variants": [
+    {
+      "id": 42111489572934,
+      "title": "TABLE & DRAWERS & CHAIR",
+      "option1": "TABLE & DRAWERS & CHAIR",
+      "option2": null,
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": null,
+      "available": true,
+      "price": "24800.00",
+      "grams": 25000,
+      "compare_at_price": "0.00",
+      "position": 1,
+      "product_id": 7681677066310,
+      "created_at": "2024-08-29T16:05:48+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    }
+  ],
+  "images": [
+    {
+      "id": 32328935080006,
+      "created_at": "2024-08-29T16:04:38+03:00",
+      "position": 1,
+      "updated_at": "2024-08-29T16:04:39+03:00",
+      "product_id": 7681677066310,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/579967064a0e786f94e62823a13a9355.jpg?v=1724936679",
+      "width": 564,
+      "height": 691
+    },
+    {
+      "id": 32839493910598,
+      "created_at": "2024-11-06T13:16:03+02:00",
+      "position": 2,
+      "updated_at": "2024-11-06T13:16:04+02:00",
+      "product_id": 7681677066310,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DEE2_DIM.png?v=1730891764",
+      "width": 1128,
+      "height": 1382
+    }
+  ],
+  "options": [
+    {
+      "name": "DEE 2",
+      "position": 1,
+      "values": [
+        "TABLE & DRAWERS & CHAIR"
+      ]
+    }
+  ]
+}

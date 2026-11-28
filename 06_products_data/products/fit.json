@@ -1,0 +1,103 @@
+{
+  "id": 7887635349574,
+  "title": "FIT",
+  "handle": "fit",
+  "body_html": "<p><span style=\"color: rgb(0, 0, 0);\"><strong>Dimensions (Width x Height x Depth) </strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>= 240cm x 70cm x 100cm</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>Delivery Time: 14 to 21 Days.</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>2 Years Warranty.</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>Product Overview:</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong> Just to fit you!</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>Unique upholstered soft linen fabric with high-density foam make the seat welcoming and comfortable while the main frame and legs are made from solid premium beechwood.</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>The exact color and grain pattern may slightly vary from the images shown.</strong></span></p>",
+  "published_at": "2025-06-30T01:38:59+03:00",
+  "created_at": "2025-06-30T01:35:27+03:00",
+  "updated_at": "2026-11-28T23:04:42+02:00",
+  "vendor": "Right Furniture",
+  "product_type": "",
+  "tags": [],
+  "variants": [
+    {
+      "id": 43496272298054,
+      "title": "Geometric Grey",
+      "option1": "Geometric Grey",
+      "option2": null,
+      "option3": null,
+      "sku": null,
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 35146388897862,
+        "product_id": 7887635349574,
+        "position": 1,
+        "created_at": "2025-06-30T01:58:58+03:00",
+        "updated_at": "2025-06-30T01:59:00+03:00",
+        "alt": null,
+        "width": 3072,
+        "height": 3072,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Productcard.png?v=1751237940",
+        "variant_ids": [
+          43496272298054
+        ]
+      },
+      "available": false,
+      "price": "30950.00",
+      "grams": 50000,
+      "compare_at_price": "0.00",
+      "position": 1,
+      "product_id": 7887635349574,
+      "created_at": "2025-06-30T01:35:28+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    }
+  ],
+  "images": [
+    {
+      "id": 35146388897862,
+      "created_at": "2025-06-30T01:58:58+03:00",
+      "position": 1,
+      "updated_at": "2025-06-30T01:59:00+03:00",
+      "product_id": 7887635349574,
+      "variant_ids": [
+        43496272298054
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Productcard.png?v=1751237940",
+      "width": 3072,
+      "height": 3072
+    },
+    {
+      "id": 35146314383430,
+      "created_at": "2025-06-30T01:42:23+03:00",
+      "position": 2,
+      "updated_at": "2025-06-30T01:54:26+03:00",
+      "product_id": 7887635349574,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/a8bb65ae-8495-48cc-b6c7-11cc37a141481.jpg?v=1751237666",
+      "width": 3964,
+      "height": 2048
+    },
+    {
+      "id": 35370739597382,
+      "created_at": "2025-07-26T00:50:14+03:00",
+      "position": 3,
+      "updated_at": "2025-07-26T00:50:22+03:00",
+      "product_id": 7887635349574,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Fabric1_d.jpg?v=1753480222",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "id": 35320517394502,
+      "created_at": "2025-07-19T00:17:55+03:00",
+      "position": 4,
+      "updated_at": "2025-07-26T00:50:22+03:00",
+      "product_id": 7887635349574,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/fit_dim_page-0001.jpg?v=1753480222",
+      "width": 4961,
+      "height": 3509
+    }
+  ],
+  "options": [
+    {
+      "name": "color",
+      "position": 1,
+      "values": [
+        "Geometric Grey"
+      ]
+    }
+  ]
+}

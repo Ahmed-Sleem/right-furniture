@@ -1,0 +1,182 @@
+{
+  "id": 7679654363206,
+  "title": "SKI",
+  "handle": "ski",
+  "body_html": "<p><strong>Available Sizes:</strong></p>\n<p><strong>KING: W=191cm, L=220cm<br>QUEEN: W=171cm, L=220cm<br>FULL: W=151cm, L=220cm</strong></p>\n<p><strong>Delivery Time: 14 to 21 Days.</strong></p>\n<p><strong>2 Years Warranty.</strong></p>\n<p><strong>Product Overview:</strong></p>\n<p><strong>A simple yet timeless frame that looks fantastic with a unique headboard and smooth simply designed curves.</strong></p>\n<p class=\"\"><strong>In addition to its visual appeal, the bed is made from beechwood which is a durable and flexible material that can withstand the wear and tear of everyday use. Its natural flexibility and strength make it an excellent choice for furniture pieces that need to be both sturdy and comfortable.</strong><strong></strong></p>\n<p class=\"\"><strong>Lightweight, sturdy wood slats made from Beech pine wood planks designed and strapped together for easy installation and to withstand shock and movements.</strong></p>\n<p class=\"\"><strong>The bed is easy to assemble and easy to install!</strong></p>\n<p><strong>The exact wood color and grain pattern may slightly vary from the images shown.</strong></p>\n<p><strong>Recommended Mattress Thickness: 25cm to 30cm.</strong></p>\n<p><strong><span>Note: Mattress is not included.</span></strong></p>",
+  "published_at": "2024-08-28T00:23:40+03:00",
+  "created_at": "2024-08-28T00:23:40+03:00",
+  "updated_at": "2026-11-28T23:04:42+02:00",
+  "vendor": "Right Furniture",
+  "product_type": "",
+  "tags": [],
+  "variants": [
+    {
+      "id": 42106336346182,
+      "title": "FULL / Natural",
+      "option1": "FULL",
+      "option2": "Natural",
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": null,
+      "available": false,
+      "price": "28875.00",
+      "grams": 50000,
+      "compare_at_price": "0.00",
+      "position": 1,
+      "product_id": 7679654363206,
+      "created_at": "2024-08-28T00:23:42+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42106336378950,
+      "title": "FULL / Walnut Brown",
+      "option1": "FULL",
+      "option2": "Walnut Brown",
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": null,
+      "available": false,
+      "price": "28875.00",
+      "grams": 50000,
+      "compare_at_price": "0.00",
+      "position": 2,
+      "product_id": 7679654363206,
+      "created_at": "2024-08-28T00:23:42+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42106336280646,
+      "title": "Queen / Natural",
+      "option1": "Queen",
+      "option2": "Natural",
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": null,
+      "available": false,
+      "price": "30525.00",
+      "grams": 50000,
+      "compare_at_price": "0.00",
+      "position": 3,
+      "product_id": 7679654363206,
+      "created_at": "2024-08-28T00:23:42+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42106336313414,
+      "title": "Queen / Walnut Brown",
+      "option1": "Queen",
+      "option2": "Walnut Brown",
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": null,
+      "available": false,
+      "price": "30525.00",
+      "grams": 50000,
+      "compare_at_price": "0.00",
+      "position": 4,
+      "product_id": 7679654363206,
+      "created_at": "2024-08-28T00:23:42+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42106336215110,
+      "title": "King / Natural",
+      "option1": "King",
+      "option2": "Natural",
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": null,
+      "available": false,
+      "price": "32175.00",
+      "grams": 50000,
+      "compare_at_price": "0.00",
+      "position": 5,
+      "product_id": 7679654363206,
+      "created_at": "2024-08-28T00:23:42+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42106336247878,
+      "title": "King / Walnut Brown",
+      "option1": "King",
+      "option2": "Walnut Brown",
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": null,
+      "available": false,
+      "price": "32175.00",
+      "grams": 50000,
+      "compare_at_price": "0.00",
+      "position": 6,
+      "product_id": 7679654363206,
+      "created_at": "2024-08-28T00:23:42+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    }
+  ],
+  "images": [
+    {
+      "id": 35369367797830,
+      "created_at": "2025-07-25T18:58:33+03:00",
+      "position": 1,
+      "updated_at": "2025-07-25T19:03:56+03:00",
+      "product_id": 7679654363206,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/SKI2.png?v=1753459436",
+      "width": 3072,
+      "height": 3072
+    },
+    {
+      "id": 35369372188742,
+      "created_at": "2025-07-25T19:00:06+03:00",
+      "position": 2,
+      "updated_at": "2025-07-25T19:03:56+03:00",
+      "product_id": 7679654363206,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/SKI1_1b57725c-f450-4f7e-97d6-f541ac2f66cf.png?v=1753459436",
+      "width": 3072,
+      "height": 3072
+    },
+    {
+      "id": 32506589610054,
+      "created_at": "2024-09-21T12:17:19+03:00",
+      "position": 3,
+      "updated_at": "2025-07-25T19:00:18+03:00",
+      "product_id": 7679654363206,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/4-2.png?v=1753459218",
+      "width": 423,
+      "height": 638
+    }
+  ],
+  "options": [
+    {
+      "name": "Bedding size",
+      "position": 1,
+      "values": [
+        "FULL",
+        "Queen",
+        "King"
+      ]
+    },
+    {
+      "name": "Color",
+      "position": 2,
+      "values": [
+        "Natural",
+        "Walnut Brown"
+      ]
+    }
+  ]
+}

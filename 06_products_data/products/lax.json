@@ -1,0 +1,241 @@
+{
+  "id": 7721706061894,
+  "title": "LAX",
+  "handle": "lax",
+  "body_html": "<p><span style=\"color: rgb(0, 0, 0);\"><strong>Dimensions (Width x Height x Depth)</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>= 180cm x 70cm x 90cm</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>Delivery Time: 14 to 21 Days.</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>2 Years Warranty.</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>Product Overview:</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>A distinctive shaped couch that is skillfully padded with high-density foam and covered in fine linen fabric with respectable stitching is placed on top of premium beechwood to create a tidy connection of embellished parts while maintaining the proper level of comfort.</strong></span><span style=\"color: rgb(0, 0, 0);\"><strong></strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>The exact color and grain pattern may slightly vary from the images shown.</strong></span></p>",
+  "published_at": "2024-10-28T17:12:07+03:00",
+  "created_at": "2024-10-28T17:12:07+03:00",
+  "updated_at": "2026-11-28T23:04:42+02:00",
+  "vendor": "Right Furniture",
+  "product_type": "",
+  "tags": [],
+  "variants": [
+    {
+      "id": 42258798477382,
+      "title": "Beige",
+      "option1": "Beige",
+      "option2": null,
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32769141669958,
+        "product_id": 7721706061894,
+        "position": 2,
+        "created_at": "2024-10-28T17:03:44+03:00",
+        "updated_at": "2024-10-28T17:03:46+03:00",
+        "alt": null,
+        "width": 3840,
+        "height": 2160,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Couchy_Beige.png?v=1730124226",
+        "variant_ids": [
+          42258798477382
+        ]
+      },
+      "available": true,
+      "price": "26900.00",
+      "grams": 40000,
+      "compare_at_price": "0.00",
+      "position": 1,
+      "product_id": 7721706061894,
+      "created_at": "2024-10-28T17:12:09+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42258798510150,
+      "title": "Orange",
+      "option1": "Orange",
+      "option2": null,
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32769141637190,
+        "product_id": 7721706061894,
+        "position": 4,
+        "created_at": "2024-10-28T17:01:37+03:00",
+        "updated_at": "2024-10-28T17:01:39+03:00",
+        "alt": null,
+        "width": 3840,
+        "height": 2160,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Couchy_orange.png?v=1730124099",
+        "variant_ids": [
+          42258798510150
+        ]
+      },
+      "available": true,
+      "price": "26900.00",
+      "grams": 40000,
+      "compare_at_price": "0.00",
+      "position": 2,
+      "product_id": 7721706061894,
+      "created_at": "2024-10-28T17:12:09+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42259029950534,
+      "title": "Blue",
+      "option1": "Blue",
+      "option2": null,
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32769488453702,
+        "product_id": 7721706061894,
+        "position": 5,
+        "created_at": "2024-10-28T19:18:03+03:00",
+        "updated_at": "2024-10-28T19:18:04+03:00",
+        "alt": null,
+        "width": 3235,
+        "height": 2160,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Laxy_true_blue.jpg?v=1730132284",
+        "variant_ids": [
+          42259029950534
+        ]
+      },
+      "available": true,
+      "price": "26900.00",
+      "grams": 40000,
+      "compare_at_price": "0.00",
+      "position": 3,
+      "product_id": 7721706061894,
+      "created_at": "2024-10-28T19:18:33+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42259144704070,
+      "title": "Grey",
+      "option1": "Grey",
+      "option2": null,
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32769618182214,
+        "product_id": 7721706061894,
+        "position": 6,
+        "created_at": "2024-10-28T20:13:47+03:00",
+        "updated_at": "2024-10-28T20:13:49+03:00",
+        "alt": null,
+        "width": 3840,
+        "height": 2160,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Laxy_Grey.png?v=1730135629",
+        "variant_ids": [
+          42259144704070
+        ]
+      },
+      "available": true,
+      "price": "26900.00",
+      "grams": 40000,
+      "compare_at_price": "0.00",
+      "position": 4,
+      "product_id": 7721706061894,
+      "created_at": "2024-10-28T20:14:39+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    }
+  ],
+  "images": [
+    {
+      "id": 32769141604422,
+      "created_at": "2024-10-28T16:32:31+03:00",
+      "position": 1,
+      "updated_at": "2024-10-28T16:32:33+03:00",
+      "product_id": 7721706061894,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Couchycurvy.png?v=1730122353",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "id": 32769141669958,
+      "created_at": "2024-10-28T17:03:44+03:00",
+      "position": 2,
+      "updated_at": "2024-10-28T17:03:46+03:00",
+      "product_id": 7721706061894,
+      "variant_ids": [
+        42258798477382
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Couchy_Beige.png?v=1730124226",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "id": 38822723387462,
+      "created_at": "2026-06-10T23:18:44+03:00",
+      "position": 3,
+      "updated_at": "2026-06-10T23:18:46+03:00",
+      "product_id": 7721706061894,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/ChatGPT_Image_Jun_10_2026_11_14_53_PM.png?v=1781122726",
+      "width": 1672,
+      "height": 941
+    },
+    {
+      "id": 32769141637190,
+      "created_at": "2024-10-28T17:01:37+03:00",
+      "position": 4,
+      "updated_at": "2024-10-28T17:01:39+03:00",
+      "product_id": 7721706061894,
+      "variant_ids": [
+        42258798510150
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Couchy_orange.png?v=1730124099",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "id": 32769488453702,
+      "created_at": "2024-10-28T19:18:03+03:00",
+      "position": 5,
+      "updated_at": "2024-10-28T19:18:04+03:00",
+      "product_id": 7721706061894,
+      "variant_ids": [
+        42259029950534
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Laxy_true_blue.jpg?v=1730132284",
+      "width": 3235,
+      "height": 2160
+    },
+    {
+      "id": 32769618182214,
+      "created_at": "2024-10-28T20:13:47+03:00",
+      "position": 6,
+      "updated_at": "2024-10-28T20:13:49+03:00",
+      "product_id": 7721706061894,
+      "variant_ids": [
+        42259144704070
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Laxy_Grey.png?v=1730135629",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "id": 35350835068998,
+      "created_at": "2025-07-23T11:11:01+03:00",
+      "position": 7,
+      "updated_at": "2025-07-23T11:11:03+03:00",
+      "product_id": 7721706061894,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/LAX_DIM_page-0001.jpg?v=1753258263",
+      "width": 4961,
+      "height": 3509
+    }
+  ],
+  "options": [
+    {
+      "name": "Color",
+      "position": 1,
+      "values": [
+        "Beige",
+        "Orange",
+        "Blue",
+        "Grey"
+      ]
+    }
+  ]
+}

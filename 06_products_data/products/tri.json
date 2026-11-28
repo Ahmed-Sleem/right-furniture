@@ -1,0 +1,184 @@
+{
+  "id": 7725162266694,
+  "title": "TRI",
+  "handle": "tri",
+  "body_html": "<p><span style=\"color: rgb(0, 0, 0);\"><strong>Dimensions (Width x Height x Depth)</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>= 79cm x 74cm x 84cm</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>Delivery Time: 14 to 21 Days.</strong></span><span style=\"color: rgb(0, 0, 0);\"><strong></strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>2 Years Warranty.</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>Product Overview:</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>When two people can have a seat! A jumbo design chair, a super comfortable one, with high-density foam upholstery and fine linen fabric in a sturdy beechwood frame.  </strong></span><span style=\"color: rgb(0, 0, 0);\"><strong></strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>The exact color and grain pattern may slightly vary from the images shown.</strong></span></p>",
+  "published_at": "2024-11-03T23:03:54+02:00",
+  "created_at": "2024-11-03T22:57:19+02:00",
+  "updated_at": "2026-11-28T23:04:42+02:00",
+  "vendor": "Right Furniture",
+  "product_type": "",
+  "tags": [],
+  "variants": [
+    {
+      "id": 42275314761798,
+      "title": "Blue",
+      "option1": "Blue",
+      "option2": null,
+      "option3": null,
+      "sku": null,
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32816614867014,
+        "product_id": 7725162266694,
+        "position": 1,
+        "created_at": "2024-11-03T23:07:38+02:00",
+        "updated_at": "2024-11-03T23:07:40+02:00",
+        "alt": null,
+        "width": 2371,
+        "height": 2685,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/REPEAT1.png?v=1730668060",
+        "variant_ids": [
+          42275314761798
+        ]
+      },
+      "available": true,
+      "price": "15800.00",
+      "grams": 15000,
+      "compare_at_price": "0.00",
+      "position": 1,
+      "product_id": 7725162266694,
+      "created_at": "2024-11-03T23:03:45+02:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42275387637830,
+      "title": "Grey",
+      "option1": "Grey",
+      "option2": null,
+      "option3": null,
+      "sku": null,
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32816875896902,
+        "product_id": 7725162266694,
+        "position": 3,
+        "created_at": "2024-11-03T23:55:37+02:00",
+        "updated_at": "2024-11-03T23:55:38+02:00",
+        "alt": null,
+        "width": 2371,
+        "height": 2685,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/REPEAT_washed_grey.png?v=1730670938",
+        "variant_ids": [
+          42275387637830
+        ]
+      },
+      "available": true,
+      "price": "15800.00",
+      "grams": 15000,
+      "compare_at_price": "0.00",
+      "position": 2,
+      "product_id": 7725162266694,
+      "created_at": "2024-11-03T23:57:41+02:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42275387670598,
+      "title": "Maroon",
+      "option1": "Maroon",
+      "option2": null,
+      "option3": null,
+      "sku": null,
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32816875864134,
+        "product_id": 7725162266694,
+        "position": 4,
+        "created_at": "2024-11-03T23:55:38+02:00",
+        "updated_at": "2024-11-03T23:55:41+02:00",
+        "alt": null,
+        "width": 2371,
+        "height": 2685,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/REPEAT_RED.png?v=1730670941",
+        "variant_ids": [
+          42275387670598
+        ]
+      },
+      "available": true,
+      "price": "15800.00",
+      "grams": 15000,
+      "compare_at_price": "0.00",
+      "position": 3,
+      "product_id": 7725162266694,
+      "created_at": "2024-11-03T23:57:41+02:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    }
+  ],
+  "images": [
+    {
+      "id": 32816614867014,
+      "created_at": "2024-11-03T23:07:38+02:00",
+      "position": 1,
+      "updated_at": "2024-11-03T23:07:40+02:00",
+      "product_id": 7725162266694,
+      "variant_ids": [
+        42275314761798
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/REPEAT1.png?v=1730668060",
+      "width": 2371,
+      "height": 2685
+    },
+    {
+      "id": 32816615653446,
+      "created_at": "2024-11-03T23:07:42+02:00",
+      "position": 2,
+      "updated_at": "2024-11-03T23:07:44+02:00",
+      "product_id": 7725162266694,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/REPEAT2.png?v=1730668064",
+      "width": 2533,
+      "height": 2681
+    },
+    {
+      "id": 32816875896902,
+      "created_at": "2024-11-03T23:55:37+02:00",
+      "position": 3,
+      "updated_at": "2024-11-03T23:55:38+02:00",
+      "product_id": 7725162266694,
+      "variant_ids": [
+        42275387637830
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/REPEAT_washed_grey.png?v=1730670938",
+      "width": 2371,
+      "height": 2685
+    },
+    {
+      "id": 32816875864134,
+      "created_at": "2024-11-03T23:55:38+02:00",
+      "position": 4,
+      "updated_at": "2024-11-03T23:55:41+02:00",
+      "product_id": 7725162266694,
+      "variant_ids": [
+        42275387670598
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/REPEAT_RED.png?v=1730670941",
+      "width": 2371,
+      "height": 2685
+    },
+    {
+      "id": 32871192756294,
+      "created_at": "2024-11-10T12:31:01+02:00",
+      "position": 5,
+      "updated_at": "2024-11-10T12:31:04+02:00",
+      "product_id": 7725162266694,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/TRIDIM.png?v=1731234664",
+      "width": 3852,
+      "height": 4096
+    }
+  ],
+  "options": [
+    {
+      "name": "Color",
+      "position": 1,
+      "values": [
+        "Blue",
+        "Grey",
+        "Maroon"
+      ]
+    }
+  ]
+}

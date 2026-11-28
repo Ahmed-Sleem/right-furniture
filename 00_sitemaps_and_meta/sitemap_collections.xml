@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://right-furniture.com/collections/frontpage</loc>
+    <lastmod>2024-10-22T11:50:09+03:00</lastmod>
+    <changefreq>daily</changefreq>
+  </url>
+  <url>
+    <loc>https://right-furniture.com/collections/right-beds</loc>
+    <lastmod>2026-05-30T15:43:49+03:00</lastmod>
+    <changefreq>daily</changefreq>
+    <image:image>
+      <image:loc>https://cdn.shopify.com/s/files/1/0601/9114/6054/collections/Trial1cover.jpg?v=1730984498</image:loc>
+      <image:title>RIGHT BEDS</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://right-furniture.com/collections/right-chairs</loc>
+    <lastmod>2026-05-30T16:16:57+03:00</lastmod>
+    <changefreq>daily</changefreq>
+    <image:image>
+      <image:loc>https://cdn.shopify.com/s/files/1/0601/9114/6054/collections/cf169203e988174ebeb30ee966767417.jpg?v=1724934987</image:loc>
+      <image:title>RIGHT CHAIRS</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://right-furniture.com/collections/right-couches</loc>
+    <lastmod>2026-06-10T23:08:53+03:00</lastmod>
+    <changefreq>daily</changefreq>
+    <image:image>
+      <image:loc>https://cdn.shopify.com/s/files/1/0601/9114/6054/collections/ca13f45916b7cf718b6b3bd3702cea0e.jpg?v=1730125090</image:loc>
+      <image:title>RIGHT SOFAS</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://right-furniture.com/collections/right-tables</loc>
+    <lastmod>2026-01-09T09:57:52+02:00</lastmod>
+    <changefreq>daily</changefreq>
+    <image:image>
+      <image:loc>https://cdn.shopify.com/s/files/1/0601/9114/6054/collections/d020c62f6227aa93dab3b4cfd001875a.jpg?v=1726578605</image:loc>
+      <image:title>RIGHT DINING SETS</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://right-furniture.com/collections/right-wardrobes</loc>
+    <lastmod>2026-01-09T21:09:02+02:00</lastmod>
+    <changefreq>daily</changefreq>
+    <image:image>
+      <image:loc>https://cdn.shopify.com/s/files/1/0601/9114/6054/collections/8d4e8535e609abed4ccae9132bdce9a7.jpg?v=1720198209</image:loc>
+      <image:title>RIGHT WARDROBES</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://right-furniture.com/collections/right-bedsides</loc>
+    <lastmod>2025-06-25T23:20:51+03:00</lastmod>
+    <changefreq>daily</changefreq>
+    <image:image>
+      <image:loc>https://cdn.shopify.com/s/files/1/0601/9114/6054/collections/Thuma_Nightstand.png?v=1724832602</image:loc>
+      <image:title>RIGHT BEDSIDES</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://right-furniture.com/collections/right-dressers</loc>
+    <lastmod>2026-01-09T22:00:15+02:00</lastmod>
+    <changefreq>daily</changefreq>
+    <image:image>
+      <image:loc>https://cdn.shopify.com/s/files/1/0601/9114/6054/collections/579967064a0e786f94e62823a13a9355.jpg?v=1724936484</image:loc>
+      <image:title>RIGHT DRESSERS</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://right-furniture.com/collections/next-day-delivery</loc>
+    <lastmod>2026-08-29T04:01:29+03:00</lastmod>
+    <changefreq>daily</changefreq>
+  </url>
+</urlset>

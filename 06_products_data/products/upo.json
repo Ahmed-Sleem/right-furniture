@@ -1,0 +1,291 @@
+{
+  "id": 7680015106118,
+  "title": "UPO",
+  "handle": "upo",
+  "body_html": "<p><strong>Available Sizes:</strong></p>\n<p><strong>KING: W=231cm, L=241cm<br>QUEEN: W=211cm, L=241cm<br>FULL: W=191cm, L=241cm</strong></p>\n<p><strong>Delivery Time: 14 to 21 Days.</strong></p>\n<p><strong>2 Years Warranty.</strong></p>\n<p><strong>Product Overview:</strong></p>\n<p><strong>This upholstered bed frame adds a touch of softness to your bedroom, bringing comfort during the night and style around the clock.</strong></p>\n<p><strong>The bed frame is made from premium quality counter wood.</strong></p>\n<p><strong>The straight lines with transitional cut connections create a decent s<span>treamlined </span>look. The entire bed is upholstered with a premium linen fabric that comes in two colors: beige and grey.</strong><strong></strong></p>\n<p><strong>Recommended Mattress Thickness: 30cm.</strong></p>\n<p><strong>The exact linen fabric color and pattern may slightly vary from the images shown.</strong></p>\n<p><strong><span>Note: Mattress is not included.</span></strong></p>",
+  "published_at": "2024-08-28T11:28:34+03:00",
+  "created_at": "2024-08-28T11:26:07+03:00",
+  "updated_at": "2026-11-28T23:04:42+02:00",
+  "vendor": "Right Furniture",
+  "product_type": "",
+  "tags": [],
+  "variants": [
+    {
+      "id": 42160695705670,
+      "title": "FULL / Beige",
+      "option1": "FULL",
+      "option2": "Beige",
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32474038108230,
+        "product_id": 7680015106118,
+        "position": 2,
+        "created_at": "2024-09-17T15:34:21+03:00",
+        "updated_at": "2024-09-17T15:34:22+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BIEGE_3_UPOLESTER_2.jpg?v=1726576462",
+        "variant_ids": [
+          42160695705670,
+          42160695771206,
+          42160695836742
+        ]
+      },
+      "available": true,
+      "price": "30500.00",
+      "grams": 60000,
+      "compare_at_price": "0.00",
+      "position": 1,
+      "product_id": 7680015106118,
+      "created_at": "2024-09-17T15:36:50+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42160695738438,
+      "title": "FULL / Grey",
+      "option1": "FULL",
+      "option2": "Grey",
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32474038140998,
+        "product_id": 7680015106118,
+        "position": 3,
+        "created_at": "2024-09-17T15:34:30+03:00",
+        "updated_at": "2024-09-17T15:34:32+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DARK_GREY_UPOLESTER_2.jpg?v=1726576472",
+        "variant_ids": [
+          42160695738438,
+          42160695803974,
+          42160695869510
+        ]
+      },
+      "available": true,
+      "price": "30500.00",
+      "grams": 60000,
+      "compare_at_price": "0.00",
+      "position": 2,
+      "product_id": 7680015106118,
+      "created_at": "2024-09-17T15:36:50+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42160695771206,
+      "title": "Queen / Beige",
+      "option1": "Queen",
+      "option2": "Beige",
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32474038108230,
+        "product_id": 7680015106118,
+        "position": 2,
+        "created_at": "2024-09-17T15:34:21+03:00",
+        "updated_at": "2024-09-17T15:34:22+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BIEGE_3_UPOLESTER_2.jpg?v=1726576462",
+        "variant_ids": [
+          42160695705670,
+          42160695771206,
+          42160695836742
+        ]
+      },
+      "available": true,
+      "price": "32150.00",
+      "grams": 60000,
+      "compare_at_price": "0.00",
+      "position": 3,
+      "product_id": 7680015106118,
+      "created_at": "2024-09-17T15:36:50+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42160695803974,
+      "title": "Queen / Grey",
+      "option1": "Queen",
+      "option2": "Grey",
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32474038140998,
+        "product_id": 7680015106118,
+        "position": 3,
+        "created_at": "2024-09-17T15:34:30+03:00",
+        "updated_at": "2024-09-17T15:34:32+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DARK_GREY_UPOLESTER_2.jpg?v=1726576472",
+        "variant_ids": [
+          42160695738438,
+          42160695803974,
+          42160695869510
+        ]
+      },
+      "available": true,
+      "price": "32150.00",
+      "grams": 60000,
+      "compare_at_price": "0.00",
+      "position": 4,
+      "product_id": 7680015106118,
+      "created_at": "2024-09-17T15:36:50+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42160695836742,
+      "title": "King / Beige",
+      "option1": "King",
+      "option2": "Beige",
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32474038108230,
+        "product_id": 7680015106118,
+        "position": 2,
+        "created_at": "2024-09-17T15:34:21+03:00",
+        "updated_at": "2024-09-17T15:34:22+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BIEGE_3_UPOLESTER_2.jpg?v=1726576462",
+        "variant_ids": [
+          42160695705670,
+          42160695771206,
+          42160695836742
+        ]
+      },
+      "available": true,
+      "price": "33800.00",
+      "grams": 60000,
+      "compare_at_price": "0.00",
+      "position": 5,
+      "product_id": 7680015106118,
+      "created_at": "2024-09-17T15:36:50+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42160695869510,
+      "title": "King / Grey",
+      "option1": "King",
+      "option2": "Grey",
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32474038140998,
+        "product_id": 7680015106118,
+        "position": 3,
+        "created_at": "2024-09-17T15:34:30+03:00",
+        "updated_at": "2024-09-17T15:34:32+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DARK_GREY_UPOLESTER_2.jpg?v=1726576472",
+        "variant_ids": [
+          42160695738438,
+          42160695803974,
+          42160695869510
+        ]
+      },
+      "available": true,
+      "price": "33800.00",
+      "grams": 60000,
+      "compare_at_price": "0.00",
+      "position": 6,
+      "product_id": 7680015106118,
+      "created_at": "2024-09-17T15:36:50+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    }
+  ],
+  "images": [
+    {
+      "id": 32321047593030,
+      "created_at": "2024-08-28T11:26:36+03:00",
+      "position": 1,
+      "updated_at": "2024-08-28T11:26:37+03:00",
+      "product_id": 7680015106118,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/f9a394fa29560308e4b2d51606a6aaff.jpg?v=1724833597",
+      "width": 731,
+      "height": 674
+    },
+    {
+      "id": 32474038108230,
+      "created_at": "2024-09-17T15:34:21+03:00",
+      "position": 2,
+      "updated_at": "2024-09-17T15:34:22+03:00",
+      "product_id": 7680015106118,
+      "variant_ids": [
+        42160695705670,
+        42160695771206,
+        42160695836742
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BIEGE_3_UPOLESTER_2.jpg?v=1726576462",
+      "width": 3000,
+      "height": 2250
+    },
+    {
+      "id": 32474038140998,
+      "created_at": "2024-09-17T15:34:30+03:00",
+      "position": 3,
+      "updated_at": "2024-09-17T15:34:32+03:00",
+      "product_id": 7680015106118,
+      "variant_ids": [
+        42160695738438,
+        42160695803974,
+        42160695869510
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DARK_GREY_UPOLESTER_2.jpg?v=1726576472",
+      "width": 3000,
+      "height": 2250
+    },
+    {
+      "id": 32621326532678,
+      "created_at": "2024-10-05T12:30:32+03:00",
+      "position": 4,
+      "updated_at": "2024-10-05T12:30:33+03:00",
+      "product_id": 7680015106118,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/upolesterd_bed_2_-_DIM-Layout1_page-0001.jpg?v=1728120633",
+      "width": 2482,
+      "height": 1755
+    }
+  ],
+  "options": [
+    {
+      "name": "Bedding size",
+      "position": 1,
+      "values": [
+        "FULL",
+        "Queen",
+        "King"
+      ]
+    },
+    {
+      "name": "Color",
+      "position": 2,
+      "values": [
+        "Beige",
+        "Grey"
+      ]
+    }
+  ]
+}

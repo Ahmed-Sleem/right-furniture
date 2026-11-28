@@ -1,0 +1,66 @@
+{
+  "id": 7681677459526,
+  "title": "DEE 1",
+  "handle": "dee-1",
+  "body_html": "<p><span style=\"text-decoration: underline;\"><strong>Dimensions (Length x Depth x Height):</strong></span></p>\n<p><strong>Drawers unit = 140cm x 50cm x 80cm</strong></p>\n<p><strong>L Shape Table unit= 120cm x 50cm x 83.5cm</strong></p>\n<p><strong>Chair = 40cm x 40cm x 50cm</strong></p>\n<p><strong>Delivery Time: 14 to 21 Days.</strong></p>\n<p><strong>2 Years Warranty.</strong></p>\n<p><strong>Product Overview:</strong></p>\n<p class=\"pip-product-details__paragraph\"><strong>In a warm colors, it is not only dressing table but also good space cabinet for a lot of stuff to be stored in. Works just as well as a desk table if needed.</strong></p>\n<p class=\"pip-product-details__paragraph\"><strong>Made from high-quality MDF covered with melamine veneer in addition to a soft-close set of smooth running drawers.</strong></p>\n<p class=\"pip-product-details__paragraph\"><strong>May be completed with a wall or table mirror in a size and style that you like.</strong><span style=\"text-decoration: underline;\"><strong></strong></span></p>",
+  "published_at": "2024-08-29T16:06:45+03:00",
+  "created_at": "2024-08-29T16:06:46+03:00",
+  "updated_at": "2026-11-28T23:04:42+02:00",
+  "vendor": "Right Furniture",
+  "product_type": "",
+  "tags": [],
+  "variants": [
+    {
+      "id": 42111490588742,
+      "title": "SET OF TABLE + DRAWERS + CHAIR",
+      "option1": "SET OF TABLE + DRAWERS + CHAIR",
+      "option2": null,
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": null,
+      "available": true,
+      "price": "28200.00",
+      "grams": 25000,
+      "compare_at_price": "0.00",
+      "position": 1,
+      "product_id": 7681677459526,
+      "created_at": "2024-08-29T16:06:47+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    }
+  ],
+  "images": [
+    {
+      "id": 32328938520646,
+      "created_at": "2024-08-29T16:06:08+03:00",
+      "position": 1,
+      "updated_at": "2024-08-29T16:06:09+03:00",
+      "product_id": 7681677459526,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/c077ea8013a76bbd74636dd5be7f2c28.jpg?v=1724936769",
+      "width": 564,
+      "height": 441
+    },
+    {
+      "id": 32839570391110,
+      "created_at": "2024-11-06T13:51:35+02:00",
+      "position": 2,
+      "updated_at": "2024-11-06T13:51:37+02:00",
+      "product_id": 7681677459526,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DEE1_DIM.png?v=1730893897",
+      "width": 4096,
+      "height": 2894
+    }
+  ],
+  "options": [
+    {
+      "name": "DEE 1",
+      "position": 1,
+      "values": [
+        "SET OF TABLE + DRAWERS + CHAIR"
+      ]
+    }
+  ]
+}

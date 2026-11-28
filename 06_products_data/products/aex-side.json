@@ -1,0 +1,127 @@
+{
+  "id": 7681239941190,
+  "title": "AEX SIDE",
+  "handle": "aex-side",
+  "body_html": "<p><span style=\"color: rgb(0, 0, 0);\"><strong>Dimensions (Length x Height x Depth):</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>= 50cm x 40cm x 40cm</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>Delivery Time: 14 to 21 Days.</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>2 Years Warranty.</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>Product Overview:</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>This bedside cabinet is a modern piece of furniture that creates an elegant atmosphere in the bedroom. Made from high-quality MDF wood and covered with a melamine layer with a natural wood effect veneer finish, designed with plenty of storage options in the soft close drawer or the shelf space.</strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>The Nightstand comes pre-assembled and ready to be placed by bedside.</strong></span><span style=\"color: rgb(0, 0, 0);\"><strong></strong></span></p>\n<p><span style=\"color: rgb(0, 0, 0);\"><strong>The exact wood veneer color and grain pattern may slightly vary from the images shown.</strong></span></p>",
+  "published_at": "2024-08-29T10:55:54+03:00",
+  "created_at": "2024-08-29T10:55:54+03:00",
+  "updated_at": "2026-11-28T23:04:42+02:00",
+  "vendor": "Right Furniture",
+  "product_type": "",
+  "tags": [],
+  "variants": [
+    {
+      "id": 42109909762118,
+      "title": "Walnut Brown",
+      "option1": "Walnut Brown",
+      "option2": null,
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32506264191046,
+        "product_id": 7681239941190,
+        "position": 2,
+        "created_at": "2024-09-21T11:07:54+03:00",
+        "updated_at": "2024-09-21T11:07:54+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BEDSIDE3.jpg?v=1726906074",
+        "variant_ids": [
+          42109909762118
+        ]
+      },
+      "available": true,
+      "price": "5200.00",
+      "grams": 15000,
+      "compare_at_price": "0.00",
+      "position": 1,
+      "product_id": 7681239941190,
+      "created_at": "2024-08-29T10:55:55+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42261538996294,
+      "title": "OAK Brown",
+      "option1": "OAK Brown",
+      "option2": null,
+      "option3": null,
+      "sku": null,
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32327347470406,
+        "product_id": 7681239941190,
+        "position": 1,
+        "created_at": "2024-08-29T10:55:15+03:00",
+        "updated_at": "2024-08-29T10:55:16+03:00",
+        "alt": null,
+        "width": 564,
+        "height": 751,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/b30b7378ca77405071aee5e9e9398217.jpg?v=1724918116",
+        "variant_ids": [
+          42261538996294
+        ]
+      },
+      "available": true,
+      "price": "5200.00",
+      "grams": 15000,
+      "compare_at_price": "0.00",
+      "position": 2,
+      "product_id": 7681239941190,
+      "created_at": "2024-10-29T21:07:48+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    }
+  ],
+  "images": [
+    {
+      "id": 32327347470406,
+      "created_at": "2024-08-29T10:55:15+03:00",
+      "position": 1,
+      "updated_at": "2024-08-29T10:55:16+03:00",
+      "product_id": 7681239941190,
+      "variant_ids": [
+        42261538996294
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/b30b7378ca77405071aee5e9e9398217.jpg?v=1724918116",
+      "width": 564,
+      "height": 751
+    },
+    {
+      "id": 32506264191046,
+      "created_at": "2024-09-21T11:07:54+03:00",
+      "position": 2,
+      "updated_at": "2024-09-21T11:07:54+03:00",
+      "product_id": 7681239941190,
+      "variant_ids": [
+        42109909762118
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BEDSIDE3.jpg?v=1726906074",
+      "width": 3000,
+      "height": 2250
+    },
+    {
+      "id": 32621837025350,
+      "created_at": "2024-10-05T15:00:52+03:00",
+      "position": 3,
+      "updated_at": "2024-10-05T15:00:54+03:00",
+      "product_id": 7681239941190,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BEDSIDE3ALEXY-DIM-Layout1_page-0001.jpg?v=1728129654",
+      "width": 2482,
+      "height": 1755
+    }
+  ],
+  "options": [
+    {
+      "name": "Frame color",
+      "position": 1,
+      "values": [
+        "Walnut Brown",
+        "OAK Brown"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "id": 7681649442886,
+  "title": "DROBE 2",
+  "handle": "drobe-2",
+  "body_html": "<p><strong>Dimensions (Length x Height x Depth) :</strong></p>\n<p><strong>SIZE 1 = 240cm x 240cm x 60cm<br>SIZE 2 = 210cm x 240cm x 60cm<br>SIZE 3 = 180cm x 240cm x 60cm<br>SIZE 4 = 160cm x 240cm x 60cm</strong></p>\n<p><strong>Delivery Time: 14 Days to 21 Days.</strong></p>\n<p><strong>2 Years Warranty.</strong></p>\n<p><strong>Product Overview:</strong></p>\n<p><strong>An advanced wardrobe that is both stylish and useful, separated in a very useful style and entirely tailored to meet your various demands for easily organizing your stuff.</strong></p>\n<p><strong>High-quality MDF boards with a melamine veneer and tinted mirror glass framed with premium black aluminum pieces make up the wardrobe's main body and cabinets.</strong><strong></strong></p>\n<p><strong>The exact wood veneer color and grain pattern may slightly vary from the images shown.</strong></p>",
+  "published_at": "2024-08-29T15:30:39+03:00",
+  "created_at": "2024-08-29T15:30:39+03:00",
+  "updated_at": "2026-11-28T23:04:42+02:00",
+  "vendor": "Right Furniture",
+  "product_type": "",
+  "tags": [],
+  "variants": [
+    {
+      "id": 44442637992006,
+      "title": "SIZE 1 (240 cm)",
+      "option1": "SIZE 1 (240 cm)",
+      "option2": null,
+      "option3": null,
+      "sku": null,
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32569603653702,
+        "product_id": 7681649442886,
+        "position": 1,
+        "created_at": "2024-09-29T12:40:51+03:00",
+        "updated_at": "2024-09-29T12:40:53+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/WARDROBE_1.jpg?v=1727602853",
+        "variant_ids": [
+          44442637992006,
+          44442638024774
+        ]
+      },
+      "available": true,
+      "price": "38500.00",
+      "grams": 50000,
+      "compare_at_price": "0.00",
+      "position": 1,
+      "product_id": 7681649442886,
+      "created_at": "2026-01-09T21:09:00+02:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 44442638024774,
+      "title": "SIZE 2 (210 cm)",
+      "option1": "SIZE 2 (210 cm)",
+      "option2": null,
+      "option3": null,
+      "sku": null,
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32569603653702,
+        "product_id": 7681649442886,
+        "position": 1,
+        "created_at": "2024-09-29T12:40:51+03:00",
+        "updated_at": "2024-09-29T12:40:53+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/WARDROBE_1.jpg?v=1727602853",
+        "variant_ids": [
+          44442637992006,
+          44442638024774
+        ]
+      },
+      "available": true,
+      "price": "36500.00",
+      "grams": 50000,
+      "compare_at_price": "0.00",
+      "position": 2,
+      "product_id": 7681649442886,
+      "created_at": "2026-01-09T21:09:00+02:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 44442638057542,
+      "title": "SIZE 3 (180 cm)",
+      "option1": "SIZE 3 (180 cm)",
+      "option2": null,
+      "option3": null,
+      "sku": null,
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 36947129663558,
+        "product_id": 7681649442886,
+        "position": 2,
+        "created_at": "2026-01-09T20:54:42+02:00",
+        "updated_at": "2026-01-09T20:54:59+02:00",
+        "alt": null,
+        "width": 670,
+        "height": 669,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DROBE2-160.png?v=1767984899",
+        "variant_ids": [
+          44442638057542,
+          44442638090310
+        ]
+      },
+      "available": true,
+      "price": "34000.00",
+      "grams": 50000,
+      "compare_at_price": "0.00",
+      "position": 3,
+      "product_id": 7681649442886,
+      "created_at": "2026-01-09T21:09:00+02:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 44442638090310,
+      "title": "SIZE 4 (160 cm)",
+      "option1": "SIZE 4 (160 cm)",
+      "option2": null,
+      "option3": null,
+      "sku": null,
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 36947129663558,
+        "product_id": 7681649442886,
+        "position": 2,
+        "created_at": "2026-01-09T20:54:42+02:00",
+        "updated_at": "2026-01-09T20:54:59+02:00",
+        "alt": null,
+        "width": 670,
+        "height": 669,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DROBE2-160.png?v=1767984899",
+        "variant_ids": [
+          44442638057542,
+          44442638090310
+        ]
+      },
+      "available": true,
+      "price": "32000.00",
+      "grams": 50000,
+      "compare_at_price": "0.00",
+      "position": 4,
+      "product_id": 7681649442886,
+      "created_at": "2026-01-09T21:09:00+02:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    }
+  ],
+  "images": [
+    {
+      "id": 32569603653702,
+      "created_at": "2024-09-29T12:40:51+03:00",
+      "position": 1,
+      "updated_at": "2024-09-29T12:40:53+03:00",
+      "product_id": 7681649442886,
+      "variant_ids": [
+        44442637992006,
+        44442638024774
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/WARDROBE_1.jpg?v=1727602853",
+      "width": 3000,
+      "height": 2250
+    },
+    {
+      "id": 36947129663558,
+      "created_at": "2026-01-09T20:54:42+02:00",
+      "position": 2,
+      "updated_at": "2026-01-09T20:54:59+02:00",
+      "product_id": 7681649442886,
+      "variant_ids": [
+        44442638057542,
+        44442638090310
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DROBE2-160.png?v=1767984899",
+      "width": 670,
+      "height": 669
+    },
+    {
+      "id": 36947127697478,
+      "created_at": "2026-01-09T20:54:01+02:00",
+      "position": 3,
+      "updated_at": "2026-01-09T20:54:59+02:00",
+      "product_id": 7681649442886,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/WARDROBE_2_-_DIM-Model_page-0001.jpg?v=1767984899",
+      "width": 3186,
+      "height": 3066
+    }
+  ],
+  "options": [
+    {
+      "name": "SIZE",
+      "position": 1,
+      "values": [
+        "SIZE 1 (240 cm)",
+        "SIZE 2 (210 cm)",
+        "SIZE 3 (180 cm)",
+        "SIZE 4 (160 cm)"
+      ]
+    }
+  ]
+}

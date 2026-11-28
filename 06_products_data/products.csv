@@ -1,0 +1,36 @@
+handle,title,product_id,vendor,product_type,status,price_min_EGP,price_max_EGP,variants_count,images_count,collections,url,created_at,updated_at
+aad,AAD,7722136666182,Right Furniture,,,"37,000.00","37,000.00",1,2,all; right-tables,https://right-furniture.com/products/aad,2024-10-29T15:56:51+03:00,2026-11-28T23:04:42+02:00
+aex-side,AEX SIDE,7681239941190,Right Furniture,,,"5,200.00","5,200.00",2,3,all; right-bedsides,https://right-furniture.com/products/aex-side,2024-08-29T10:55:54+03:00,2026-11-28T23:04:42+02:00
+asch,ASCH,7681669070918,Right Furniture,,,"16,800.00","16,800.00",2,3,all; right-chairs,https://right-furniture.com/products/asch,2024-08-29T15:53:25+03:00,2026-11-28T23:04:42+02:00
+chico,CHICO,7721769959494,Right Furniture,,,"19,500.00","19,500.00",3,4,all; right-chairs,https://right-furniture.com/products/chico,2024-10-28T21:14:58+03:00,2026-11-28T23:04:42+02:00
+cleo,CLEO,7680014385222,Right Furniture,,,"30,500.00","33,800.00",6,6,all; right-beds,https://right-furniture.com/products/cleo,2024-08-28T11:25:02+03:00,2026-11-28T23:04:42+02:00
+couchy,COUCHY,7681215037510,Right Furniture,,,"27,900.00","29,900.00",6,7,all; right-couches,https://right-furniture.com/products/couchy,2024-08-29T10:41:25+03:00,2026-11-28T23:04:42+02:00
+cube,CUBE,8161106264134,Right Furniture,,,"27,500.00","31,700.00",9,4,all; right-couches,https://right-furniture.com/products/cube,2026-01-09T23:12:34+02:00,2026-11-28T23:04:42+02:00
+deco,DECO,7698813550662,Right Furniture,,,"24,400.00","24,400.00",1,3,all; right-chairs,https://right-furniture.com/products/deco,2024-09-18T21:55:36+03:00,2026-11-28T23:04:42+02:00
+dee-1,DEE 1,7681677459526,Right Furniture,,,"28,200.00","28,200.00",1,2,all; right-dressers,https://right-furniture.com/products/dee-1,2024-08-29T16:06:46+03:00,2026-11-28T23:04:42+02:00
+dee-2,DEE 2,7681677066310,Right Furniture,,,"24,800.00","24,800.00",1,2,all; right-dressers,https://right-furniture.com/products/dee-2,2024-08-29T16:05:47+03:00,2026-11-28T23:04:42+02:00
+drobe-1,DROBE 1,7681644101702,Right Furniture,,,"32,000.00","38,500.00",4,3,all; right-wardrobes,https://right-furniture.com/products/drobe-1,2024-08-29T15:26:55+03:00,2026-11-28T23:04:42+02:00
+drobe-2,DROBE 2,7681649442886,Right Furniture,,,"32,000.00","38,500.00",4,3,all; right-wardrobes,https://right-furniture.com/products/drobe-2,2024-08-29T15:30:39+03:00,2026-11-28T23:04:42+02:00
+drobe-4,DROBE 3,8160291782726,Right Furniture,,,"28,000.00","30,000.00",2,2,all; right-wardrobes,https://right-furniture.com/products/drobe-4,2026-01-09T09:51:32+02:00,2026-11-28T23:04:42+02:00
+drobe-3-copy,DROBE 4,8160356663366,Right Furniture,,,"30,000.00","32,000.00",2,2,all; right-wardrobes,https://right-furniture.com/products/drobe-3-copy,2026-01-09T10:47:08+02:00,2026-11-28T23:04:42+02:00
+east,EAST,7723709399110,Right Furniture,,,"46,200.00","46,200.00",3,12,all; right-tables,https://right-furniture.com/products/east,2024-10-31T15:44:19+03:00,2026-11-28T23:04:42+02:00
+eco,ECO,7679629623366,Right Furniture,,,"18,500.00","21,800.00",6,5,all; right-beds,https://right-furniture.com/products/eco,2024-08-27T23:47:02+03:00,2026-11-28T23:04:42+02:00
+eco-side,ECO SIDE,7681225687110,Right Furniture,,,"8,800.00","8,800.00",2,4,all; right-bedsides,https://right-furniture.com/products/eco-side,2024-08-29T10:47:32+03:00,2026-11-28T23:04:42+02:00
+ety,ETY,7681617428550,Right Furniture,,,"39,800.00","39,800.00",1,4,all; right-tables,https://right-furniture.com/products/ety,2024-08-29T14:59:46+03:00,2026-11-28T23:04:42+02:00
+fit,FIT,7887635349574,Right Furniture,,,"30,950.00","30,950.00",1,4,all; right-couches,https://right-furniture.com/products/fit,2025-06-30T01:35:27+03:00,2026-11-28T23:04:42+02:00
+flick,FLICK,7681668317254,Right Furniture,,,"17,800.00","17,800.00",1,2,all; right-chairs,https://right-furniture.com/products/flick,2024-08-29T15:52:30+03:00,2026-11-28T23:04:42+02:00
+kai,KAI,7740501360710,Right Furniture,,,"35,900.00","35,900.00",4,6,all; right-couches,https://right-furniture.com/products/kai,2024-11-26T15:20:47+02:00,2026-11-28T23:04:42+02:00
+lax,LAX,7721706061894,Right Furniture,,,"26,900.00","26,900.00",4,7,all; right-couches,https://right-furniture.com/products/lax,2024-10-28T17:12:07+03:00,2026-11-28T23:04:42+02:00
+moon,MOON,7679620120646,Right Furniture,,,"26,750.00","30,050.00",6,6,all; right-beds,https://right-furniture.com/products/moon,2024-08-27T23:37:22+03:00,2026-11-28T23:04:42+02:00
+panda,PANDA,7722776100934,Right Furniture,,,"33,200.00","33,200.00",4,9,all; right-couches,https://right-furniture.com/products/panda,2024-10-30T20:52:43+03:00,2026-11-28T23:04:42+02:00
+right,RIGHT BED,7635915046982,Right Furniture,,,"25,100.00","28,400.00",27,14,all; right-beds,https://right-furniture.com/products/right,2024-07-05T20:50:30+03:00,2026-11-28T23:04:42+02:00
+right-bed-express,RIGHT BED - Express,8411107328070,Right Furniture,,,"28,400.00","28,400.00",1,6,all; next-day-delivery,https://right-furniture.com/products/right-bed-express,2026-05-30T15:42:57+03:00,2026-11-28T23:04:42+02:00
+right-side,RIGHT SIDE,7681222639686,Right Furniture,,,"8,800.00","8,800.00",3,4,all; right-bedsides,https://right-furniture.com/products/right-side,2024-08-29T10:46:10+03:00,2026-11-28T23:04:42+02:00
+right-1,RIGHT SOFA,8410157973574,Right Furniture,,,"34,900.00","34,900.00",1,4,all; right-couches,https://right-furniture.com/products/right-1,2026-05-29T16:46:57+03:00,2026-11-28T23:04:42+02:00
+right-sofa-express,RIGHT SOFA - Express,8411086422086,Right Furniture,,,"34,900.00","34,900.00",1,4,all; next-day-delivery,https://right-furniture.com/products/right-sofa-express,2026-05-30T15:20:51+03:00,2026-11-28T23:04:42+02:00
+ski,SKI,7679654363206,Right Furniture,,,"28,875.00","32,175.00",6,3,all; right-beds,https://right-furniture.com/products/ski,2024-08-28T00:23:40+03:00,2026-11-28T23:04:42+02:00
+ski-side,SKI SIDE,7681242923078,Right Furniture,,,"8,800.00","8,800.00",4,5,all; right-bedsides,https://right-furniture.com/products/ski-side,2024-08-29T10:57:29+03:00,2026-11-28T23:04:42+02:00
+tali,TALI,7722790158406,Right Furniture,,,"37,950.00","37,950.00",2,3,all; right-couches,https://right-furniture.com/products/tali,2024-10-30T21:34:14+03:00,2026-11-28T23:04:42+02:00
+tri,TRI,7725162266694,Right Furniture,,,"15,800.00","15,800.00",3,5,all; right-chairs,https://right-furniture.com/products/tri,2024-11-03T22:57:19+02:00,2026-11-28T23:04:42+02:00
+upo,UPO,7680015106118,Right Furniture,,,"30,500.00","33,800.00",6,4,all; right-beds,https://right-furniture.com/products/upo,2024-08-28T11:26:07+03:00,2026-11-28T23:04:42+02:00
+zedex,ZEDEX,7681248297030,Right Furniture,,,"38,600.00","51,400.00",4,6,all; right-tables,https://right-furniture.com/products/zedex,2024-08-29T11:00:15+03:00,2026-11-28T23:04:42+02:00

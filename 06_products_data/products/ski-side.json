@@ -1,0 +1,219 @@
+{
+  "id": 7681242923078,
+  "title": "SKI SIDE",
+  "handle": "ski-side",
+  "body_html": "<p><strong>Dimensions (Length x Height x Depth):</strong></p>\n<p><strong>= 60cm x 40cm x 40cm</strong></p>\n<p><strong>Delivery Time: 14 to 21 Days.</strong></p>\n<p><strong>2 Years Warranty.</strong></p>\n<p><strong>Product Overview:</strong></p>\n<p><strong>A smart and elegant bedside it offers a convenient surface for everyday essentials and decorative items as well as a wide soft close drawer made from natural solid beechwood.</strong></p>\n<p><strong>The Nightstand comes pre-assembled and ready to be placed by bedside.</strong></p>\n<p><strong>The exact wood color and grain pattern may slightly vary from the images shown.</strong></p>",
+  "published_at": "2024-08-29T10:57:29+03:00",
+  "created_at": "2024-08-29T10:57:29+03:00",
+  "updated_at": "2026-11-28T23:04:42+02:00",
+  "vendor": "Right Furniture",
+  "product_type": "",
+  "tags": [],
+  "variants": [
+    {
+      "id": 42109921165382,
+      "title": "Natural",
+      "option1": "Natural",
+      "option2": null,
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32506631389254,
+        "product_id": 7681242923078,
+        "position": 2,
+        "created_at": "2024-09-21T12:25:31+03:00",
+        "updated_at": "2024-09-21T12:25:33+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/NATURAL_BEDSIDE_4.jpg?v=1726910733",
+        "variant_ids": [
+          42109921165382
+        ]
+      },
+      "available": true,
+      "price": "8800.00",
+      "grams": 15000,
+      "compare_at_price": "0.00",
+      "position": 1,
+      "product_id": 7681242923078,
+      "created_at": "2024-08-29T10:57:30+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42109921198150,
+      "title": "Walnut Brown",
+      "option1": "Walnut Brown",
+      "option2": null,
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32506631422022,
+        "product_id": 7681242923078,
+        "position": 3,
+        "created_at": "2024-09-21T12:25:41+03:00",
+        "updated_at": "2024-09-21T12:25:43+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/WALNUT_BEDSIDE_4.jpg?v=1726910743",
+        "variant_ids": [
+          42109921198150
+        ]
+      },
+      "available": true,
+      "price": "8800.00",
+      "grams": 15000,
+      "compare_at_price": "0.00",
+      "position": 2,
+      "product_id": 7681242923078,
+      "created_at": "2024-08-29T10:57:30+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42109921230918,
+      "title": "Grey",
+      "option1": "Grey",
+      "option2": null,
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32506631454790,
+        "product_id": 7681242923078,
+        "position": 4,
+        "created_at": "2024-09-21T12:25:45+03:00",
+        "updated_at": "2024-09-21T12:25:47+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/GREY_BEDSIDE_4.jpg?v=1726910747",
+        "variant_ids": [
+          42109921230918
+        ]
+      },
+      "available": true,
+      "price": "8800.00",
+      "grams": 15000,
+      "compare_at_price": "0.00",
+      "position": 3,
+      "product_id": 7681242923078,
+      "created_at": "2024-08-29T10:57:30+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42261542535238,
+      "title": "OAK Brown",
+      "option1": "OAK Brown",
+      "option2": null,
+      "option3": null,
+      "sku": null,
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32327356186694,
+        "product_id": 7681242923078,
+        "position": 1,
+        "created_at": "2024-08-29T10:56:21+03:00",
+        "updated_at": "2024-08-29T10:56:23+03:00",
+        "alt": null,
+        "width": 365,
+        "height": 365,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Screenshot2024-07-03233739.png?v=1724918183",
+        "variant_ids": [
+          42261542535238
+        ]
+      },
+      "available": true,
+      "price": "8800.00",
+      "grams": 15000,
+      "compare_at_price": "0.00",
+      "position": 4,
+      "product_id": 7681242923078,
+      "created_at": "2024-10-29T21:09:30+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    }
+  ],
+  "images": [
+    {
+      "id": 32327356186694,
+      "created_at": "2024-08-29T10:56:21+03:00",
+      "position": 1,
+      "updated_at": "2024-08-29T10:56:23+03:00",
+      "product_id": 7681242923078,
+      "variant_ids": [
+        42261542535238
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Screenshot2024-07-03233739.png?v=1724918183",
+      "width": 365,
+      "height": 365
+    },
+    {
+      "id": 32506631389254,
+      "created_at": "2024-09-21T12:25:31+03:00",
+      "position": 2,
+      "updated_at": "2024-09-21T12:25:33+03:00",
+      "product_id": 7681242923078,
+      "variant_ids": [
+        42109921165382
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/NATURAL_BEDSIDE_4.jpg?v=1726910733",
+      "width": 3000,
+      "height": 2250
+    },
+    {
+      "id": 32506631422022,
+      "created_at": "2024-09-21T12:25:41+03:00",
+      "position": 3,
+      "updated_at": "2024-09-21T12:25:43+03:00",
+      "product_id": 7681242923078,
+      "variant_ids": [
+        42109921198150
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/WALNUT_BEDSIDE_4.jpg?v=1726910743",
+      "width": 3000,
+      "height": 2250
+    },
+    {
+      "id": 32506631454790,
+      "created_at": "2024-09-21T12:25:45+03:00",
+      "position": 4,
+      "updated_at": "2024-09-21T12:25:47+03:00",
+      "product_id": 7681242923078,
+      "variant_ids": [
+        42109921230918
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/GREY_BEDSIDE_4.jpg?v=1726910747",
+      "width": 3000,
+      "height": 2250
+    },
+    {
+      "id": 32621846069318,
+      "created_at": "2024-10-05T15:32:00+03:00",
+      "position": 5,
+      "updated_at": "2024-10-05T15:32:01+03:00",
+      "product_id": 7681242923078,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/BEDSIDE4SKI-DIM-Layout1_page-0001.jpg?v=1728131521",
+      "width": 2482,
+      "height": 1755
+    }
+  ],
+  "options": [
+    {
+      "name": "Leg color",
+      "position": 1,
+      "values": [
+        "Natural",
+        "Walnut Brown",
+        "Grey",
+        "OAK Brown"
+      ]
+    }
+  ]
+}

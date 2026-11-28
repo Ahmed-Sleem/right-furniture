@@ -1,0 +1,37 @@
+# Implementation Log — Task 1: Download & Organize right-furniture.com
+
+## 2026-11-28 — Task 1 complete
+
+- **What:** Downloaded everything discoverable on https://right-furniture.com/ and organized into right-furniture-download/ (656 files, ~394 MB).
+- **Files touched:** right-furniture-download/ (01_html 58, 02_css 46, 03_js 29, 04_images 337 incl. 3 videos, 05_fonts 6, 06_products_data 35×MD+JSON+CSV+CATALOG, 07_design DESIGN.md+tokens, 08_text 55, scripts 7, README/INVENTORY/inventory.json/csv).
+- **Tests:** scripts/verify_inventory.py — PASS (476 entries checked, 163 product images, 35 CSV rows). Break-check: removed 02_css/base.css → verify FAILED with exit 1 (correct), restored → PASS.
+- **Verification commands & output:**
+  - `python3 scripts/download_all.py` → pages=58 css=46 js=29 images=3255 entries fonts=6 failed=0
+  - `python3 scripts/fix_product_images.py` → Fixed 9 shared images; product images 163/163
+  - `python3 scripts/extract_products.py` → 35 MD+JSON, CATALOG.md, products.csv
+  - `python3 scripts/extract_design.py` → DESIGN.md, design-tokens.json/css (5 schemes, 104 tokens)
+  - `python3 scripts/extract_text.py` → 55 text files
+  - `python3 scripts/build_inventory.py` → pages=58 css=46 js=29 fonts=6 images=337 text=55
+  - `python3 scripts/verify_inventory.py` → PASS; break-check FAIL-then-PASS confirmed
+  - Secret scan: no real secrets (one false positive: Shopify portable-wallets JS contains the word "apiKey" as code, no key value). No .env/credentials found.
+- **Self-check:**
+  - Is the gap fully fixed? Yes — every sitemap URL + extra pages downloaded (0 failures), every product has MD+JSON+images, design fully tokenized.
+  - Is everything wired and production-ready? The download package is complete and verified. The live store's dynamic checkout/search cannot be made static — logged as GAP-001, not hidden.
+  - Does the test really validate the behavior? Yes — verify_inventory.py was observed failing when a file was removed (exit 1) and passing when restored (exit 0). It checks existence + non-empty + counts, not just "script ran".
+
+## 2026-11-28 — Task 2: Verify all items present (found & fixed snapshot loss)
+
+- **What:** Re-verified all shop items against the live store; found 193 files lost between sessions (snapshot cap), restored all from live URLs, refreshed products.json timestamps, re-verified 35/35.
+- **Files touched:** right-furniture-download/ (restored 192 files incl. favicon; refreshed products.json + regenerated 35 per-item MD/JSON + CSV/CATALOG; rebuilt inventory.json/csv/INVENTORY.md).
+- **Tests:** verify_inventory.py FAIL (193 missing) → restore → PASS. Per-item check: 35/35 HTML+MD+JSON+images+prices OK vs live. Live comparison: handles 35==35, sitemap identical, content diffs 0 (only updated_at bumped), collections 8/8 identical. Break-check: remove base.css → exit 1 FAIL; restore → exit 0 PASS.
+- **Verification commands & output:**
+  - `python3 scripts/verify_inventory.py` (before) → FAIL: 193 problems
+  - Live fetch + diff → HANDLES IDENTICAL, SITEMAP IDENTICAL, CONTENT DIFFS 0
+  - `python3 scripts/restore_missing.py` → Restored 191, failed 1 (favicon, no URL in inventory) → favicon fetched manually
+  - `python3 scripts/extract_text.py` → 55 files (restored .well-known/ucp.md)
+  - `python3 scripts/build_inventory.py` → pages=58 css=46 js=29 fonts=6 images=337 text=55
+  - `python3 scripts/verify_inventory.py` (after) → PASS, exit 0
+- **Self-check:**
+  - Is the gap fully fixed? Yes — 35/35 items present with HTML+details+images, all verified vs live today. Residual persistence risk (GAP-005) is logged, not hidden.
+  - Is everything wired and production-ready? The package is complete and verified NOW. Images exceed the workspace snapshot cap, so full persistence across sessions is not guaranteed — user advised to download now.
+  - Does the test really validate the behavior? Yes — observed FAIL (exit 1) when a file was removed and PASS (exit 0) when restored; per-item check compared prices/images against live JSON, not just file existence.

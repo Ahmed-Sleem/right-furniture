@@ -1,0 +1,81 @@
+{
+  "id": 7722136666182,
+  "title": "AAD",
+  "handle": "aad",
+  "body_html": "<p><strong><span style=\"color: rgb(0, 0, 0);\">Dimensions (Length x Width x Height):</span></strong></p>\n<p><strong><span style=\"color: rgb(0, 0, 0);\">= 140cm x 90cm x 75cm</span></strong></p>\n<p><strong><span style=\"color: rgb(0, 0, 0);\">Delivery Time: 14 to 21 Days.</span></strong></p>\n<p><strong><span style=\"color: rgb(0, 0, 0);\">2 Years Warranty.</span></strong></p>\n<p><strong><span style=\"color: rgb(0, 0, 0);\">Product Overview:</span></strong></p>\n<p><strong><span style=\"color: rgb(0, 0, 0);\">This stunning dining table and chair set will completely alter your dining room and is designed to provide elegant and useful appeal to your house. This set, made of premium quality solid Beechwood, combines contemporary style with long-lasting durability to provide the perfect focal point for any kitchen or dining space.</span></strong></p>\n<p><strong><span style=\"color: rgb(0, 0, 0);\">Giving you the optimum flexibility, you can buy the table only or a single chair only.</span></strong></p>\n<p><strong><span style=\"color: rgb(0, 0, 0);\">The exact wood color and grain pattern may slightly vary from the images shown.</span></strong></p>",
+  "published_at": "2024-10-29T16:00:50+03:00",
+  "created_at": "2024-10-29T15:56:51+03:00",
+  "updated_at": "2026-11-28T23:04:42+02:00",
+  "vendor": "Right Furniture",
+  "product_type": "",
+  "tags": [],
+  "variants": [
+    {
+      "id": 42260908867654,
+      "title": "Natural Brown TABLE & 4 CHAIRS",
+      "option1": "Natural Brown TABLE & 4 CHAIRS",
+      "option2": null,
+      "option3": null,
+      "sku": null,
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32775512260678,
+        "product_id": 7722136666182,
+        "position": 1,
+        "created_at": "2024-10-29T15:57:44+03:00",
+        "updated_at": "2024-10-29T15:57:46+03:00",
+        "alt": null,
+        "width": 3840,
+        "height": 2160,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DiningTableADD.png?v=1730206666",
+        "variant_ids": [
+          42260908867654
+        ]
+      },
+      "available": true,
+      "price": "37000.00",
+      "grams": 20000,
+      "compare_at_price": "0.00",
+      "position": 1,
+      "product_id": 7722136666182,
+      "created_at": "2024-10-29T15:56:51+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    }
+  ],
+  "images": [
+    {
+      "id": 32775512260678,
+      "created_at": "2024-10-29T15:57:44+03:00",
+      "position": 1,
+      "updated_at": "2024-10-29T15:57:46+03:00",
+      "product_id": 7722136666182,
+      "variant_ids": [
+        42260908867654
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DiningTableADD.png?v=1730206666",
+      "width": 3840,
+      "height": 2160
+    },
+    {
+      "id": 32775515439174,
+      "created_at": "2024-10-29T15:58:08+03:00",
+      "position": 2,
+      "updated_at": "2024-10-29T15:59:17+03:00",
+      "product_id": 7722136666182,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/Dining_Table_ADD.png?v=1730206757",
+      "width": 1414,
+      "height": 1548
+    }
+  ],
+  "options": [
+    {
+      "name": "AAD",
+      "position": 1,
+      "values": [
+        "Natural Brown TABLE & 4 CHAIRS"
+      ]
+    }
+  ]
+}

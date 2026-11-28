@@ -1,0 +1,232 @@
+{
+  "id": 7681248297030,
+  "title": "ZEDEX",
+  "handle": "zedex",
+  "body_html": "<p><strong>Dimensions (Length x Width x Height):</strong></p>\n<p><strong>6 Chairs Set = 160cm x 90cm x 75cm</strong></p>\n<p><strong>4 Chairs Set = 140cm x 90cm x 75cm</strong></p>\n<p><strong>Delivery Time: 14 to 21 Days.</strong></p>\n<p><strong>2 Years Warranty.</strong></p>\n<p><strong>Product Overview:</strong></p>\n<p><strong>With neat straight lines, curved edges, and rounded arcs, every part of the table body is presented in a smooth shape, giving the whole table an extraordinary sense of grace and giving the home space a simple yet elegant look made from solid, robust, and premium beechwood, plus beechwood chairs seated with a premium upholstered linen fabric to complement the art.</strong></p>\n<p><strong>The exact wood color and grain pattern may slightly vary from the images shown.</strong></p>",
+  "published_at": "2024-08-29T11:00:15+03:00",
+  "created_at": "2024-08-29T11:00:15+03:00",
+  "updated_at": "2026-11-28T23:04:42+02:00",
+  "vendor": "Right Furniture",
+  "product_type": "",
+  "tags": [],
+  "variants": [
+    {
+      "id": 42109997154374,
+      "title": "Natural Brown TABLE & 6 CHAIRS",
+      "option1": "Natural Brown TABLE & 6 CHAIRS",
+      "option2": null,
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32474111017030,
+        "product_id": 7681248297030,
+        "position": 2,
+        "created_at": "2024-09-17T15:48:45+03:00",
+        "updated_at": "2024-09-17T15:48:47+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/TABLE_ZX_LIVING_UPDATED.jpg?v=1726577327",
+        "variant_ids": [
+          42109997154374,
+          44434978635846
+        ]
+      },
+      "available": true,
+      "price": "51400.00",
+      "grams": 20000,
+      "compare_at_price": "0.00",
+      "position": 1,
+      "product_id": 7681248297030,
+      "created_at": "2024-08-29T11:08:46+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 42160727523398,
+      "title": "Walnut Brown TABLE & 6 CHAIRS",
+      "option1": "Walnut Brown TABLE & 6 CHAIRS",
+      "option2": null,
+      "option3": null,
+      "sku": "",
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32372612857926,
+        "product_id": 7681248297030,
+        "position": 1,
+        "created_at": "2024-09-04T15:13:44+03:00",
+        "updated_at": "2024-09-04T15:13:46+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/TABLE_ZX_LIVING.jpg?v=1725452026",
+        "variant_ids": [
+          42160727523398,
+          44434980372550
+        ]
+      },
+      "available": true,
+      "price": "51400.00",
+      "grams": 20000,
+      "compare_at_price": "0.00",
+      "position": 2,
+      "product_id": 7681248297030,
+      "created_at": "2024-09-17T16:08:52+03:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 44434978635846,
+      "title": "Natural Brown TABLE & 4 CHAIRS",
+      "option1": "Natural Brown TABLE & 4 CHAIRS",
+      "option2": null,
+      "option3": null,
+      "sku": null,
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32474111017030,
+        "product_id": 7681248297030,
+        "position": 2,
+        "created_at": "2024-09-17T15:48:45+03:00",
+        "updated_at": "2024-09-17T15:48:47+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/TABLE_ZX_LIVING_UPDATED.jpg?v=1726577327",
+        "variant_ids": [
+          42109997154374,
+          44434978635846
+        ]
+      },
+      "available": true,
+      "price": "38600.00",
+      "grams": 20000,
+      "compare_at_price": "0.00",
+      "position": 3,
+      "product_id": 7681248297030,
+      "created_at": "2026-01-08T19:22:11+02:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    },
+    {
+      "id": 44434980372550,
+      "title": "Walnut Brown TABLE & 4 CHAIRS",
+      "option1": "Walnut Brown TABLE & 4 CHAIRS",
+      "option2": null,
+      "option3": null,
+      "sku": null,
+      "requires_shipping": true,
+      "taxable": true,
+      "featured_image": {
+        "id": 32372612857926,
+        "product_id": 7681248297030,
+        "position": 1,
+        "created_at": "2024-09-04T15:13:44+03:00",
+        "updated_at": "2024-09-04T15:13:46+03:00",
+        "alt": null,
+        "width": 3000,
+        "height": 2250,
+        "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/TABLE_ZX_LIVING.jpg?v=1725452026",
+        "variant_ids": [
+          42160727523398,
+          44434980372550
+        ]
+      },
+      "available": true,
+      "price": "38600.00",
+      "grams": 20000,
+      "compare_at_price": "0.00",
+      "position": 4,
+      "product_id": 7681248297030,
+      "created_at": "2026-01-08T19:22:40+02:00",
+      "updated_at": "2026-11-28T23:04:42+02:00"
+    }
+  ],
+  "images": [
+    {
+      "id": 32372612857926,
+      "created_at": "2024-09-04T15:13:44+03:00",
+      "position": 1,
+      "updated_at": "2024-09-04T15:13:46+03:00",
+      "product_id": 7681248297030,
+      "variant_ids": [
+        42160727523398,
+        44434980372550
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/TABLE_ZX_LIVING.jpg?v=1725452026",
+      "width": 3000,
+      "height": 2250
+    },
+    {
+      "id": 32474111017030,
+      "created_at": "2024-09-17T15:48:45+03:00",
+      "position": 2,
+      "updated_at": "2024-09-17T15:48:47+03:00",
+      "product_id": 7681248297030,
+      "variant_ids": [
+        42109997154374,
+        44434978635846
+      ],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/TABLE_ZX_LIVING_UPDATED.jpg?v=1726577327",
+      "width": 3000,
+      "height": 2250
+    },
+    {
+      "id": 32474171342918,
+      "created_at": "2024-09-17T16:02:18+03:00",
+      "position": 3,
+      "updated_at": "2024-09-17T16:04:28+03:00",
+      "product_id": 7681248297030,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/TABLE_ZX_LIVING_UPDATED_-_Copy.jpg?v=1726578268",
+      "width": 1177,
+      "height": 883
+    },
+    {
+      "id": 32474187038790,
+      "created_at": "2024-09-17T16:05:50+03:00",
+      "position": 4,
+      "updated_at": "2024-09-17T16:06:38+03:00",
+      "product_id": 7681248297030,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/TABLE_ZX_LIVING_6fb39699-72af-424d-8d4c-90871b69854a.jpg?v=1726578398",
+      "width": 1211,
+      "height": 908
+    },
+    {
+      "id": 32622342176838,
+      "created_at": "2024-10-05T17:43:32+03:00",
+      "position": 5,
+      "updated_at": "2024-10-05T17:43:33+03:00",
+      "product_id": 7681248297030,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DININGZX-DIM-Table_page-0001.jpg?v=1728139413",
+      "width": 2482,
+      "height": 1755
+    },
+    {
+      "id": 32622342242374,
+      "created_at": "2024-10-05T17:43:34+03:00",
+      "position": 6,
+      "updated_at": "2024-10-05T17:43:35+03:00",
+      "product_id": 7681248297030,
+      "variant_ids": [],
+      "src": "https://cdn.shopify.com/s/files/1/0601/9114/6054/files/DININGZX-DIM-Chair_page-0001.jpg?v=1728139415",
+      "width": 2482,
+      "height": 1755
+    }
+  ],
+  "options": [
+    {
+      "name": "ZEDEX",
+      "position": 1,
+      "values": [
+        "Natural Brown TABLE & 6 CHAIRS",
+        "Walnut Brown TABLE & 6 CHAIRS",
+        "Natural Brown TABLE & 4 CHAIRS",
+        "Walnut Brown TABLE & 4 CHAIRS"
+      ]
+    }
+  ]
+}
