@@ -34,3 +34,11 @@
 - Tests/validation: `python3 scripts/verify_project.py` PASS (476 archive inventory entries/163 images, 7 Node tests, 4 inline-script parses); `git diff --check` PASS; all local preview smoke routes return 200; category-handle and floating-search mutation checks both failed as expected, followed by restored PASS runs; full text-source and `.git/config` credential scans clean.
 - Deployment/push: commit `46e8d24` was pushed to `main`; post-push fetch confirmed local and remote hashes match. First Pages run failed at Configure GitHub Pages because Pages was not enabled; enabled Pages with workflow build type and reran. The Pages URL now returns HTTP 200 and its served `index.html` is byte-for-byte/hash-identical to local (8,161,597 bytes; SHA-256 `0244b75278c34a373d0ece085a4a88d2448a7fb476abaaff6dafb51369d18b29`). The deploy job was still in progress at this log update. The old revoked PAT was not reused; the newly supplied PAT was not stored.
 - Remaining next steps: confirm deployment workflow conclusion and verify final repo state. No backend work started.
+
+## 2026-11-28 session 6 — hero slider exit refinement
+
+- Refined hero product transitions: 3D outgoing pieces now travel beyond the camera's visible frustum (including off-center/mobile framing and model size) before scene removal; the poster fallback now leaves the viewport before its delayed fade and replacement.
+- Queued rapid slide requests to avoid dropping an outgoing visual mid-transition; kept the existing 3D staging and added an immediate poster exit under reduced-motion preference.
+- Added four focused slider regression tests and integrated them into `scripts/verify_project.py`.
+- Validation: central verifier PASS (476 archive inventory entries, 4 inline-script syntax checks, 11 Node tests); all four new slider guards were deliberately broken individually and each failed as expected, then restored; `git diff --check` PASS; local port 4173 serves byte-identical current source (SHA-256 `c2d7c0fc35c03a77451d7776ea0c73a8eda2d9a97cc3d537c3a6894c9e124225`).
+- Push/live status: pending commit and push to `main`; current Pages endpoint still serves the previous version (expected until this change is pushed/deployed). No credential was reused or stored.

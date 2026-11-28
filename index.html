@@ -133,6 +133,11 @@ body.ld{overflow:hidden}
 .bn span{display:block;margin-left:-.045em;white-space:nowrap}
 .hp{left:57%;top:58%;width:min(58vw,700px);max-height:54vh}
 .hint{left:57%;bottom:calc(34px + env(safe-area-inset-bottom,0px))}
+/* Poster fallback exits completely before it is replaced. */
+.hp{will-change:transform,opacity}
+.hp:not(.in):not(.lv){transform:translate(-50%,-50%) translateX(var(--hero-enter-x,90px)) scale(.9)}
+.hp.in{transform:translate(-50%,-50%) translateX(0) scale(1)}
+.hp.lv{opacity:0;transform:translate(-50%,-50%) translateX(var(--hero-exit-x,-200vw)) scale(.94);transition:transform 1.2s cubic-bezier(.65,0,.35,1),opacity .16s ease 1.2s}
 .il h2{font-size:clamp(30px,4.4vw,64px);margin:0 0 18px;letter-spacing:-.06em}
 .il.an>*{animation:up2 1.3s cubic-bezier(.16,1,.3,1) both}
 @keyframes up2{from{opacity:0;transform:translateY(24px);filter:blur(7px)}}
@@ -4051,23 +4056,25 @@ fit(){const p=this.cv.parentElement,w=p.clientWidth,h=p.clientHeight;if(!w||!h)r
 if(this.shx||this.shy)this.cam.setViewOffset(w,h,-w*this.shx,-h*this.shy,w,h);else this.cam.clearViewOffset();this.place();this.cam.updateProjectionMatrix()}
 place(){const e=this.el+this.pit,D=this.D||8,l=this.look||0;this.cam.position.set(0,l+Math.sin(e)*D,Math.cos(e)*D);this.cam.lookAt(0,l,0)}
 async show(id,dir,sx,o){o=o||{};try{const m=(await getModel(id)).clone(),g=new T.Group();g.add(m);if(this.rs){this.gr.position.y=this.floor||0;m.traverse(n=>{if(n.name=="blob"){n.material=n.material.clone();n.material.opacity=.4}else if(n.isMesh)n.castShadow=true})}g.userData={b:m.userData.k*(o.hs||1),hh:m.userData.hh,ay:o.ay||0,t:0};this.sx=sx||1;if(this.out)this.sc.remove(this.out);this.out=this.cur;this.cur=g;this.sc.add(g);this.dir=dir||0;this.tt=dir?0:1;if(!dir&&this.out){this.sc.remove(this.out);this.out=null}return true}catch(e){if(this.cur){this.out&&this.sc.remove(this.out);this.out=this.cur;this.cur=null;this.dir=dir||1;this.tt=0}return false}}
+exitDistance(g){const c=this.cam,v=c.view||{},depth=Math.hypot(c.position.x,c.position.y-(this.look||0),c.position.z),half=Math.tan(c.fov*Math.PI/360)*depth*c.aspect,offset=v.enabled&&v.fullWidth?v.offsetX/v.fullWidth:0;return (half*(1+2*Math.abs(offset))+(g&&g.userData.b||2.6)*1.8)*1.22}
 pose(g,x,f,ry){if(!g)return;const u=g.userData,b=u.b,t=u.t,sw=this.sweep?.5*Math.sin(t*.1)*(1-Math.exp(-t*.9)):0;g.position.set(x,this.floor==null?0:this.floor+u.hh*b*f,0);g.rotation.set(0,u.ay+sw+ry,0);g.scale.set(b*f*this.sx,b*f,b*f)}
 lp(){requestAnimationFrame(this.lp);if(!this.on)return;const n=performance.now();if(!this.ln)this.ln=n;const el=(n-this.ln)/1000;if(!this.vis||document.hidden){this.ln=n;return}const busy=this.tt<1||this.drag||Math.abs(this.vy)>.0004;if(!busy&&el<.032)return;const dt=Math.min(.05,el);this.ln=n;
 if(this.tt<1)this.tt=Math.min(1,this.tt+dt/1.7);const t=this.tt,e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 if(this.cur)this.cur.userData.t+=dt;if(this.out)this.out.userData.t+=dt;
 if(!this.drag){this.vy*=.95;this.yaw+=this.vy;this.idle+=dt;if(this.rest&&this.idle>2.5){const k=1-Math.exp(-dt*.55);this.yaw-=Math.round(this.yaw/6.283185)*6.283185;this.yaw-=this.yaw*k;this.pit-=this.pit*k}}
 this.place();
-this.pose(this.cur,(1-e)*this.dir*5.6,.6+.4*e,this.yaw+(1-e)*this.dir*.9);
-if(this.out){this.pose(this.out,-e*this.dir*5.6,1-.4*e,this.yaw-e*this.dir*.9);if(this.tt>=1){this.sc.remove(this.out);this.out=null}}this.r.render(this.sc,this.cam);this.onR&&this.onR()}
+this.pose(this.cur,(1-e)*this.dir*this.exitDistance(this.cur),.6+.4*e,this.yaw+(1-e)*this.dir*.9);
+if(this.out){this.pose(this.out,-e*this.dir*this.exitDistance(this.out),1-.4*e,this.yaw-e*this.dir*.9);if(this.tt>=1){this.sc.remove(this.out);this.out=null}}this.r.render(this.sc,this.cam);this.onR&&this.onR()}
 kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();this.r.forceContextLoss()}catch(e){}}}
 /* hero slider: only pieces with a 3D model, so every slide shares the same staging */
 const HERO=ITEMS.filter(x=>MODELS.has(x.id));
 const hp=$("#hp");let hv=null,idx=0,pause=0,pr=0,rt,hvis=1;
 try{hv=new V($("#hc"),1.25,1);hv.look=-.1;hv.floor=-1.1;hv.pr=1.5;hv.rest=1;hv.cfg=v=>{const d=innerWidth>820;v.shx=d?.15:0;v.shy=d?.05:0;v.el=.4};hv.fit();hv.onI=()=>{pause=1;pr=0;$("#hint").classList.add("off");clearTimeout(rt);rt=setTimeout(()=>pause=0,6000)}}catch(e){hv=null}
 function info(it){$("#hn").textContent=it.n;$("#hb").onclick=()=>openP(IX[it.id]);const l=$("#il");l.classList.remove("an");void l.offsetWidth;l.classList.add("an")}
-async function goTo(n,dir){const d=dir===undefined?(n>=idx?1:-1):dir;idx=(n+HERO.length)%HERO.length;const it=HERO[idx];info(it);pr=0;let ok=false;if(hv)ok=await hv.show(it.id,d,1,it);
- if(ok){hp.className="hp"}else{hp.classList.add("lv");const my=idx;setTimeout(()=>{if(my!=idx)return;hp.src=POSTER[it.id];hp.className="hp pre";void hp.offsetWidth;hp.className="hp in"},hp.classList.contains("in")?380:0)}
- return ok}
+const HERO_POSTER_EXIT_MS=1400;let heroQueue=Promise.resolve();
+function leaveHeroPoster(d){if(!hp.classList.contains("in"))return Promise.resolve();if(matchMedia("(prefers-reduced-motion: reduce)").matches){hp.classList.remove("in");hp.classList.add("lv");return Promise.resolve()}hp.style.setProperty("--hero-exit-x",d>0?"-200vw":"200vw");hp.classList.remove("in","pre");hp.classList.add("lv");return new Promise(resolve=>{let done=()=>{hp.removeEventListener("transitionend",onEnd);clearTimeout(timer);resolve()},onEnd=e=>{if(e.target===hp&&e.propertyName==="opacity")done()},timer=setTimeout(done,HERO_POSTER_EXIT_MS);hp.addEventListener("transitionend",onEnd)})}
+async function showHero(it,d){info(it);pr=0;const posterExit=leaveHeroPoster(d);let ok=false;if(hv)ok=await hv.show(it.id,d,1,it);await posterExit;if(ok){hp.className="hp"}else{hp.style.setProperty("--hero-enter-x",d>0?"90px":"-90px");hp.src=POSTER[it.id];hp.className="hp pre";void hp.offsetWidth;hp.className="hp in"}return ok}
+function goTo(n,dir){const d=dir===undefined?(n>=idx?1:-1):dir;idx=(n+HERO.length)%HERO.length;const it=HERO[idx],task=heroQueue.then(()=>showHero(it,d));heroQueue=task.catch(()=>{});return task}
 const go=d=>goTo(idx+d,d);
 setInterval(()=>{if(pause||document.hidden||!hvis||spDone==0)return;pr+=100/9000;$("#pbi").style.transform=`scaleX(${Math.min(pr,1)})`;if(pr>=1)go(1)},100);
 new IntersectionObserver(e=>hvis=e[0].isIntersecting).observe($("#top"));

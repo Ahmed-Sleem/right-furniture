@@ -36,3 +36,9 @@
 - [x] README content: exactly one intended Pages URL, with no description text.
 - [ ] GAP-006 is nearly complete: `46e8d24` is pushed to `main`; the Pages URL returns HTTP 200 and the served storefront is byte-identical to local `index.html` (8,161,597 bytes, SHA-256 `0244b75278c34a373d0ece085a4a88d2448a7fb476abaaff6dafb51369d18b29`). Pages was enabled for workflow builds after the first run failed at configuration; rerun `46196648818` had build success and deploy still in progress at this update. Confirm workflow conclusion and clean remote state before closing.
 - [x] Backend remains untouched.
+
+## Session 6 (2026-11-28) — hero slider animation refinement
+
+- [x] GAP-009 (Outgoing visuals disappear before clearing view): fixed in local source. The 3D model exit distance accounts for the viewport frustum and item size; fallback poster travels beyond the viewport and fades only after its exit. Four focused regression tests cover exit geometry, deferred scene removal, poster exit/replacement and serialized requests; each was observed failing under an intentional mutation and passed after restoration.
+- [x] Existing project checks and local preview: `python3 scripts/verify_project.py` PASS (11 Node tests, 4 inline scripts parse, archive inventory PASS); local port 4173 response hash matches the changed `index.html`.
+- [ ] GAP-006 / publication: push the validated change to `main` and verify the Pages workflow/live response. Live site currently still serves the prior SHA until deployment. The old exposed PAT was not reused.

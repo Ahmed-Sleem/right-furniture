@@ -116,7 +116,7 @@ def main() -> None:
 
     print(f"PASS: {len(executable)} inline JavaScript blocks parse successfully")
     subprocess.run([sys.executable, str(ROOT / "archive/scripts/verify_inventory.py")], check=True)
-    subprocess.run(["node", "--test", "tests/search.test.js", "tests/navigation.test.js"], cwd=ROOT, check=True)
+    subprocess.run(["node", "--test", "tests/search.test.js", "tests/navigation.test.js", "tests/hero-slider.test.js"], cwd=ROOT, check=True)
     print("PASS: storefront project checks complete")
 
 
