@@ -38,20 +38,24 @@ test('3D outgoing object is removed only after its full frustum-sized exit compl
   assert.doesNotMatch(html, /this\.pose\(this\.out,-e\*this\.dir\*5\.6/);
 });
 
-test('poster fallback travels outside the hero before fading, then waits before replacement', () => {
-  assert.match(html, /\.hp\.lv\{opacity:0;transform:[^}]*translateX\(var\(--hero-exit-x,-200vw\)\)[^}]*transition:transform 1\.2s[^}]*opacity \.16s ease 1\.2s/);
-  const posterStart = html.indexOf('function leaveHeroPoster(d)');
-  const posterEnd = html.indexOf('async function showHero(it,d)', posterStart);
-  const posterExit = html.slice(posterStart, posterEnd);
-  assert.match(posterExit, /hp\.style\.setProperty\("--hero-exit-x",d>0\?"-200vw":"200vw"\)/);
-  assert.match(posterExit, /setTimeout\(done,HERO_POSTER_EXIT_MS\)/);
-  assert.match(html, /const HERO_POSTER_EXIT_MS=1400/);
-  assert.match(html, /await posterExit;if\(ok\)\{hp\.className="hp"\}else\{hp\.style\.setProperty\("--hero-enter-x",d>0\?"90px":"-90px"\);hp\.src=POSTER\[it\.id\]/);
-  assert.match(html, /\.hp\.in\{transform:translate\(-50%,-50%\) translateX\(0\) scale\(1\)\}/);
-  assert.match(html, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches/);
+test('intro hero showcases only ety, flick, and couchy in pure 3D with zero 2D image fallback and retains Previous/Next arrows', () => {
+  assert.match(html, /const HERO_IDS=\["ety","flick","couchy"\]/);
+  assert.doesNotMatch(html, /id="hp"|class="hp"|leaveHeroPoster|HERO_POSTER_EXIT_MS|heroPosterSrc/);
+  const heroHeader = html.match(/<header class="hero"[\s\S]*?<\/header>/);
+  assert.ok(heroHeader, 'expected <header class="hero">');
+  assert.doesNotMatch(heroHeader[0], /<img[^>]+id="hp"/, 'intro stage must not contain any 2D fallback <img>');
+  assert.match(heroHeader[0], /class="ar2"[\s\S]*?aria-label="Previous"[\s\S]*?aria-label="Next"/, 'intro stage must keep Previous and Next arrow buttons');
+});
+
+test('3D floor shadow eliminates moving line artifacts via zero-edge radial contact shadow and wide-frustum PCFSoftShadowMap', () => {
+  assert.match(html, /createRadialGradient\(128,128,0,128,128,112\)/);
+  assert.match(html, /addColorStop\(1,"rgba\(24,16,5,0\)"\)/);
+  assert.doesNotMatch(html, /VSMShadowMap/);
+  assert.match(html, /PCFSoftShadowMap/);
+  assert.match(html, /c\.left=c\.bottom=-18;c\.right=c\.top=18/);
 });
 
 test('rapid slide requests are serialized instead of discarding an item mid-exit', () => {
   assert.match(html, /let heroQueue=Promise\.resolve\(\)/);
-  assert.match(html, /task=heroQueue\.then\(\(\)=>showHero\(it,d\)\);heroQueue=task\.catch\(\(\)=>\{\}\)/);
+  assert.match(html, /task=heroQueue\.then\(\(\)=>showHero\(it,d,onP\)\);heroQueue=task\.catch\(\(\)=>\{\}\)/);
 });

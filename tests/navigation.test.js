@@ -88,3 +88,45 @@ test('the storefront has only the seven selected products and maps their source 
   ]);
   assert.equal(collectionMemberships.length, 7);
 });
+
+test('mobile navigation menu, View all products back control, and mobile-number subscribe form are wired cleanly', () => {
+  assert.equal((html.match(/<button[^>]+class="rf-mob-btn"[^>]+data-rf-mob-toggle/g) || []).length, 2, 'both floating nav and hero nav render mobile menu toggles');
+  assert.match(html, /id="allBackBtn"[^>]*onclick="closeC\('#shop'\)"/);
+  assert.match(html, /id="moreWrap"[\s\S]*?id="more"[^>]*onclick="openC\(\)"/);
+  assert.match(html, /id="subscribeForm"[^>]*onsubmit="submitSubscribe\(event,this\)"/);
+  assert.match(html, /id="nlPhone"[^>]*name="phone"[^>]*type="tel"[^>]*inputmode="tel"/);
+  assert.doesNotMatch(html, /placeholder="Your email"/);
+
+  const subMatch = html.match(/function submitSubscribe\(e,form\)\{[^\n]+\}/);
+  assert.ok(subMatch, 'expected submitSubscribe handler');
+  const toasts = [];
+  let resetCalled = 0;
+  let phoneValue = '';
+  const ctx = {
+    localStorage: {
+      store: {},
+      getItem(k) { return this.store[k] || null; },
+      setItem(k, v) { this.store[k] = v; },
+    },
+    toast: (msg) => toasts.push(msg),
+  };
+  vm.createContext(ctx);
+  vm.runInContext(subMatch[0], ctx);
+
+  const formMock = {
+    querySelector: () => ({ value: phoneValue, focus() { this.focused = true; } }),
+    reset: () => { resetCalled += 1; },
+  };
+  phoneValue = '123';
+  ctx.submitSubscribe({ preventDefault() {} }, formMock);
+  assert.equal(toasts.at(-1), 'Please enter a valid mobile number');
+  assert.equal(resetCalled, 0);
+
+  // Supports both Western and Eastern Arabic mobile digits:
+  phoneValue = '٠١٠٠١٢٣٤٥٦٧';
+  ctx.submitSubscribe({ preventDefault() {} }, formMock);
+  assert.equal(toasts.at(-1), 'Thank you — your mobile number is on the list');
+  assert.equal(resetCalled, 1);
+  assert.deepEqual(JSON.parse(ctx.localStorage.store['rf-subscribers']), ['01001234567']);
+});
+
