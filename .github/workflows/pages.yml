@@ -25,7 +25,8 @@ jobs:
       - name: Assemble the public preview
         run: |
           mkdir -p _site
-          cp index.html dashboard.html _site/
+          cp index.html checkout.html dashboard.html _site/
+          cp -R assets _site/assets
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
