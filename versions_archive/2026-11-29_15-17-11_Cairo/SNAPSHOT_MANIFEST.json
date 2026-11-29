@@ -1,0 +1,67 @@
+{
+  "archived_at_utc": "2026-11-29T13:17:11Z",
+  "archived_at_cairo": "2026-11-29T15:17:11+02:00",
+  "source_commit": "50875b41a570c852a4fb9bf8a5a4d73c21540e07",
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 811044,
+      "sha256": "67db8dd1f74f87798f7c080ee38d9c0ed5beb0616a1a50274b98f683d88db3bd"
+    },
+    {
+      "path": "checkout.html",
+      "bytes": 31403,
+      "sha256": "0de8a1bf97dd8fc739036b426a757b38e318b92ae3d3b3ca5c904e3abfe0d7fb"
+    },
+    {
+      "path": "dashboard.html",
+      "bytes": 51089,
+      "sha256": "653e2a6abc825eb3139ecb7318b981ccec5711c2cdc17f883f6f25194e059826"
+    },
+    {
+      "path": "assets/brand/favicon.svg",
+      "bytes": 9902,
+      "sha256": "97641e944c92d83cfe453c2b21ed10b5acbc6005f5eb07bea959b408d81cab82"
+    },
+    {
+      "path": "assets/brand/favicon.png",
+      "bytes": 96547,
+      "sha256": "36d4850c6cab1fbe67bd49a4d48f8369d7d1f02254b4140c1518c84436284ae8"
+    },
+    {
+      "path": "assets/brand/apple-touch-icon.png",
+      "bytes": 30443,
+      "sha256": "07b1dd729910cfc6e20070e308857e153b5ca78c6aa217e0ffa8cec74a52b5d5"
+    },
+    {
+      "path": "assets/product-catalog.js",
+      "bytes": 2851,
+      "sha256": "a247789a7264ae88365d8d5a568d610bc199ec2c63417f18a183760e1874b420"
+    },
+    {
+      "path": "assets/product-details.js",
+      "bytes": 8039,
+      "sha256": "c75bf310780faa7cb7d0325beaf399b52b1e877b57da78119d382709191489d2"
+    },
+    {
+      "path": "assets/product-images/gallery.json",
+      "bytes": 7454,
+      "sha256": "5f3d15b88836ccef93f7e0a0df2657106af49b3bc69680a4be362213a64b1562"
+    },
+    {
+      "path": "assets/product-images/gallery.js",
+      "bytes": 7485,
+      "sha256": "d3ae9b340e4d2fbe449731bd56165f4e45da89b9c399e0d3c2037c7fa39c08b4"
+    },
+    {
+      "path": "assets/models/catalog.json",
+      "bytes": 6176,
+      "sha256": "c041d63b713841890df90c5a6699c6b0dcf46fce2f25a6ef78ce6834833b5155"
+    },
+    {
+      "path": "assets/models/catalog.js",
+      "bytes": 2020,
+      "sha256": "2be6e02172187c1fafd06d1973a817efe4547a267b884a2eda63a1f2554a4252"
+    }
+  ]
+}

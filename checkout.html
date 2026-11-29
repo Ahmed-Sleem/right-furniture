@@ -316,22 +316,34 @@ button{cursor:pointer;border:0;background:none}
 <script src="assets/product-images/gallery.js"></script>
 <script>
 const ITEMS=(window.RF_PRODUCT_CATALOG||[]).map(x=>({...x,v:x.v||[{id:"standard",l:"Standard",p:x.p,z:x.z}]}));
+const IX=Object.fromEntries(ITEMS.map((x,i)=>[x.id,i]));
 const GALLERIES=window.RF_PRODUCT_GALLERIES||{};
 const fmt=n=>"LE "+n.toLocaleString("en-US");
 let cart=[];
 try{cart=JSON.parse(localStorage.getItem("rf-cart")||"[]")}catch(e){}
 
+function resolveCartLine(x){
+  if(!x||typeof x!=="object")return null;
+  const pi=typeof x.productId==="string"&&IX[x.productId]!=null?IX[x.productId]:x.i;
+  const p=ITEMS[pi];
+  if(!p)return null;
+  let vi=typeof x.variantId==="string"?p.v.findIndex(v=>v.id===x.variantId):-1;
+  if(vi<0&&typeof x.variantLabel==="string")vi=p.v.findIndex(v=>v.l===x.variantLabel);
+  if(vi<0)vi=x.vi;
+  if(!p.v[vi])return null;
+  return{i:pi,vi,q:Math.max(1,Math.min(20,Math.round(+x.q||1))),productId:p.id,variantId:p.v[vi].id,variantLabel:p.v[vi].l};
+}
 function saveCart(){try{localStorage.setItem("rf-cart",JSON.stringify(cart))}catch(e){}}
 function updateQty(idx,delta){
   if(!cart[idx])return;
-  cart[idx].q+=delta;
+  cart[idx].q=Math.min(20,cart[idx].q+delta);
   if(cart[idx].q<1)cart.splice(idx,1);
   saveCart();
   renderSummary();
 }
 
 function renderSummary(){
-  cart=cart.filter(x=>ITEMS[x.i]&&ITEMS[x.i].v[x.vi]);
+  cart=cart.map(resolveCartLine).filter(Boolean);
   const root=document.getElementById("items");
   const totalQty=cart.reduce((s,x)=>s+x.q,0);
   const subtotal=cart.reduce((s,x)=>s+ITEMS[x.i].v[x.vi].p*x.q,0);
@@ -346,7 +358,7 @@ function renderSummary(){
     const p=ITEMS[x.i],v=p.v[x.vi],g=GALLERIES[p.id]||{};
     const src=g.hero||("assets/product-images/"+p.id+".jpg");
     const style=`--fp:${g.thumbPos||"50% 60%"};--fo:${g.thumbOrigin||"50% 60%"};--fs:${g.thumbScale||1.14}`;
-    return `<div class="co-item"><div class="co-thumb"><img src="${src}" alt="${p.n}" style="${style}"></div><div class="co-item-meta"><b>${p.n}</b><small>${p.v.length>1?v.l+" · ":""}${fmt(v.p)}</small><div class="co-qty" aria-label="Quantity for ${p.n}"><button type="button" data-co-idx="${idx}" data-co-delta="-1" aria-label="Decrease quantity">−</button><span>${x.q}</span><button type="button" data-co-idx="${idx}" data-co-delta="1" aria-label="Increase quantity">+</button></div></div><span class="co-line-price">${fmt(v.p*x.q)}</span></div>`;
+    return `<div class="co-item" data-product-id="${p.id}" data-variant-id="${v.id}"><div class="co-thumb"><img src="${src}" alt="${p.n}" style="${style}"></div><div class="co-item-meta"><b>${p.n}</b><small>${p.v.length>1?v.l+" · ":""}${fmt(v.p)}</small><div class="co-qty" aria-label="Quantity for ${p.n}"><button type="button" data-co-idx="${idx}" data-co-delta="-1" aria-label="Decrease quantity">−</button><span>${x.q}</span><button type="button" data-co-idx="${idx}" data-co-delta="1" aria-label="Increase quantity">+</button></div></div><span class="co-line-price">${fmt(v.p*x.q)}</span></div>`;
   }).join("");
 }
 

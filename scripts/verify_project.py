@@ -59,12 +59,17 @@ def main() -> None:
         assets / "product-images/gallery.js",
         assets / "models/catalog.js",
     )
+    snapshot_dirs = (
+        ROOT / "versions_archive/2026-11-29_05-36-54_Cairo",
+        ROOT / "versions_archive/2026-11-29_15-17-11_Cairo",
+    )
     for required in (
         index, checkout, dashboard, backend_plan, pages_workflow, readme,
         ROOT / "_working_docs/AGENT_RULES.md",
         ROOT / "_working_docs/CHUNKING_MECHANISM.md",
         ROOT / "_working_docs/CODE_ASSET_REUSE_MECHANISM.md",
-        ROOT / "versions_archive/2026-11-29_05-36-54_Cairo/SNAPSHOT_MANIFEST.json",
+        *(d / "SNAPSHOT_MANIFEST.json" for d in snapshot_dirs),
+        assets / "brand/favicon-original.svg",
         assets / "brand/favicon.svg", assets / "brand/favicon.png",
         assets / "brand/apple-touch-icon.png", assets / "product-images/manifest.csv",
         assets / "product-images/gallery.json", assets / "models/catalog.json",
@@ -72,15 +77,15 @@ def main() -> None:
     ):
         if not required.is_file() or required.stat().st_size == 0:
             fail(f"required file missing or empty: {required.relative_to(ROOT)}")
-    snap_dir = ROOT / "versions_archive/2026-11-29_05-36-54_Cairo"
-    snap_manifest = json.loads((snap_dir / "SNAPSHOT_MANIFEST.json").read_text(encoding="utf-8"))
-    for entry in snap_manifest.get("files", []):
-        snap_file = snap_dir / entry["path"]
-        if not snap_file.is_file():
-            fail(f"missing archived snapshot file: {snap_file.relative_to(ROOT)}")
-        raw_snap = snap_file.read_bytes()
-        if len(raw_snap) != entry["bytes"] or hashlib.sha256(raw_snap).hexdigest() != entry["sha256"]:
-            fail(f"archived snapshot integrity mismatch: {snap_file.relative_to(ROOT)}")
+    for snap_dir in snapshot_dirs:
+        snap_manifest = json.loads((snap_dir / "SNAPSHOT_MANIFEST.json").read_text(encoding="utf-8"))
+        for entry in snap_manifest.get("files", []):
+            snap_file = snap_dir / entry["path"]
+            if not snap_file.is_file():
+                fail(f"missing archived snapshot file: {snap_file.relative_to(ROOT)}")
+            raw_snap = snap_file.read_bytes()
+            if len(raw_snap) != entry["bytes"] or hashlib.sha256(raw_snap).hexdigest() != entry["sha256"]:
+                fail(f"archived snapshot integrity mismatch: {snap_file.relative_to(ROOT)}")
     if readme.read_text(encoding="utf-8").strip() != "https://ahmed-sleem.github.io/right-furniture/":
         fail("repository README must contain only the requested preview URL")
 
@@ -118,12 +123,22 @@ def main() -> None:
             fail("each product must have useful English and Arabic search terms")
         favicon = ET.parse(assets / "brand/favicon.svg").getroot()
         favicon_text = (assets / "brand/favicon.svg").read_text(encoding="utf-8")
-        if favicon.get("viewBox") != "0 0 1024 1024" or 'r="512"' not in favicon_text or "scale(1.3)" not in favicon_text:
-            fail("favicon must retain a circular mask and visibly enlarged sofa artwork")
+        if (
+            favicon.get("viewBox") != "0 0 1024 1024"
+            or '<circle cx="512" cy="512" r="512" fill="#ffffff"' not in favicon_text
+            or 'data-glyph="Inter-800-R"' not in favicon_text
+            or 'fill="#000000"' not in favicon_text
+            or 'fill-rule="evenodd"' not in favicon_text
+        ):
+            fail("favicon.svg must render a 1024x1024 #ffffff circle with the optically centered #000000 Inter 800 'R' vector glyph")
         for icon_name, expected_size in (("favicon.png", 512), ("apple-touch-icon.png", 180)):
             png = (assets / "brand" / icon_name).read_bytes()
-            if not png.startswith(b"\x89PNG\r\n\x1a\n") or struct.unpack(">II", png[16:24]) != (expected_size, expected_size):
-                fail(f"invalid or unexpected PNG dimensions for {icon_name}")
+            if (
+                not png.startswith(b"\x89PNG\r\n\x1a\n")
+                or struct.unpack(">II", png[16:24]) != (expected_size, expected_size)
+                or png[25] != 6
+            ):
+                fail(f"invalid or non-RGBA PNG dimensions for {icon_name}")
         gallery_json = json.loads((assets / "product-images/gallery.json").read_text(encoding="utf-8"))
         gallery_js_raw = (assets / "product-images/gallery.js").read_text(encoding="utf-8")
         gallery_js = json.loads(gallery_js_raw.split("=", 1)[1].strip().rstrip(";"))
@@ -185,18 +200,24 @@ def main() -> None:
     pcss = product_style.group(1) if product_style else ""
     if not pcss or not re.search(r"\.rf-product-layout\{[^}]*height:100dvh", pcss) or ".rf-3d-stage #dvi{display:none}" not in pcss:
         fail("product overlay must lock viewport height to 100dvh and keep 3D stage frameless")
-    if any(tok in html for tok in ("rf-pdp-top", "rfThumbCount", "rf-thumb-count", "rf-prof-note", "rfProfNote", "rf-scale-note", ">Gallery<")):
-        fail("product overlay must be a single unified ultra-minimal page without top menu bar, Gallery/counter text, or note callout boxes")
-    if not re.search(r"\.rf-left-col\{[^}]*overflow:hidden", pcss) or re.search(r"\.rf-left-col\{[^}]*border-right", pcss):
-        fail("left column must be non-scrollable without a vertical split border")
-    if not re.search(r"\.rf-gallery-thumbs\{[^}]*grid-template-rows:repeat\(2,[^;]+\);grid-auto-flow:column", pcss):
-        fail("product thumbnails must render as a 2-row horizontal-in-place grid")
+    if any(tok in html for tok in ("rf-pdp-top", "rfThumbCount", "rf-thumb-count", "rf-prof-note", "rfProfNote", "rf-scale-note", "rf-finish-chip", "rf-finish-swatch", ">Gallery<")):
+        fail("product overlay must remain ultra-minimal without top menu bar, Gallery/counter text, callout boxes, or standalone Finish swatch chip")
+    if not re.search(r"\.rf-product-body\{[^}]*grid-template-columns:minmax\(340px,var\(--rf-split,58%\)\) 18px minmax\(340px,1fr\)", pcss) or 'id="rfSplitHandle"' not in html or 'role="separator"' not in html:
+        fail("desktop product overlay must use a resizable 2-column grid with an accessible #rfSplitHandle separator")
+    if not re.search(r"\.rf-left-col\{[^}]*overflow:hidden", pcss) or not re.search(r"\.rf-main-stage\{[^}]*flex:1 1 auto;min-height:0", pcss):
+        fail("left visual column must hold the expandable primary stage at top without scrolling")
+    if not re.search(r"\.rf-gallery-thumbs\{[^}]*display:flex;[^}]*overflow-x:auto;overflow-y:hidden", pcss):
+        fail("product thumbnails must render as a clean horizontal selector strip underneath the main stage")
     if not re.search(r"\.rf-gallery-frame\{[^}]*display:flex;align-items:center;justify-content:center;overflow:hidden", pcss) or not re.search(r"\.rf-gallery-frame img\{[^}]*max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain", pcss):
-        fail("right-column photo frame must fit every product photo completely without cropping")
+        fail("primary photo frame must fit every product photo completely without cropping")
     if not re.search(r'\.rf-main-stage\[data-stage-mode="3d"\] \.rf-stage-orbs\{[^}]*opacity:1', pcss) or 'class="rf-stage-orb rf-ar-orb"' not in html:
         fail("switching to 3D must animate a circular AR button into view beside the Photo/3D toggle")
-    if not re.search(r"\.rf-details-card\{flex:1 1 auto;min-height:0;[^}]*overflow-y:auto", pcss) or 'rf-detail-craft' not in html:
-        fail("details card underneath the still stage must scroll independently and weave craft notes into normal prose")
+    if not re.search(r"\.rf-details-card\{flex:1 1 auto;min-height:0;[^}]*overflow-y:auto", pcss) or 'rf-detail-craft' not in html or 'id="rfSpecFinish"' not in html:
+        fail("right-column details section must scroll independently, weave craft notes into prose, and list Finish normally in Specifications")
+    if not re.search(r"\.rf-buy-dock\{flex:none;[^}]*overflow:hidden", pcss) or 'id="rfBuyDock"' not in html or 'data-product-id="' not in html or 'data-variant-id="' not in html:
+        fail("right-column bottom buying card (#rfBuyDock) must be fixed non-scrolling and expose backend-ready product/variant data attributes")
+    if not re.search(r"@media\(max-width:859px\)[\s\S]*?\.rf-split-handle\{display:none\}[\s\S]*?\.rf-buy-dock\{[^}]*position:sticky;bottom:0", pcss):
+        fail("mobile product overlay (<860px) must hide the desktop split handle and dock #rfBuyDock cleanly at the bottom")
     if 'id="rfStageToggle"' not in html or 'id="rf3dSplash"' not in html or "pv=new V(c,1,1);pv.autoFloor=1;" not in html:
         fail("product overlay must include Photo/3D toggle, 3D loading splash screen, and Intro-grade VSM shadows")
     shared_style = re.search(r'<style id="rf-shared-menu-search">(.*?)</style>', html, re.S)
