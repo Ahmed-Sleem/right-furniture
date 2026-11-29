@@ -164,3 +164,19 @@
 - **Self-check:**
   - Are all requested GUI items wired and cohesive? Yes — storefront, 2-column product page, 3D stage toggle/splash/shadow, Right Bed photography, and checkout share one visual language with zero demo/preview labels and truthful pre-backend behavior.
   - Do automated tests execute real runtime logic? Yes — Node VM tests exercise `setStageMode`, `loadProduct3D`, `setStageSplash`, `renderProductDetails`, `selV`, `requestAR`, and `checkout.html`'s `renderSummary` + submit handler.
+
+## 2026-11-29 — Task 13: Ultra-minimal unified product page refinement
+
+- **What:**
+  - Removed `<header class="rf-pdp-top">`, header/column color splits, `.rf-left-col` vertical border, `"Gallery"` heading, `"1 / 4"` (`#rfThumbCount`) counter, and `.rf-prof-note` / `.rf-scale-note` callout boxes in `index.html`, unifying the entire `#ov` product page on `var(--bg)` (`#faf8f4`) with lightweight `RIGHT FURNITURE / Category` navigation at top-left and a floating `.cb.rf-corner-cart` button beside `.cl` at top-right.
+  - Locked `#rfLeftCol` to `overflow: hidden` (zero scrollbar, zero vertical scroll) with fluid `dvh`-scaled spacing (plus `<560px` landscape compact safety and `<760px` stacked mobile ordering via `display: contents`); styled `#rfGalleryThumbs` as a 2-row horizontal-in-place grid (`grid-template-rows: repeat(2, ...); grid-auto-flow: column; overflow-x: auto; scrollbar-width: none`) with dynamic `--cols` (`2` for `<=4`, `3` for `5–6`, `2.75` for `7+` images) and vertical-wheel-to-horizontal scrolling; placed ONLY buying controls (`Finish`, `Size`, `Quantity` + `#rfActionTotal`, `Add to cart`, `Buy now`, and `#rfSaveBtn`) underneath the thumbnails.
+  - Fixed right-column photo cropping by replacing implicit grid track sizing with flex containment (`#rfGalleryFrame { display: flex; align-items: center; justify-content: center; overflow: hidden }` and `#rfGalleryImage { min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 14px }`), preserving 1:1 hover zoom lens alignment (`ib = img.getBoundingClientRect()`).
+  - Kept `.rf-main-stage` still (`flex: 0 0 clamp(265px, 54dvh, 530px)`) while `#rfDetailsCard` (`flex: 1 1 auto; min-height: 0; overflow-y: auto`) scrolls underneath, forwarding desktop `wheel` events over the photo stage directly to `#rfDetailsCard.scrollTop`; wove all per-product craft notes (`profile.map(r => r.note).join(" ")`) into normal `.rf-detail-craft` prose inside `#rfDetailsCard` alongside Specifications, `cm`/`m` Dimensions bars, and Care accordions.
+  - Placed circular `38×38` `AR` (`#rfQuickLook` / `#rfArButton` with `.rf-ar-badge`) and `Reset` (`#rfModelReset`) orbs beside `#rfStageToggle` inside `.rf-stage-cluster`, spring-animating into view (`cubic-bezier(.34,1.56,.64,1)`) when switching to `3D` and collapsing cleanly in `Photo` mode.
+- **Files touched:** `index.html`, `tests/product-details.test.js`, `scripts/verify_project.py`, and `_working_docs/*.md`.
+- **Tests & verification:**
+  - `python3 scripts/verify_project.py` PASS (476 archive entries, 163 archive product images, pre-edit snapshot SHA-256 check, 21/21 Node tests, 6 inline + 4 external JS syntax checks).
+  - Seven mutation break-checks (`reintroduce Gallery text`, `reintroduce rf-prof-note callout`, `make left column scrollable`, `break 2-row horizontal thumbnails`, `crop right-column photo with cover`, `remove circular AR reveal in 3D`, `reintroduce top menu split`) each exited `1` and restored to `0`.
+  - Live HTTP preview server on `0.0.0.0:4173` returned `200 OK` for `/index.html` and `/checkout.html`.
+- **Self-check:**
+  - Are all 7 user feedback points implemented without regressing VSM 3D shadows, 3D loading splash, Right Bed hero, or checkout? Yes — verified both statically and via `node:vm` runtime execution across all 7 catalog items and a 9-image horizontal-scroll gallery simulation.
