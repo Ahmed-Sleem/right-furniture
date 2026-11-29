@@ -66,11 +66,14 @@ test('clean derived brand SVGs preserve logo-original.svg and wire sized light/d
   assert.match(logoDark, /fill="#f3ead7"/);
   assert.match(logoDark, /fill="#c6a55c"/);
 
-  // Light surfaces in index.html use logo.svg; dark surfaces use logo-dark.svg; hero 3D backdrop .bn stays typographic.
+  // Light surfaces in index.html use logo.svg (nav, hero, checkout); product page (#ov) omits logo; dark surfaces use logo-dark.svg.
   assert.match(indexHtml, /class="lg"[^>]*><img class="rf-brand-img" src="assets\/brand\/logo\.svg"/);
   assert.match(indexHtml, /class="hl"[^>]*><img class="rf-brand-img" src="assets\/brand\/logo\.svg"/);
-  assert.match(indexHtml, /class="rf-crumb-brand"[^>]*><img class="rf-brand-img" src="assets\/brand\/logo\.svg"/);
+  assert.doesNotMatch(indexHtml, /rf-crumb-brand|class="rf-crumb"/, 'product page (#ov) must not render any brand logo');
   assert.match(indexHtml, /class="co-brand"[^>]*><img class="rf-brand-img" src="assets\/brand\/logo\.svg"/);
+  assert.match(indexHtml, /class="co-top gl"/, 'checkout header must use unified floating glass (.gl) bar');
+  assert.match(indexHtml, /class="btn acc btn-submit"/, 'checkout CTA must use unified gold foil .btn.acc styling');
+  assert.doesNotMatch(indexHtml, /Georgia,serif/, 'checkout must use unified Inter editorial display typography without Georgia serif');
   assert.match(indexHtml, /class="sb1"><img class="rf-brand-img" src="assets\/brand\/logo-dark\.svg"/);
   assert.match(indexHtml, /class="fbig"[^>]*><img class="rf-brand-img" src="assets\/brand\/logo-dark\.svg"/);
   assert.match(indexHtml, /<div id="pt"><span><img class="rf-brand-img" src="assets\/brand\/logo-dark\.svg"/);

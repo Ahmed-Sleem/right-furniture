@@ -281,11 +281,11 @@ test('resizable 2-column product page resets split to 60% on every openP, maximi
   assert.match(productCss, /\.rf-left-col\{[^}]*height:100%;overflow:hidden;background:var\(--bg\);[^}]*display:flex;flex-direction:column/);
   assert.match(productCss, /\.rf-main-stage\{[^}]*flex:1 1 auto;min-height:0;[^}]*display:flex;flex-direction:column/);
   assert.match(productCss, /\.rf-stage-bar\{[^}]*flex:none;[^}]*display:flex;align-items:center/);
-  assert.match(productCss, /\.rf-stage-viewport\{position:relative;flex:1 1 auto;min-height:0;[^}]*overflow:hidden/);
+  assert.match(productCss, /\.rf-stage-viewport\{position:relative;flex:1 1 auto;min-height:0;[^}]*border:0;border-radius:0;box-shadow:none;overflow:hidden;background:transparent/);
   assert.match(productCss, /\.rf-gallery-thumbs\{display:flex;[^}]*overflow-x:auto;overflow-y:hidden;[^}]*scrollbar-width:none/);
-  assert.match(productCss, /\.rf-gallery-frame\{[^}]*display:flex;align-items:center;justify-content:center;overflow:hidden/);
-  assert.match(productCss, /\.rf-gallery-frame img#rfGalleryImage\.is-fitted\{position:absolute;[^}]*max-width:none;max-height:none;object-fit:fill/);
-  assert.doesNotMatch(currentHtml, /rf-crumb-cat|class="rf-crumb"[^>]*>(?:(?!<\/nav>).)*\$\{p\.g\}/);
+  assert.match(productCss, /\.rf-gallery-frame\{[^}]*border:0;border-radius:0;background:transparent;display:flex;align-items:center;justify-content:center;overflow:hidden/);
+  assert.match(productCss, /\.rf-gallery-frame img#rfGalleryImage\{[^}]*display:block;[^}]*border:0;border-radius:0;background:transparent;box-shadow:none;object-fit:contain/);
+  assert.doesNotMatch(currentHtml, /rf-crumb|rf-crumb-brand|rf-crumb-cat|rfGalleryBg|rf-gallery-bg|is-fitted/);
   assert.match(productCss, /\.rf-right-col\{[^}]*height:100%;overflow:hidden;background:var\(--bg\);display:flex;flex-direction:column;align-items:stretch/);
   assert.match(productCss, /\.rf-details-card\{flex:1 1 auto;min-height:0;width:100%;padding:[^;]*var\(--rf-rpad\)[^;]*;overflow-y:auto/);
   assert.match(productCss, /\.rf-card-title h2\{width:100%;[^}]*font-weight:800;[^}]*letter-spacing:-\.055em/);
@@ -295,11 +295,11 @@ test('resizable 2-column product page resets split to 60% on every openP, maximi
   assert.match(productCss, /\.rf-stage-orb\{width:38px;height:38px;flex:none;border-radius:50%/);
   assert.match(productCss, /@media\(max-width:859px\)[\s\S]*?\.rf-split-handle\{display:none\}[\s\S]*?\.rf-buy-dock\{[^}]*position:sticky;bottom:0/);
 
-  // Verify exact DOM structure: Left Col (crumb -> #rfMainStage -> #rfGalleryThumbs) -> #rfSplitHandle -> Right Col (#rfDetailsCard -> #rfBuyDock).
+  // Verify exact DOM structure: Left Col (no logo! #rfMainStage -> #rfGalleryThumbs) -> #rfSplitHandle -> Right Col (#rfDetailsCard -> #rfBuyDock).
   assert.match(currentHtml, /arIcon='<span class="rf-ar-badge">AR<\/span>'/);
   assert.match(
     currentHtml,
-    /class="cb rf-corner-cart"[\s\S]*?id="rfLeftCol"[\s\S]*?class="rf-crumb"[\s\S]*?id="rfMainStage"[\s\S]*?id="rfStageToggle"[\s\S]*?class="rf-stage-orbs"[\s\S]*?id="rfQuickLook" class="rf-stage-orb rf-ar-orb"[\s\S]*?\$\{arIcon\}[\s\S]*?id="rfArButton" class="rf-stage-orb rf-ar-orb"[\s\S]*?\$\{arIcon\}[\s\S]*?id="rfGalleryThumbs"[\s\S]*?id="rfSplitHandle" role="separator"[\s\S]*?id="rfRightCol"[\s\S]*?id="rfDetailsCard"[\s\S]*?id="rfBuyDock" data-product-id="\$\{p\.id\}" data-variant-id="\$\{v0\.id\}"[\s\S]*?id="rfAddToCart"[\s\S]*?id="rfBuyNow"[\s\S]*?id="rfSaveBtn"/
+    /class="cb rf-corner-cart"[\s\S]*?id="rfLeftCol"[\s\S]*?id="rfMainStage"[\s\S]*?id="rfStageToggle"[\s\S]*?class="rf-stage-orbs"[\s\S]*?id="rfQuickLook" class="rf-stage-orb rf-ar-orb"[\s\S]*?\$\{arIcon\}[\s\S]*?id="rfArButton" class="rf-stage-orb rf-ar-orb"[\s\S]*?\$\{arIcon\}[\s\S]*?id="rfGalleryThumbs"[\s\S]*?id="rfSplitHandle" role="separator"[\s\S]*?id="rfRightCol"[\s\S]*?id="rfDetailsCard"[\s\S]*?id="rfBuyDock" data-product-id="\$\{p\.id\}" data-variant-id="\$\{v0\.id\}"[\s\S]*?id="rfAddToCart"[\s\S]*?id="rfBuyNow"[\s\S]*?id="rfSaveBtn"/
   );
   assert.match(
     currentHtml,
@@ -478,9 +478,11 @@ test('resizable 2-column product page resets split to 60% on every openP, maximi
   assert.equal(layoutProps['--rf-split'], '60%');
   assert.equal(layoutProps['--rf-sbw'], '5px', 'syncRightDockWidth must measure #rfDetailsCard scrollbar width so #rfBuyDock aligns to 0px');
   assert.equal(handleEl.style.cursor, 'ew-resize');
-  assert.equal(galleryImgEl.classList.fitted, true, 'fitProductPhoto must activate subject-aware .is-fitted framing');
+  assert.equal(galleryImgEl.classList.fitted, false, 'product photo stage must render uncropped without .is-fitted cropping');
   const photoWidthDefault = parseFloat(galleryImgEl.style.width);
-  assert.ok(photoWidthDefault > viewportEl.clientWidth * 1.35, `subject-aware photo width (${photoWidthDefault}px) must expand well beyond raw letterboxed container width (${viewportEl.clientWidth}px) so the furniture fills ~96% of the stage`);
+  const photoHeightDefault = parseFloat(galleryImgEl.style.height);
+  assert.ok(photoWidthDefault > 0 && photoWidthDefault <= viewportEl.clientWidth && photoHeightDefault <= viewportEl.clientHeight, 'product photo must fit 100% uncropped inside #rfStageViewport');
+  assert.ok(Math.max(photoWidthDefault / viewportEl.clientWidth, photoHeightDefault / viewportEl.clientHeight) >= 0.9, 'product photo must occupy generous stage space (~90-97%) without cropping');
   const distDefault = pvMock.D;
 
   // Switch to 3D mode and verify splash + live drag resize refits and scales 3D model adaptively.
@@ -807,20 +809,83 @@ test('external three-bundle.js parses new high-res GLBs in meters and fitProduct
       const areas = [];
       for (const [vw, vh, label] of [
         [362, 290, 'mobile-390'],
-        [500, 760, 'desktop-36pct'],
-        [846, 760, 'desktop-60pct'],
-        [1062, 760, 'desktop-75pct'],
+        [490, 790, 'desktop-36pct'],
+        [692, 790, 'desktop-50pct'],
+        [836, 790, 'desktop-60pct'],
+        [1052, 790, 'desktop-75pct'],
       ]) {
         W = vw; H = vh;
         const r = fitCtx.fitProductPhoto(im);
-        const [bx, by, bw, bh] = im.box;
-        const s = r.iw / im.w;
-        assert.ok(r.ix + im.w * bx * s >= -2 && r.ix + im.w * (bx + bw) * s <= W + 2, `${im.src} @ ${label}: horizontal subject clipped`);
-        assert.ok(r.iy + im.h * by * s >= -2 && r.iy + im.h * (by + bh) * s <= H + 2, `${im.src} @ ${label}: vertical subject clipped`);
-        assert.ok(Math.max(r.subjW / W, r.subjH / H) >= 0.93, `${im.src} @ ${label}: subject fill below 93%`);
-        areas.push(r.subjW * r.subjH);
+        assert.ok(r.iw <= W && r.ih <= H, `${im.src} @ ${label}: photo (${r.iw}x${r.ih}) must fit 100% uncropped inside stage (${W}x${H})`);
+        assert.ok(Math.max(r.iw / W, r.ih / H) >= 0.86, `${im.src} @ ${label}: uncropped photo must fill stage generously`);
+        areas.push(r.iw * r.ih);
       }
-      assert.ok(areas[1] <= areas[2] && areas[2] <= areas[3], `${im.src}: photo area must scale monotonically across 36% -> 60% -> 75% column widths`);
+      assert.ok(
+        areas[1] < areas[2] && areas[2] < areas[3] && areas[3] < areas[4],
+        `${im.src}: uncropped photo area (${areas.slice(1).join(' -> ')}) must grow strictly monotonically as column widens 36% -> 50% -> 60% -> 75%`
+      );
     }
   }
+});
+
+test('hero intro slideshow 3D objects attach directly to product 3D model definitions and auto-bust cache via RF_MODEL_HASHES', async () => {
+  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const hashesJs = fs.readFileSync('assets/models/hashes.js', 'utf8');
+  const defViMatch = currentHtml.match(/function defaultVariantIndex\(p\)\{[^\n]+\}/);
+  const modelUrlMatch = currentHtml.match(/function modelUrl\(u\)\{[^\n]+\}/);
+  const modelVarMatch = currentHtml.match(/function modelVariant\(id,vi\)\{[^\n]+\}/);
+  const scaleMatch = currentHtml.match(/function variantScaleX\(p,vi,files\)\{[^\n]+\}/);
+  const showHeroMatch = currentHtml.match(/async function showHero\(it,d\)\{[^\n]+\}/);
+  assert.ok(defViMatch && modelUrlMatch && modelVarMatch && scaleMatch && showHeroMatch, 'expected hero-product 3D coupling functions');
+
+  const hvCalls = [];
+  const ctx = {
+    window: {},
+    POSTER: {},
+    info: () => {},
+    leaveHeroPoster: () => Promise.resolve(),
+    hp: { className: 'hp', style: { setProperty: () => {} } },
+    hv: {
+      show: (id, d, sx, opts) => {
+        hvCalls.push({ id, d, sx, modelFile: opts.modelFile });
+        return Promise.resolve(true);
+      },
+    },
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(catalogJs, ctx);
+  vm.runInContext(modelJs, ctx);
+  vm.runInContext(hashesJs, ctx);
+  vm.runInContext(`
+    const MODELS = new Set(Object.keys(window.RF_MODEL_ASSETS || {}));
+    const ITEMS = window.RF_PRODUCT_CATALOG.map(x => ({ ...x, v: x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }] }));
+    const IX = Object.fromEntries(ITEMS.map((x, i) => [x.id, i]));
+    const HERO = ITEMS.filter(x => MODELS.has(x.id));
+    let pr = 0;
+    ${defViMatch[0]}
+    ${modelUrlMatch[0]}
+    ${modelVarMatch[0]}
+    ${scaleMatch[0]}
+    ${showHeroMatch[0]}
+    globalThis.__hero3d = { HERO, showHero, modelUrl, defaultVariantIndex, modelVariant };
+  `, ctx);
+
+  const api = ctx.__hero3d;
+  assert.equal(api.HERO.length, 7, 'all 7 products with 3D models appear in HERO');
+  for (const item of api.HERO) {
+    hvCalls.length = 0;
+    await api.showHero(item, 1);
+    const expectedFiles = api.modelVariant(item.id, api.defaultVariantIndex(item));
+    assert.equal(hvCalls[0].modelFile, expectedFiles.glb, `${item.id}: hero slide must bind to canonical product GLB`);
+    assert.match(api.modelUrl(expectedFiles.glb), /\?v=[0-9a-f]{10}$/, `${item.id}: modelUrl must append 10-char SHA-256 version query`);
+  }
+
+  // Simulate swapping a product's 3D model in RF_MODEL_ASSETS + RF_MODEL_HASHES: hero automatically picks up the new model & hash!
+  ctx.window.RF_MODEL_ASSETS['right-sofa'].variants[0].glb = 'assets/models/right-sofa-v2.glb';
+  ctx.window.RF_MODEL_HASHES['assets/models/right-sofa-v2.glb'] = 'abcdef1234';
+  hvCalls.length = 0;
+  await api.showHero(api.HERO.find((x) => x.id === 'right-sofa'), 1);
+  assert.equal(hvCalls[0].modelFile, 'assets/models/right-sofa-v2.glb');
+  assert.equal(api.modelUrl(hvCalls[0].modelFile), 'assets/models/right-sofa-v2.glb?v=abcdef1234');
 });

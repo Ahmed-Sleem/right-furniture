@@ -59,6 +59,7 @@ def main() -> None:
         assets / "product-details.js",
         assets / "product-images/gallery.js",
         assets / "models/catalog.js",
+        assets / "models/hashes.js",
     )
     snapshot_dirs = (
         ROOT / "versions_archive/2026-11-29_05-36-54_Cairo",
@@ -66,6 +67,7 @@ def main() -> None:
         ROOT / "versions_archive/2026-11-29_15-56-47_Cairo",
         ROOT / "versions_archive/2026-11-29_16-29-22_Cairo",
         ROOT / "versions_archive/2026-11-29_22-25-20_Cairo",
+        ROOT / "versions_archive/2026-11-29_23-28-35_Cairo",
     )
     if (ROOT / "new 3d models").exists():
         fail("temporary 'new 3d models' folder at repository root must be cleaned up after integrating into assets/models/")
@@ -191,9 +193,11 @@ def main() -> None:
         model_js = json.loads(model_js_raw.split("=", 1)[1].strip().rstrip(";"))
         if model_catalog.get("products") != model_js:
             fail("models/catalog.js must match models/catalog.json products")
+        hashes_raw = (assets / "models/hashes.js").read_text(encoding="utf-8")
+        hashes_js = json.loads(hashes_raw.split("=", 1)[1].strip().rstrip(";"))
         model_files = model_catalog.get("files", [])
-        if len(model_files) != 22:
-            fail(f"expected 22 model files in catalog.json, found {len(model_files)}")
+        if len(model_files) != 22 or len(hashes_js) != 22:
+            fail(f"expected 22 model files in catalog.json and hashes.js, found {len(model_files)} / {len(hashes_js)}")
         for model_entry in model_files:
             model_path = assets / "models" / model_entry["file"]
             if not model_path.is_file():
@@ -203,6 +207,8 @@ def main() -> None:
                 fail(f"model byte-size mismatch: {model_entry['file']}")
             if hashlib.sha256(blob).hexdigest() != model_entry["sha256"]:
                 fail(f"model sha256 mismatch: {model_entry['file']}")
+            if hashes_js.get(f"assets/models/{model_entry['file']}") != model_entry["sha256"][:10]:
+                fail(f"models/hashes.js cache-busting hash mismatch: {model_entry['file']}")
             if model_entry["format"] == "glb" and not blob.startswith(b"glTF"):
                 fail(f"invalid GLB header: {model_entry['file']}")
             if model_entry["format"] == "usdz" and not blob.startswith(b"PK"):
@@ -238,8 +244,10 @@ def main() -> None:
     for sym in ("ico-visa", "ico-mastercard", "ico-instapay", "ico-cod"):
         if f'id="{sym}"' not in html or html.count(f'href="#{sym}"') < 2:
             fail(f"index.html integrated checkout must define and display payment icon symbol {sym}")
-    if html.count('src="assets/brand/logo.svg"') < 4 or html.count('src="assets/brand/logo-dark.svg"') < 4:
+    if html.count('src="assets/brand/logo.svg"') < 3 or html.count('src="assets/brand/logo-dark.svg"') < 4:
         fail("index.html must wire assets/brand/logo.svg on light surfaces and assets/brand/logo-dark.svg on dark surfaces")
+    if "rf-crumb" in html or "rf-crumb-brand" in html:
+        fail("product overlay (#ov) must not render any brand logo or .rf-crumb bar")
     if dashboard_html.count('src="assets/brand/logo.svg"') < 3 or 'src="assets/brand/logo.svg"' not in checkout_html:
         fail("dashboard.html and checkout.html must wire assets/brand/logo.svg")
     if gallery_json.get("right-bed", {}).get("hero") != "assets/product-images/right-bed/right-bed-mattress-front.jpeg":
@@ -265,16 +273,20 @@ def main() -> None:
         fail("left visual column must hold the expandable primary stage at top without scrolling")
     if not re.search(r"\.rf-gallery-thumbs\{[^}]*display:flex;[^}]*overflow-x:auto;overflow-y:hidden", pcss):
         fail("product thumbnails must render as a clean horizontal selector strip underneath the main stage")
-    if not re.search(r"\.rf-gallery-frame\{[^}]*display:flex;align-items:center;justify-content:center;overflow:hidden", pcss) or not re.search(r"\.rf-gallery-frame img#rfGalleryImage\.is-fitted\{[^}]*max-width:none;max-height:none", pcss) or "function fitProductPhoto(" not in html or 'id="rfStageViewport"' not in html:
-        fail("primary photo frame must use #rfStageViewport and subject-aware fitProductPhoto() to scale photos prominently without cropping")
-    if "rf-crumb-cat" in html or re.search(r'class="rf-crumb"[^>]*>(?:(?!</nav>).)*\$\{p\.g\}', html):
-        fail("product overlay header (.rf-crumb) must not display the category label above the stage")
+    if (
+        not re.search(r"\.rf-gallery-frame\{[^}]*border:0;border-radius:0;background:transparent;display:flex;align-items:center;justify-content:center;overflow:hidden", pcss)
+        or not re.search(r"\.rf-gallery-frame img#rfGalleryImage\{[^}]*border:0;border-radius:0;background:transparent;box-shadow:none;object-fit:contain", pcss)
+        or "rfGalleryBg" in html
+        or "function fitProductPhoto(" not in html
+        or 'id="rfStageViewport"' not in html
+    ):
+        fail("primary photo & 3D stage must render frameless, borderless, uncropped, and without background color inside #rfStageViewport")
     if not re.search(r"\.rf-stage-bar\{[^}]*display:flex;align-items:center", pcss):
-        fail("product overlay Photo/3D toggle bar (.rf-stage-bar) must sit in its own non-overlapping row beneath .rf-crumb")
+        fail("product overlay Photo/3D toggle bar (.rf-stage-bar) must sit cleanly above #rfStageViewport")
     if "m.userData.sz=s" not in html or "sw*.5/(t*a*.93)" not in html or "sh*.5/(t*.9)" not in html:
         fail("product 3D stage must compute adaptive frustum-fit camera distance from model bounds and live stage aspect ratio")
-    if "function waitCriticalVisuals(" not in html or 'src="assets/vendor/three-bundle.js"' not in html:
-        fail("index.html must load external assets/vendor/three-bundle.js and gate splash dismissal on waitCriticalVisuals")
+    if "function waitCriticalVisuals(" not in html or 'src="assets/vendor/three-bundle.js"' not in html or 'src="assets/models/hashes.js"' not in html:
+        fail("index.html must load three-bundle.js + models/hashes.js and gate splash dismissal on waitCriticalVisuals")
     for slug, g_entry in gallery_json.items():
         for wkey in ("heroWebp", "cardWebp"):
             wp = ROOT / g_entry.get(wkey, "")
