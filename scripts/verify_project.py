@@ -116,6 +116,12 @@ def main() -> None:
         gallery_js = json.loads(gallery_js_raw.split("=", 1)[1].strip().rstrip(";"))
         if gallery_json != gallery_js:
             fail("gallery.js must match gallery.json single source of truth")
+        for pid, gentry in gallery_json.items():
+            closeup = gentry.get("closeup", "")
+            if not closeup or not (ROOT / closeup).is_file() or closeup == gentry.get("hero"):
+                fail(f"{pid} must define a valid distinct closeup image in gallery.json")
+            if not gentry.get("thumbPos") or not gentry.get("thumbOrigin") or float(gentry.get("thumbScale", 0)) < 1:
+                fail(f"{pid} must define thumbnail crop framing in gallery.json")
         model_catalog = json.loads((assets / "models/catalog.json").read_text(encoding="utf-8"))
         model_js_raw = (assets / "models/catalog.js").read_text(encoding="utf-8")
         model_js = json.loads(model_js_raw.split("=", 1)[1].strip().rstrip(";"))
@@ -152,6 +158,12 @@ def main() -> None:
         fail("search must use one shared result panel, not duplicated result lists")
     if html.count('aria-controls="searchResults"') != 2:
         fail("both search inputs must control the one shared results panel")
+    checkout_html = checkout.read_text(encoding="utf-8")
+    if "Prototype only: payment options are display choices, not active payment services. No payment is taken." in checkout_html:
+        fail("checkout.html must not contain the removed prototype payment notice")
+    product_style = re.search(r'<style id="rf-product-checkout">(.*?)</style>', html, re.S)
+    if not product_style or ".rf-product-layout{height:100dvh" not in product_style.group(1) or ".rf-3d-stage #dvi{display:none}" not in product_style.group(1):
+        fail("product overlay must lock viewport height to 100dvh and keep 3D stage frameless")
     shared_style = re.search(r'<style id="rf-shared-menu-search">(.*?)</style>', html, re.S)
     if not shared_style or "#searchResults.rs{z-index:120" not in shared_style.group(1):
         fail("shared search panel must stack above the dimming overlay/floating nav")

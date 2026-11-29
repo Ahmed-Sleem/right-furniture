@@ -22,7 +22,13 @@
         "alt": "FLICK — wood frame detail",
         "description": "wood-frame-detail"
       }
-    ]
+    ],
+    "closeup": "assets/product-images/flick/flick-wood-frame-detail.jpeg",
+    "closeupPos": "50% 50%",
+    "closeupScale": 1,
+    "thumbPos": "50% 89%",
+    "thumbOrigin": "50% 50%",
+    "thumbScale": 1.48
   },
   "right-sofa": {
     "hero": "assets/product-images/right-sofa/right-sofa-front-three-quarter.jpeg",
@@ -52,7 +58,13 @@
         "alt": "RIGHT SOFA — upholstery closeup",
         "description": "upholstery-closeup"
       }
-    ]
+    ],
+    "closeup": "assets/product-images/right-sofa/right-sofa-upholstery-closeup.jpeg",
+    "closeupPos": "52% 50%",
+    "closeupScale": 1,
+    "thumbPos": "50% 81%",
+    "thumbOrigin": "50% 50%",
+    "thumbScale": 1.12
   },
   "right-bed": {
     "hero": "assets/product-images/right-bed/right-bed-bed-with-bedside-tables.jpeg",
@@ -77,7 +89,13 @@
         "alt": "RIGHT BED — side frame angle",
         "description": "side-frame-angle"
       }
-    ]
+    ],
+    "closeup": "assets/product-images/right-bed/right-bed-headboard-side-angle-2.jpeg",
+    "closeupPos": "65% 58%",
+    "closeupScale": 1.32,
+    "thumbPos": "23% 82%",
+    "thumbOrigin": "50% 96%",
+    "thumbScale": 1.12
   },
   "couchy": {
     "hero": "assets/product-images/couchy/couchy-front-three-quarter.jpeg",
@@ -97,7 +115,13 @@
         "alt": "COUCHY — rear three quarter",
         "description": "rear-three-quarter"
       }
-    ]
+    ],
+    "closeup": "assets/product-images/couchy/couchy-dimensions.jpeg",
+    "closeupPos": "66% 62%",
+    "closeupScale": 1.36,
+    "thumbPos": "77% 68%",
+    "thumbOrigin": "50% 94%",
+    "thumbScale": 1.42
   },
   "ety": {
     "hero": "assets/product-images/ety/ety-dining-set-angle.jpeg",
@@ -122,7 +146,13 @@
         "alt": "ETY — dining set square measurements",
         "description": "dining-set-square-measurements"
       }
-    ]
+    ],
+    "closeup": "assets/product-images/ety/ety-chair-detail.jpeg",
+    "closeupPos": "52% 50%",
+    "closeupScale": 1,
+    "thumbPos": "50% 92%",
+    "thumbOrigin": "50% 50%",
+    "thumbScale": 1.12
   },
   "drobe-3": {
     "hero": "assets/product-images/drobe-3/drobe-3-front.jpeg",
@@ -147,7 +177,13 @@
         "alt": "DROBE 3 — interior open",
         "description": "interior-open"
       }
-    ]
+    ],
+    "closeup": "assets/product-images/drobe-3/drobe-3-handle-detail.jpeg",
+    "closeupPos": "56% 50%",
+    "closeupScale": 1,
+    "thumbPos": "52% 50%",
+    "thumbOrigin": "50% 50%",
+    "thumbScale": 1.12
   },
   "tri": {
     "hero": "assets/product-images/tri/tri-chair-front-three-quarter.jpeg",
@@ -172,6 +208,12 @@
         "alt": "TRI — upholstery closeup",
         "description": "upholstery-closeup"
       }
-    ]
+    ],
+    "closeup": "assets/product-images/tri/tri-upholstery-closeup.jpeg",
+    "closeupPos": "50% 50%",
+    "closeupScale": 1,
+    "thumbPos": "51% 74%",
+    "thumbOrigin": "50% 50%",
+    "thumbScale": 1.14
   }
 }

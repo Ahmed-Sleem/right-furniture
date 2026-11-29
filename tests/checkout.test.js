@@ -13,6 +13,7 @@ test('checkout offers the three requested methods without requesting or persisti
   assert.match(html, /hosted payment provider/);
   assert.match(html, /No card number or security code is requested/);
   assert.match(html, /No order was placed and no payment was made/);
+  assert.doesNotMatch(html, /Prototype only:\s*payment options are display choices/i);
 });
 
 test('cart and Buy now actions lead into the checkout page', () => {
