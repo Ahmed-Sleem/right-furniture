@@ -1,0 +1,98 @@
+{
+  "snapshot_id": "2026-11-29_22-25-20_Cairo",
+  "created_at_cairo": "2026-11-29T22:25:20.495477+02:00",
+  "source_commit": "bae9cfffb8bf081680174c49b7ea3426e87e28b0",
+  "purpose": "Pre-Session-17 website snapshot prior to product-page stage/header root-fix, website & mobile image loading optimization, and new 3D models integration",
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 852144,
+      "sha256": "7e704f663a1742b5043ac6dd745c43bcfe510bcfa9cadf38ab13412846064c34"
+    },
+    {
+      "path": "checkout.html",
+      "bytes": 1198,
+      "sha256": "7449bb31608d1aabef922df9b9521d8e50429431348dd2926ba126074eba7d8b"
+    },
+    {
+      "path": "dashboard.html",
+      "bytes": 51525,
+      "sha256": "928fe930078373a3e82ef482b99ea2cb6181bb0749aaa21c3bb156dd49263085"
+    },
+    {
+      "path": "assets/brand/logo-original.svg",
+      "bytes": 35827,
+      "sha256": "9e1d56224ea63ec7df2080ad2a2f6b850844bd656c0a73db699d103838b806c5"
+    },
+    {
+      "path": "assets/brand/logo.svg",
+      "bytes": 22892,
+      "sha256": "4308e6c037d31e6c752869eaa39ce145165b2c19ec001482d4b9ec018304d465"
+    },
+    {
+      "path": "assets/brand/logo-dark.svg",
+      "bytes": 22892,
+      "sha256": "73daae79b538ee2a3ae4f7e8c1a20ee65ee95b20467b5bb12bb5a35fb795115c"
+    },
+    {
+      "path": "assets/brand/README.md",
+      "bytes": 910,
+      "sha256": "21dbab4e4d34dd7be6bbafbcf513b822863622e7cd6a1ba4818469e46a9800cc"
+    },
+    {
+      "path": "assets/brand/favicon.svg",
+      "bytes": 788,
+      "sha256": "ac6f0a883e2b5f4179fe7ae7833a7b85c788d4c0094ebb5b28b92702c64c941b"
+    },
+    {
+      "path": "assets/brand/favicon.png",
+      "bytes": 13947,
+      "sha256": "00720a410a65fa42778d95353a51365566cffef3f6c7ae87fd87339bad2f0752"
+    },
+    {
+      "path": "assets/brand/apple-touch-icon.png",
+      "bytes": 4159,
+      "sha256": "9956e07f317b8c9311adb2580ed63d9ae19743c70e0f60429cea1b98149e8397"
+    },
+    {
+      "path": "assets/product-catalog.js",
+      "bytes": 2851,
+      "sha256": "a247789a7264ae88365d8d5a568d610bc199ec2c63417f18a183760e1874b420"
+    },
+    {
+      "path": "assets/product-details.js",
+      "bytes": 8039,
+      "sha256": "c75bf310780faa7cb7d0325beaf399b52b1e877b57da78119d382709191489d2"
+    },
+    {
+      "path": "assets/product-images/gallery.json",
+      "bytes": 7454,
+      "sha256": "5f3d15b88836ccef93f7e0a0df2657106af49b3bc69680a4be362213a64b1562"
+    },
+    {
+      "path": "assets/product-images/gallery.js",
+      "bytes": 7485,
+      "sha256": "d3ae9b340e4d2fbe449731bd56165f4e45da89b9c399e0d3c2037c7fa39c08b4"
+    },
+    {
+      "path": "assets/product-images/manifest.csv",
+      "bytes": 6930,
+      "sha256": "16ff9c90f7af3e773ae5bf9367ae74f9a1a255331879db3a23ea8a13c8952aa0"
+    },
+    {
+      "path": "assets/room-covers/manifest.csv",
+      "bytes": 852,
+      "sha256": "3e2f465adc584d761f70a9a5857fbc50b826f96a1e936bc078bfed8aa4a7ebaa"
+    },
+    {
+      "path": "assets/models/catalog.json",
+      "bytes": 6176,
+      "sha256": "c041d63b713841890df90c5a6699c6b0dcf46fce2f25a6ef78ce6834833b5155"
+    },
+    {
+      "path": "assets/models/catalog.js",
+      "bytes": 2020,
+      "sha256": "2be6e02172187c1fafd06d1973a817efe4547a267b884a2eda63a1f2554a4252"
+    }
+  ]
+}

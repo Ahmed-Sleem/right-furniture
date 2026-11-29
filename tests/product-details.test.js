@@ -279,10 +279,13 @@ test('resizable 2-column product page resets split to 60% on every openP, maximi
   assert.match(productCss, /\.rf-product-body\{[^}]*grid-template-columns:minmax\(340px,var\(--rf-split,60%\)\) 18px minmax\(340px,1fr\);overflow:hidden;background:var\(--bg\)/);
   assert.match(productCss, /\.rf-split-handle\{[^}]*cursor:ew-resize/);
   assert.match(productCss, /\.rf-left-col\{[^}]*height:100%;overflow:hidden;background:var\(--bg\);[^}]*display:flex;flex-direction:column/);
-  assert.match(productCss, /\.rf-main-stage\{[^}]*flex:1 1 auto;min-height:0/);
+  assert.match(productCss, /\.rf-main-stage\{[^}]*flex:1 1 auto;min-height:0;[^}]*display:flex;flex-direction:column/);
+  assert.match(productCss, /\.rf-stage-bar\{[^}]*flex:none;[^}]*display:flex;align-items:center/);
+  assert.match(productCss, /\.rf-stage-viewport\{position:relative;flex:1 1 auto;min-height:0;[^}]*overflow:hidden/);
   assert.match(productCss, /\.rf-gallery-thumbs\{display:flex;[^}]*overflow-x:auto;overflow-y:hidden;[^}]*scrollbar-width:none/);
   assert.match(productCss, /\.rf-gallery-frame\{[^}]*display:flex;align-items:center;justify-content:center;overflow:hidden/);
-  assert.match(productCss, /\.rf-gallery-frame img\{[^}]*width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain/);
+  assert.match(productCss, /\.rf-gallery-frame img#rfGalleryImage\.is-fitted\{position:absolute;[^}]*max-width:none;max-height:none;object-fit:fill/);
+  assert.doesNotMatch(currentHtml, /rf-crumb-cat|class="rf-crumb"[^>]*>(?:(?!<\/nav>).)*\$\{p\.g\}/);
   assert.match(productCss, /\.rf-right-col\{[^}]*height:100%;overflow:hidden;background:var\(--bg\);display:flex;flex-direction:column;align-items:stretch/);
   assert.match(productCss, /\.rf-details-card\{flex:1 1 auto;min-height:0;width:100%;padding:[^;]*var\(--rf-rpad\)[^;]*;overflow-y:auto/);
   assert.match(productCss, /\.rf-card-title h2\{width:100%;[^}]*font-weight:800;[^}]*letter-spacing:-\.055em/);
@@ -312,9 +315,10 @@ test('resizable 2-column product page resets split to 60% on every openP, maximi
   const pvCfgMatch = currentHtml.match(/pv\.cfg=v=>\{[^;]+;v\.D=[^}]+\}/);
   assert.ok(pvCfgMatch, 'expected adaptive frustum-fit pv.cfg in openP');
 
-  // Execute split resizer + reset-on-open + 3D adaptive frustum scaling + dock width sync in VM.
+  // Execute split resizer + reset-on-open + Photo & 3D adaptive scaling + dock width sync in VM.
   const fnNames = [
     'syncRightDockWidth',
+    'fitProductPhoto',
     'clampSplitPct',
     'applyProductSplit',
     'bindProductSplit',
@@ -402,12 +406,35 @@ test('resizable 2-column product page resets split to 60% on every openP, maximi
     }),
   };
 
+  const galleryImgEl = {
+    naturalWidth: 1600,
+    naturalHeight: 873,
+    style: {},
+    classList: {
+      fitted: false,
+      add(c) { if (c === 'is-fitted') this.fitted = true; },
+      remove(c) { if (c === 'is-fitted') this.fitted = false; },
+    },
+  };
+  const galleryFrameEl = { style: {} };
+  const galleryBgEl = { hidden: true };
+  const viewportEl = {
+    get clientWidth() {
+      return Math.round((bodyEl.clientWidth * (parseFloat(layoutProps['--rf-split']) || 60)) / 100 - 18);
+    },
+    clientHeight: stageHeight,
+    style: { setProperty: () => {} },
+  };
   const domMap = {
     '#rf3dSplash': splashEl,
     '#rf3dSplashFill': fillEl,
     '#rf3dSplashText': textEl,
     '#rfModelFallback': fallbackEl,
     '#rfMainStage': stageEl,
+    '#rfStageViewport': viewportEl,
+    '#rfGalleryImage': galleryImgEl,
+    '#rfGalleryFrame': galleryFrameEl,
+    '#rfGalleryBg': galleryBgEl,
     '#rfGalleryLens': lensEl,
     '#rfProductLayout': layoutEl,
     '#rfProductBody': bodyEl,
@@ -434,10 +461,11 @@ test('resizable 2-column product page resets split to 60% on every openP, maximi
     const RF_DEFAULT_SPLIT = 60;
     const ITEMS = window.RF_PRODUCT_CATALOG.map(x => ({ ...x, v: x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }] }));
     const IX = Object.fromEntries(ITEMS.map((x, i) => [x.id, i]));
-    let cp = ITEMS[0], cv_ = 0, pv = null, rfStageMode = 'photo', rfLoaded3dKey = '', rf3dReqId = 0, rfSplitPct = RF_DEFAULT_SPLIT, rfSplitRO = null;
+    let cp = ITEMS[0], cv_ = 0, pv = null, rfStageMode = 'photo', rfLoaded3dKey = '', rf3dReqId = 0, rfSplitPct = RF_DEFAULT_SPLIT, rfSplitRO = null, rfPhotoMeta = null;
     ${extracted}
     globalThis.__stageApi = {
       mountPv: (v) => { pv = v; ${pvCfgMatch[0]}; pv.fit(); },
+      mountPhotoMeta: (m) => { fitProductPhoto(m); },
       simulateOpenPReset: () => { rfSplitPct = RF_DEFAULT_SPLIT; bindProductSplit(); },
       setStageMode,
       getSplit: () => rfSplitPct,
@@ -445,10 +473,14 @@ test('resizable 2-column product page resets split to 60% on every openP, maximi
   `, ctx);
 
   ctx.__stageApi.mountPv(pvMock);
+  ctx.__stageApi.mountPhotoMeta(galleries['couchy'].images[0]);
   ctx.__stageApi.simulateOpenPReset();
   assert.equal(layoutProps['--rf-split'], '60%');
   assert.equal(layoutProps['--rf-sbw'], '5px', 'syncRightDockWidth must measure #rfDetailsCard scrollbar width so #rfBuyDock aligns to 0px');
   assert.equal(handleEl.style.cursor, 'ew-resize');
+  assert.equal(galleryImgEl.classList.fitted, true, 'fitProductPhoto must activate subject-aware .is-fitted framing');
+  const photoWidthDefault = parseFloat(galleryImgEl.style.width);
+  assert.ok(photoWidthDefault > viewportEl.clientWidth * 1.35, `subject-aware photo width (${photoWidthDefault}px) must expand well beyond raw letterboxed container width (${viewportEl.clientWidth}px) so the furniture fills ~96% of the stage`);
   const distDefault = pvMock.D;
 
   // Switch to 3D mode and verify splash + live drag resize refits and scales 3D model adaptively.
@@ -477,14 +509,18 @@ test('resizable 2-column product page resets split to 60% on every openP, maximi
   assert.equal(layoutProps['--rf-split'], '75%');
   assert.equal(handleEl.style.cursor, 'w-resize');
   const distWide = pvMock.D;
+  const photoWidthWide = parseFloat(galleryImgEl.style.width);
+  assert.ok(photoWidthWide > photoWidthDefault, `product photo must dynamically grow when column widens (${photoWidthWide}px > ${photoWidthDefault}px)`);
   assert.ok(distWide < distDefault, `3D camera must move closer when stage widens (${distWide} < ${distDefault}) so 3D furniture expands instead of freezing`);
   assert.ok(fitCount > prevFits && renderCount > prevRenders, '3D stage must fit + render immediately during split drag');
 
-  // Drag far left -> clamps at 36% and moves 3D camera back so model never clips!
+  // Drag far left -> clamps at 36% and moves 3D camera back + shrinks photo cleanly so furniture never clips!
   handleListeners.pointermove({ clientX: 40 + 150 });
   assert.equal(layoutProps['--rf-split'], '36%');
   assert.equal(handleEl.style.cursor, 'e-resize');
   const distNarrow = pvMock.D;
+  const photoWidthNarrow = parseFloat(galleryImgEl.style.width);
+  assert.ok(photoWidthNarrow < photoWidthDefault, `product photo must dynamically shrink on narrow splits (${photoWidthNarrow}px < ${photoWidthDefault}px) so furniture never clips`);
   assert.ok(distNarrow > distDefault, `3D camera must pull back on narrow splits (${distNarrow} > ${distDefault}) so furniture never clips`);
   handleListeners.pointerup({ pointerId: 1 });
   assert.equal(layoutResizing, false);
@@ -515,6 +551,7 @@ test('horizontal thumbnail filmstrip and full-width right details card render Di
 
   const fnNames = [
     'syncRightDockWidth',
+    'fitProductPhoto',
     'productGallery',
     'productDetailData',
     'parseVariantDims',
@@ -547,8 +584,10 @@ test('horizontal thumbnail filmstrip and full-width right details card render Di
     '#rfSaveBtn': { onclick: null },
     '#rfStatsStudio': { onclick: null },
     '#rfGalleryThumbs': thumbsEl,
-    '#rfGalleryImage': { src: '', alt: '', addEventListener: () => {} },
-    '#rfGalleryFrame': { getBoundingClientRect: () => ({ left: 0, top: 0, width: 600, height: 400 }) },
+    '#rfGalleryImage': { src: '', alt: '', style: {}, classList: { add: () => {}, remove: () => {} }, addEventListener: () => {} },
+    '#rfGalleryBg': null,
+    '#rfStageViewport': null,
+    '#rfGalleryFrame': { style: {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 600, height: 400 }) },
     '#rfGalleryLens': { style: {}, classList: { add: () => {}, remove: () => {} } },
     '#rfGalleryLensCanvas': { width: 0, height: 0, getContext: () => ({ setTransform: () => {}, clearRect: () => {}, save: () => {}, beginPath: () => {}, arc: () => {}, clip: () => {}, drawImage: () => {}, restore: () => {} }) },
     '#rfGalleryPrev': { onclick: null },
@@ -567,6 +606,7 @@ test('horizontal thumbnail filmstrip and full-width right details card render Di
     cv_: 0,
     rfStatUnit: 'cm',
     rfStageMode: 'photo',
+    rfPhotoMeta: null,
     $: (sel) => domNodes[sel] || { innerHTML: '', textContent: '' },
     document: { querySelectorAll: () => [] },
   };
@@ -696,4 +736,91 @@ test('storefront cart stores backend-ready productId/variantId, resolves shifted
   assert.equal(resolved.i, bedIdx);
   assert.equal(resolved.vi, 2);
   assert.equal(resolved.variantLabel, 'King');
+});
+
+test('external three-bundle.js parses new high-res GLBs in meters and fitProductPhoto scales all 28 photos without clipping across mobile & split widths', async () => {
+  const threeCode = fs.readFileSync('assets/vendor/three-bundle.js', 'utf8');
+  class MockBlob { constructor(parts, opts) { this.parts = parts; this.type = opts && opts.type; } }
+  class MockImage {
+    set src(_v) { Promise.resolve().then(() => { this.width = 2; this.height = 1; if (this.onload) this.onload(); }); }
+  }
+  const ctx = {
+    window: {},
+    self: {},
+    navigator: { userAgent: 'Mozilla/5.0 Chrome/130.0.0.0 Safari/537.36' },
+    console,
+    TextDecoder,
+    Uint8Array, Uint16Array, Uint32Array, Int8Array, Int16Array, Int32Array, Float32Array, DataView, ArrayBuffer,
+    Blob: MockBlob,
+    Image: MockImage,
+    fetch: async () => ({ blob: async () => new MockBlob([]) }),
+    URL: { createObjectURL: () => 'blob:mock', revokeObjectURL: () => {} },
+    createImageBitmap: async () => ({ width: 2048, height: 2048, close: () => {} }),
+    document: { createElementNS: () => ({ style: {}, addEventListener: () => {}, removeEventListener: () => {} }) },
+  };
+  ctx.window = ctx;
+  ctx.self = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(threeCode, ctx);
+
+  const T = ctx.window.THREE;
+  assert.ok(T && T.GLTFLoader && T.RoomEnvironment);
+  const loader = new T.GLTFLoader();
+
+  for (const [file, expW] of [
+    ['assets/models/right-sofa.glb', 2.80],
+    ['assets/models/couchy.glb', 1.80],
+    ['assets/models/couchy-200.glb', 2.00],
+  ]) {
+    const buf = fs.readFileSync(file);
+    const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+    const gltf = await new Promise((resolve, reject) => loader.parse(ab, '', resolve, reject));
+    const box = new T.Box3().setFromObject(gltf.scene);
+    const sz = box.getSize(new T.Vector3());
+    assert.ok(Math.abs(sz.x - expW) < 0.02, `${file}: expected width ${expW}m, got ${sz.x.toFixed(3)}m`);
+    assert.ok(Math.abs(box.min.y) < 0.01, `${file}: expected floor at Y=0, got ${box.min.y.toFixed(3)}m`);
+    gltf.scene.traverse((o) => {
+      if (o.isMesh) {
+        assert.equal(o.material.metalness, 0);
+        assert.ok(Math.abs(o.material.roughness - 0.78) < 0.01);
+      }
+    });
+  }
+
+  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const fitMatch = currentHtml.match(/function fitProductPhoto\(meta\)\{[^\n]+\}/);
+  assert.ok(fitMatch, 'expected fitProductPhoto in index.html');
+  const currentGalleries = JSON.parse(fs.readFileSync('assets/product-images/gallery.json', 'utf8'));
+
+  let W = 846, H = 760;
+  const imgEl = { naturalWidth: 1200, naturalHeight: 900, style: {}, classList: { add: () => {} } };
+  const vpEl = { get clientWidth() { return W; }, get clientHeight() { return H; }, style: { setProperty: () => {} } };
+  const fitCtx = {
+    rfPhotoMeta: null,
+    $: (s) => (s === '#rfStageViewport' || s === '#rfGalleryFrame' ? vpEl : s === '#rfGalleryImage' ? imgEl : null),
+  };
+  vm.createContext(fitCtx);
+  vm.runInContext(fitMatch[0], fitCtx);
+
+  for (const [, g] of Object.entries(currentGalleries)) {
+    for (const im of g.images) {
+      const areas = [];
+      for (const [vw, vh, label] of [
+        [362, 290, 'mobile-390'],
+        [500, 760, 'desktop-36pct'],
+        [846, 760, 'desktop-60pct'],
+        [1062, 760, 'desktop-75pct'],
+      ]) {
+        W = vw; H = vh;
+        const r = fitCtx.fitProductPhoto(im);
+        const [bx, by, bw, bh] = im.box;
+        const s = r.iw / im.w;
+        assert.ok(r.ix + im.w * bx * s >= -2 && r.ix + im.w * (bx + bw) * s <= W + 2, `${im.src} @ ${label}: horizontal subject clipped`);
+        assert.ok(r.iy + im.h * by * s >= -2 && r.iy + im.h * (by + bh) * s <= H + 2, `${im.src} @ ${label}: vertical subject clipped`);
+        assert.ok(Math.max(r.subjW / W, r.subjH / H) >= 0.93, `${im.src} @ ${label}: subject fill below 93%`);
+        areas.push(r.subjW * r.subjH);
+      }
+      assert.ok(areas[1] <= areas[2] && areas[2] <= areas[3], `${im.src}: photo area must scale monotonically across 36% -> 60% -> 75% column widths`);
+    }
+  }
 });

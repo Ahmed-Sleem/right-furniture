@@ -54,6 +54,7 @@ def main() -> None:
     readme = ROOT / "README.md"
     assets = ROOT / "assets"
     external_scripts = (
+        assets / "vendor/three-bundle.js",
         assets / "product-catalog.js",
         assets / "product-details.js",
         assets / "product-images/gallery.js",
@@ -64,7 +65,10 @@ def main() -> None:
         ROOT / "versions_archive/2026-11-29_15-17-11_Cairo",
         ROOT / "versions_archive/2026-11-29_15-56-47_Cairo",
         ROOT / "versions_archive/2026-11-29_16-29-22_Cairo",
+        ROOT / "versions_archive/2026-11-29_22-25-20_Cairo",
     )
+    if (ROOT / "new 3d models").exists():
+        fail("temporary 'new 3d models' folder at repository root must be cleaned up after integrating into assets/models/")
     for required in (
         index, checkout, dashboard, backend_plan, pages_workflow, readme,
         ROOT / "_working_docs/AGENT_RULES.md",
@@ -261,10 +265,31 @@ def main() -> None:
         fail("left visual column must hold the expandable primary stage at top without scrolling")
     if not re.search(r"\.rf-gallery-thumbs\{[^}]*display:flex;[^}]*overflow-x:auto;overflow-y:hidden", pcss):
         fail("product thumbnails must render as a clean horizontal selector strip underneath the main stage")
-    if not re.search(r"\.rf-gallery-frame\{[^}]*display:flex;align-items:center;justify-content:center;overflow:hidden", pcss) or not re.search(r"\.rf-gallery-frame img\{[^}]*width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain", pcss):
-        fail("primary photo frame must adaptively fill 100% of available stage bounds while fitting every product photo without cropping")
-    if "m.userData.sz=s" not in html or "sw*.5/(t*a*.84)" not in html or "sh*.5/(t*.8)" not in html:
+    if not re.search(r"\.rf-gallery-frame\{[^}]*display:flex;align-items:center;justify-content:center;overflow:hidden", pcss) or not re.search(r"\.rf-gallery-frame img#rfGalleryImage\.is-fitted\{[^}]*max-width:none;max-height:none", pcss) or "function fitProductPhoto(" not in html or 'id="rfStageViewport"' not in html:
+        fail("primary photo frame must use #rfStageViewport and subject-aware fitProductPhoto() to scale photos prominently without cropping")
+    if "rf-crumb-cat" in html or re.search(r'class="rf-crumb"[^>]*>(?:(?!</nav>).)*\$\{p\.g\}', html):
+        fail("product overlay header (.rf-crumb) must not display the category label above the stage")
+    if not re.search(r"\.rf-stage-bar\{[^}]*display:flex;align-items:center", pcss):
+        fail("product overlay Photo/3D toggle bar (.rf-stage-bar) must sit in its own non-overlapping row beneath .rf-crumb")
+    if "m.userData.sz=s" not in html or "sw*.5/(t*a*.93)" not in html or "sh*.5/(t*.9)" not in html:
         fail("product 3D stage must compute adaptive frustum-fit camera distance from model bounds and live stage aspect ratio")
+    if "function waitCriticalVisuals(" not in html or 'src="assets/vendor/three-bundle.js"' not in html:
+        fail("index.html must load external assets/vendor/three-bundle.js and gate splash dismissal on waitCriticalVisuals")
+    for slug, g_entry in gallery_json.items():
+        for wkey in ("heroWebp", "cardWebp"):
+            wp = ROOT / g_entry.get(wkey, "")
+            if not wp.is_file() or not wp.read_bytes().startswith(b"RIFF"):
+                fail(f"missing or invalid WebP derivative {wkey} for {slug}: {wp}")
+        for im_entry in g_entry.get("images", []):
+            for wkey in ("webp", "thumbWebp"):
+                wp = ROOT / im_entry.get(wkey, "")
+                if not wp.is_file() or not wp.read_bytes().startswith(b"RIFF"):
+                    fail(f"missing or invalid gallery WebP {wkey} for {slug}: {wp}")
+    for rc_stem in ("living-sunlit-lounge-suite", "bedroom-sunlit-suite-bed-wardrobe", "dining-sunlit-beechwood-table-set"):
+        for suf in (".webp", ".card.webp"):
+            rc_wp = assets / "room-covers" / f"{rc_stem}{suf}"
+            if not rc_wp.is_file() or not rc_wp.read_bytes().startswith(b"RIFF"):
+                fail(f"missing or invalid room-cover WebP derivative: {rc_wp}")
     if not re.search(r'\.rf-main-stage\[data-stage-mode="3d"\] \.rf-stage-orbs\{[^}]*opacity:1', pcss) or 'class="rf-stage-orb rf-ar-orb"' not in html:
         fail("switching to 3D must animate a circular AR button into view beside the Photo/3D toggle")
     if (
