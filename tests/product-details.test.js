@@ -208,35 +208,91 @@ test('Right Bed uses styled mattress-front photo as hero/thumbnail and cards cro
   assert.doesNotMatch(currentHtml, /\.pa img,\.rt img\{[^}]*object-fit:contain/);
 });
 
-test('resizable 2-column product page places large stage + bottom thumbnails on left, scrollable details + fixed Finish-free buy card on right, and exercises drag/keyboard resizer + 3D splash', async () => {
+test('hero intro removes Drag to rotate hint, shop cards omit 3D badge, and #rm renders systematic Living/Bedroom/Dining room covers', () => {
+  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const heroMatch = currentHtml.match(/<header class="hero"[\s\S]*?<\/header>/);
+  assert.ok(heroMatch, 'expected <header class="hero">');
+  assert.doesNotMatch(heroMatch[0], /Drag to rotate|id="hint"|class="hint"/);
+  assert.doesNotMatch(currentHtml, /#hint|\.hint\b|class="d3"|\.d3\{|<span class="d3">/);
+
+  const roomCoversMatch = currentHtml.match(/const ROOM_COVERS=(\[[^\n]+\]);/);
+  const rmMarkupMatch = currentHtml.match(/\$\("#rm"\)\.innerHTML=ROOM_COVERS\.map\([^\n]+;/);
+  const cardMatch = currentHtml.match(/const card=p=>`[^\n]+`;/);
+  assert.ok(roomCoversMatch && rmMarkupMatch && cardMatch, 'expected ROOM_COVERS, #rm renderer, and card template');
+
+  const rmEl = { innerHTML: '' };
+  const ctx = {
+    window: {},
+    wish: new Set(),
+    MODELS: new Set(Object.keys(models.products)),
+    POSTER: Object.fromEntries(Object.entries(galleries).map(([id, g]) => [id, g.hero])),
+    fmt: (n) => 'LE ' + n.toLocaleString('en-US'),
+    productGallery: (it) => galleries[it.id],
+    $: (sel) => (sel === '#rm' ? rmEl : { innerHTML: '' }),
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(catalogJs, ctx);
+  vm.runInContext(`
+    const ITEMS = window.RF_PRODUCT_CATALOG.map(x => { const v = x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }]; return { ...x, v, p: Math.min(...v.map(z => z.p)) }; });
+    const IX = Object.fromEntries(ITEMS.map((x, i) => [x.id, i]));
+    const img = it => { const g = productGallery(it); return '<img src="' + POSTER[it.id] + '" alt="' + it.n + '">'; };
+    ${roomCoversMatch[0]}
+    ${rmMarkupMatch[0]}
+    ${cardMatch[0]}
+    globalThis.__shopUi = { ROOM_COVERS, rmHtml: $("#rm").innerHTML, cardsHtml: ITEMS.map(card).join('') };
+  `, ctx);
+
+  const { ROOM_COVERS: rawCovers, rmHtml, cardsHtml } = ctx.__shopUi;
+  const ROOM_COVERS = JSON.parse(JSON.stringify(rawCovers));
+  assert.equal(ROOM_COVERS.length, 3);
+  assert.deepEqual(
+    ROOM_COVERS.map((r) => [r.title, r.cat, r.src]),
+    [
+      ['Living', 'Seating', 'assets/room-covers/living-sunlit-lounge-suite.jpeg'],
+      ['Bedroom', 'Bedroom', 'assets/room-covers/bedroom-sunlit-suite-bed-wardrobe.jpeg'],
+      ['Dining', 'Dining', 'assets/room-covers/dining-sunlit-beechwood-table-set.jpeg'],
+    ]
+  );
+  for (const r of ROOM_COVERS) {
+    assert.ok(fs.existsSync(r.src), `missing room cover file: ${r.src}`);
+    assert.ok(rmHtml.includes(`src="${r.src}"`), `#rm must render ${r.src}`);
+    assert.ok(rmHtml.includes(`onclick="setCat('${r.cat}')"`), `#rm must wire ${r.title} to setCat('${r.cat}')`);
+  }
+  assert.doesNotMatch(cardsHtml, /d3|>3D</, 'shop cards must not include any 3D badge');
+});
+
+test('resizable 2-column product page resets split to 60% on every openP, maximizes adaptive Photo & 3D stage across drag, and syncs right-column widths', async () => {
   const currentHtml = fs.readFileSync('index.html', 'utf8');
   const styleMatch = currentHtml.match(/<style id="rf-product-checkout">([\s\S]*?)<\/style>/);
   assert.ok(styleMatch, 'expected #rf-product-checkout style block');
   const productCss = styleMatch[1];
 
-  // Ultra-minimal unified page: zero top bar, zero counter, zero callout boxes, zero standalone Finish swatch block.
+  // Ultra-minimal unified page + zero sessionStorage split carryover across opens.
   assert.doesNotMatch(
     currentHtml,
-    /rf-product-still|rfHeroStill|rf-pdp-top|rf-pdp-brand|rf-pdp-cart|rfThumbCount|rf-thumb-count|rf-panel-head|rf-prof-note|rfProfNote|rf-scale-note|rfScaleNote|rf-finish-chip|rf-finish-swatch|>Gallery</
+    /rf-pdp-split|rf-product-still|rfHeroStill|rf-pdp-top|rf-pdp-brand|rf-pdp-cart|rfThumbCount|rf-thumb-count|rf-panel-head|rf-prof-note|rfProfNote|rf-scale-note|rfScaleNote|rf-finish-chip|rf-finish-swatch|>Gallery</
   );
-  assert.match(productCss, /\.rf-product-layout\{[^}]*height:100dvh[^}]*background:var\(--bg\)/);
-  assert.match(productCss, /\.rf-product-body\{[^}]*grid-template-columns:minmax\(340px,var\(--rf-split,58%\)\) 18px minmax\(340px,1fr\);overflow:hidden;background:var\(--bg\)/);
+  assert.match(currentHtml, /const RF_DEFAULT_SPLIT=60\b/);
+  assert.match(currentHtml, /function openP\(i,el\)\{[^}]*rfSplitPct=RF_DEFAULT_SPLIT;/);
+  assert.match(productCss, /\.rf-product-layout\{--rf-split:60%;--rf-rpad:[^;]+;--rf-sbw:0px;[^}]*height:100dvh[^}]*background:var\(--bg\)/);
+  assert.match(productCss, /\.rf-product-body\{[^}]*grid-template-columns:minmax\(340px,var\(--rf-split,60%\)\) 18px minmax\(340px,1fr\);overflow:hidden;background:var\(--bg\)/);
   assert.match(productCss, /\.rf-split-handle\{[^}]*cursor:ew-resize/);
   assert.match(productCss, /\.rf-left-col\{[^}]*height:100%;overflow:hidden;background:var\(--bg\);[^}]*display:flex;flex-direction:column/);
   assert.match(productCss, /\.rf-main-stage\{[^}]*flex:1 1 auto;min-height:0/);
   assert.match(productCss, /\.rf-gallery-thumbs\{display:flex;[^}]*overflow-x:auto;overflow-y:hidden;[^}]*scrollbar-width:none/);
   assert.match(productCss, /\.rf-gallery-frame\{[^}]*display:flex;align-items:center;justify-content:center;overflow:hidden/);
-  assert.match(productCss, /\.rf-gallery-frame img\{[^}]*min-width:0;min-height:0;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain/);
-  assert.match(productCss, /\.rf-right-col\{[^}]*height:100%;overflow:hidden;background:var\(--bg\);display:flex;flex-direction:column/);
-  assert.match(productCss, /\.rf-details-card\{flex:1 1 auto;min-height:0;[^}]*overflow-y:auto/);
-  assert.match(productCss, /\.rf-card-title h2\{[^}]*font-weight:800;[^}]*letter-spacing:-\.055em/);
-  assert.match(productCss, /\.rf-buy-dock\{flex:none;[^}]*overflow:hidden/);
+  assert.match(productCss, /\.rf-gallery-frame img\{[^}]*width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain/);
+  assert.match(productCss, /\.rf-right-col\{[^}]*height:100%;overflow:hidden;background:var\(--bg\);display:flex;flex-direction:column;align-items:stretch/);
+  assert.match(productCss, /\.rf-details-card\{flex:1 1 auto;min-height:0;width:100%;padding:[^;]*var\(--rf-rpad\)[^;]*;overflow-y:auto/);
+  assert.match(productCss, /\.rf-card-title h2\{width:100%;[^}]*font-weight:800;[^}]*letter-spacing:-\.055em/);
+  assert.match(productCss, /\.rf-buy-dock\{flex:none;overflow:hidden;margin:10px calc\(var\(--rf-rpad\) \+ var\(--rf-sbw,0px\)\) [^;]+ var\(--rf-rpad\)/);
   assert.match(productCss, /\.rf-stage-orbs\{[^}]*max-width:0;opacity:0;[^}]*transform:translateX\(-10px\) scale\(\.55\)/);
   assert.match(productCss, /\.rf-main-stage\[data-stage-mode="3d"\] \.rf-stage-orbs\{max-width:92px;opacity:1;[^}]*transform:translateX\(0\) scale\(1\)/);
   assert.match(productCss, /\.rf-stage-orb\{width:38px;height:38px;flex:none;border-radius:50%/);
   assert.match(productCss, /@media\(max-width:859px\)[\s\S]*?\.rf-split-handle\{display:none\}[\s\S]*?\.rf-buy-dock\{[^}]*position:sticky;bottom:0/);
 
-  // Verify exact DOM structure: Left Col (crumb -> #rfMainStage -> #rfGalleryThumbs) -> #rfSplitHandle -> Right Col (#rfDetailsCard -> #rfBuyDock without Finish).
+  // Verify exact DOM structure: Left Col (crumb -> #rfMainStage -> #rfGalleryThumbs) -> #rfSplitHandle -> Right Col (#rfDetailsCard -> #rfBuyDock).
   assert.match(currentHtml, /arIcon='<span class="rf-ar-badge">AR<\/span>'/);
   assert.match(
     currentHtml,
@@ -247,13 +303,18 @@ test('resizable 2-column product page places large stage + bottom thumbnails on 
     /#rfMainStage"\)\.addEventListener\("wheel",e=>\{if\(rfStageMode==="photo"&&innerWidth>=860\)\{const card=\$\("#rfDetailsCard"\);if\(card&&card\.scrollHeight>card\.clientHeight\)\{e\.preventDefault\(\);card\.scrollTop\+=e\.deltaY\}\}\}/
   );
 
-  // Product 3D viewer enables Intro-grade VSM shadow map (new V(c,1,1)) and auto-grounds floor under model feet.
+  // Product 3D viewer enables Intro-grade VSM shadow map, autoFloor, and perspective frustum fitting.
   assert.match(currentHtml, /pv=new V\(c,1,1\);pv\.autoFloor=1;/);
   assert.match(currentHtml, /if\(this\.autoFloor\)\{this\.floor=-m\.userData\.hh\*bVal;this\.look=0\}/);
+  assert.match(currentHtml, /m\.userData\.sz=s/);
   assert.match(currentHtml, /id="rf3dSplash"/);
 
-  // Execute split resizer + 3D splash/toggle in VM.
+  const pvCfgMatch = currentHtml.match(/pv\.cfg=v=>\{[^;]+;v\.D=[^}]+\}/);
+  assert.ok(pvCfgMatch, 'expected adaptive frustum-fit pv.cfg in openP');
+
+  // Execute split resizer + reset-on-open + 3D adaptive frustum scaling + dock width sync in VM.
   const fnNames = [
+    'syncRightDockWidth',
     'clampSplitPct',
     'applyProductSplit',
     'bindProductSplit',
@@ -289,6 +350,7 @@ test('resizable 2-column product page places large stage + bottom thumbnails on 
   const fallbackEl = { hidden: true };
   const stageEl = { dataset: { stageMode: 'photo' } };
   const lensEl = { classList: { remove: () => {} } };
+  const detailsCardEl = { offsetWidth: 558, clientWidth: 553 };
   const toggleBtns = [
     { dataset: { stageMode: 'photo' }, pressed: 'true', setAttribute(k, v) { if (k === 'aria-pressed') this.pressed = v; } },
     { dataset: { stageMode: '3d' }, pressed: 'false', setAttribute(k, v) { if (k === 'aria-pressed') this.pressed = v; } },
@@ -307,7 +369,7 @@ test('resizable 2-column product page places large stage + bottom thumbnails on 
     clientWidth: 1440,
     getBoundingClientRect: () => ({ left: 40, width: 1400 }),
   };
-  const handleListeners = {};
+  let handleListeners = {};
   const handleAttrs = {};
   const handleEl = {
     style: { cursor: '' },
@@ -316,12 +378,24 @@ test('resizable 2-column product page places large stage + bottom thumbnails on 
     setPointerCapture: () => {},
     releasePointerCapture: () => {},
   };
+  const stageHeight = 810;
   const pvMock = {
     on: 0,
-    fit: () => { fitCount += 1; },
+    k: 1,
+    el: 0.26,
+    sx: 1,
+    D: 6,
+    cam: { fov: 30, aspect: 1.06 },
+    cur: { userData: { sz: { x: 2.2, y: 0.85, z: 0.95 }, b: 2.6 / 2.2 } },
+    cfg: null,
+    fit() {
+      fitCount += 1;
+      const stageW = (bodyEl.clientWidth * (parseFloat(layoutProps['--rf-split']) || 60)) / 100 - 18;
+      this.cam.aspect = stageW / stageHeight;
+      if (this.cfg) this.cfg(this);
+    },
     r: { render: () => { renderCount += 1; } },
     sc: {},
-    cam: {},
     show: (_id, _dir, _sx, opts) => new Promise((res) => {
       capturedProgress = opts.onProgress;
       resolveShow = res;
@@ -338,11 +412,11 @@ test('resizable 2-column product page places large stage + bottom thumbnails on 
     '#rfProductLayout': layoutEl,
     '#rfProductBody': bodyEl,
     '#rfSplitHandle': handleEl,
+    '#rfDetailsCard': detailsCardEl,
   };
 
   const ctx = {
     window: {},
-    sessionStorage: { getItem: () => null, setItem: () => {} },
     requestAnimationFrame: (fn) => { fn(); return 1; },
     cancelAnimationFrame: () => {},
     setTimeout: (fn) => { fn(); return 1; },
@@ -357,24 +431,27 @@ test('resizable 2-column product page places large stage + bottom thumbnails on 
   vm.runInContext(catalogJs, ctx);
   vm.runInContext(modelJs, ctx);
   vm.runInContext(`
+    const RF_DEFAULT_SPLIT = 60;
     const ITEMS = window.RF_PRODUCT_CATALOG.map(x => ({ ...x, v: x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }] }));
     const IX = Object.fromEntries(ITEMS.map((x, i) => [x.id, i]));
-    let cp = ITEMS[0], cv_ = 0, pv = null, rfStageMode = 'photo', rfLoaded3dKey = '', rf3dReqId = 0, rfSplitPct = 58;
+    let cp = ITEMS[0], cv_ = 0, pv = null, rfStageMode = 'photo', rfLoaded3dKey = '', rf3dReqId = 0, rfSplitPct = RF_DEFAULT_SPLIT, rfSplitRO = null;
     ${extracted}
     globalThis.__stageApi = {
-      mountPv: (v) => { pv = v; },
-      bindProductSplit,
+      mountPv: (v) => { pv = v; ${pvCfgMatch[0]}; pv.fit(); },
+      simulateOpenPReset: () => { rfSplitPct = RF_DEFAULT_SPLIT; bindProductSplit(); },
       setStageMode,
       getSplit: () => rfSplitPct,
     };
   `, ctx);
 
   ctx.__stageApi.mountPv(pvMock);
-  ctx.__stageApi.bindProductSplit();
-  assert.equal(layoutProps['--rf-split'], '58%');
+  ctx.__stageApi.simulateOpenPReset();
+  assert.equal(layoutProps['--rf-split'], '60%');
+  assert.equal(layoutProps['--rf-sbw'], '5px', 'syncRightDockWidth must measure #rfDetailsCard scrollbar width so #rfBuyDock aligns to 0px');
   assert.equal(handleEl.style.cursor, 'ew-resize');
+  const distDefault = pvMock.D;
 
-  // Switch to 3D mode and verify splash + live drag resize refits and renders WebGL scene.
+  // Switch to 3D mode and verify splash + live drag resize refits and scales 3D model adaptively.
   ctx.__stageApi.setStageMode('3d');
   assert.equal(stageEl.dataset.stageMode, '3d');
   assert.equal(pvMock.on, 1);
@@ -395,37 +472,49 @@ test('resizable 2-column product page places large stage + bottom thumbnails on 
   const prevRenders = renderCount;
   handleListeners.pointerdown({ button: 0, pointerId: 1, preventDefault: () => {} });
   assert.equal(layoutResizing, true);
-  // Drag far right -> clamps at 72% and sets w-resize directional cursor
-  handleListeners.pointermove({ clientX: 40 + 1300 });
-  assert.equal(layoutProps['--rf-split'], '72%');
+  // Drag far right -> clamps at 75.1% (1440 - 340 - 18 = 1082px) and moves 3D camera closer so model grows!
+  handleListeners.pointermove({ clientX: 40 + 1350 });
+  assert.equal(layoutProps['--rf-split'], '75%');
   assert.equal(handleEl.style.cursor, 'w-resize');
+  const distWide = pvMock.D;
+  assert.ok(distWide < distDefault, `3D camera must move closer when stage widens (${distWide} < ${distDefault}) so 3D furniture expands instead of freezing`);
   assert.ok(fitCount > prevFits && renderCount > prevRenders, '3D stage must fit + render immediately during split drag');
 
-  // Drag far left -> clamps at 38% and sets e-resize directional cursor
-  handleListeners.pointermove({ clientX: 40 + 200 });
-  assert.equal(layoutProps['--rf-split'], '38%');
+  // Drag far left -> clamps at 36% and moves 3D camera back so model never clips!
+  handleListeners.pointermove({ clientX: 40 + 150 });
+  assert.equal(layoutProps['--rf-split'], '36%');
   assert.equal(handleEl.style.cursor, 'e-resize');
+  const distNarrow = pvMock.D;
+  assert.ok(distNarrow > distDefault, `3D camera must pull back on narrow splits (${distNarrow} > ${distDefault}) so furniture never clips`);
   handleListeners.pointerup({ pointerId: 1 });
   assert.equal(layoutResizing, false);
 
-  // Keyboard ArrowRight + double-click reset to 58%
+  // Re-opening any product page MUST reset split back to default 60% instead of carrying 36% over!
+  handleListeners = {};
+  ctx.__stageApi.simulateOpenPReset();
+  assert.equal(ctx.__stageApi.getSplit(), 60);
+  assert.equal(layoutProps['--rf-split'], '60%');
+  assert.equal(handleAttrs['aria-valuenow'], '60');
+
+  // Keyboard ArrowRight + double-click reset to 60%
   handleListeners.keydown({ key: 'ArrowRight', shiftKey: true, preventDefault: () => {} });
-  assert.equal(layoutProps['--rf-split'], '43%');
+  assert.equal(layoutProps['--rf-split'], '65%');
   handleListeners.dblclick();
-  assert.equal(layoutProps['--rf-split'], '58%');
-  assert.equal(handleAttrs['aria-valuenow'], '58');
+  assert.equal(layoutProps['--rf-split'], '60%');
+  assert.equal(handleAttrs['aria-valuenow'], '60');
 
   ctx.__stageApi.setStageMode('photo');
   assert.equal(stageEl.dataset.stageMode, 'photo');
   assert.equal(pvMock.on, 0, 'WebGL render loop pauses when toggled back to photo mode');
 });
 
-test('horizontal thumbnail filmstrip and scrollable details card with normal Finish spec & craft prose work across all 7 products', () => {
+test('horizontal thumbnail filmstrip and full-width right details card render Dimensions & 4-bar Craft profile across all 7 products', () => {
   const currentHtml = fs.readFileSync('index.html', 'utf8');
   const currentDetailsJs = fs.readFileSync('assets/product-details.js', 'utf8');
   const galleryJsRaw = fs.readFileSync('assets/product-images/gallery.js', 'utf8');
 
   const fnNames = [
+    'syncRightDockWidth',
     'productGallery',
     'productDetailData',
     'parseVariantDims',
@@ -452,7 +541,8 @@ test('horizontal thumbnail filmstrip and scrollable details card with normal Fin
     addEventListener: (ev, fn) => { if (ev === 'wheel') wheelHandler = fn; },
   };
   const domNodes = {
-    '#rfDetailsCard': { innerHTML: '' },
+    '#rfProductLayout': { style: { setProperty: () => {} } },
+    '#rfDetailsCard': { innerHTML: '', offsetWidth: 520, clientWidth: 515 },
     '#rfDimBars': { innerHTML: '' },
     '#rfSaveBtn': { onclick: null },
     '#rfStatsStudio': { onclick: null },
@@ -517,13 +607,23 @@ test('horizontal thumbnail filmstrip and scrollable details card with normal Fin
     const { cardHtml, barsHtml, thumbsHtml } = api.inspectProduct(i, 0, 'cm');
     assert.ok(cardHtml.includes(`<h2>${item.n}</h2>`), `${item.id}: details card must render big h2 product title`);
     assert.ok(cardHtml.includes(item.d), `${item.id}: details card must render description`);
+    assert.ok(cardHtml.includes(detailEntry.extraMetric), `${item.id}: details card must render extraMetric (${detailEntry.extraMetric})`);
     assert.ok(cardHtml.includes(`<dd id="rfSpecFinish">${item.f}</dd>`), `${item.id}: Finish (${item.f}) must be typed normally inside Specifications`);
+    assert.equal(
+      (cardHtml.match(/class="rf-prof-row"/g) || []).length,
+      detailEntry.profile.length,
+      `${item.id}: must render all ${detailEntry.profile.length} Craft & material profile bar rows`
+    );
     for (const row of detailEntry.profile) {
-      assert.ok(cardHtml.includes(row.note), `${item.id}: craft note "${row.note}" must appear as normal prose in details card`);
+      assert.ok(cardHtml.includes(`<span>${row.label}</span><b>${row.value}</b>`), `${item.id}: missing profile bar header ${row.label}`);
+      assert.ok(cardHtml.includes(`style="--w:${row.pct}%"`), `${item.id}: missing profile bar width ${row.pct}%`);
+      assert.ok(cardHtml.includes(row.note), `${item.id}: craft note "${row.note}" must appear under its bar`);
     }
+    assert.match(cardHtml, /id="rfProfList"/);
     assert.match(cardHtml, /class="rf-detail-description rf-detail-craft"/);
     assert.doesNotMatch(cardHtml, /rfAddToCart|Buy now|rf-prof-note|rf-scale-note|rf-finish-chip/);
     assert.match(cardHtml, /id="rfDimension"/);
+    assert.match(barsHtml, /class="rf-bar-head"/);
     assert.match(barsHtml, /class="rf-bar-fill" style="--w:\d+%"/);
     assert.doesNotMatch(thumbsHtml, /Gallery|\d+\s*\/\s*\d+/);
   }

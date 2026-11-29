@@ -1,0 +1,4 @@
+room_section,category_filter,asset_path,source_name,width,height,bytes,sha256,focal_pos,alt
+Living,Seating,assets/room-covers/living-sunlit-lounge-suite.jpeg,rooms/living.jpeg,928,1152,758217,b67f898cea1baef76b8f267854a50b54367d8c5b4b869e0d158359469a83811d,50% 68%,Living room featuring RIGHT SOFA and FLICK lounge chairs in a sunlit lounge suite
+Bedroom,Bedroom,assets/room-covers/bedroom-sunlit-suite-bed-wardrobe.jpeg,rooms/bed.jpeg,1376,768,965603,ec351f725ae2b89d098da12e3a783da035554ef31bd886d39617f74e8c846f79,54% 62%,Bedroom suite featuring RIGHT BED platform bed and DROBE 3 walnut wardrobe
+Dining,Dining,assets/room-covers/dining-sunlit-beechwood-table-set.jpeg,rooms/dining.jpeg,1376,768,878087,2c6225b83799ace10a644640ef4d2679c193540753a3446841090f97a2f2809e,50% 64%,Dining room featuring ETY solid beechwood dining table and curved chairs

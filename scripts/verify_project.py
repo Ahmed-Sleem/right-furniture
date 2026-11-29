@@ -62,6 +62,7 @@ def main() -> None:
     snapshot_dirs = (
         ROOT / "versions_archive/2026-11-29_05-36-54_Cairo",
         ROOT / "versions_archive/2026-11-29_15-17-11_Cairo",
+        ROOT / "versions_archive/2026-11-29_15-56-47_Cairo",
     )
     for required in (
         index, checkout, dashboard, backend_plan, pages_workflow, readme,
@@ -72,6 +73,7 @@ def main() -> None:
         assets / "brand/favicon-original.svg",
         assets / "brand/favicon.svg", assets / "brand/favicon.png",
         assets / "brand/apple-touch-icon.png", assets / "product-images/manifest.csv",
+        assets / "room-covers/manifest.csv",
         assets / "product-images/gallery.json", assets / "models/catalog.json",
         assets / "product-tags.json", *external_scripts,
     ):
@@ -114,6 +116,25 @@ def main() -> None:
                 fail(f"product image hash mismatch: {row['asset_path']}")
         if len(image_rows) != 28:
             fail(f"expected 28 unique product images, found {len(image_rows)}")
+        for bad_meta in assets.rglob("*"):
+            if bad_meta.name in (".DS_Store", "__MACOSX") or bad_meta.name.startswith("._"):
+                fail(f"forbidden OS metadata file in assets: {bad_meta.relative_to(ROOT)}")
+        with (assets / "room-covers/manifest.csv").open(encoding="utf-8", newline="") as rc_manifest_file:
+            room_rows = list(csv.DictReader(rc_manifest_file))
+        if len(room_rows) != 3 or [r["room_section"].lower() for r in room_rows] != ["living", "bedroom", "dining"]:
+            fail("room-covers/manifest.csv must define Living, Bedroom, and Dining covers in order")
+        for rrow in room_rows:
+            rc_path = ROOT / rrow["asset_path"]
+            rc_slug = rrow["room_section"].lower()
+            if not rc_path.is_file() or rc_path.suffix.lower() != ".jpeg":
+                fail(f"missing or non-jpeg room cover asset: {rrow['asset_path']}")
+            if not rc_path.stem.startswith(f"{rc_slug}-") or len(rc_path.stem) <= len(rc_slug) + 3:
+                fail(f"room cover must follow <section-name>-<short-description>.jpeg naming: {rrow['asset_path']}")
+            rc_bytes = rc_path.read_bytes()
+            if not rc_bytes.startswith(b"\xff\xd8\xff") or len(rc_bytes) != int(rrow["bytes"]) or hashlib.sha256(rc_bytes).hexdigest() != rrow["sha256"]:
+                fail(f"room cover byte/hash/JPEG integrity mismatch: {rrow['asset_path']}")
+            if rrow["asset_path"] not in html:
+                fail(f"index.html must wire room cover {rrow['asset_path']} into #rm")
         tags = json.loads((assets / "product-tags.json").read_text(encoding="utf-8"))
         if tags.get("languages") != ["en", "ar"] or len(tags.get("products", [])) != 7:
             fail("product tags must cover all seven products in English and Arabic")
@@ -196,26 +217,44 @@ def main() -> None:
             fail(f"checkout.html must define and display payment icon symbol {sym}")
     if gallery_json.get("right-bed", {}).get("hero") != "assets/product-images/right-bed/right-bed-mattress-front.jpeg":
         fail("right-bed hero image must use right-bed-mattress-front.jpeg")
+    hero_header = re.search(r'<header class="hero"[^>]*>(.*?)</header>', html, re.S)
+    if not hero_header or "Drag to rotate" in hero_header.group(1) or 'id="hint"' in html or ".hint{" in html or "#hint" in html:
+        fail("hero intro must not render or reference the 'Drag to rotate' #hint overlay")
+    if 'class="d3"' in html or ".d3{" in html or '<span class="d3">' in html:
+        fail("shop product cards must not render the .d3 '3D' badge")
+    if "const ROOM_COVERS=" not in html or "ROOM_COVERS.map(" not in html:
+        fail("#rm room category cards must render from ROOM_COVERS")
+    if "rf-pdp-split" in html or "const RF_DEFAULT_SPLIT=60" not in html or "rfSplitPct=RF_DEFAULT_SPLIT;" not in html:
+        fail("product overlay split handle must reset to RF_DEFAULT_SPLIT (60%) on every openP without sessionStorage persistence")
     product_style = re.search(r'<style id="rf-product-checkout">(.*?)</style>', html, re.S)
     pcss = product_style.group(1) if product_style else ""
-    if not pcss or not re.search(r"\.rf-product-layout\{[^}]*height:100dvh", pcss) or ".rf-3d-stage #dvi{display:none}" not in pcss:
-        fail("product overlay must lock viewport height to 100dvh and keep 3D stage frameless")
+    if not pcss or not re.search(r"\.rf-product-layout\{[^}]*--rf-split:60%;--rf-rpad:[^;]+;--rf-sbw:0px;[^}]*height:100dvh", pcss) or ".rf-3d-stage #dvi{display:none}" not in pcss:
+        fail("product overlay must lock viewport height to 100dvh, define --rf-split:60% and --rf-rpad/--rf-sbw width tokens, and keep 3D stage frameless")
     if any(tok in html for tok in ("rf-pdp-top", "rfThumbCount", "rf-thumb-count", "rf-prof-note", "rfProfNote", "rf-scale-note", "rf-finish-chip", "rf-finish-swatch", ">Gallery<")):
         fail("product overlay must remain ultra-minimal without top menu bar, Gallery/counter text, callout boxes, or standalone Finish swatch chip")
-    if not re.search(r"\.rf-product-body\{[^}]*grid-template-columns:minmax\(340px,var\(--rf-split,58%\)\) 18px minmax\(340px,1fr\)", pcss) or 'id="rfSplitHandle"' not in html or 'role="separator"' not in html:
-        fail("desktop product overlay must use a resizable 2-column grid with an accessible #rfSplitHandle separator")
+    if not re.search(r"\.rf-product-body\{[^}]*grid-template-columns:minmax\(340px,var\(--rf-split,60%\)\) 18px minmax\(340px,1fr\)", pcss) or 'id="rfSplitHandle"' not in html or 'role="separator"' not in html:
+        fail("desktop product overlay must use a resizable 2-column grid with default 60% split and an accessible #rfSplitHandle separator")
     if not re.search(r"\.rf-left-col\{[^}]*overflow:hidden", pcss) or not re.search(r"\.rf-main-stage\{[^}]*flex:1 1 auto;min-height:0", pcss):
         fail("left visual column must hold the expandable primary stage at top without scrolling")
     if not re.search(r"\.rf-gallery-thumbs\{[^}]*display:flex;[^}]*overflow-x:auto;overflow-y:hidden", pcss):
         fail("product thumbnails must render as a clean horizontal selector strip underneath the main stage")
-    if not re.search(r"\.rf-gallery-frame\{[^}]*display:flex;align-items:center;justify-content:center;overflow:hidden", pcss) or not re.search(r"\.rf-gallery-frame img\{[^}]*max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain", pcss):
-        fail("primary photo frame must fit every product photo completely without cropping")
+    if not re.search(r"\.rf-gallery-frame\{[^}]*display:flex;align-items:center;justify-content:center;overflow:hidden", pcss) or not re.search(r"\.rf-gallery-frame img\{[^}]*width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain", pcss):
+        fail("primary photo frame must adaptively fill 100% of available stage bounds while fitting every product photo without cropping")
+    if "m.userData.sz=s" not in html or "sw*.5/(t*a*.84)" not in html or "sh*.5/(t*.8)" not in html:
+        fail("product 3D stage must compute adaptive frustum-fit camera distance from model bounds and live stage aspect ratio")
     if not re.search(r'\.rf-main-stage\[data-stage-mode="3d"\] \.rf-stage-orbs\{[^}]*opacity:1', pcss) or 'class="rf-stage-orb rf-ar-orb"' not in html:
         fail("switching to 3D must animate a circular AR button into view beside the Photo/3D toggle")
-    if not re.search(r"\.rf-details-card\{flex:1 1 auto;min-height:0;[^}]*overflow-y:auto", pcss) or 'rf-detail-craft' not in html or 'id="rfSpecFinish"' not in html:
-        fail("right-column details section must scroll independently, weave craft notes into prose, and list Finish normally in Specifications")
-    if not re.search(r"\.rf-buy-dock\{flex:none;[^}]*overflow:hidden", pcss) or 'id="rfBuyDock"' not in html or 'data-product-id="' not in html or 'data-variant-id="' not in html:
-        fail("right-column bottom buying card (#rfBuyDock) must be fixed non-scrolling and expose backend-ready product/variant data attributes")
+    if (
+        not re.search(r"\.rf-details-card\{flex:1 1 auto;min-height:0;width:100%;padding:[^;]*var\(--rf-rpad\)[^;]*;overflow-y:auto", pcss)
+        or 'id="rfProfList"' not in html
+        or 'id="rfDimBars"' not in html
+        or 'rf-detail-craft' not in html
+        or 'id="rfSpecFinish"' not in html
+        or "function syncRightDockWidth()" not in html
+    ):
+        fail("right-column details section must span 100% uniform width (--rf-rpad + syncRightDockWidth), render full-width Dimensions & Craft profile gold bars, and list Finish in Specifications")
+    if not re.search(r"\.rf-buy-dock\{flex:none;overflow:hidden;margin:10px calc\(var\(--rf-rpad\) \+ var\(--rf-sbw,0px\)\) [^;]+ var\(--rf-rpad\)", pcss) or 'id="rfBuyDock"' not in html or 'data-product-id="' not in html or 'data-variant-id="' not in html:
+        fail("right-column bottom buying card (#rfBuyDock) must align pixel-for-pixel with #rfDetailsCard (--rf-rpad + --rf-sbw) and expose backend-ready product/variant data attributes")
     if not re.search(r"@media\(max-width:859px\)[\s\S]*?\.rf-split-handle\{display:none\}[\s\S]*?\.rf-buy-dock\{[^}]*position:sticky;bottom:0", pcss):
         fail("mobile product overlay (<860px) must hide the desktop split handle and dock #rfBuyDock cleanly at the bottom")
     if 'id="rfStageToggle"' not in html or 'id="rf3dSplash"' not in html or "pv=new V(c,1,1);pv.autoFloor=1;" not in html:

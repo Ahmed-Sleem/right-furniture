@@ -1,0 +1,68 @@
+{
+  "snapshot_id": "2026-11-29_15-56-47_Cairo",
+  "created_at_cairo": "2026-11-29T15:56:47.392347+02:00",
+  "source_commit": "c91cdb2867b812c9c3bd4f19c8c88a219d74c76b",
+  "purpose": "Pre-Session-15 website snapshot prior to room cover integration, intro/card cleanups, and product split/details refinements",
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 815873,
+      "sha256": "91a119fe3072695381a2740911485bf9a6918130c606ea369bf72fed36b06028"
+    },
+    {
+      "path": "checkout.html",
+      "bytes": 32069,
+      "sha256": "e830849545ca10acca5c29556ccc66a415559cc33fe15897a203b01a9ccb7910"
+    },
+    {
+      "path": "dashboard.html",
+      "bytes": 51089,
+      "sha256": "653e2a6abc825eb3139ecb7318b981ccec5711c2cdc17f883f6f25194e059826"
+    },
+    {
+      "path": "assets/brand/favicon.svg",
+      "bytes": 788,
+      "sha256": "ac6f0a883e2b5f4179fe7ae7833a7b85c788d4c0094ebb5b28b92702c64c941b"
+    },
+    {
+      "path": "assets/brand/favicon.png",
+      "bytes": 13947,
+      "sha256": "00720a410a65fa42778d95353a51365566cffef3f6c7ae87fd87339bad2f0752"
+    },
+    {
+      "path": "assets/brand/apple-touch-icon.png",
+      "bytes": 4159,
+      "sha256": "9956e07f317b8c9311adb2580ed63d9ae19743c70e0f60429cea1b98149e8397"
+    },
+    {
+      "path": "assets/product-catalog.js",
+      "bytes": 2851,
+      "sha256": "a247789a7264ae88365d8d5a568d610bc199ec2c63417f18a183760e1874b420"
+    },
+    {
+      "path": "assets/product-details.js",
+      "bytes": 8039,
+      "sha256": "c75bf310780faa7cb7d0325beaf399b52b1e877b57da78119d382709191489d2"
+    },
+    {
+      "path": "assets/product-images/gallery.json",
+      "bytes": 7454,
+      "sha256": "5f3d15b88836ccef93f7e0a0df2657106af49b3bc69680a4be362213a64b1562"
+    },
+    {
+      "path": "assets/product-images/gallery.js",
+      "bytes": 7485,
+      "sha256": "d3ae9b340e4d2fbe449731bd56165f4e45da89b9c399e0d3c2037c7fa39c08b4"
+    },
+    {
+      "path": "assets/models/catalog.json",
+      "bytes": 6176,
+      "sha256": "c041d63b713841890df90c5a6699c6b0dcf46fce2f25a6ef78ce6834833b5155"
+    },
+    {
+      "path": "assets/models/catalog.js",
+      "bytes": 2020,
+      "sha256": "2be6e02172187c1fafd06d1973a817efe4547a267b884a2eda63a1f2554a4252"
+    }
+  ]
+}
