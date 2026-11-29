@@ -167,24 +167,40 @@ test('Right Bed uses styled mattress-front photo as hero/thumbnail and cards cro
   assert.doesNotMatch(currentHtml, /\.pa img,\.rt img\{[^}]*object-fit:contain/);
 });
 
-test('2-column product page mounts high Photo/3D toggle, realistic VSM floor shadow, and 3D loading splash screen', async () => {
+test('ultra-minimal unified 2-column product page has uncropped stage, animated circular AR button beside 3D toggle, VSM shadow, and 3D splash', async () => {
   const currentHtml = fs.readFileSync('index.html', 'utf8');
   const styleMatch = currentHtml.match(/<style id="rf-product-checkout">([\s\S]*?)<\/style>/);
   assert.ok(styleMatch, 'expected #rf-product-checkout style block');
   const productCss = styleMatch[1];
 
-  // Old 3-column side closeup image is gone; 2-column editorial layout + mobile responsive order are active.
-  assert.doesNotMatch(currentHtml, /rf-product-still|rfHeroStill/);
-  assert.match(productCss, /\.rf-product-body\{[^}]*grid-template-columns:minmax\(340px,420px\) minmax\(0,1fr\)/);
-  assert.match(productCss, /@media\(max-width:767px\)[\s\S]*?\.rf-left-col,\.rf-right-col\{display:contents\}[\s\S]*?\.rf-main-stage\{order:1/);
-  assert.match(currentHtml, /id="rfLeftCol"[\s\S]*?id="rfGalleryThumbs"[\s\S]*?class="rf-buy-panel"[\s\S]*?id="rfRightCol"[\s\S]*?id="rfMainStage"[\s\S]*?id="rfStageToggle"[\s\S]*?id="rfDetailsCard"/);
+  // Unified ultra-minimal page: no top menu bar split, no column border/background split, no Gallery / 1 / 4 counter, no callout boxes.
+  assert.doesNotMatch(currentHtml, /rf-product-still|rfHeroStill|rf-pdp-top|rf-pdp-brand|rf-pdp-cart|rfThumbCount|rf-thumb-count|rf-panel-head|rf-prof-note|rfProfNote|rf-scale-note|rfScaleNote|>Gallery</);
+  assert.doesNotMatch(productCss, /\.rf-left-col\{[^}]*border-right/);
+  assert.match(productCss, /\.rf-product-layout\{[^}]*height:100dvh[^}]*background:var\(--bg\)/);
+  assert.match(productCss, /\.rf-product-body\{[^}]*grid-template-columns:clamp\(300px,32vw,400px\) minmax\(0,1fr\);overflow:hidden;background:var\(--bg\)/);
+  assert.match(productCss, /\.rf-left-col\{[^}]*height:100%;overflow:hidden;background:var\(--bg\)/);
+  assert.match(productCss, /\.rf-gallery-thumbs\{[^}]*grid-template-rows:repeat\(2,[^;]+\);grid-auto-flow:column;[^}]*overflow-x:auto;overflow-y:hidden;[^}]*scrollbar-width:none/);
+  assert.match(productCss, /\.rf-right-col\{[^}]*height:100%;overflow:hidden;background:var\(--bg\);display:flex;flex-direction:column/);
+  assert.match(productCss, /\.rf-main-stage\{[^}]*flex:0 0 clamp\([^)]+\)/);
+  assert.match(productCss, /\.rf-gallery-frame\{[^}]*display:flex;align-items:center;justify-content:center;overflow:hidden/);
+  assert.match(productCss, /\.rf-gallery-frame img\{[^}]*min-width:0;min-height:0;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain/);
+  assert.match(productCss, /\.rf-details-card\{flex:1 1 auto;min-height:0;[^}]*overflow-y:auto/);
+  assert.match(productCss, /\.rf-stage-orbs\{[^}]*max-width:0;opacity:0;[^}]*transform:translateX\(-10px\) scale\(\.55\)/);
+  assert.match(productCss, /\.rf-main-stage\[data-stage-mode="3d"\] \.rf-stage-orbs\{max-width:92px;opacity:1;[^}]*transform:translateX\(0\) scale\(1\)/);
+  assert.match(productCss, /\.rf-stage-orb\{width:38px;height:38px;flex:none;border-radius:50%/);
+  assert.match(productCss, /@media\(max-width:759px\)[\s\S]*?\.rf-left-col,\.rf-right-col\{display:contents\}[\s\S]*?\.rf-main-stage\{order:2[\s\S]*?\.rf-thumbs-panel\{order:3[\s\S]*?\.rf-buy-panel\{order:4[\s\S]*?\.rf-details-card\{order:5/);
+
+  // DOM order: corner cart -> left col (crumb + 2-row thumbs + buying options & CTAs only) -> right col (still stage with toggle + circular AR orbs + scrollable details card).
+  assert.match(currentHtml, /arIcon='<span class="rf-ar-badge">AR<\/span>'/);
+  assert.match(currentHtml, /class="cb rf-corner-cart"[\s\S]*?id="rfLeftCol"[\s\S]*?class="rf-crumb"[\s\S]*?id="rfGalleryThumbs"[\s\S]*?class="rf-buy-panel"[\s\S]*?id="rfAddToCart"[\s\S]*?Buy now[\s\S]*?id="rfSaveBtn"[\s\S]*?id="rfRightCol"[\s\S]*?id="rfMainStage"[\s\S]*?id="rfStageToggle"[\s\S]*?class="rf-stage-orbs"[\s\S]*?id="rfQuickLook" class="rf-stage-orb rf-ar-orb"[\s\S]*?\$\{arIcon\}[\s\S]*?id="rfArButton" class="rf-stage-orb rf-ar-orb"[\s\S]*?\$\{arIcon\}[\s\S]*?id="rfDetailsCard"/);
+  assert.match(currentHtml, /#rfMainStage"\)\.addEventListener\("wheel",e=>\{if\(rfStageMode==="photo"&&innerWidth>=760\)\{const card=\$\("#rfDetailsCard"\);if\(card&&card\.scrollHeight>card\.clientHeight\)\{e\.preventDefault\(\);card\.scrollTop\+=e\.deltaY\}\}\}/);
 
   // Product 3D viewer enables Intro-grade VSM shadow map (new V(c,1,1)) and auto-grounds floor under model feet.
   assert.match(currentHtml, /pv=new V\(c,1,1\);pv\.autoFloor=1;/);
   assert.match(currentHtml, /if\(this\.autoFloor\)\{this\.floor=-m\.userData\.hh\*bVal;this\.look=0\}/);
   assert.match(currentHtml, /id="rf3dSplash"/);
 
-  // Execute setStageSplash, loadProduct3D, and setStageMode in VM to prove splash lifecycle & Photo/3D toggle.
+  // Execute setStageSplash, loadProduct3D, and setStageMode in VM to prove splash lifecycle & Photo/3D toggle (which triggers circular AR orb reveal via data-stage-mode="3d").
   const fnNames = ['modelVariant', 'variantScaleX', 'setStageSplash', 'loadProduct3D', 'setStageMode'];
   const extracted = fnNames.map((name) => {
     const m = currentHtml.match(new RegExp(`(?:async )?function ${name}\\([^)]*\\)\\{[^\\n]+\\}`));
@@ -283,7 +299,7 @@ test('2-column product page mounts high Photo/3D toggle, realistic VSM floor sha
   assert.equal(pvMock.on, 0, 'WebGL render loop pauses when toggled back to photo mode');
 });
 
-test('elevated details card and left-column spatial scale bars render and react across all 7 products', () => {
+test('2-row horizontal-in-place thumbnails and scrollable details card with integrated craft prose work across all 7 products', () => {
   const currentHtml = fs.readFileSync('index.html', 'utf8');
   const currentDetailsJs = fs.readFileSync('assets/product-details.js', 'utf8');
   const galleryJsRaw = fs.readFileSync('assets/product-images/gallery.js', 'utf8');
@@ -294,6 +310,7 @@ test('elevated details card and left-column spatial scale bars render and react 
     'parseVariantDims',
     'fmtAxisVal',
     'updateProductStats',
+    'renderProductGallery',
     'renderProductDetails',
   ];
   const extracted = fnNames.map((name) => {
@@ -302,27 +319,45 @@ test('elevated details card and left-column spatial scale bars render and react 
     return m[0];
   }).join('\n');
 
+  let wheelHandler = null;
+  let colsVar = '';
+  const thumbButtons = [];
+  const thumbsEl = {
+    innerHTML: '',
+    scrollWidth: 420,
+    clientWidth: 260,
+    scrollLeft: 0,
+    onclick: null,
+    style: { setProperty: (k, v) => { if (k === '--cols') colsVar = String(v); } },
+    querySelectorAll: () => thumbButtons,
+    addEventListener: (ev, fn) => { if (ev === 'wheel') wheelHandler = fn; },
+  };
   const domNodes = {
-    '#rfStatsMount': { innerHTML: '' },
     '#rfDetailsCard': { innerHTML: '' },
     '#rfDimBars': { innerHTML: '' },
-    '#rfScaleNote': { innerHTML: '' },
     '#rfSaveBtn': { onclick: null },
-    '#rfStatsStudio': { onclick: null, querySelectorAll: () => [] },
+    '#rfStatsStudio': { onclick: null },
+    '#rfGalleryThumbs': thumbsEl,
+    '#rfGalleryImage': { src: '', alt: '', addEventListener: () => {} },
+    '#rfGalleryFrame': { getBoundingClientRect: () => ({ left: 0, top: 0, width: 600, height: 400 }) },
+    '#rfGalleryLens': { style: {}, classList: { add: () => {}, remove: () => {} } },
+    '#rfGalleryLensCanvas': { width: 0, height: 0, getContext: () => ({ setTransform: () => {}, clearRect: () => {}, save: () => {}, beginPath: () => {}, arc: () => {}, clip: () => {}, drawImage: () => {}, restore: () => {} }) },
+    '#rfGalleryPrev': { onclick: null },
+    '#rfGalleryNext': { onclick: null },
   };
   const ctx = {
     window: {},
+    devicePixelRatio: 1,
     fmt: (n) => 'LE ' + n.toLocaleString('en-US'),
     POSTER: {},
     wish: new Set(),
     grid: () => {},
     toast: () => {},
+    setStageMode: () => {},
     cp: null,
     cv_: 0,
     rfStatUnit: 'cm',
-    rfActiveAxis: 0,
-    rfActiveProf: 0,
-    renderProductGallery: () => {},
+    rfStageMode: 'photo',
     $: (sel) => domNodes[sel] || { innerHTML: '', textContent: '' },
     document: {
       querySelectorAll: () => [],
@@ -330,6 +365,7 @@ test('elevated details card and left-column spatial scale bars render and react 
   };
   ctx.window = ctx;
   vm.createContext(ctx);
+  vm.createContext;
   vm.runInContext(catalogJs, ctx);
   vm.runInContext(currentDetailsJs, ctx);
   vm.runInContext(galleryJsRaw, ctx);
@@ -341,17 +377,28 @@ test('elevated details card and left-column spatial scale bars render and react 
     ${extracted}
     globalThis.__detailsApi = {
       ITEMS,
+      detailsMap: window.RF_PRODUCT_DETAILS,
       inspectProduct: (idx, vi = 0, unit = 'cm') => {
         cp = ITEMS[idx];
         cv_ = vi;
         rfStatUnit = unit;
         renderProductDetails(cp, idx);
         return {
-          statsHtml: $('#rfStatsMount').innerHTML,
           cardHtml: $('#rfDetailsCard').innerHTML,
           barsHtml: $('#rfDimBars').innerHTML,
-          scaleNoteHtml: $('#rfScaleNote').innerHTML,
+          thumbsHtml: $('#rfGalleryThumbs').innerHTML,
         };
+      },
+      testManyImagesGallery: () => {
+        const base = ITEMS[0];
+        window.RF_PRODUCT_GALLERIES['__many__'] = {
+          hero: 'assets/product-images/right-sofa/right-sofa-front-three-quarter.jpeg',
+          images: Array.from({ length: 9 }, (_, n) => ({
+            src: 'assets/product-images/right-sofa/right-sofa-front-three-quarter.jpeg',
+            alt: 'Angle ' + (n + 1),
+          })),
+        };
+        renderProductGallery({ ...base, id: '__many__' });
       },
     };
   `, ctx);
@@ -361,16 +408,32 @@ test('elevated details card and left-column spatial scale bars render and react 
 
   for (let i = 0; i < api.ITEMS.length; i++) {
     const item = api.ITEMS[i];
-    const { statsHtml, cardHtml, barsHtml } = api.inspectProduct(i, 0, 'cm');
+    const detailEntry = api.detailsMap[item.id];
+    const { cardHtml, barsHtml, thumbsHtml } = api.inspectProduct(i, 0, 'cm');
     assert.ok(cardHtml.includes(item.n), `${item.id}: details card must render title`);
     assert.ok(cardHtml.includes(item.d), `${item.id}: details card must render description`);
-    assert.match(cardHtml, /id="rfAddToCart"/);
-    assert.match(cardHtml, /Buy now/);
-    assert.match(cardHtml, /id="rfSaveBtn"/);
+    // Craft notes must be woven into normal prose inside #rfDetailsCard — no callout note boxes and no buying CTAs inside details card.
+    for (const row of detailEntry.profile) {
+      assert.ok(cardHtml.includes(row.note), `${item.id}: craft note "${row.note}" must appear as normal prose in details card`);
+    }
+    assert.match(cardHtml, /class="rf-detail-description rf-detail-craft"/);
+    assert.doesNotMatch(cardHtml, /rfAddToCart|Buy now|rf-prof-note|rf-scale-note/);
     assert.match(cardHtml, /id="rfDimension"/);
     assert.match(barsHtml, /class="rf-bar-fill" style="--w:\d+%"/);
-    assert.match(statsHtml, /class="rf-prof-row"/);
+    // Thumbnails render ONLY image buttons with zero Gallery / counter text, and set --cols dynamically for 2-row grid.
+    const imgCount = galleries[item.id].images.length;
+    assert.equal(colsVar, imgCount <= 4 ? '2' : imgCount <= 6 ? '3' : '2.75');
+    assert.doesNotMatch(thumbsHtml, /Gallery|\d+\s*\/\s*\d+/);
   }
+
+  // Verify 9-image gallery sets fractional --cols (2.75) for horizontal peek and scrolls horizontally in place on vertical mouse wheel.
+  api.testManyImagesGallery();
+  assert.equal(colsVar, '2.75');
+  assert.ok(typeof wheelHandler === 'function', 'expected wheel listener on #rfGalleryThumbs');
+  let prevented = false;
+  wheelHandler({ deltaX: 0, deltaY: 96, preventDefault: () => { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(thumbsEl.scrollLeft, 96);
 
   const bedIndex = api.ITEMS.findIndex((x) => x.id === 'right-bed');
   const fullRender = api.inspectProduct(bedIndex, 0, 'cm');

@@ -182,8 +182,21 @@ def main() -> None:
     if gallery_json.get("right-bed", {}).get("hero") != "assets/product-images/right-bed/right-bed-mattress-front.jpeg":
         fail("right-bed hero image must use right-bed-mattress-front.jpeg")
     product_style = re.search(r'<style id="rf-product-checkout">(.*?)</style>', html, re.S)
-    if not product_style or ".rf-product-layout{height:100dvh" not in product_style.group(1) or ".rf-3d-stage #dvi{display:none}" not in product_style.group(1):
+    pcss = product_style.group(1) if product_style else ""
+    if not pcss or not re.search(r"\.rf-product-layout\{[^}]*height:100dvh", pcss) or ".rf-3d-stage #dvi{display:none}" not in pcss:
         fail("product overlay must lock viewport height to 100dvh and keep 3D stage frameless")
+    if any(tok in html for tok in ("rf-pdp-top", "rfThumbCount", "rf-thumb-count", "rf-prof-note", "rfProfNote", "rf-scale-note", ">Gallery<")):
+        fail("product overlay must be a single unified ultra-minimal page without top menu bar, Gallery/counter text, or note callout boxes")
+    if not re.search(r"\.rf-left-col\{[^}]*overflow:hidden", pcss) or re.search(r"\.rf-left-col\{[^}]*border-right", pcss):
+        fail("left column must be non-scrollable without a vertical split border")
+    if not re.search(r"\.rf-gallery-thumbs\{[^}]*grid-template-rows:repeat\(2,[^;]+\);grid-auto-flow:column", pcss):
+        fail("product thumbnails must render as a 2-row horizontal-in-place grid")
+    if not re.search(r"\.rf-gallery-frame\{[^}]*display:flex;align-items:center;justify-content:center;overflow:hidden", pcss) or not re.search(r"\.rf-gallery-frame img\{[^}]*max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain", pcss):
+        fail("right-column photo frame must fit every product photo completely without cropping")
+    if not re.search(r'\.rf-main-stage\[data-stage-mode="3d"\] \.rf-stage-orbs\{[^}]*opacity:1', pcss) or 'class="rf-stage-orb rf-ar-orb"' not in html:
+        fail("switching to 3D must animate a circular AR button into view beside the Photo/3D toggle")
+    if not re.search(r"\.rf-details-card\{flex:1 1 auto;min-height:0;[^}]*overflow-y:auto", pcss) or 'rf-detail-craft' not in html:
+        fail("details card underneath the still stage must scroll independently and weave craft notes into normal prose")
     if 'id="rfStageToggle"' not in html or 'id="rf3dSplash"' not in html or "pv=new V(c,1,1);pv.autoFloor=1;" not in html:
         fail("product overlay must include Photo/3D toggle, 3D loading splash screen, and Intro-grade VSM shadows")
     shared_style = re.search(r'<style id="rf-shared-menu-search">(.*?)</style>', html, re.S)
