@@ -481,8 +481,13 @@ test('resizable 2-column product page resets split to 60% on every openP, maximi
   assert.equal(galleryImgEl.classList.fitted, false, 'product photo stage must render uncropped without .is-fitted cropping');
   const photoWidthDefault = parseFloat(galleryImgEl.style.width);
   const photoHeightDefault = parseFloat(galleryImgEl.style.height);
-  assert.ok(photoWidthDefault > 0 && photoWidthDefault <= viewportEl.clientWidth && photoHeightDefault <= viewportEl.clientHeight, 'product photo must fit 100% uncropped inside #rfStageViewport');
-  assert.ok(Math.max(photoWidthDefault / viewportEl.clientWidth, photoHeightDefault / viewportEl.clientHeight) >= 0.9, 'product photo must occupy generous stage space (~90-97%) without cropping');
+  const photoLeftDefault = parseFloat(galleryImgEl.style.left);
+  const photoTopDefault = parseFloat(galleryImgEl.style.top);
+  const couchyBox = galleries['couchy'].images[0].box;
+  assert.ok(photoWidthDefault > 0 && photoHeightDefault > 0, 'product photo must compute positive pixel dimensions');
+  assert.ok(photoLeftDefault + couchyBox[0] * photoWidthDefault >= -1 && photoLeftDefault + (couchyBox[0] + couchyBox[2]) * photoWidthDefault <= viewportEl.clientWidth + 1, 'furniture subject width must stay 100% unclipped inside #rfStageViewport');
+  assert.ok(photoTopDefault + couchyBox[1] * photoHeightDefault >= -1 && photoTopDefault + (couchyBox[1] + couchyBox[3]) * photoHeightDefault <= viewportEl.clientHeight + 1, 'furniture subject height must stay 100% unclipped inside #rfStageViewport');
+  assert.ok(Math.min(viewportEl.clientWidth, photoWidthDefault) >= viewportEl.clientWidth * 0.9, 'product photo must fill >=90% of stage width generously');
   const distDefault = pvMock.D;
 
   // Switch to 3D mode and verify splash + live drag resize refits and scales 3D model adaptively.
@@ -806,7 +811,9 @@ test('external three-bundle.js parses new high-res GLBs in meters and fitProduct
 
   for (const [, g] of Object.entries(currentGalleries)) {
     for (const im of g.images) {
-      const areas = [];
+      const widths = [];
+      const bx = im.box;
+      const isClose = bx[2] * bx[3] > 0.78 && !/dimension|measurement/i.test((im.description || '') + ' ' + im.src);
       for (const [vw, vh, label] of [
         [362, 290, 'mobile-390'],
         [490, 790, 'desktop-36pct'],
@@ -816,35 +823,37 @@ test('external three-bundle.js parses new high-res GLBs in meters and fitProduct
       ]) {
         W = vw; H = vh;
         const r = fitCtx.fitProductPhoto(im);
-        assert.ok(r.iw <= W && r.ih <= H, `${im.src} @ ${label}: photo (${r.iw}x${r.ih}) must fit 100% uncropped inside stage (${W}x${H})`);
-        assert.ok(Math.max(r.iw / W, r.ih / H) >= 0.86, `${im.src} @ ${label}: uncropped photo must fill stage generously`);
-        areas.push(r.iw * r.ih);
+        if (!isClose) {
+          assert.ok(r.lx + bx[0] * r.iw >= -1.5 && r.lx + (bx[0] + bx[2]) * r.iw <= W + 1.5, `${im.src} @ ${label}: furniture horizontal bounds must stay unclipped inside stage (${W}px)`);
+          assert.ok(r.ly + bx[1] * r.ih >= -1.5 && r.ly + (bx[1] + bx[3]) * r.ih <= H + 1.5, `${im.src} @ ${label}: furniture vertical bounds must stay unclipped inside stage (${H}px)`);
+        }
+        assert.ok(Math.max(r.visW / W, r.visH / H) >= 0.88, `${im.src} @ ${label}: visible photo must fill stage generously`);
+        widths.push(r.visW);
       }
       assert.ok(
-        areas[1] < areas[2] && areas[2] < areas[3] && areas[3] < areas[4],
-        `${im.src}: uncropped photo area (${areas.slice(1).join(' -> ')}) must grow strictly monotonically as column widens 36% -> 50% -> 60% -> 75%`
+        widths[1] <= widths[2] && widths[2] <= widths[3] && widths[3] <= widths[4] && widths[4] > widths[1],
+        `${im.src}: visible photo width (${widths.slice(1).join(' -> ')}) must grow dynamically as column widens 36% -> 75%`
       );
     }
   }
 });
 
-test('hero intro slideshow 3D objects attach directly to product 3D model definitions and auto-bust cache via RF_MODEL_HASHES', async () => {
+test('hero intro slideshow 3D objects attach directly to curated product 3D model definitions (ety, flick, couchy) and auto-bust cache via RF_MODEL_HASHES', async () => {
   const currentHtml = fs.readFileSync('index.html', 'utf8');
   const hashesJs = fs.readFileSync('assets/models/hashes.js', 'utf8');
   const defViMatch = currentHtml.match(/function defaultVariantIndex\(p\)\{[^\n]+\}/);
   const modelUrlMatch = currentHtml.match(/function modelUrl\(u\)\{[^\n]+\}/);
   const modelVarMatch = currentHtml.match(/function modelVariant\(id,vi\)\{[^\n]+\}/);
   const scaleMatch = currentHtml.match(/function variantScaleX\(p,vi,files\)\{[^\n]+\}/);
-  const showHeroMatch = currentHtml.match(/async function showHero\(it,d\)\{[^\n]+\}/);
-  assert.ok(defViMatch && modelUrlMatch && modelVarMatch && scaleMatch && showHeroMatch, 'expected hero-product 3D coupling functions');
+  const showHeroMatch = currentHtml.match(/async function showHero\(it,d,onP\)\{[^\n]+\}/);
+  const heroIdsMatch = currentHtml.match(/const HERO_IDS=\["ety","flick","couchy"\],HERO=HERO_IDS\.map\([^\n]+;/);
+  assert.ok(defViMatch && modelUrlMatch && modelVarMatch && scaleMatch && showHeroMatch && heroIdsMatch, 'expected curated hero-product 3D coupling functions');
 
   const hvCalls = [];
   const ctx = {
     window: {},
     POSTER: {},
     info: () => {},
-    leaveHeroPoster: () => Promise.resolve(),
-    hp: { className: 'hp', style: { setProperty: () => {} } },
     hv: {
       show: (id, d, sx, opts) => {
         hvCalls.push({ id, d, sx, modelFile: opts.modelFile });
@@ -861,7 +870,7 @@ test('hero intro slideshow 3D objects attach directly to product 3D model defini
     const MODELS = new Set(Object.keys(window.RF_MODEL_ASSETS || {}));
     const ITEMS = window.RF_PRODUCT_CATALOG.map(x => ({ ...x, v: x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }] }));
     const IX = Object.fromEntries(ITEMS.map((x, i) => [x.id, i]));
-    const HERO = ITEMS.filter(x => MODELS.has(x.id));
+    ${heroIdsMatch[0]}
     let pr = 0;
     ${defViMatch[0]}
     ${modelUrlMatch[0]}
@@ -872,20 +881,21 @@ test('hero intro slideshow 3D objects attach directly to product 3D model defini
   `, ctx);
 
   const api = ctx.__hero3d;
-  assert.equal(api.HERO.length, 7, 'all 7 products with 3D models appear in HERO');
+  assert.deepEqual(Array.from(api.HERO, (x) => x.id), ['ety', 'flick', 'couchy'], 'HERO must showcase strictly ety, flick, and couchy');
   for (const item of api.HERO) {
     hvCalls.length = 0;
-    await api.showHero(item, 1);
+    const ok = await api.showHero(item, 1);
+    assert.equal(ok, true);
     const expectedFiles = api.modelVariant(item.id, api.defaultVariantIndex(item));
     assert.equal(hvCalls[0].modelFile, expectedFiles.glb, `${item.id}: hero slide must bind to canonical product GLB`);
     assert.match(api.modelUrl(expectedFiles.glb), /\?v=[0-9a-f]{10}$/, `${item.id}: modelUrl must append 10-char SHA-256 version query`);
   }
 
   // Simulate swapping a product's 3D model in RF_MODEL_ASSETS + RF_MODEL_HASHES: hero automatically picks up the new model & hash!
-  ctx.window.RF_MODEL_ASSETS['right-sofa'].variants[0].glb = 'assets/models/right-sofa-v2.glb';
-  ctx.window.RF_MODEL_HASHES['assets/models/right-sofa-v2.glb'] = 'abcdef1234';
+  ctx.window.RF_MODEL_ASSETS['ety'].variants[0].glb = 'assets/models/ety-v2.glb';
+  ctx.window.RF_MODEL_HASHES['assets/models/ety-v2.glb'] = 'abcdef1234';
   hvCalls.length = 0;
-  await api.showHero(api.HERO.find((x) => x.id === 'right-sofa'), 1);
-  assert.equal(hvCalls[0].modelFile, 'assets/models/right-sofa-v2.glb');
-  assert.equal(api.modelUrl(hvCalls[0].modelFile), 'assets/models/right-sofa-v2.glb?v=abcdef1234');
+  await api.showHero(api.HERO.find((x) => x.id === 'ety'), 1);
+  assert.equal(hvCalls[0].modelFile, 'assets/models/ety-v2.glb');
+  assert.equal(api.modelUrl(hvCalls[0].modelFile), 'assets/models/ety-v2.glb?v=abcdef1234');
 });

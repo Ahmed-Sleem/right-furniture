@@ -57,6 +57,7 @@ def main() -> None:
         assets / "vendor/three-bundle.js",
         assets / "product-catalog.js",
         assets / "product-details.js",
+        assets / "product-tags.js",
         assets / "product-images/gallery.js",
         assets / "models/catalog.js",
         assets / "models/hashes.js",
@@ -68,6 +69,7 @@ def main() -> None:
         ROOT / "versions_archive/2026-11-29_16-29-22_Cairo",
         ROOT / "versions_archive/2026-11-29_22-25-20_Cairo",
         ROOT / "versions_archive/2026-11-29_23-28-35_Cairo",
+        ROOT / "versions_archive/2026-11-30_01-03-22_Cairo",
     )
     if (ROOT / "new 3d models").exists():
         fail("temporary 'new 3d models' folder at repository root must be cleaned up after integrating into assets/models/")
@@ -255,6 +257,24 @@ def main() -> None:
     hero_header = re.search(r'<header class="hero"[^>]*>(.*?)</header>', html, re.S)
     if not hero_header or "Drag to rotate" in hero_header.group(1) or 'id="hint"' in html or ".hint{" in html or "#hint" in html:
         fail("hero intro must not render or reference the 'Drag to rotate' #hint overlay")
+    if 'id="hp"' in html or "leaveHeroPoster" in html or 'const HERO_IDS=["ety","flick","couchy"]' not in html:
+        fail("hero intro must showcase only ety, flick, and couchy in pure 3D with zero #hp 2D image fallback")
+    if 'aria-label="Previous"' not in hero_header.group(1) or 'aria-label="Next"' not in hero_header.group(1):
+        fail("hero intro must retain accessible Previous/Next (.ar2) arrow buttons")
+    if 'src="assets/product-tags.js"' not in html or "function normalizeSearchText(" not in html or "function productSearchTags(" not in html:
+        fail("index.html must load assets/product-tags.js and normalize EN + AR hidden search tags")
+    tags_json = json.loads((assets / "product-tags.json").read_text(encoding="utf-8"))
+    tags_js_raw = (assets / "product-tags.js").read_text(encoding="utf-8")
+    tags_js_match = re.search(r"window\.RF_PRODUCT_TAGS\s*=\s*(\{.*\})\s*;?\s*$", tags_js_raw, re.S)
+    if not tags_js_match or json.loads(tags_js_match.group(1)) != tags_json:
+        fail("assets/product-tags.js must stay byte-for-byte in sync with assets/product-tags.json")
+    tag_products = {p["id"]: p["tags"] for p in tags_json.get("products", [])}
+    if set(tag_products) != {"right-sofa", "flick", "right-bed", "couchy", "ety", "drobe-3", "tri"} or any(
+        not tag_products[pid].get("en") or not tag_products[pid].get("ar") for pid in tag_products
+    ):
+        fail("assets/product-tags.json must provide non-empty English and Arabic hidden tags for all 7 products")
+    if 'id="nlPhone"' not in html or 'type="tel"' not in html or 'name="phone"' not in html or "function submitSubscribe(" not in html or 'placeholder="Your email"' in html:
+        fail("newsletter subscribe section (.nl) must collect mobile phone numbers instead of email")
     if 'class="d3"' in html or ".d3{" in html or '<span class="d3">' in html:
         fail("shop product cards must not render the .d3 '3D' badge")
     if "const ROOM_COVERS=" not in html or "ROOM_COVERS.map(" not in html:
