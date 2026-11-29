@@ -1,96 +1,314 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const html = fs.readFileSync('checkout.html', 'utf8');
-const storefront = fs.readFileSync('index.html', 'utf8');
+const indexHtml = fs.readFileSync('index.html', 'utf8');
+const checkoutBridgeHtml = fs.readFileSync('checkout.html', 'utf8');
+const dashboardHtml = fs.readFileSync('dashboard.html', 'utf8');
 const catalogJs = fs.readFileSync('assets/product-catalog.js', 'utf8');
 const galleryJs = fs.readFileSync('assets/product-images/gallery.js', 'utf8');
 
-test('checkout matches the storefront design system and renders Visa, Mastercard, InstaPay, and COD icons', () => {
-  for (const token of ['--bg:#faf8f4', '--g1:#f2efe8', '--ink:#14120f', '--acc:#b8923a', 'family=Inter']) {
-    assert.ok(html.includes(token), `expected shared design token ${token} in checkout.html`);
+function extractFunction(src, name) {
+  const start = src.indexOf(`function ${name}(`);
+  assert.notEqual(start, -1, `expected function ${name} in index.html`);
+  let depth = 0;
+  let started = false;
+  for (let i = start; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === '{') {
+      depth++;
+      started = true;
+    } else if (ch === '}') {
+      depth--;
+      if (started && depth === 0) return src.slice(start, i + 1);
+    }
   }
-  for (const [value, label] of [
-    ['cod', 'Cash on delivery'],
-    ['instapay', 'InstaPay'],
-    ['card', 'Debit / credit card'],
+  throw new Error(`unclosed function ${name}`);
+}
+
+test('integrated checkout shares storefront tokens, renders payment icons & Egypt fields, and omits the removed PCI security note', () => {
+  for (const token of ['--bg:#faf8f4', '--ink:#14120f', '--acc:#B8923A']) {
+    assert.ok(indexHtml.includes(token), `expected shared design token ${token} in index.html`);
+  }
+  assert.match(indexHtml, /<section id="coView" hidden aria-label="Checkout">/);
+  for (const symbolId of ['ico-visa', 'ico-mastercard', 'ico-instapay', 'ico-cod']) {
+    assert.match(indexHtml, new RegExp(`<symbol id="${symbolId}"`), `expected SVG symbol #${symbolId}`);
+    assert.match(indexHtml, new RegExp(`href="#${symbolId}"`), `expected <use href="#${symbolId}">`);
+  }
+  for (const value of ['cod', 'instapay', 'card']) {
+    assert.match(indexHtml, new RegExp(`name="paymentMethod" value="${value}"`));
+  }
+  for (const field of ['name', 'phone', 'email', 'governorate', 'district', 'address', 'notes']) {
+    assert.match(indexHtml, new RegExp(`name="${field}"`), `expected checkout field [name="${field}"]`);
+  }
+  // Explicit user requirement: remove the PCI payment redirect note completely.
+  for (const doc of [indexHtml, checkoutBridgeHtml]) {
+    assert.doesNotMatch(doc, /co-sec-note/);
+    assert.doesNotMatch(doc, /PCI-compliant payment provider/i);
+    assert.doesNotMatch(doc, /For security,\s*card payments redirect/i);
+  }
+});
+
+test('clean derived brand SVGs preserve logo-original.svg and wire sized light/dark logos across index, checkout bridge, and dashboard', () => {
+  const origBuf = fs.readFileSync('assets/brand/logo-original.svg');
+  const origSha = crypto.createHash('sha256').update(origBuf).digest('hex');
+  assert.equal(origSha, '9e1d56224ea63ec7df2080ad2a2f6b850844bd656c0a73db699d103838b806c5', 'logo-original.svg must remain byte-identical');
+
+  const logoLight = fs.readFileSync('assets/brand/logo.svg', 'utf8');
+  const logoDark = fs.readFileSync('assets/brand/logo-dark.svg', 'utf8');
+  for (const svg of [logoLight, logoDark]) {
+    assert.match(svg, /viewBox="20 14 1524 307"/);
+    assert.doesNotMatch(svg, /#ffffff|rgb\(255/i, 'derived brand SVG must have zero white fringe paths');
+  }
+  assert.match(logoLight, /fill="#14120f"/);
+  assert.match(logoDark, /fill="#f3ead7"/);
+  assert.match(logoDark, /fill="#c6a55c"/);
+
+  // Light surfaces in index.html use logo.svg; dark surfaces use logo-dark.svg; hero 3D backdrop .bn stays typographic.
+  assert.match(indexHtml, /class="lg"[^>]*><img class="rf-brand-img" src="assets\/brand\/logo\.svg"/);
+  assert.match(indexHtml, /class="hl"[^>]*><img class="rf-brand-img" src="assets\/brand\/logo\.svg"/);
+  assert.match(indexHtml, /class="rf-crumb-brand"[^>]*><img class="rf-brand-img" src="assets\/brand\/logo\.svg"/);
+  assert.match(indexHtml, /class="co-brand"[^>]*><img class="rf-brand-img" src="assets\/brand\/logo\.svg"/);
+  assert.match(indexHtml, /class="sb1"><img class="rf-brand-img" src="assets\/brand\/logo-dark\.svg"/);
+  assert.match(indexHtml, /class="fbig"[^>]*><img class="rf-brand-img" src="assets\/brand\/logo-dark\.svg"/);
+  assert.match(indexHtml, /<div id="pt"><span><img class="rf-brand-img" src="assets\/brand\/logo-dark\.svg"/);
+  assert.match(indexHtml, /class="co-foot__brand"[^>]*><img class="rf-brand-img" src="assets\/brand\/logo-dark\.svg"/);
+  assert.match(indexHtml, /<div class="bn" aria-hidden="true"><span>RIGHT<\/span><span>FURNITURE<\/span><\/div>/);
+
+  // Dashboard login + desktop sidebar + mobile top bar wire logo.svg.
+  assert.equal((dashboardHtml.match(/src="assets\/brand\/logo\.svg"/g) || []).length, 3);
+  assert.match(checkoutBridgeHtml, /src="assets\/brand\/logo\.svg"/);
+});
+
+test('cart drawer, Buy now, and checkout.html redirect bridge all route into single-page #checkout', () => {
+  assert.match(indexHtml, /onclick="openCheckout\(\)">Checkout<\/button>/);
+  assert.match(indexHtml, /function buyNow\(i,vi,q\)\{add\(i,vi,q\);openCheckout\(\)\}/);
+  assert.doesNotMatch(indexHtml, /location\.href=["']checkout\.html["']/);
+
+  // Verify checkout.html acts as an instant query-preserving bridge to ./#checkout.
+  const bridgeScript = checkoutBridgeHtml.match(/<script>([\s\S]*?)<\/script>/);
+  assert.ok(bridgeScript, 'expected inline redirect script in checkout.html');
+  let replacedUrl = '';
+  vm.runInNewContext(bridgeScript[1], {
+    location: {
+      search: '?payment_status=pending&order=RF-101',
+      replace(target) { replacedUrl = target; },
+    },
+  });
+  assert.equal(replacedUrl, './?payment_status=pending&order=RF-101#checkout');
+});
+
+test('single-page checkout shares live cart state, resolves productId/variantId, rotates Idempotency-Key per attempt, and never fakes order placement', () => {
+  const indexVisible = indexHtml
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ');
+  const appScripts = [...indexHtml.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+  const storefrontAppJs = appScripts[appScripts.length - 1][1];
+  for (const [name, text] of [
+    ['index.html visible copy', indexVisible],
+    ['index.html app script', storefrontAppJs],
+    ['checkout.html', checkoutBridgeHtml],
   ]) {
-    assert.match(html, new RegExp(`type="radio" name="paymentMethod" value="${value}"`));
-    assert.ok(html.includes(label), `missing payment label ${label}`);
+    assert.doesNotMatch(text, /\b(?:demo|preview|prototype)\b/i, `${name} must not contain demo/preview/prototype wording`);
   }
-  for (const sym of ['ico-visa', 'ico-mastercard', 'ico-instapay', 'ico-cod']) {
-    assert.match(html, new RegExp(`<symbol id="${sym}"`));
-    assert.ok((html.match(new RegExp(`href="#${sym}"`, 'g')) || []).length >= 2, `expected ${sym} in payment option and summary strip`);
-  }
-  assert.doesNotMatch(html, /name="(?:cardNumber|card-number|cvc|cvv|expiry)"|autocomplete="cc-number"/i);
-  assert.match(html, /Card numbers are never entered or stored on this site/);
-});
 
-test('cart and Buy now actions lead into the checkout page', () => {
-  assert.match(storefront, /onclick="location\.href='checkout\.html'"/);
-  assert.match(storefront, /function buyNow\(i,vi,q\)\{add\(i,vi,q\);closeO\(\);location\.href="checkout\.html"\}/);
-});
+  const fnNames = [
+    'resolveCartLine',
+    'checkoutFingerprint',
+    'checkoutIdempotencyKey',
+    'renderCheckoutSummary',
+    'add',
+    'chg',
+    'rc',
+    'openD',
+    'closeD',
+    'openCheckout',
+    'closeCheckout',
+    'syncRoute',
+  ];
+  const extracted = fnNames.map((name) => extractFunction(storefrontAppJs, name)).join('\n');
 
-test('neither storefront nor checkout contains demo/preview/prototype wording, checkout resolves backend-ready productId/variantId, and checkout does not fake order placement', () => {
-  assert.doesNotMatch(html, /(?<!\.)\b(?:demo|preview|prototype)\b/i);
-  assert.doesNotMatch(storefront, /(?<!\.)\b(?:demo|preview|prototype)\b/i);
-  assert.doesNotMatch(html, /fetch\s*\(|XMLHttpRequest|sendBeacon|payment-success|order-success/i);
+  const itemsListenerMatch = storefrontAppJs.match(/\$\("#items"\)\.addEventListener\("click",e=>\{[^\n]+\}\);/);
+  const submitListenerMatch = storefrontAppJs.match(/\$\("#checkoutForm"\)\.addEventListener\("submit",e=>\{[^\n]+\}\);/);
+  assert.ok(itemsListenerMatch && submitListenerMatch, 'expected #items click and #checkoutForm submit listeners in index.html');
 
-  const inlineMatch = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
-  assert.ok(inlineMatch, 'expected inline checkout script');
-
-  let clickHandler = null;
-  let savedCart = '';
-  const elements = {
-    items: { innerHTML: '', addEventListener: (ev, fn) => { if (ev === 'click') clickHandler = fn; } },
-    coItemCount: { textContent: '' },
-    subtotalVal: { textContent: '' },
-    total: { textContent: '' },
-    checkoutNotice: {
+  const makeClassList = () => {
+    const set = new Set();
+    return {
+      add: (...c) => c.forEach((x) => set.add(x)),
+      remove: (...c) => c.forEach((x) => set.delete(x)),
+      toggle: (c, force) => (force === undefined ? (set.has(c) ? (set.delete(c), false) : (set.add(c), true)) : (force ? (set.add(c), true) : (set.delete(c), false))),
+      contains: (c) => set.has(c),
+    };
+  };
+  const makeEl = () => {
+    const listeners = {};
+    return {
+      innerHTML: '',
       textContent: '',
-      shown: false,
-      classList: { add(c) { if (c === 'show') elements.checkoutNotice.shown = true; } },
-    },
-    checkoutForm: {
-      submitHandler: null,
-      addEventListener(ev, fn) { if (ev === 'submit') this.submitHandler = fn; },
-    },
+      hidden: true,
+      dataset: {},
+      classList: makeClassList(),
+      addEventListener(type, fn) { listeners[type] = fn; },
+      dispatch(type, event) { if (listeners[type]) listeners[type](event); },
+      scrollIntoView() {},
+    };
   };
 
-  // Pass mismatched i/vi alongside canonical productId='right-bed' & variantId='queen' + over-limit q=99 to prove ID-first resolution & 1..20 clamp.
+  const els = {
+    '#items': makeEl(),
+    '#coItemCount': makeEl(),
+    '#subtotalVal': makeEl(),
+    '#total': makeEl(),
+    '#checkoutNotice': makeEl(),
+    '#checkoutForm': makeEl(),
+    '#coView': makeEl(),
+    '#st': makeEl(),
+    '#ci': makeEl(),
+    '#sc': makeEl(),
+    '#dr': makeEl(),
+    '#shop': makeEl(),
+  };
+  const badges = [makeEl(), makeEl()];
+  const storage = new Map();
+  let selectedPayment = 'instapay';
+  let pushedHash = '';
+  const bodyClasses = makeClassList();
+  const hvState = { on: 1 };
+
   const ctx = {
     window: {},
+    crypto,
     localStorage: {
-      getItem: (k) => (k === 'rf-cart' ? JSON.stringify([{ i: 0, vi: 0, q: 99, productId: 'right-bed', variantId: 'queen' }]) : null),
-      setItem: (_k, v) => { savedCart = v; },
+      getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+      setItem: (k, v) => storage.set(k, String(v)),
     },
-    FormData: class { get() { return 'instapay'; } },
-    document: { getElementById: (id) => elements[id] },
+    FormData: class {
+      get(key) { return key === 'paymentMethod' ? selectedPayment : ''; }
+    },
+    location: { pathname: '/', search: '', hash: '' },
+    history: {
+      pushState(_state, _title, url) { pushedHash = url; ctx.location.hash = '#checkout'; },
+      replaceState(_state, _title, url) { pushedHash = url; ctx.location.hash = url.includes('#all') ? '#all' : ''; },
+    },
+    document: {
+      title: 'RIGHT FURNITURE · Premium furniture',
+      body: { classList: bodyClasses },
+    },
+    scrollTo() {},
+    setTimeout: (fn) => { fn(); return 1; },
+    clearTimeout() {},
+    $: (sel) => els[sel] || makeEl(),
+    $$: (sel) => (sel === '.cc' ? badges : []),
+    fmt: (n) => 'LE\u00a0' + n.toLocaleString('en-US'),
+    img: (p) => `<img alt="${p.n}">`,
+    toast() {},
+    closeS() {},
+    closeCategoryMenus() {},
+    closeO() {},
+    closeC() {},
+    swapAll() {},
+    fitName() {},
+    navS() {},
+    rv() {},
+    ov: { classList: makeClassList() },
+    hv: hvState,
+    ALLP: 0,
+    COP: 0,
+    coAttempt: { key: '', fp: '' },
+    cart: [],
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(catalogJs, ctx);
   vm.runInContext(galleryJs, ctx);
-  vm.runInContext(inlineMatch[1], ctx);
+  vm.runInContext(catalogJs, ctx);
+  vm.runInContext(`
+    const POSTER = Object.fromEntries(Object.entries(window.RF_PRODUCT_GALLERIES || {}).map(([id, g]) => [id, g.hero]));
+    const ITEMS = window.RF_PRODUCT_CATALOG.map(x => {
+      x.v = x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }];
+      x.p = Math.min(...x.v.map(v => v.p));
+      return x;
+    });
+    const IX = Object.fromEntries(ITEMS.map((x, i) => [x.id, i]));
+    const save = () => localStorage.setItem('rf-cart', JSON.stringify(cart));
+    function productGallery(p){ return window.RF_PRODUCT_GALLERIES[p.id] || { hero: POSTER[p.id] }; }
+    ${extracted}
+    ${itemsListenerMatch[0]}
+    ${submitListenerMatch[0]}
+    globalThis.__co = {
+      IX,
+      setLegacyCart(lines) { cart = lines; rc(); },
+      openCheckout,
+      closeCheckout,
+      syncRoute,
+      getCOP: () => COP,
+    };
+  `, ctx);
 
-  assert.match(elements.items.innerHTML, /data-product-id="right-bed" data-variant-id="queen"/);
-  assert.match(elements.items.innerHTML, /right-bed-mattress-front\.jpeg/);
-  assert.match(elements.items.innerHTML, /Queen · LE /);
-  assert.equal(elements.coItemCount.textContent, '20 pieces');
-  assert.match(elements.total.textContent, /^LE /);
+  // Seed cart with legacy shifted indices + explicit productId/variantId to verify single-pipeline resolution.
+  ctx.__co.setLegacyCart([
+    { i: 0, vi: 0, q: 2, productId: 'right-bed', variantId: 'queen' },
+    { i: 6, vi: 0, q: 1, productId: 'flick', variantId: 'standard' },
+  ]);
 
-  // Attempting to increment past 20 stays clamped at 20.
-  clickHandler({ target: { closest: () => ({ dataset: { coIdx: '0', coDelta: '1' } }) } });
-  assert.equal(JSON.parse(savedCart)[0].q, 20);
+  ctx.__co.openCheckout();
+  assert.equal(ctx.__co.getCOP(), 1);
+  assert.equal(bodyClasses.contains('cop'), true);
+  assert.equal(els['#coView'].hidden, false);
+  assert.equal(hvState.on, 0, '3D hero render loop must pause while checkout is open');
+  assert.equal(pushedHash, '/#checkout');
+  assert.equal(els['#coItemCount'].textContent, '3 pieces');
+  assert.match(els['#items'].innerHTML, /data-product-id="right-bed" data-variant-id="queen"/);
+  assert.match(els['#items'].innerHTML, /Queen · LE\u00a0/);
+  assert.match(els['#subtotalVal'].textContent, /^LE\u00a0/);
+  assert.equal(els['#subtotalVal'].textContent, els['#total'].textContent);
 
+  // Delegated +1 button inside #items updates both cart drawer and checkout summary simultaneously.
+  els['#items'].dispatch('click', {
+    target: {
+      closest: (sel) => (sel === 'button[data-co-idx]' ? { dataset: { coIdx: '0', coDelta: '1' } } : null),
+    },
+  });
+  assert.equal(els['#coItemCount'].textContent, '4 pieces');
+  assert.equal(badges[0].textContent, 4);
+
+  // Submitting checkout form prevents navigation, sets an Idempotency-Key, and reports local-only status honestly.
   let prevented = false;
-  elements.checkoutForm.submitHandler({
+  const submitForm = { reportValidity: () => true };
+  els['#checkoutForm'].dispatch('submit', {
     preventDefault() { prevented = true; },
-    currentTarget: {},
+    currentTarget: submitForm,
   });
   assert.equal(prevented, true);
-  assert.equal(elements.checkoutNotice.shown, true);
-  assert.match(elements.checkoutNotice.textContent, /no order has been placed and no payment was charged/i);
+  assert.equal(els['#checkoutNotice'].classList.contains('show'), true);
+  assert.match(els['#checkoutNotice'].textContent, /Online checkout is not yet active/i);
+  assert.match(els['#checkoutNotice'].textContent, /InstaPay/);
+  assert.match(els['#checkoutNotice'].textContent, /no order has been placed and no payment was charged/i);
+  const firstKey = els['#checkoutNotice'].dataset.idempotencyKey;
+  assert.ok(firstKey && firstKey.length >= 16, 'expected non-empty Idempotency-Key on checkout attempt');
+
+  // Re-submitting identical cart + paymentMethod reuses the same Idempotency-Key; changing paymentMethod rotates it (P7.2).
+  els['#checkoutForm'].dispatch('submit', { preventDefault() {}, currentTarget: submitForm });
+  assert.equal(els['#checkoutNotice'].dataset.idempotencyKey, firstKey);
+  selectedPayment = 'card';
+  els['#checkoutForm'].dispatch('submit', { preventDefault() {}, currentTarget: submitForm });
+  assert.notEqual(els['#checkoutNotice'].dataset.idempotencyKey, firstKey);
+
+  const persisted = JSON.parse(storage.get('rf-cart'));
+  assert.equal(persisted.length, 2, 'cart must remain intact rather than faking an order clear');
+
+  // Closing checkout restores storefront state and resumes hero viewer.
+  ctx.__co.closeCheckout('#shop');
+  assert.equal(ctx.__co.getCOP(), 0);
+  assert.equal(bodyClasses.contains('cop'), false);
+  assert.equal(els['#coView'].hidden, true);
+  assert.equal(hvState.on, 1);
+
+  // Direct #checkout route synchronization opens integrated checkout automatically.
+  ctx.location.hash = '#checkout';
+  ctx.__co.syncRoute();
+  assert.equal(ctx.__co.getCOP(), 1);
 });

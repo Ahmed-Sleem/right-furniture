@@ -63,6 +63,7 @@ def main() -> None:
         ROOT / "versions_archive/2026-11-29_05-36-54_Cairo",
         ROOT / "versions_archive/2026-11-29_15-17-11_Cairo",
         ROOT / "versions_archive/2026-11-29_15-56-47_Cairo",
+        ROOT / "versions_archive/2026-11-29_16-29-22_Cairo",
     )
     for required in (
         index, checkout, dashboard, backend_plan, pages_workflow, readme,
@@ -72,7 +73,9 @@ def main() -> None:
         *(d / "SNAPSHOT_MANIFEST.json" for d in snapshot_dirs),
         assets / "brand/favicon-original.svg",
         assets / "brand/favicon.svg", assets / "brand/favicon.png",
-        assets / "brand/apple-touch-icon.png", assets / "product-images/manifest.csv",
+        assets / "brand/apple-touch-icon.png",
+        assets / "brand/logo-original.svg", assets / "brand/logo.svg", assets / "brand/logo-dark.svg",
+        assets / "product-images/manifest.csv",
         assets / "room-covers/manifest.csv",
         assets / "product-images/gallery.json", assets / "models/catalog.json",
         assets / "product-tags.json", *external_scripts,
@@ -160,6 +163,14 @@ def main() -> None:
                 or png[25] != 6
             ):
                 fail(f"invalid or non-RGBA PNG dimensions for {icon_name}")
+        logo_orig_sha = hashlib.sha256((assets / "brand/logo-original.svg").read_bytes()).hexdigest()
+        if logo_orig_sha != "9e1d56224ea63ec7df2080ad2a2f6b850844bd656c0a73db699d103838b806c5":
+            fail("assets/brand/logo-original.svg must remain preserved byte-for-byte")
+        for logo_name in ("logo.svg", "logo-dark.svg"):
+            logo_root = ET.parse(assets / "brand" / logo_name).getroot()
+            logo_text = (assets / "brand" / logo_name).read_text(encoding="utf-8")
+            if logo_root.get("viewBox") != "20 14 1524 307" or "#ffffff" in logo_text.lower():
+                fail(f"assets/brand/{logo_name} must use cropped viewBox='20 14 1524 307' without #ffffff fringe paths")
         gallery_json = json.loads((assets / "product-images/gallery.json").read_text(encoding="utf-8"))
         gallery_js_raw = (assets / "product-images/gallery.js").read_text(encoding="utf-8")
         gallery_js = json.loads(gallery_js_raw.split("=", 1)[1].strip().rstrip(";"))
@@ -208,13 +219,25 @@ def main() -> None:
     if html.count('aria-controls="searchResults"') != 2:
         fail("both search inputs must control the one shared results panel")
     checkout_html = checkout.read_text(encoding="utf-8")
+    dashboard_html = dashboard.read_text(encoding="utf-8")
     if re.search(r"(?<!\.)\b(?:demo|preview|prototype)\b", checkout_html, re.I):
         fail("checkout.html must not contain demo, preview, or prototype copy")
     if re.search(r"(?<!\.)\b(?:demo|preview|prototype)\b", html, re.I):
         fail("index.html must not contain demo, preview, or prototype copy")
+    for doc_name, doc_text in (("index.html", html), ("checkout.html", checkout_html)):
+        if "co-sec-note" in doc_text or re.search(r"PCI-compliant payment provider|For security,\s*card payments redirect", doc_text, re.I):
+            fail(f"{doc_name} must not contain the removed PCI redirect security note")
+    if '<section id="coView" hidden aria-label="Checkout">' not in html or "function openCheckout(" not in html or "function closeCheckout(" not in html:
+        fail("index.html must embed single-page #coView checkout with openCheckout/closeCheckout")
+    if 'location.replace("./"+(location.search||"")+"#checkout")' not in checkout_html:
+        fail("checkout.html must act as an instant query-preserving redirect bridge to ./#checkout")
     for sym in ("ico-visa", "ico-mastercard", "ico-instapay", "ico-cod"):
-        if f'id="{sym}"' not in checkout_html or checkout_html.count(f'href="#{sym}"') < 2:
-            fail(f"checkout.html must define and display payment icon symbol {sym}")
+        if f'id="{sym}"' not in html or html.count(f'href="#{sym}"') < 2:
+            fail(f"index.html integrated checkout must define and display payment icon symbol {sym}")
+    if html.count('src="assets/brand/logo.svg"') < 4 or html.count('src="assets/brand/logo-dark.svg"') < 4:
+        fail("index.html must wire assets/brand/logo.svg on light surfaces and assets/brand/logo-dark.svg on dark surfaces")
+    if dashboard_html.count('src="assets/brand/logo.svg"') < 3 or 'src="assets/brand/logo.svg"' not in checkout_html:
+        fail("dashboard.html and checkout.html must wire assets/brand/logo.svg")
     if gallery_json.get("right-bed", {}).get("hero") != "assets/product-images/right-bed/right-bed-mattress-front.jpeg":
         fail("right-bed hero image must use right-bed-mattress-front.jpeg")
     hero_header = re.search(r'<header class="hero"[^>]*>(.*?)</header>', html, re.S)
