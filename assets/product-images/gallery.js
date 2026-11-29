@@ -67,8 +67,13 @@ window.RF_PRODUCT_GALLERIES = {
     "thumbScale": 1.12
   },
   "right-bed": {
-    "hero": "assets/product-images/right-bed/right-bed-bed-with-bedside-tables.jpeg",
+    "hero": "assets/product-images/right-bed/right-bed-mattress-front.jpeg",
     "images": [
+      {
+        "src": "assets/product-images/right-bed/right-bed-mattress-front.jpeg",
+        "alt": "RIGHT BED — mattress front",
+        "description": "mattress-front"
+      },
       {
         "src": "assets/product-images/right-bed/right-bed-bed-with-bedside-tables.jpeg",
         "alt": "RIGHT BED — bed with bedside tables",
@@ -80,11 +85,6 @@ window.RF_PRODUCT_GALLERIES = {
         "description": "headboard-side-angle-2"
       },
       {
-        "src": "assets/product-images/right-bed/right-bed-mattress-front.jpeg",
-        "alt": "RIGHT BED — mattress front",
-        "description": "mattress-front"
-      },
-      {
         "src": "assets/product-images/right-bed/right-bed-side-frame-angle.jpeg",
         "alt": "RIGHT BED — side frame angle",
         "description": "side-frame-angle"
@@ -93,9 +93,9 @@ window.RF_PRODUCT_GALLERIES = {
     "closeup": "assets/product-images/right-bed/right-bed-headboard-side-angle-2.jpeg",
     "closeupPos": "65% 58%",
     "closeupScale": 1.32,
-    "thumbPos": "23% 82%",
+    "thumbPos": "50% 80%",
     "thumbOrigin": "50% 96%",
-    "thumbScale": 1.12
+    "thumbScale": 1.28
   },
   "couchy": {
     "hero": "assets/product-images/couchy/couchy-front-three-quarter.jpeg",

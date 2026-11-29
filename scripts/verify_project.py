@@ -61,6 +61,10 @@ def main() -> None:
     )
     for required in (
         index, checkout, dashboard, backend_plan, pages_workflow, readme,
+        ROOT / "_working_docs/AGENT_RULES.md",
+        ROOT / "_working_docs/CHUNKING_MECHANISM.md",
+        ROOT / "_working_docs/CODE_ASSET_REUSE_MECHANISM.md",
+        ROOT / "versions_archive/2026-11-29_05-36-54_Cairo/SNAPSHOT_MANIFEST.json",
         assets / "brand/favicon.svg", assets / "brand/favicon.png",
         assets / "brand/apple-touch-icon.png", assets / "product-images/manifest.csv",
         assets / "product-images/gallery.json", assets / "models/catalog.json",
@@ -68,6 +72,15 @@ def main() -> None:
     ):
         if not required.is_file() or required.stat().st_size == 0:
             fail(f"required file missing or empty: {required.relative_to(ROOT)}")
+    snap_dir = ROOT / "versions_archive/2026-11-29_05-36-54_Cairo"
+    snap_manifest = json.loads((snap_dir / "SNAPSHOT_MANIFEST.json").read_text(encoding="utf-8"))
+    for entry in snap_manifest.get("files", []):
+        snap_file = snap_dir / entry["path"]
+        if not snap_file.is_file():
+            fail(f"missing archived snapshot file: {snap_file.relative_to(ROOT)}")
+        raw_snap = snap_file.read_bytes()
+        if len(raw_snap) != entry["bytes"] or hashlib.sha256(raw_snap).hexdigest() != entry["sha256"]:
+            fail(f"archived snapshot integrity mismatch: {snap_file.relative_to(ROOT)}")
     if readme.read_text(encoding="utf-8").strip() != "https://ahmed-sleem.github.io/right-furniture/":
         fail("repository README must contain only the requested preview URL")
 
@@ -159,11 +172,20 @@ def main() -> None:
     if html.count('aria-controls="searchResults"') != 2:
         fail("both search inputs must control the one shared results panel")
     checkout_html = checkout.read_text(encoding="utf-8")
-    if "Prototype only: payment options are display choices, not active payment services. No payment is taken." in checkout_html:
-        fail("checkout.html must not contain the removed prototype payment notice")
+    if re.search(r"(?<!\.)\b(?:demo|preview|prototype)\b", checkout_html, re.I):
+        fail("checkout.html must not contain demo, preview, or prototype copy")
+    if re.search(r"(?<!\.)\b(?:demo|preview|prototype)\b", html, re.I):
+        fail("index.html must not contain demo, preview, or prototype copy")
+    for sym in ("ico-visa", "ico-mastercard", "ico-instapay", "ico-cod"):
+        if f'id="{sym}"' not in checkout_html or checkout_html.count(f'href="#{sym}"') < 2:
+            fail(f"checkout.html must define and display payment icon symbol {sym}")
+    if gallery_json.get("right-bed", {}).get("hero") != "assets/product-images/right-bed/right-bed-mattress-front.jpeg":
+        fail("right-bed hero image must use right-bed-mattress-front.jpeg")
     product_style = re.search(r'<style id="rf-product-checkout">(.*?)</style>', html, re.S)
     if not product_style or ".rf-product-layout{height:100dvh" not in product_style.group(1) or ".rf-3d-stage #dvi{display:none}" not in product_style.group(1):
         fail("product overlay must lock viewport height to 100dvh and keep 3D stage frameless")
+    if 'id="rfStageToggle"' not in html or 'id="rf3dSplash"' not in html or "pv=new V(c,1,1);pv.autoFloor=1;" not in html:
+        fail("product overlay must include Photo/3D toggle, 3D loading splash screen, and Intro-grade VSM shadows")
     shared_style = re.search(r'<style id="rf-shared-menu-search">(.*?)</style>', html, re.S)
     if not shared_style or "#searchResults.rs{z-index:120" not in shared_style.group(1):
         fail("shared search panel must stack above the dimming overlay/floating nav")
