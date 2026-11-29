@@ -1,0 +1,52 @@
+{
+  "archived_at_utc": "2026-11-29T03:36:54Z",
+  "archived_at_cairo": "2026-11-29T05:36:54+02:00",
+  "source_commit": "218cad852e7c32174b755697d79e9bfc7f304c64",
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 799549,
+      "sha256": "d270b5b2e44135d845a722ebacaeb4d022d47e50270b1279032df47b6f1b2f85"
+    },
+    {
+      "path": "checkout.html",
+      "bytes": 10886,
+      "sha256": "466eefc8393b6f1d59be7d75d9ebeae743fb1208575fc344ee0218b442a1c50c"
+    },
+    {
+      "path": "dashboard.html",
+      "bytes": 51089,
+      "sha256": "653e2a6abc825eb3139ecb7318b981ccec5711c2cdc17f883f6f25194e059826"
+    },
+    {
+      "path": "assets/product-catalog.js",
+      "bytes": 2851,
+      "sha256": "a247789a7264ae88365d8d5a568d610bc199ec2c63417f18a183760e1874b420"
+    },
+    {
+      "path": "assets/product-details.js",
+      "bytes": 7711,
+      "sha256": "b541b1c9502cb61a540b18741c78bc919e7ce0cf98782428888a2ca35b2a5988"
+    },
+    {
+      "path": "assets/product-images/gallery.json",
+      "bytes": 7463,
+      "sha256": "41a3f047d8e604e8f40f4f297f6306a589031977dae1040bae7fc47d2caeaa57"
+    },
+    {
+      "path": "assets/product-images/gallery.js",
+      "bytes": 7494,
+      "sha256": "035f9dbfb16e90c3f8ea04a7e31c5f76c2641c0a1568e7392b813d113142f8d9"
+    },
+    {
+      "path": "assets/models/catalog.json",
+      "bytes": 6176,
+      "sha256": "c041d63b713841890df90c5a6699c6b0dcf46fce2f25a6ef78ce6834833b5155"
+    },
+    {
+      "path": "assets/models/catalog.js",
+      "bytes": 2020,
+      "sha256": "2be6e02172187c1fafd06d1973a817efe4547a267b884a2eda63a1f2554a4252"
+    }
+  ]
+}

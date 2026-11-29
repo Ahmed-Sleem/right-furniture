@@ -1,6 +1,7 @@
 /* Warranty, delivery lead time, textile composition, and service-life figures require owner-confirmed values. */
 window.RF_PRODUCT_DETAILS = {
   "default": {
+    swatch: "#C8BBA8",
     warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
     dims: { Standard: [120, 80, 80] },
     profile: [
@@ -14,6 +15,7 @@ window.RF_PRODUCT_DETAILS = {
     ]
   },
   "right-sofa": {
+    swatch: "#CEC7BA",
     warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
     dims: { Standard: [280, 95, 80] },
     dimLabels: ["Width", "Depth", "Height"],
@@ -26,6 +28,7 @@ window.RF_PRODUCT_DETAILS = {
     ]
   },
   "flick": {
+    swatch: "linear-gradient(135deg,#6B4A31 50%,#DDD5C5 50%)",
     warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
     dims: { Standard: [80, 85, 75] },
     dimLabels: ["Width", "Depth", "Height"],
@@ -38,6 +41,7 @@ window.RF_PRODUCT_DETAILS = {
     ]
   },
   "right-bed": {
+    swatch: "linear-gradient(135deg,#D9BE96 50%,#F2EFE9 50%)",
     warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
     dims: { Full: [151, 216, 86], Queen: [171, 216, 86], King: [191, 216, 86] },
     dimLabels: ["Width", "Length", "Headboard"],
@@ -50,6 +54,7 @@ window.RF_PRODUCT_DETAILS = {
     ]
   },
   "couchy": {
+    swatch: "#6E7F8D",
     warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
     dims: { "180 cm": [180, 95, 95], "200 cm": [200, 95, 95] },
     dimLabels: ["Width", "Depth", "Height"],
@@ -62,6 +67,7 @@ window.RF_PRODUCT_DETAILS = {
     ]
   },
   "ety": {
+    swatch: "#C59F72",
     warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
     dims: { Standard: [140, 90, 75] },
     dimLabels: ["Length", "Width", "Height"],
@@ -74,6 +80,7 @@ window.RF_PRODUCT_DETAILS = {
     ]
   },
   "drobe-3": {
+    swatch: "#5E402B",
     warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
     dims: { "160 cm": [160, 60, 200], "180 cm": [180, 60, 200] },
     dimLabels: ["Width", "Depth", "Height"],
@@ -86,6 +93,7 @@ window.RF_PRODUCT_DETAILS = {
     ]
   },
   "tri": {
+    swatch: "linear-gradient(135deg,#4F6375 34%,#8C8C8A 34%,#8C8C8A 67%,#6B353B 67%)",
     warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
     dims: { Standard: [79, 84, 74] },
     dimLabels: ["Width", "Depth", "Height"],

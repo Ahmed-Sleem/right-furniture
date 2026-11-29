@@ -73,7 +73,7 @@ test('collection filtering uses product data and empty categories return no unre
   assert.deepEqual(ids('right-bedsides'), []);
   assert.deepEqual(ids('right-dressers'), []);
   assert.match(html, /collectionFilter\?productsForCollection\(collectionFilter\)/);
-  assert.match(html, /No \$\{selected\?selected\.label\.toLowerCase\(\):"products"\} are in this preview yet/);
+  assert.match(html, /No \$\{selected\?selected\.label\.toLowerCase\(\):"products"\} are available in this collection right now/);
 });
 
 test('the storefront has only the seven selected products and maps their source collections', () => {
