@@ -33,7 +33,7 @@ test('cart and Buy now actions lead into the checkout page', () => {
   assert.match(storefront, /function buyNow\(i,vi,q\)\{add\(i,vi,q\);closeO\(\);location\.href="checkout\.html"\}/);
 });
 
-test('neither storefront nor checkout contains demo/preview/prototype wording, and checkout does not fake order placement', () => {
+test('neither storefront nor checkout contains demo/preview/prototype wording, checkout resolves backend-ready productId/variantId, and checkout does not fake order placement', () => {
   assert.doesNotMatch(html, /(?<!\.)\b(?:demo|preview|prototype)\b/i);
   assert.doesNotMatch(storefront, /(?<!\.)\b(?:demo|preview|prototype)\b/i);
   assert.doesNotMatch(html, /fetch\s*\(|XMLHttpRequest|sendBeacon|payment-success|order-success/i);
@@ -41,8 +41,10 @@ test('neither storefront nor checkout contains demo/preview/prototype wording, a
   const inlineMatch = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
   assert.ok(inlineMatch, 'expected inline checkout script');
 
+  let clickHandler = null;
+  let savedCart = '';
   const elements = {
-    items: { innerHTML: '', addEventListener: () => {} },
+    items: { innerHTML: '', addEventListener: (ev, fn) => { if (ev === 'click') clickHandler = fn; } },
     coItemCount: { textContent: '' },
     subtotalVal: { textContent: '' },
     total: { textContent: '' },
@@ -57,11 +59,12 @@ test('neither storefront nor checkout contains demo/preview/prototype wording, a
     },
   };
 
+  // Pass mismatched i/vi alongside canonical productId='right-bed' & variantId='queen' + over-limit q=99 to prove ID-first resolution & 1..20 clamp.
   const ctx = {
     window: {},
     localStorage: {
-      getItem: (k) => (k === 'rf-cart' ? JSON.stringify([{ i: 2, vi: 2, q: 1 }]) : null),
-      setItem: () => {},
+      getItem: (k) => (k === 'rf-cart' ? JSON.stringify([{ i: 0, vi: 0, q: 99, productId: 'right-bed', variantId: 'queen' }]) : null),
+      setItem: (_k, v) => { savedCart = v; },
     },
     FormData: class { get() { return 'instapay'; } },
     document: { getElementById: (id) => elements[id] },
@@ -72,9 +75,15 @@ test('neither storefront nor checkout contains demo/preview/prototype wording, a
   vm.runInContext(galleryJs, ctx);
   vm.runInContext(inlineMatch[1], ctx);
 
+  assert.match(elements.items.innerHTML, /data-product-id="right-bed" data-variant-id="queen"/);
   assert.match(elements.items.innerHTML, /right-bed-mattress-front\.jpeg/);
-  assert.equal(elements.coItemCount.textContent, '1 piece');
+  assert.match(elements.items.innerHTML, /Queen · LE /);
+  assert.equal(elements.coItemCount.textContent, '20 pieces');
   assert.match(elements.total.textContent, /^LE /);
+
+  // Attempting to increment past 20 stays clamped at 20.
+  clickHandler({ target: { closest: () => ({ dataset: { coIdx: '0', coDelta: '1' } }) } });
+  assert.equal(JSON.parse(savedCart)[0].q, 20);
 
   let prevented = false;
   elements.checkoutForm.submitHandler({

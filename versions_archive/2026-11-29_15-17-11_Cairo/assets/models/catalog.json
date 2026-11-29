@@ -1,0 +1,230 @@
+{
+  "source_repository": "https://github.com/Ahmed-Sleem/3d-furniture",
+  "source_commit": "aba7341e19aed82eb4950b729de4cd858f210a43",
+  "products": {
+    "flick": {
+      "default_variant": "standard",
+      "variants": [
+        {
+          "id": "standard",
+          "glb": "assets/models/flick.glb",
+          "usdz": "assets/models/flick.usdz"
+        }
+      ]
+    },
+    "right-sofa": {
+      "default_variant": "standard",
+      "variants": [
+        {
+          "id": "standard",
+          "glb": "assets/models/right-sofa.glb",
+          "usdz": "assets/models/right-sofa.usdz"
+        }
+      ]
+    },
+    "right-bed": {
+      "default_variant": "king",
+      "variants": [
+        {
+          "id": "full",
+          "glb": "assets/models/right-bed-full.glb",
+          "usdz": "assets/models/right-bed-full.usdz"
+        },
+        {
+          "id": "queen",
+          "glb": "assets/models/right-bed-queen.glb",
+          "usdz": "assets/models/right-bed-queen.usdz"
+        },
+        {
+          "id": "king",
+          "glb": "assets/models/right-bed.glb",
+          "usdz": "assets/models/right-bed.usdz"
+        }
+      ]
+    },
+    "couchy": {
+      "default_variant": "180cm",
+      "variants": [
+        {
+          "id": "180cm",
+          "glb": "assets/models/couchy.glb",
+          "usdz": "assets/models/couchy.usdz"
+        },
+        {
+          "id": "200cm",
+          "glb": "assets/models/couchy-200.glb",
+          "usdz": "assets/models/couchy-200.usdz"
+        }
+      ]
+    },
+    "ety": {
+      "default_variant": "standard",
+      "variants": [
+        {
+          "id": "standard",
+          "glb": "assets/models/ety.glb",
+          "usdz": "assets/models/ety.usdz"
+        }
+      ]
+    },
+    "drobe-3": {
+      "default_variant": "160cm",
+      "variants": [
+        {
+          "id": "160cm",
+          "glb": "assets/models/drobe-3.glb",
+          "usdz": "assets/models/drobe-3.usdz"
+        },
+        {
+          "id": "180cm",
+          "glb": "assets/models/drobe-3-180.glb",
+          "usdz": "assets/models/drobe-3-180.usdz"
+        }
+      ]
+    },
+    "tri": {
+      "default_variant": "standard",
+      "variants": [
+        {
+          "id": "standard",
+          "glb": "assets/models/tri.glb",
+          "usdz": "assets/models/tri.usdz"
+        }
+      ]
+    }
+  },
+  "files": [
+    {
+      "file": "couchy-200.glb",
+      "bytes": 1358564,
+      "sha256": "0be3a6665fbc21fdce04ab141ba3537e1d3402869f8453de5ad23889e642f158",
+      "format": "glb"
+    },
+    {
+      "file": "couchy-200.usdz",
+      "bytes": 1871268,
+      "sha256": "9055a7316ea516b0bb5cb44aeddefe7a096afddc90c2628817b9e1c953b10272",
+      "format": "usdz"
+    },
+    {
+      "file": "couchy.glb",
+      "bytes": 1358448,
+      "sha256": "a112a079cd2d03e8b8e6afc48ee99c9e8b5c0baeffcfbfbf172d9e6e046a1dcd",
+      "format": "glb"
+    },
+    {
+      "file": "couchy.usdz",
+      "bytes": 1871285,
+      "sha256": "1f72c249aae82ff05cbeec414a3b0d83c0873b556099cc531d68c827ce13a52d",
+      "format": "usdz"
+    },
+    {
+      "file": "drobe-3-180.glb",
+      "bytes": 669092,
+      "sha256": "eae06f197d690d289ef45e44a1ea64f8c88d717a63c7b856a30445206f08c47b",
+      "format": "glb"
+    },
+    {
+      "file": "drobe-3-180.usdz",
+      "bytes": 919482,
+      "sha256": "df702319e456fae1185ad559f4188be1af70109afdfcafe379e82679633b148c",
+      "format": "usdz"
+    },
+    {
+      "file": "drobe-3.glb",
+      "bytes": 668992,
+      "sha256": "c45cb76cb4e44be00476368b29fccb1b3896baac51e505437f642d7e1ce03866",
+      "format": "glb"
+    },
+    {
+      "file": "drobe-3.usdz",
+      "bytes": 919486,
+      "sha256": "565d2c23d361aff9ac05ed5b0567886d77d80fe4f5aae1c23a13c27fa3c38716",
+      "format": "usdz"
+    },
+    {
+      "file": "ety.glb",
+      "bytes": 1365804,
+      "sha256": "ec88ed625029ef8e49c515dc6fda4032d3beebf9b68f185d146d97fe67c8e8f2",
+      "format": "glb"
+    },
+    {
+      "file": "ety.usdz",
+      "bytes": 1895047,
+      "sha256": "599df14463eaa850e63e7aa8e49d10d4943647d538d23da7d76ad05c1c7f9311",
+      "format": "usdz"
+    },
+    {
+      "file": "flick.glb",
+      "bytes": 1445104,
+      "sha256": "98738fda963ce1067dce4f57dff8ca143fbe2df4cdd32a88c134838f36e28125",
+      "format": "glb"
+    },
+    {
+      "file": "flick.usdz",
+      "bytes": 2027738,
+      "sha256": "0cd55187ec9f63ab9fc112b4b4c4a518b3581b6391910f8c1b2f2c9550e18b90",
+      "format": "usdz"
+    },
+    {
+      "file": "right-bed-full.glb",
+      "bytes": 2917804,
+      "sha256": "38be510c1c85298e9dc1d7e3a9f4a1a971de64f70c29d198d9aa32bba4300fad",
+      "format": "glb"
+    },
+    {
+      "file": "right-bed-full.usdz",
+      "bytes": 3115274,
+      "sha256": "1a4ebd4c41e0e2b9d3bcb9edb46e1659456ff16e1106aaa5d52e11a7305f450d",
+      "format": "usdz"
+    },
+    {
+      "file": "right-bed-queen.glb",
+      "bytes": 2917804,
+      "sha256": "da7dff34be6d7402fd312c8ea70ffe9ec90f7825aa8c4bc0fac1d8f8b4678e02",
+      "format": "glb"
+    },
+    {
+      "file": "right-bed-queen.usdz",
+      "bytes": 3115274,
+      "sha256": "6e68ae92231cf898a5cf715e699fb76dfb70103d749392897e586880e01f8ed0",
+      "format": "usdz"
+    },
+    {
+      "file": "right-bed.glb",
+      "bytes": 2917688,
+      "sha256": "2722b1ba90cefaca67cd30d66c81ec85dda64360cfdb9e12f4ea2d6b46f15eb5",
+      "format": "glb"
+    },
+    {
+      "file": "right-bed.usdz",
+      "bytes": 3115291,
+      "sha256": "333743ffd199a88dac42a5d10012980361244ad8aeea9c2c366ed7acb3b2475b",
+      "format": "usdz"
+    },
+    {
+      "file": "right-sofa.glb",
+      "bytes": 597716,
+      "sha256": "28778ed8250dc3fd14df9105c34faa1467eb4b647abc632e31df3212e03ef94b",
+      "format": "glb"
+    },
+    {
+      "file": "right-sofa.usdz",
+      "bytes": 813413,
+      "sha256": "1733e15a45d88f3567dd9864a3c5c69231762ae9bd6d6ea4479b3c37a5e9ef7d",
+      "format": "usdz"
+    },
+    {
+      "file": "tri.glb",
+      "bytes": 1457452,
+      "sha256": "eb0d25cb09c49f4e91dfafb46dc35a693a5d8ddc229b3d94339125626931e6ea",
+      "format": "glb"
+    },
+    {
+      "file": "tri.usdz",
+      "bytes": 2021554,
+      "sha256": "5e2015ad7dafc269df30619b874eeee391739afe42b9d47ceaeb518ff316c3a7",
+      "format": "usdz"
+    }
+  ]
+}
