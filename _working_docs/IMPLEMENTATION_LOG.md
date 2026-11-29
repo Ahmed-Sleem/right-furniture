@@ -132,3 +132,18 @@
   - Is the gap fully fixed? Yes — `openP`, `selV`, and `requestAR` all use `variantScaleX(p, vi, files)`.
   - Is everything wired and production-ready? Yes — Quick Look `.usdz` (`allowsContentScaling=0`), Scene Viewer `.glb` (`resizable=false`), WebXR AR, and Three.js detail viewer all agree on 1:1 metric proportions. Note: physical iPhone Quick Look and Android ARCore/WebXR camera placement cannot be hardware-tested inside the headless sandbox and remain noted as device-level runtime checks.
   - Does the test really validate the behavior? Yes — executes the real functions inside `node:vm` and fails under both regression directions.
+
+## 2026-11-29 — Task 11: Checkout notice removal, full-bleed card cropping, and product detail redesign
+
+- **What:**
+  - Removed the prototype payment notice (`Prototype only: payment options are display choices, not active payment services. No payment is taken.`) and unused `.notice` CSS from `checkout.html`.
+  - Updated `assets/product-images/gallery.json` and `gallery.js` identically with per-product distinct `closeup` photographs (`closeupPos`, `closeupScale`) and mathematically centered thumbnail crop framing (`thumbPos`, `thumbOrigin`, `thumbScale`), and updated `.pa`, `.rs .rt`, `.rm .a`, `.it .rt`, and `checkout.html` `.line-item img` to edge-to-edge `object-fit: cover` thumbnails with zero padding.
+  - Redesigned `#ov` / `.rf-product-layout` in `index.html` and enriched `assets/product-details.js`: locked `#ov`, `#oc`, and `.rf-product-layout` to `100dvh` with `overflow: hidden` and `scrollbar-width: none` so only `.rf-details-column` scrolls on desktop; rendered full-bleed `100dvh` borderless/paddingless closeup photography in `.rf-product-still`; removed background, border, radius, kicker bar, and `#dvi` ghost backdrop from `.rf-3d-stage` while enlarging 3D camera framing (`pv.cfg`) and adding mouse-wheel zoom on `#dvc`; reordered `.rf-details-column` strictly as Header -> bigger full-bleed image-only slideshow (zero borders, zero padding, zero text labels) -> Description -> Interactive visual bar stats (`cm`/`m` unit toggle, variant-reactive spatial dimension bars against a 300 cm room reference, interactive craft/profile bars, truthful delivery/warranty ledger, and care/craft accordions).
+- **Files touched:** `checkout.html`, `index.html`, `assets/product-details.js`, `assets/product-images/gallery.json`, `assets/product-images/gallery.js`, `tests/checkout.test.js`, `tests/product-details.test.js`, `scripts/verify_project.py`, and `_working_docs/*.md`.
+- **Tests & verification:**
+  - `python3 scripts/verify_project.py` PASS (476 archive entries, 163 archive product images, 21/21 Node tests, 6 inline + 4 external JS syntax checks).
+  - Six targeted break-checks (`checkout-notice`, `card-crop`, `viewport-lock`, `gallery-labels`, `details-order`, `closeup-distinct`) each failed (`exit=1`) under deliberate mutation and passed (`exit=0`) after restoration.
+  - Live HTTP preview server on `0.0.0.0:4173` returned `200 OK` across HTML, JS manifests, and all 28 product JPEGs.
+- **Self-check:**
+  - Are all requested changes wired and production-ready? Yes — every card surface, checkout line item, and all 7 product detail pages + multi-size variants share synchronized single-source data in `gallery.{json,js}` and `product-details.js` without introducing unconfirmed warranty/lifespan/delivery claims.
+  - Do the automated tests validate real behavior? Yes — `tests/product-details.test.js` executes `renderProductDetails`, `updateProductStats`, and variant/unit transitions inside `node:vm` across all 7 products and was verified via mutation break-checks.

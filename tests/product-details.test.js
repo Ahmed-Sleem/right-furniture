@@ -151,3 +151,147 @@ test('dedicated pre-scaled variant GLBs use 1:1 X scale in 3D viewer and WebXR A
   assert.equal(api.variantScaleX(synthetic, 0, { id: '180-cm', glb: 'assets/models/couchy.glb' }), 1.22);
 });
 
+test('main website cards crop thumbnails edge-to-edge and every product has a real closeup image', () => {
+  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentGalleries = JSON.parse(fs.readFileSync('assets/product-images/gallery.json', 'utf8'));
+  for (const [id, gallery] of Object.entries(currentGalleries)) {
+    assert.ok(gallery.closeup && fs.existsSync(gallery.closeup), `missing closeup image for ${id}`);
+    assert.notEqual(gallery.closeup, gallery.hero, `${id} closeup must be a detail shot rather than the wide hero image`);
+    assert.ok(gallery.thumbPos && gallery.thumbOrigin && Number(gallery.thumbScale) >= 1, `missing thumbnail crop metadata for ${id}`);
+  }
+  assert.match(currentHtml, /\.pa\{[^}]*padding:0;overflow:hidden/);
+  assert.match(currentHtml, /\.pa img,\.rt img\{[^}]*object-fit:cover;object-position:var\(--fp/);
+  assert.doesNotMatch(currentHtml, /\.pa\{[^}]*padding:26px/);
+  assert.doesNotMatch(currentHtml, /\.pa img,\.rt img\{[^}]*object-fit:contain/);
+});
+
+test('product overlay locks viewport scroll, uses borderless full-bleed closeup & image-only gallery, and floats enlarged 3D viewer', () => {
+  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const styleMatch = currentHtml.match(/<style id="rf-product-checkout">([\s\S]*?)<\/style>/);
+  assert.ok(styleMatch, 'expected #rf-product-checkout style block');
+  const productCss = styleMatch[1];
+
+  // Whole overlay is locked to 100dvh with no whole-page scrollbar; only .rf-details-column scrolls on desktop.
+  assert.match(currentHtml, /#oc\{height:100dvh;width:100%;overflow:hidden;scrollbar-width:none/);
+  assert.match(currentHtml, /#oc::-webkit-scrollbar\{display:none\}/);
+  assert.match(productCss, /\.rf-product-layout\{height:100dvh;max-height:100dvh;[^}]*padding:0;margin:0;overflow:hidden/);
+  assert.match(productCss, /\.rf-details-column\{[^}]*height:100dvh;max-height:100dvh;[^}]*overflow-y:auto/);
+
+  // Big image is the closeup image with zero border, zero padding, zero radius, and no caption overlay.
+  assert.match(productCss, /\.rf-product-still\{[^}]*height:100dvh;margin:0;padding:0;border:0;border-radius:0;box-shadow:none/);
+  assert.match(productCss, /\.rf-product-still img\{display:block;width:100%;height:100%;margin:0;padding:0;border:0;object-fit:cover/);
+  assert.match(currentHtml, /<img id="rfHeroStill" src="\$\{gallery\.closeup\|\|gallery\.hero\}"/);
+  assert.doesNotMatch(currentHtml, /rf-still-caption/);
+
+  // 3D viewer floats with no background, no border, no ghost backdrop image, no kicker bar, and enlarged frustum + wheel zoom.
+  assert.match(productCss, /\.rf-3d-stage\{[^}]*margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent/);
+  assert.match(productCss, /\.rf-3d-stage #dvi\{display:none\}/);
+  assert.doesNotMatch(currentHtml, /rf-view-kicker/);
+  assert.match(currentHtml, /pv\.cfg=v=>\{const a=Math\.max\(\.42,v\.cam\.aspect\);v\.D=Math\.max\(5\.85,5\.55\/a\)\/v\.k\}/);
+  assert.match(currentHtml, /c\.addEventListener\("wheel"/);
+
+  // Gallery has zero borders, zero padding, and zero text labels (images only).
+  assert.match(productCss, /\.rf-gallery\{[^}]*padding:0;border:0\}/);
+  assert.match(productCss, /\.rf-gallery-frame\{[^}]*margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent/);
+  assert.match(productCss, /\.rf-gallery-thumbs button\{[^}]*padding:0;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent/);
+  assert.doesNotMatch(currentHtml, /rf-gallery-top|rfGalleryCount|rfGalleryCaption|rf-gallery-caption/);
+});
+
+test('scrollable details column renders header -> slideshow -> description -> interactive bar stats in order', () => {
+  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentDetailsJs = fs.readFileSync('assets/product-details.js', 'utf8');
+  const galleryJsRaw = fs.readFileSync('assets/product-images/gallery.js', 'utf8');
+
+  const fnNames = [
+    'productGallery',
+    'productDetailData',
+    'parseVariantDims',
+    'fmtAxisVal',
+    'updateProductStats',
+    'renderProductDetails',
+  ];
+  const extracted = fnNames.map((name) => {
+    const m = currentHtml.match(new RegExp(`function ${name}\\([^)]*\\)\\{[^\\n]+\\}`));
+    assert.ok(m, `missing single-line function ${name} in index.html`);
+    return m[0];
+  }).join('\n');
+
+  const domNodes = {
+    '#rfDetailsColumn': { innerHTML: '' },
+    '#rfDimBars': { innerHTML: '' },
+    '#rfScaleNote': { innerHTML: '' },
+    '#rfStatsStudio': { onclick: null, querySelectorAll: () => [] },
+  };
+  let unitButtons = [];
+  const ctx = {
+    window: {},
+    fmt: (n) => 'LE ' + n.toLocaleString('en-US'),
+    POSTER: {},
+    cp: null,
+    cv_: 0,
+    rfStatUnit: 'cm',
+    rfActiveAxis: 0,
+    rfActiveProf: 0,
+    renderProductGallery: () => {},
+    $: (sel) => domNodes[sel] || { innerHTML: '', textContent: '' },
+    document: {
+      querySelectorAll: (sel) => (sel === '[data-rf-unit]' ? unitButtons : []),
+    },
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(catalogJs, ctx);
+  vm.runInContext(currentDetailsJs, ctx);
+  vm.runInContext(galleryJsRaw, ctx);
+  vm.runInContext(`
+    const ITEMS = window.RF_PRODUCT_CATALOG.map(x => {
+      x.v = x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }];
+      return x;
+    });
+    ${extracted}
+    globalThis.__detailsApi = {
+      ITEMS,
+      inspectProduct: (idx, vi = 0, unit = 'cm') => {
+        cp = ITEMS[idx];
+        cv_ = vi;
+        rfStatUnit = unit;
+        renderProductDetails(cp);
+        return {
+          columnHtml: $('#rfDetailsColumn').innerHTML,
+          barsHtml: $('#rfDimBars').innerHTML,
+          scaleNoteHtml: $('#rfScaleNote').innerHTML,
+        };
+      },
+    };
+  `, ctx);
+
+  const api = ctx.__detailsApi;
+  assert.equal(api.ITEMS.length, 7);
+
+  for (let i = 0; i < api.ITEMS.length; i++) {
+    const item = api.ITEMS[i];
+    const { columnHtml, barsHtml } = api.inspectProduct(i, 0, 'cm');
+    const headIdx = columnHtml.indexOf('class="rf-detail-head"');
+    const galleryIdx = columnHtml.indexOf('class="rf-gallery"');
+    const descIdx = columnHtml.indexOf('class="rf-detail-desc"');
+    const statsIdx = columnHtml.indexOf('class="rf-stats"');
+    assert.ok(headIdx !== -1 && headIdx < galleryIdx, `${item.id}: header must precede gallery`);
+    assert.ok(galleryIdx < descIdx, `${item.id}: gallery must appear directly under header before description`);
+    assert.ok(descIdx < statsIdx, `${item.id}: description must appear under gallery and above interactive stats`);
+
+    const headerSlice = columnHtml.slice(headIdx, galleryIdx);
+    assert.ok(!headerSlice.includes(item.d), `${item.id}: description must not appear above gallery`);
+    assert.ok(columnHtml.slice(descIdx, statsIdx).includes(item.d), `${item.id}: description must render under gallery`);
+    assert.match(barsHtml, /class="rf-bar-fill" style="--w:\d+%"/);
+    assert.match(columnHtml, /class="rf-prof-row"/);
+  }
+
+  // Variant reactivity + unit toggle check on Right Bed (Full 151 cm -> King 191 cm -> meters).
+  const bedIndex = api.ITEMS.findIndex((x) => x.id === 'right-bed');
+  const fullRender = api.inspectProduct(bedIndex, 0, 'cm');
+  const kingRender = api.inspectProduct(bedIndex, 2, 'cm');
+  const kingMeters = api.inspectProduct(bedIndex, 2, 'm');
+  assert.match(fullRender.barsHtml, /151 cm/);
+  assert.match(kingRender.barsHtml, /191 cm/);
+  assert.match(kingMeters.barsHtml, /1\.91 m/);
+});
