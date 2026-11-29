@@ -79,3 +79,56 @@
 - **Files:** `index.html`, `tests/hero-slider.test.js`, `scripts/verify_project.py`, this log, `CHANGELOG.md`, and `AUDIT_AND_TODO.md`.
 - **Verification:** `python3 scripts/verify_project.py` PASS (476 archive inventory entries, 4 inline JavaScript blocks parse, 11 Node tests pass); each of four new slider checks failed under a corresponding deliberate production mutation and passed after restoration; local preview port 4173 response hash matches local `index.html` (`c2d7c0fc35c03a77451d7776ea0c73a8eda2d9a97cc3d537c3a6894c9e124225`); `git diff --check` PASS.
 - **Deployment:** Feature commit `a57aef25309ef36894a6d184a34640c6dac5df35` and documentation follow-up `40ee4b5f56a0e90d14cad939c7e3f07c4514e534` are pushed to `main`; post-push fetch confirms local/remote equality and a clean worktree. Pages workflow run `46201396775` completed successfully (build + deploy). Live Pages returns HTTP 200 and its 8,163,143-byte `index.html` is byte-identical to local (SHA-256 `c2d7c0fc35c03a77451d7776ea0c73a8eda2d9a97cc3d537c3a6894c9e124225`). Git config contains no credential. The user-supplied PAT was used transiently and not stored.
+
+## 2026-11-28 — Task 7: Product assets, favicon, and bilingual search data (validated; push pending)
+
+- **Request:** Organize the uploaded product images under one repository assets root, apply systematic names, install a padded circular sofa favicon, add English/Arabic product tags, confirm requested SVG category menus, publish through the Pages workflow, and leave further logo instructions to the user.
+- **Archive/mapping:** Renamed `new images .zip.txt` to `.zip`, confirmed ZIP integrity, and extracted safely. Visual inspection of the contact sheet resolved the two `EXTRA` assets to ETY dining-set dimensions and FLICK chair dimensions. The duplicate RIGHT BED source JPEG is byte-identical to its pair, so it is represented by a single final image and both original filenames are noted in the manifest.
+- **Assets:** 28 unique JPEGs organized under `assets/product-images/<product-id>/`, with SHA-256, dimensions, bytes, source names, product and description in `manifest.csv`. Seven product entries have English and Arabic tags/synonyms in `assets/product-tags.json`. The sofa favicon is circularly clipped and enlarged; SVG, 512×512 PNG, and 180×180 Apple touch icon are referenced in storefront and dashboard. Original source logo, favicon SVG, and Instapay SVG are preserved unchanged under `assets/brand/` for later direction.
+- **Navigation/deployment:** Verified all eight requested categories and SVG logos already exist in both navigation surfaces; left the shared menu implementation unchanged. Extended Pages workflow to copy all of `assets/` into the deployment artifact.
+- **Files changed:** `.github/workflows/pages.yml`, `index.html`, `dashboard.html`, `scripts/verify_project.py`, new `assets/`, checklist, and project logs/audit.
+- **Validation:** `python3 scripts/verify_project.py` PASS (476 archive entries, four inline JS blocks, all 11 Node tests); Pillow decoded all 28 JPEGs; tag/image coverage and unique SHA-256 values checked; favicon SVG geometry and PNG dimensions checked; Pages artifact smoke check and `git diff --check` PASS. Five mutation checks each failed as expected: missing image, bilingual language marker, favicon link, favicon scale, missing workflow asset copy; all original files restored and final verifier passed. Secret-pattern scan is clean; Git remote/config contains no credentials.
+- **Push/deployment:** Validated changes are committed locally on `main`; remote push and deployment are pending fresh, safe GitHub authorization. Earlier PAT is exposed and will not be reused. GitHub connector lookup returned unsupported in this Arena environment. Do not claim Pages or the live site contains these new assets until post-push verification completes.
+- **Scope boundary:** No new search behavior, no later brand/logo redesign, and no backend implementation.
+
+## 2026-11-28 — Task 8: Separate Shop link and Categories dropdown
+
+- **Request:** Remove NEXT-DAY DELIVERY from the category dropdown; keep Shop but move dropdown access to a separate Categories item.
+- **Implementation:** In both the hero and floating navs, Shop now directly links to `#shop`, and Categories is the separate dropdown button. The menu has the remaining seven categories and their existing SVG icons. Renamed `RF_MENU_COLLECTIONS`, the renderer, and menu-close function to category-oriented identifiers; collection filtering logic remains unchanged.
+- **Files:** `index.html`, `tests/navigation.test.js`, `tests/search.test.js`, `scripts/verify_project.py`, this log, `CHANGELOG.md`, and `_working_docs/thinking/04_points_categories_separate_from_shop.md`.
+- **Validation:** Central verifier PASS (476 archive entries, 11 Node tests, four inline JavaScript parses); `git diff --check` PASS. Targeted mutations removing the Categories label and reintroducing NEXT-DAY DELIVERY each made navigation tests fail, then originals were restored.
+- **Push:** Local changes are verified and ready to commit. Remote push is still blocked: earlier PAT is exposed, must not be reused or pasted, and the GitHub connector is unsupported in this session. No live-site update is claimed.
+
+## 2026-11-29 — Task 9: Checkout preview, three-column product detail, and 3D/AR model reuse
+
+- **What:** Restored `NEXT-DAY DELIVERY` in the separate `Categories` dropdown (no guessed icon); redesigned the product overlay into three columns (featured still image, interactive 3D viewer + variant/qty/Add-to-cart/Buy-now/AR controls, scrollable gallery with zoom lens + specifications); extracted shared catalog/gallery/detail/model manifests under `assets/`; imported 22 `.glb`/`.usdz` files from `Ahmed-Sleem/3d-furniture` (`aba7341e19aed82eb4950b729de4cd858f210a43`); added WebXR hit-test AR, Quick Look, and Scene Viewer paths; added frontend-only `checkout.html` (COD, InstaPay, Visa/Mastercard preview choices without card fields or fake order placement); removed unconfirmed numeric warranty/lifespan/delivery copy.
+- **Files touched:** `index.html`, `checkout.html`, `assets/product-catalog.js`, `assets/product-details.js`, `assets/product-images/gallery.json`, `assets/product-images/gallery.js`, `assets/models/*`, `tests/checkout.test.js`, `tests/product-details.test.js`, `tests/navigation.test.js`, `scripts/verify_project.py`.
+- **Tests & verification:** `python3 scripts/verify_project.py` PASS (476 archive entries, 17 Node tests, inline JS syntax checks).
+
+## 2026-11-29 — GAP-010 & GAP-012: Pages workflow permission constraint + central verifier checks for `checkout.html`, external JS, and 3D models
+
+- **Gap IDs & description:**
+  - `GAP-010` (OPEN — external GitHub App permission boundary): `.github/workflows/pages.yml` on `main` (`cebe0cc`) copies `index.html dashboard.html` to `_site/` without `checkout.html` or `assets/`. Pushing an update to `.github/workflows/pages.yml` from Arena's GitHub App was rejected by GitHub (`refusing to allow a GitHub App to create or update workflow .github/workflows/pages.yml without workflows permission`). Kept `.github/workflows/pages.yml` unchanged at `cebe0cc` so the 78-file codebase and asset update pushes and merges to `main`; updating `pages.yml` in GitHub's web editor (`cp index.html checkout.html dashboard.html _site/` + `cp -R assets _site/assets`) will publish `checkout.html` and `assets/` to live GitHub Pages.
+  - `GAP-012` (CLOSED): `scripts/verify_project.py` did not check `checkout.html`, external JS syntax, JSON/JS manifest parity, or `.glb`/`.usdz` SHA-256/magic headers.
+- **Files touched:** `scripts/verify_project.py` (`.github/workflows/pages.yml` kept at `cebe0cc`).
+- **Tests added/updated:** Central verifier checks `checkout.html` existence + 3 favicon links, parses 6 inline + 4 external JS scripts with `node --check`, validates `gallery.json == gallery.js` and `models/catalog.json == models/catalog.js`, and verifies all 22 `.glb`/`.usdz` byte counts, SHA-256 digests, and `glTF`/`PK` headers.
+- **Verification commands & observed output:**
+  - Break-checks (`workflow-copy`, `checkout-favicon`, `checkout-inline-js`, `model-sha256`, `gallery-single-source`) each exited `1` with the expected diagnostic; restored run exited `0` (`PASS: 6 inline and 4 external JavaScript blocks parse successfully`, 18/18 Node tests PASS).
+- **Self-check:**
+  - Is `GAP-012` fully fixed? Yes — all local pages, scripts, galleries, and 22 3D/AR models are verified by `scripts/verify_project.py`.
+  - Is `GAP-010` honestly tracked? Yes — documented as open in `AUDIT_AND_TODO.md` until `.github/workflows/pages.yml` is updated with `workflows` permission so live Pages copies `checkout.html` and `assets/`.
+  - Does the test really validate the behavior? Yes — all guards were observed failing under deliberate mutation before restoration.
+
+## 2026-11-29 — GAP-011: Prevent double width-scaling of pre-scaled variant `.glb` models in Three.js and WebXR AR
+
+- **Gap ID & description:** `GAP-011` — Upstream `Ahmed-Sleem/3d-furniture` exported dedicated pre-scaled `.glb` files (`right-bed-full.glb` `1.510×0.860×2.160m`, `right-bed-queen.glb` `1.710×0.860×2.160m`, `couchy-200.glb` `2.000×0.700×0.950m`, `drobe-3-180.glb` `1.800×2.000×0.600m`), whereas `openP`, `selV`, and `requestAR` in `index.html` loaded those variant `.glb` files and simultaneously multiplied X scale by legacy `v.sx` (`0.8`, `0.9`, `1.11`, `1.12`), distorting widths in both the 3D detail viewer and WebXR room placement.
+- **Files touched:** `index.html`, `tests/product-details.test.js`.
+- **Tests added/updated:** Added VM execution test in `tests/product-details.test.js` asserting `sx === 1` in `pv.show(...)` and `arRoot.scale === [1, 1, 1]` in `requestAR(...)` for all dedicated variant `.glb` files, plus fallback `v.sx` preservation when a variant shares a base `.glb`.
+- **Verification commands & observed output:**
+  - `node --test tests/product-details.test.js` PASS (4/4).
+  - Two break-checks (`double-scale-regression` and `fallback-scale-regression`) each exited `1` with `AssertionError` before restoration.
+  - `python3 scripts/verify_project.py` PASS (476 archive entries, 18/18 Node tests, 6 inline + 4 external JS blocks).
+- **Self-check:**
+  - Is the gap fully fixed? Yes — `openP`, `selV`, and `requestAR` all use `variantScaleX(p, vi, files)`.
+  - Is everything wired and production-ready? Yes — Quick Look `.usdz` (`allowsContentScaling=0`), Scene Viewer `.glb` (`resizable=false`), WebXR AR, and Three.js detail viewer all agree on 1:1 metric proportions. Note: physical iPhone Quick Look and Android ARCore/WebXR camera placement cannot be hardware-tested inside the headless sandbox and remain noted as device-level runtime checks.
+  - Does the test really validate the behavior? Yes — executes the real functions inside `node:vm` and fails under both regression directions.

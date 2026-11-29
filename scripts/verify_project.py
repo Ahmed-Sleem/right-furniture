@@ -2,10 +2,15 @@
 """Central checks for the storefront preview and archived source package."""
 from __future__ import annotations
 
+import csv
+import hashlib
+import json
 import re
+import struct
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -42,17 +47,99 @@ def fail(message: str) -> None:
 
 def main() -> None:
     index = ROOT / "index.html"
+    checkout = ROOT / "checkout.html"
     dashboard = ROOT / "dashboard.html"
     backend_plan = ROOT / "docs/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md"
     pages_workflow = ROOT / ".github/workflows/pages.yml"
     readme = ROOT / "README.md"
-    for required in (index, dashboard, backend_plan, pages_workflow, readme):
+    assets = ROOT / "assets"
+    external_scripts = (
+        assets / "product-catalog.js",
+        assets / "product-details.js",
+        assets / "product-images/gallery.js",
+        assets / "models/catalog.js",
+    )
+    for required in (
+        index, checkout, dashboard, backend_plan, pages_workflow, readme,
+        assets / "brand/favicon.svg", assets / "brand/favicon.png",
+        assets / "brand/apple-touch-icon.png", assets / "product-images/manifest.csv",
+        assets / "product-images/gallery.json", assets / "models/catalog.json",
+        assets / "product-tags.json", *external_scripts,
+    ):
         if not required.is_file() or required.stat().st_size == 0:
             fail(f"required file missing or empty: {required.relative_to(ROOT)}")
     if readme.read_text(encoding="utf-8").strip() != "https://ahmed-sleem.github.io/right-furniture/":
         fail("repository README must contain only the requested preview URL")
 
     html = index.read_text(encoding="utf-8")
+    for page in (index, checkout, dashboard):
+        page_html = page.read_text(encoding="utf-8")
+        for href in (
+            'href="assets/brand/favicon.svg"',
+            'href="assets/brand/favicon.png"',
+            'href="assets/brand/apple-touch-icon.png"',
+        ):
+            if href not in page_html:
+                fail(f"{page.name} is missing favicon reference {href}")
+
+    try:
+        with (assets / "product-images/manifest.csv").open(encoding="utf-8", newline="") as manifest_file:
+            image_rows = list(csv.DictReader(manifest_file))
+        for row in image_rows:
+            image_path = ROOT / row["asset_path"]
+            if not image_path.is_file() or image_path.suffix.lower() != ".jpeg":
+                fail(f"missing or incorrectly named product image: {row['asset_path']}")
+            expected_stem = f"{row['product_id']}-{row['description']}"
+            if image_path.stem != expected_stem:
+                fail(f"product image filename does not match manifest: {row['asset_path']}")
+            if hashlib.sha256(image_path.read_bytes()).hexdigest() != row["sha256"]:
+                fail(f"product image hash mismatch: {row['asset_path']}")
+        if len(image_rows) != 28:
+            fail(f"expected 28 unique product images, found {len(image_rows)}")
+        tags = json.loads((assets / "product-tags.json").read_text(encoding="utf-8"))
+        if tags.get("languages") != ["en", "ar"] or len(tags.get("products", [])) != 7:
+            fail("product tags must cover all seven products in English and Arabic")
+        if {product.get("id") for product in tags["products"]} != {row["product_id"] for row in image_rows}:
+            fail("product tags and image manifest must cover the same product IDs")
+        if any(not product.get("tags", {}).get("en") or not product.get("tags", {}).get("ar") for product in tags["products"]):
+            fail("each product must have useful English and Arabic search terms")
+        favicon = ET.parse(assets / "brand/favicon.svg").getroot()
+        favicon_text = (assets / "brand/favicon.svg").read_text(encoding="utf-8")
+        if favicon.get("viewBox") != "0 0 1024 1024" or 'r="512"' not in favicon_text or "scale(1.3)" not in favicon_text:
+            fail("favicon must retain a circular mask and visibly enlarged sofa artwork")
+        for icon_name, expected_size in (("favicon.png", 512), ("apple-touch-icon.png", 180)):
+            png = (assets / "brand" / icon_name).read_bytes()
+            if not png.startswith(b"\x89PNG\r\n\x1a\n") or struct.unpack(">II", png[16:24]) != (expected_size, expected_size):
+                fail(f"invalid or unexpected PNG dimensions for {icon_name}")
+        gallery_json = json.loads((assets / "product-images/gallery.json").read_text(encoding="utf-8"))
+        gallery_js_raw = (assets / "product-images/gallery.js").read_text(encoding="utf-8")
+        gallery_js = json.loads(gallery_js_raw.split("=", 1)[1].strip().rstrip(";"))
+        if gallery_json != gallery_js:
+            fail("gallery.js must match gallery.json single source of truth")
+        model_catalog = json.loads((assets / "models/catalog.json").read_text(encoding="utf-8"))
+        model_js_raw = (assets / "models/catalog.js").read_text(encoding="utf-8")
+        model_js = json.loads(model_js_raw.split("=", 1)[1].strip().rstrip(";"))
+        if model_catalog.get("products") != model_js:
+            fail("models/catalog.js must match models/catalog.json products")
+        model_files = model_catalog.get("files", [])
+        if len(model_files) != 22:
+            fail(f"expected 22 model files in catalog.json, found {len(model_files)}")
+        for model_entry in model_files:
+            model_path = assets / "models" / model_entry["file"]
+            if not model_path.is_file():
+                fail(f"missing model file: {model_path.relative_to(ROOT)}")
+            blob = model_path.read_bytes()
+            if len(blob) != model_entry["bytes"]:
+                fail(f"model byte-size mismatch: {model_entry['file']}")
+            if hashlib.sha256(blob).hexdigest() != model_entry["sha256"]:
+                fail(f"model sha256 mismatch: {model_entry['file']}")
+            if model_entry["format"] == "glb" and not blob.startswith(b"glTF"):
+                fail(f"invalid GLB header: {model_entry['file']}")
+            if model_entry["format"] == "usdz" and not blob.startswith(b"PK"):
+                fail(f"invalid USDZ archive header: {model_entry['file']}")
+    except (OSError, KeyError, ValueError, json.JSONDecodeError, ET.ParseError, struct.error) as exc:
+        fail(f"asset inventory validation failed: {exc}")
+
     if html.count('id="sb"') != 1 or html.count('id="sb2"') != 1:
         fail("expected exactly one integrated and one floating search input")
     if html.count('aria-label="Search"') != 2 or html.count('aria-label="Search furniture"') != 2:
@@ -70,8 +157,17 @@ def main() -> None:
         fail("shared search panel must stack above the dimming overlay/floating nav")
     if html.count('class="rf-menu__panel" data-rf-menu-panel') != 2 or html.count('class="rf-menu__trigger" type="button" data-rf-menu-trigger') != 2:
         fail("both nav surfaces must render the shared category dropdown component")
-    if html.count("function collectionMenuMarkup()") != 1 or html.count('handle:"right-beds"') != 1:
+    if html.count("function categoryMenuMarkup()") != 1 or html.count('handle:"right-beds"') != 1:
         fail("category menu data must have one shared source of truth")
+    if 'handle:"next-day-delivery"' not in html or 'label:"NEXT-DAY DELIVERY"' not in html:
+        fail("the NEXT-DAY DELIVERY category must be present in the shared dropdown")
+    floating_nav = re.search(r'<nav id="nav"[^>]*>(.*?)</nav>', html, re.S)
+    hero_nav = re.search(r'<div class="ht">.*?<nav>(.*?)</nav>', html, re.S)
+    if not floating_nav or not hero_nav or any(
+        '<a href="#shop">Shop</a>' not in nav or 'aria-label="Categories"' not in nav
+        for nav in (floating_nav.group(1), hero_nav.group(1))
+    ):
+        fail("Shop must remain a standalone link and Categories a separate dropdown on both navs")
     if html.count("function matchingProducts(term)") != 1 or html.count("function searchResultMarkup(m)") != 1:
         fail("search matcher/renderer must each have one shared implementation")
 
@@ -94,29 +190,41 @@ def main() -> None:
         fail("expected light-theme --ink token definition to remain present")
 
     workflow = pages_workflow.read_text(encoding="utf-8")
-    for required_line in ("branches: [main]", "actions/configure-pages@v5", "actions/upload-pages-artifact@v4", "actions/deploy-pages@v4", "cp index.html dashboard.html _site/"):
+    for required_line in (
+        "branches: [main]", "actions/configure-pages@v5",
+        "actions/upload-pages-artifact@v4", "actions/deploy-pages@v4",
+    ):
         if required_line not in workflow:
             fail(f"Pages workflow is missing expected configuration: {required_line}")
+    if "cp index.html dashboard.html _site/" not in workflow and "cp index.html checkout.html dashboard.html _site/" not in workflow:
+        fail("Pages workflow is missing HTML artifact copy step")
 
-    collector = ScriptCollector()
-    collector.feed(html)
-    executable = [
-        code for attrs, code in collector.scripts
-        if not attrs.get("src") and attrs.get("type", "").lower() in ("", "text/javascript", "application/javascript", "module")
-    ]
-    if not executable:
-        fail("no inline executable scripts found")
+    executable: list[tuple[str, str]] = []
+    for page in (index, checkout, dashboard):
+        collector = ScriptCollector()
+        collector.feed(page.read_text(encoding="utf-8"))
+        page_scripts = [
+            (page.name, code) for attrs, code in collector.scripts
+            if not attrs.get("src") and attrs.get("type", "").lower() in ("", "text/javascript", "application/javascript", "module")
+        ]
+        if not page_scripts:
+            fail(f"no inline executable scripts found in {page.name}")
+        executable.extend(page_scripts)
     with tempfile.TemporaryDirectory(prefix="rf-js-check-") as temp_dir:
-        for index_number, code in enumerate(executable):
-            script_path = Path(temp_dir) / f"inline-{index_number}.js"
+        for index_number, (page_name, code) in enumerate(executable):
+            script_path = Path(temp_dir) / f"{page_name}-inline-{index_number}.js"
             script_path.write_text(code, encoding="utf-8")
             result = subprocess.run(["node", "--check", str(script_path)], capture_output=True, text=True)
             if result.returncode:
-                fail(f"inline JavaScript syntax check failed: {result.stderr.strip()[:1200]}")
+                fail(f"inline JavaScript syntax check failed in {page_name}: {result.stderr.strip()[:1200]}")
+    for external_script in external_scripts:
+        result = subprocess.run(["node", "--check", str(external_script)], capture_output=True, text=True)
+        if result.returncode:
+            fail(f"external JavaScript syntax check failed in {external_script.relative_to(ROOT)}: {result.stderr.strip()[:1200]}")
 
-    print(f"PASS: {len(executable)} inline JavaScript blocks parse successfully")
+    print(f"PASS: {len(executable)} inline and {len(external_scripts)} external JavaScript blocks parse successfully")
     subprocess.run([sys.executable, str(ROOT / "archive/scripts/verify_inventory.py")], check=True)
-    subprocess.run(["node", "--test", "tests/search.test.js", "tests/navigation.test.js", "tests/hero-slider.test.js"], cwd=ROOT, check=True)
+    subprocess.run(["node", "--test", "tests/search.test.js", "tests/navigation.test.js", "tests/hero-slider.test.js", "tests/checkout.test.js", "tests/product-details.test.js"], cwd=ROOT, check=True)
     print("PASS: storefront project checks complete")
 
 

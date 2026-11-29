@@ -48,7 +48,7 @@ function createContext() {
     img: (product) => `<img alt="${product.n}">`,
     ALLP: 0, navT: 0, navUp: 1, scrollY: 900, innerHeight: 800,
     clearTimeout() {}, setTimeout(fn) { fn(); return 1; },
-    closeShopMenus() {},
+    closeCategoryMenus() {},
     document: { body: { classList: new ClassList() } },
   };
   vm.runInNewContext(`${controller}\nglobalThis.__activeSearch=()=>activeSearch; globalThis.__searchQuery=()=>searchQuery;`, context);
