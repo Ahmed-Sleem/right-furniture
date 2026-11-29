@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "languages": [
+    "en",
+    "ar"
+  ],
+  "products": [
+    {
+      "id": "right-sofa",
+      "name": "RIGHT SOFA",
+      "category": "sofa",
+      "tags": {
+        "en": [
+          "sofa",
+          "couch",
+          "three-seat sofa",
+          "living room sofa",
+          "right sofa"
+        ],
+        "ar": [
+          "كنبة",
+          "أريكة",
+          "صوفا",
+          "كنبة ثلاثية",
+          "أثاث غرفة المعيشة"
+        ]
+      }
+    },
+    {
+      "id": "flick",
+      "name": "FLICK",
+      "category": "armchair",
+      "tags": {
+        "en": [
+          "chair",
+          "armchair",
+          "lounge chair",
+          "accent chair",
+          "wooden chair"
+        ],
+        "ar": [
+          "كرسي",
+          "كرسي بذراعين",
+          "فوتيه",
+          "كرسي استرخاء",
+          "كرسي خشب"
+        ]
+      }
+    },
+    {
+      "id": "right-bed",
+      "name": "RIGHT BED",
+      "category": "bed",
+      "tags": {
+        "en": [
+          "bed",
+          "bed frame",
+          "platform bed",
+          "bedroom furniture",
+          "right bed"
+        ],
+        "ar": [
+          "سرير",
+          "قاعدة سرير",
+          "سرير نوم",
+          "أثاث غرفة النوم"
+        ]
+      }
+    },
+    {
+      "id": "couchy",
+      "name": "COUCHY",
+      "category": "sofa",
+      "tags": {
+        "en": [
+          "sofa",
+          "couch",
+          "couchy sofa",
+          "living room sofa",
+          "upholstered sofa"
+        ],
+        "ar": [
+          "كنبة",
+          "أريكة",
+          "صوفا",
+          "كنبة كوتشي",
+          "أريكة غرفة المعيشة"
+        ]
+      }
+    },
+    {
+      "id": "ety",
+      "name": "ETY",
+      "category": "dining-set",
+      "tags": {
+        "en": [
+          "dining set",
+          "dining table",
+          "dining chairs",
+          "table and chairs",
+          "dining room furniture"
+        ],
+        "ar": [
+          "طقم سفرة",
+          "سفرة",
+          "طاولة طعام",
+          "طاولة سفرة",
+          "كراسي سفرة"
+        ]
+      }
+    },
+    {
+      "id": "drobe-3",
+      "name": "DROBE 3",
+      "category": "wardrobe",
+      "tags": {
+        "en": [
+          "wardrobe",
+          "closet",
+          "clothes storage",
+          "bedroom wardrobe",
+          "drobe 3"
+        ],
+        "ar": [
+          "دولاب",
+          "خزانة ملابس",
+          "دولاب ملابس",
+          "خزانة",
+          "تخزين الملابس"
+        ]
+      }
+    },
+    {
+      "id": "tri",
+      "name": "TRI",
+      "category": "armchair",
+      "tags": {
+        "en": [
+          "chair",
+          "armchair",
+          "lounge chair",
+          "accent chair",
+          "tri chair"
+        ],
+        "ar": [
+          "كرسي",
+          "كرسي بذراعين",
+          "فوتيه",
+          "كرسي استرخاء",
+          "كرسي مفرد"
+        ]
+      }
+    }
+  ]
+}

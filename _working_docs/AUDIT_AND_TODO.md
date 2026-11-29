@@ -43,3 +43,34 @@
 - [x] Existing project checks and local preview: `python3 scripts/verify_project.py` PASS (11 Node tests, 4 inline scripts parse, archive inventory PASS); local port 4173 response hash matches the changed `index.html`.
 - [x] Push: commit `a57aef25309ef36894a6d184a34640c6dac5df35` is on `main`; post-push fetch confirms local/remote hash equality, clean worktree, credential-free Git config.
 - [x] GAP-006 / Pages deployment: workflow run `46201396775` completed successfully (build and deploy); live URL returns HTTP 200 and the 8,163,143-byte `index.html` exactly matches local SHA-256 `c2d7c0fc35c03a77451d7776ea0c73a8eda2d9a97cc3d537c3a6894c9e124225`.
+
+## Session 7 (2026-11-28) — new product images, circular favicon, bilingual tags
+
+- [x] Uploaded archive validated/extracted; visual contact sheet used to map ambiguous `EXTRA` files to ETY and FLICK. Byte-identical RIGHT BED source pair deduplicated and documented.
+- [x] 28 product images organized and renamed under `assets/product-images/`; manifest includes original source mapping, final names, dimensions, bytes and SHA-256. All decoded successfully.
+- [x] Enlarged sofa favicon circle, SVG/PNG/touch icon installed in storefront and dashboard. Source logo/favicon/Instapay SVGs retained for later user direction.
+- [x] Product tags file includes seven catalog items and English/Arabic synonyms. No new search behavior introduced.
+- [x] Existing eight requested inline-SVG menu categories verified in both nav surfaces; shared implementation unchanged. Pages workflow now publishes the assets folder.
+- [x] Central verification and 11 regression tests pass. Five new-guard break checks (image, bilingual tags, favicon reference, favicon scale, workflow copy) fail as expected under mutation; restored verifier passes. `git diff --check` passes.
+- [ ] Push the validated local `main` commit and verify Pages/live assets. The PAT pasted in chat is exposed; do not reuse it. GitHub connector lookup reports unsupported; wait for a fresh safe authorization channel. Until then, do not claim the remote or live site is updated.
+- [x] Preserve the remaining original logo/SVG material without guessing about later user instructions.
+
+## Session 8 (2026-11-28) — Shop link separated from Categories dropdown
+
+- [x] Remove NEXT-DAY DELIVERY from the menu data.
+- [x] Keep Shop as a separate direct link and add a Categories dropdown trigger in both nav surfaces; seven SVG category entries remain.
+- [x] Navigation tests, central verifier, and `git diff --check` pass. Both targeted menu mutation checks fail as expected.
+- [ ] Commit/push this follow-up and verify Pages. Existing safe-auth blocker remains; GitHub connector is unsupported in this session and no PAT should be shared here.
+
+## Session 9 (2026-11-29) — checkout preview, 3-column product detail, 3D/AR models
+
+- [x] Restored `NEXT-DAY DELIVERY` in the separate `Categories` dropdown without a guessed icon; kept standalone `Shop` link in both nav surfaces.
+- [x] Added three-column product detail overlay (featured still photo, interactive 3D viewer + variant/qty/cart/Buy Now/AR actions, scrollable gallery with zoom lens + verified catalog specifications without unconfirmed warranty/lifespan/delivery figures).
+- [x] Mapped 22 local `.glb` and `.usdz` assets from `Ahmed-Sleem/3d-furniture@aba7341e19aed82eb4950b729de4cd858f210a43` across all seven products and variants, with Apple Quick Look, Android Scene Viewer, and WebXR hit-test AR controls.
+- [x] Added frontend-only `checkout.html` offering COD, InstaPay, and Visa/Mastercard preview choices without requesting card numbers/CVV or simulating order submission.
+
+## Session 10 (2026-11-29) — delta unpack, chain-gap fixes, PR push & merge
+
+- [ ] GAP-010 (Pages workflow `.github/workflows/pages.yml` still copies only `index.html dashboard.html` on `main`): GitHub rejected modifying `.github/workflows/pages.yml` via Arena's GitHub App (`refusing to allow a GitHub App to create or update workflow .github/workflows/pages.yml without workflows permission`). Kept `.github/workflows/pages.yml` at `cebe0cc` so the 78-file repository update can push and merge cleanly to `main`; to publish `checkout.html` and `assets/` on live GitHub Pages, update the `Assemble the public preview` step in `.github/workflows/pages.yml` via the GitHub web editor (or a credential with `workflows` scope) to `cp index.html checkout.html dashboard.html _site/` followed by `cp -R assets _site/assets`.
+- [x] GAP-012 (Central verifier coverage for `checkout.html`, external JS, and 3D model/gallery catalogs): Extended `scripts/verify_project.py` to require `checkout.html` + favicons, syntax-check all 6 inline and 4 external JS scripts, enforce `gallery.js`/`gallery.json` and `models/catalog.js`/`models/catalog.json` parity, and validate all 22 `.glb`/`.usdz` byte sizes, SHA-256 digests, and binary headers. Break-checks observed failing (exit 1) and passing after restoration.
+- [x] GAP-011 (Double width-scaling of variant-specific 3D `.glb` models in Three.js viewer and WebXR AR): Added `variantScaleX(p, vi, files)` and ID-aware `modelVariant(id, vi)` in `index.html`, wired into `openP`, `selV`, and `requestAR` so pre-scaled variant `.glb` assets (`right-bed-full.glb`, `right-bed-queen.glb`, `couchy-200.glb`, `drobe-3-180.glb`) render and place in AR at 1:1 metric width (`sx = 1`) while preserving fallback `v.sx` when sharing a base `.glb`. Added VM execution regression test in `tests/product-details.test.js`; both double-scale and fallback-scale break-checks observed failing (exit 1) and passing after restoration.
