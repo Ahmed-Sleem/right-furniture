@@ -96,8 +96,8 @@
   "files": [
     {
       "file": "couchy-200.glb",
-      "bytes": 2001316,
-      "sha256": "ade003ae6c478c2f4ae14a64d6eebc301ea63ae1c47a8af80244713399570845",
+      "bytes": 729368,
+      "sha256": "281090847ddda414693299307b7eb20263302e7337e3da0f7e4065ead6495478",
       "format": "glb"
     },
     {
@@ -108,8 +108,8 @@
     },
     {
       "file": "couchy.glb",
-      "bytes": 2004464,
-      "sha256": "28ebf04ae7d4e37ff9dfaff671ebe43f08357f89142fdf0031fddfcbbf5ee285",
+      "bytes": 731760,
+      "sha256": "9bdc0976349cc833819616e1223002cca4645eeb2b75b097c269c40279a0b0fa",
       "format": "glb"
     },
     {
@@ -204,8 +204,8 @@
     },
     {
       "file": "right-sofa.glb",
-      "bytes": 2785116,
-      "sha256": "3e31fac26f4a7678e5ae9eb231c8eb73aaade345dc1daebebf8ceddd33c88851",
+      "bytes": 786220,
+      "sha256": "839478fd678cb3d42d8216b89c77925f1ed2ec3cf73b541f82d9aa638be32bfd",
       "format": "glb"
     },
     {
