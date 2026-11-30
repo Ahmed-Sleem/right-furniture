@@ -96,26 +96,26 @@
   "files": [
     {
       "file": "couchy-200.glb",
-      "bytes": 729368,
-      "sha256": "281090847ddda414693299307b7eb20263302e7337e3da0f7e4065ead6495478",
+      "bytes": 1358564,
+      "sha256": "0be3a6665fbc21fdce04ab141ba3537e1d3402869f8453de5ad23889e642f158",
       "format": "glb"
     },
     {
       "file": "couchy-200.usdz",
-      "bytes": 2091245,
-      "sha256": "a898d4881932402ad8db85f2e520ffdf96f87130dc4f8879587c9802d8f7b7b6",
+      "bytes": 1871268,
+      "sha256": "9055a7316ea516b0bb5cb44aeddefe7a096afddc90c2628817b9e1c953b10272",
       "format": "usdz"
     },
     {
       "file": "couchy.glb",
-      "bytes": 731760,
-      "sha256": "9bdc0976349cc833819616e1223002cca4645eeb2b75b097c269c40279a0b0fa",
+      "bytes": 1358448,
+      "sha256": "a112a079cd2d03e8b8e6afc48ee99c9e8b5c0baeffcfbfbf172d9e6e046a1dcd",
       "format": "glb"
     },
     {
       "file": "couchy.usdz",
-      "bytes": 2088984,
-      "sha256": "4d5e0d2e07e9ac3ee8af4f57a40041228a6eac3ca3995f87ad982c8d4fdafd2e",
+      "bytes": 1871285,
+      "sha256": "1f72c249aae82ff05cbeec414a3b0d83c0873b556099cc531d68c827ce13a52d",
       "format": "usdz"
     },
     {
@@ -204,14 +204,14 @@
     },
     {
       "file": "right-sofa.glb",
-      "bytes": 786220,
-      "sha256": "839478fd678cb3d42d8216b89c77925f1ed2ec3cf73b541f82d9aa638be32bfd",
+      "bytes": 597716,
+      "sha256": "28778ed8250dc3fd14df9105c34faa1467eb4b647abc632e31df3212e03ef94b",
       "format": "glb"
     },
     {
       "file": "right-sofa.usdz",
-      "bytes": 1940720,
-      "sha256": "0dc6f0f97ecf60bd72aff6c2588cbcc84dd631657180c42873ee76ce1a94ba1d",
+      "bytes": 813413,
+      "sha256": "1733e15a45d88f3567dd9864a3c5c69231762ae9bd6d6ea4479b3c37a5e9ef7d",
       "format": "usdz"
     },
     {
@@ -227,22 +227,13 @@
       "format": "usdz"
     }
   ],
-  "updated_high_res_models": {
-    "source_commits": [
-      "1c272e2",
-      "aa7512e"
-    ],
-    "replaced_products": [
-      "right-sofa",
-      "couchy"
-    ],
-    "replaced_files": [
-      "right-sofa.glb",
-      "right-sofa.usdz",
-      "couchy.glb",
-      "couchy.usdz",
-      "couchy-200.glb",
-      "couchy-200.usdz"
+  "archived_3d_models": {
+    "manifest": "archive/3d_models/MANIFEST.json",
+    "active_set": "archive/3d_models/older_original",
+    "archived_replacement_set": "archive/3d_models/newer_replacement",
+    "products": [
+      "couchy",
+      "right-sofa"
     ]
   }
 }

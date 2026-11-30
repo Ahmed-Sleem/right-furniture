@@ -70,6 +70,7 @@ def main() -> None:
         ROOT / "versions_archive/2026-11-29_22-25-20_Cairo",
         ROOT / "versions_archive/2026-11-29_23-28-35_Cairo",
         ROOT / "versions_archive/2026-11-30_01-03-22_Cairo",
+        ROOT / "versions_archive/2026-11-30_21-11-40_Cairo",
     )
     if (ROOT / "new 3d models").exists():
         fail("temporary 'new 3d models' folder at repository root must be cleaned up after integrating into assets/models/")
@@ -215,6 +216,31 @@ def main() -> None:
                 fail(f"invalid GLB header: {model_entry['file']}")
             if model_entry["format"] == "usdz" and not blob.startswith(b"PK"):
                 fail(f"invalid USDZ archive header: {model_entry['file']}")
+        arch_3d_manifest_path = ROOT / "archive/3d_models/MANIFEST.json"
+        if not arch_3d_manifest_path.is_file():
+            fail("missing archive/3d_models/MANIFEST.json for archived old & new 3D models")
+        arch_3d = json.loads(arch_3d_manifest_path.read_text(encoding="utf-8"))
+        if arch_3d.get("active_set") != "older_original":
+            fail("archive/3d_models/MANIFEST.json must mark older_original as active_set")
+        old_entries = arch_3d.get("older_original", {}).get("files", [])
+        new_entries = arch_3d.get("newer_replacement", {}).get("files", [])
+        raw_entries = arch_3d.get("newer_replacement", {}).get("raw_uploads", [])
+        if len(old_entries) != 6 or len(new_entries) != 6 or len(raw_entries) != 2:
+            fail("archive/3d_models/MANIFEST.json must archive all 6 older, 6 newer normalized, and 2 raw uploaded 3D model files")
+        for a_entry in (*old_entries, *new_entries, *raw_entries):
+            a_path = ROOT / a_entry["archive_path"]
+            if not a_path.is_file():
+                fail(f"missing archived 3D model file: {a_entry['archive_path']}")
+            a_blob = a_path.read_bytes()
+            if len(a_blob) != a_entry["bytes"] or hashlib.sha256(a_blob).hexdigest() != a_entry["sha256"]:
+                fail(f"archived 3D model hash/size mismatch: {a_entry['archive_path']}")
+        for old_entry in old_entries:
+            active_blob = (assets / "models" / old_entry["file"]).read_bytes()
+            if hashlib.sha256(active_blob).hexdigest() != old_entry["sha256"]:
+                fail(f"active assets/models/{old_entry['file']} must match older_original archived model")
+            new_match = next((n for n in new_entries if n["file"] == old_entry["file"]), None)
+            if not new_match or new_match["sha256"] == old_entry["sha256"]:
+                fail(f"archive/3d_models must preserve distinct older and newer versions of {old_entry['file']}")
     except (OSError, KeyError, ValueError, json.JSONDecodeError, ET.ParseError, struct.error) as exc:
         fail(f"asset inventory validation failed: {exc}")
 
