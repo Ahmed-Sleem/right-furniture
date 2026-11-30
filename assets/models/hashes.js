@@ -1,8 +1,8 @@
 window.RF_MODEL_HASHES = {
-  "assets/models/couchy-200.glb": "281090847d",
-  "assets/models/couchy-200.usdz": "a898d48819",
-  "assets/models/couchy.glb": "9bdc097634",
-  "assets/models/couchy.usdz": "4d5e0d2e07",
+  "assets/models/couchy-200.glb": "0be3a6665f",
+  "assets/models/couchy-200.usdz": "9055a7316e",
+  "assets/models/couchy.glb": "a112a079cd",
+  "assets/models/couchy.usdz": "1f72c249aa",
   "assets/models/drobe-3-180.glb": "eae06f197d",
   "assets/models/drobe-3-180.usdz": "df702319e4",
   "assets/models/drobe-3.glb": "c45cb76cb4",
@@ -17,8 +17,8 @@ window.RF_MODEL_HASHES = {
   "assets/models/right-bed-queen.usdz": "6e68ae9223",
   "assets/models/right-bed.glb": "2722b1ba90",
   "assets/models/right-bed.usdz": "333743ffd1",
-  "assets/models/right-sofa.glb": "839478fd67",
-  "assets/models/right-sofa.usdz": "0dc6f0f97e",
+  "assets/models/right-sofa.glb": "28778ed825",
+  "assets/models/right-sofa.usdz": "1733e15a45",
   "assets/models/tri.glb": "eb0d25cb09",
   "assets/models/tri.usdz": "5e2015ad7d"
 };

@@ -745,7 +745,7 @@ test('storefront cart stores backend-ready productId/variantId, resolves shifted
   assert.equal(resolved.variantLabel, 'King');
 });
 
-test('external three-bundle.js parses new high-res GLBs in meters and fitProductPhoto scales all 28 photos without clipping across mobile & split widths', async () => {
+test('external three-bundle.js parses reverted original couchy & right-sofa GLBs (with both old & new archived) and fitProductPhoto scales all 28 photos without clipping', async () => {
   const threeCode = fs.readFileSync('assets/vendor/three-bundle.js', 'utf8');
   class MockBlob { constructor(parts, opts) { this.parts = parts; this.type = opts && opts.type; } }
   class MockImage {
@@ -774,17 +774,25 @@ test('external three-bundle.js parses new high-res GLBs in meters and fitProduct
   assert.ok(T && T.GLTFLoader && T.RoomEnvironment);
   const loader = new T.GLTFLoader();
 
-  for (const [file, expW] of [
-    ['assets/models/right-sofa.glb', 2.80],
-    ['assets/models/couchy.glb', 1.80],
-    ['assets/models/couchy-200.glb', 2.00],
+  for (const [baseName, expW, expH] of [
+    ['right-sofa.glb', 2.80, 0.80],
+    ['couchy.glb', 1.80, 0.70],
+    ['couchy-200.glb', 2.00, 0.70],
   ]) {
+    const file = `assets/models/${baseName}`;
+    const oldArch = `archive/3d_models/older_original/${baseName}`;
+    const newArch = `archive/3d_models/newer_replacement/${baseName}`;
     const buf = fs.readFileSync(file);
+    const oldBuf = fs.readFileSync(oldArch);
+    const newBuf = fs.readFileSync(newArch);
+    assert.equal(buf.equals(oldBuf), true, `${file} must match archived older_original/${baseName}`);
+    assert.equal(buf.equals(newBuf), false, `${newArch} must remain archived separately from older_original`);
     const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
     const gltf = await new Promise((resolve, reject) => loader.parse(ab, '', resolve, reject));
     const box = new T.Box3().setFromObject(gltf.scene);
     const sz = box.getSize(new T.Vector3());
     assert.ok(Math.abs(sz.x - expW) < 0.02, `${file}: expected width ${expW}m, got ${sz.x.toFixed(3)}m`);
+    assert.ok(Math.abs(sz.y - expH) < 0.02, `${file}: expected older model height ${expH}m, got ${sz.y.toFixed(3)}m`);
     assert.ok(Math.abs(box.min.y) < 0.01, `${file}: expected floor at Y=0, got ${box.min.y.toFixed(3)}m`);
     gltf.scene.traverse((o) => {
       if (o.isMesh) {
