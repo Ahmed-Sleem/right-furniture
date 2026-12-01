@@ -1,0 +1,32 @@
+{
+  "intro": "scattered-prints-v3",
+  "format": "webp",
+  "desktopAssetsUsedAtAllViewports": true,
+  "pixelSize": [
+    1376,
+    768
+  ],
+  "slides": [
+    {
+      "index": 1,
+      "webp": "assets/intro/room-1.webp",
+      "alt": "Sunlit bedroom with an oak bed and walnut wardrobe",
+      "bytes": 113388,
+      "sha256": "34274d22777e8e1c7986d01c70fec0b1bb7c9294c424244aeaf4798ed7f93d00"
+    },
+    {
+      "index": 2,
+      "webp": "assets/intro/room-2.webp",
+      "alt": "Living room with a grey sofa, armchairs and walnut coffee table",
+      "bytes": 119776,
+      "sha256": "46617d71a9f001dcb64676aac045ab60d0ccaf4ba9230284a78ee1beecd1916d"
+    },
+    {
+      "index": 3,
+      "webp": "assets/intro/room-3.webp",
+      "alt": "Dining area with an oak table and chairs beside a sofa",
+      "bytes": 133290,
+      "sha256": "a0a18f5d24897f44b783036992990572b842a1fdb76f15cd890fcdeded4adfa3"
+    }
+  ]
+}
