@@ -1,0 +1,284 @@
+{
+  "version": 1,
+  "desktop": [
+    {
+      "index": 1,
+      "slug": "bedroom-suite-oak-wardrobe",
+      "title": "Sunlit Bedroom Suite & Oak Wardrobe",
+      "viewport": "desktop",
+      "width": 1376,
+      "height": 768,
+      "webp": "assets/intro/desktop/bedroom-suite-oak-wardrobe.webp",
+      "webpBytes": 113388,
+      "webpSha256": "34274d22777e8e1c7986d01c70fec0b1bb7c9294c424244aeaf4798ed7f93d00",
+      "jpeg": "assets/intro/desktop/bedroom-suite-oak-wardrobe.jpeg",
+      "jpegBytes": 920368,
+      "jpegSha256": "50c8dfce601d006768bbda1bed122c5db2b120c4ef28723e31efe84fc2ed3099",
+      "heroPos": "50% 58%",
+      "crops": [
+        {
+          "label": "Bedroom",
+          "zoom": 148,
+          "pos": "58% 82%"
+        },
+        {
+          "label": "Wardrobes",
+          "zoom": 155,
+          "pos": "69% 42%"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "slug": "double-height-lounge-wardrobe",
+      "title": "Double-Height Living Lounge & Armchairs",
+      "viewport": "desktop",
+      "width": 1376,
+      "height": 768,
+      "webp": "assets/intro/desktop/double-height-lounge-wardrobe.webp",
+      "webpBytes": 119776,
+      "webpSha256": "46617d71a9f001dcb64676aac045ab60d0ccaf4ba9230284a78ee1beecd1916d",
+      "jpeg": "assets/intro/desktop/double-height-lounge-wardrobe.jpeg",
+      "jpegBytes": 893477,
+      "jpegSha256": "b5b3ec59aa88716e66abe5f3e41e40b32b929e9522eb9daaf3aaaad7ed0e2352",
+      "heroPos": "50% 56%",
+      "crops": [
+        {
+          "label": "Sofas",
+          "zoom": 148,
+          "pos": "26% 78%"
+        },
+        {
+          "label": "Armchairs",
+          "zoom": 152,
+          "pos": "84% 82%"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "slug": "open-plan-living-dining",
+      "title": "Elevated Open-Plan Living & Dining Room",
+      "viewport": "desktop",
+      "width": 1376,
+      "height": 768,
+      "webp": "assets/intro/desktop/open-plan-living-dining.webp",
+      "webpBytes": 133290,
+      "webpSha256": "a0a18f5d24897f44b783036992990572b842a1fdb76f15cd890fcdeded4adfa3",
+      "jpeg": "assets/intro/desktop/open-plan-living-dining.jpeg",
+      "jpegBytes": 1013059,
+      "jpegSha256": "71180708f7b261ede8fab0bb0689fd4d555a6f91a99aa207a6ee78501e0668b9",
+      "heroPos": "50% 58%",
+      "crops": [
+        {
+          "label": "Dining",
+          "zoom": 148,
+          "pos": "83% 68%"
+        },
+        {
+          "label": "Living",
+          "zoom": 148,
+          "pos": "28% 72%"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "slug": "glass-block-loft-living-dining",
+      "title": "Glass-Block Loft Living & Dining Suite",
+      "viewport": "desktop",
+      "width": 1376,
+      "height": 768,
+      "webp": "assets/intro/desktop/glass-block-loft-living-dining.webp",
+      "webpBytes": 141414,
+      "webpSha256": "e7e10dffe2bb70e07c6dd93e666ca8b0dd55e63084faf32c2f0077b4c97096af",
+      "jpeg": "assets/intro/desktop/glass-block-loft-living-dining.jpeg",
+      "jpegBytes": 1172357,
+      "jpegSha256": "abf7af4e04dfe3073f52dfcbfa0fa6d369a131d0091fcecfd7aef877231d2db6",
+      "heroPos": "50% 58%",
+      "crops": [
+        {
+          "label": "Loft Living",
+          "zoom": 145,
+          "pos": "34% 72%"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "slug": "vaulted-timber-lounge-suite",
+      "title": "Vaulted Timber Living Suite",
+      "viewport": "desktop",
+      "width": 1376,
+      "height": 768,
+      "webp": "assets/intro/desktop/vaulted-timber-lounge-suite.webp",
+      "webpBytes": 170812,
+      "webpSha256": "f0a3a30cce55fdf8d4192a076321378e72191dd6e96eda9aa6aedebff4883465",
+      "jpeg": "assets/intro/desktop/vaulted-timber-lounge-suite.jpeg",
+      "jpegBytes": 1243257,
+      "jpegSha256": "8a0dd3444668d9df85123143a2b81b5d9fa8627cc088a79ca5d373ac1343614b",
+      "heroPos": "50% 56%",
+      "crops": [
+        {
+          "label": "Lounge",
+          "zoom": 145,
+          "pos": "52% 76%"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "slug": "courtyard-arch-terrace-lounge",
+      "title": "Terracotta Courtyard Arch Lounge",
+      "viewport": "desktop",
+      "width": 1376,
+      "height": 768,
+      "webp": "assets/intro/desktop/courtyard-arch-terrace-lounge.webp",
+      "webpBytes": 137518,
+      "webpSha256": "bdb5492cf79c823c65c753fc070ade1f1e5fb85d645c7e9d0769cfe9903107e0",
+      "jpeg": "assets/intro/desktop/courtyard-arch-terrace-lounge.jpeg",
+      "jpegBytes": 1244329,
+      "jpegSha256": "def197c12ab676ee27c99261e52472e2b1a683f1111099c6fffea364d7c1ef06",
+      "heroPos": "50% 56%",
+      "crops": [
+        {
+          "label": "Courtyard",
+          "zoom": 145,
+          "pos": "50% 72%"
+        }
+      ]
+    }
+  ],
+  "mobile": [
+    {
+      "index": 1,
+      "slug": "bedroom-suite-oak-wardrobe",
+      "title": "Sunlit Bedroom Suite & Oak Wardrobe",
+      "viewport": "mobile",
+      "width": 768,
+      "height": 1376,
+      "webp": "assets/intro/mobile/bedroom-suite-oak-wardrobe.webp",
+      "webpBytes": 96396,
+      "webpSha256": "3ddc6adae22b63f7d68c75896541640f066e1c3f7765f4378bd3466d26350eb2",
+      "jpeg": "assets/intro/mobile/bedroom-suite-oak-wardrobe.jpeg",
+      "jpegBytes": 841599,
+      "jpegSha256": "115a2be88d27db56e8fb29294554d4df6914021db0b84df6f398878b6fe3639e",
+      "heroPos": "50% 54%",
+      "crops": [
+        {
+          "label": "Bedroom",
+          "zoom": 132,
+          "pos": "48% 68%"
+        },
+        {
+          "label": "Wardrobes",
+          "zoom": 145,
+          "pos": "66% 48%"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "slug": "double-height-lounge-chairs",
+      "title": "Double-Height Living Lounge & Chairs",
+      "viewport": "mobile",
+      "width": 768,
+      "height": 1376,
+      "webp": "assets/intro/mobile/double-height-lounge-chairs.webp",
+      "webpBytes": 80724,
+      "webpSha256": "c478a6c186a41cb2d9077a537ed97b97df4eb3b2822fd672128d5d21e4c2db5b",
+      "jpeg": "assets/intro/mobile/double-height-lounge-chairs.jpeg",
+      "jpegBytes": 816142,
+      "jpegSha256": "7722fd7f40e460d735277a2736900a93cdbc8fd5930e394c1c82ab104d3215c3",
+      "heroPos": "50% 54%",
+      "crops": [
+        {
+          "label": "Sofas",
+          "zoom": 136,
+          "pos": "24% 66%"
+        },
+        {
+          "label": "Armchairs",
+          "zoom": 138,
+          "pos": "82% 68%"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "slug": "open-plan-living-dining",
+      "title": "Open-Plan Living & Solid Wood Dining",
+      "viewport": "mobile",
+      "width": 768,
+      "height": 1376,
+      "webp": "assets/intro/mobile/open-plan-living-dining.webp",
+      "webpBytes": 125352,
+      "webpSha256": "ead2e48e4c9c220e6b7f346119774c003fce38049266d251c6a42becb835a16a",
+      "jpeg": "assets/intro/mobile/open-plan-living-dining.jpeg",
+      "jpegBytes": 1009699,
+      "jpegSha256": "b611bb9f964baf8d5835d92ed8338f443f2c776bbf4aa366effd541d8a6dfae4",
+      "heroPos": "50% 54%",
+      "crops": [
+        {
+          "label": "Dining",
+          "zoom": 134,
+          "pos": "78% 64%"
+        },
+        {
+          "label": "Seating",
+          "zoom": 138,
+          "pos": "24% 52%"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "slug": "glass-block-loft-living-dining",
+      "title": "Glass-Block Loft Living & Dining",
+      "viewport": "mobile",
+      "width": 768,
+      "height": 1376,
+      "webp": "assets/intro/mobile/glass-block-loft-living-dining.webp",
+      "webpBytes": 142156,
+      "webpSha256": "92f1f6d2d4a7008b478d58d322e1745d7021574762b8751d940b15c05fd66387",
+      "jpeg": "assets/intro/mobile/glass-block-loft-living-dining.jpeg",
+      "jpegBytes": 1217497,
+      "jpegSha256": "1d97d4d9c26921469ffc60dee6c9ab4ea12d139fee4936def93e456a3516b3e9",
+      "heroPos": "50% 56%",
+      "crops": [
+        {
+          "label": "Loft Living",
+          "zoom": 130,
+          "pos": "46% 72%"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "slug": "sunlit-gallery-living-dining",
+      "title": "Sunlit Gallery Living & Dining Room",
+      "viewport": "mobile",
+      "width": 768,
+      "height": 1376,
+      "webp": "assets/intro/mobile/sunlit-gallery-living-dining.webp",
+      "webpBytes": 116390,
+      "webpSha256": "93eb3af448b22475798c7a22508d64376a74a2b8556fc3c9297fb0402ab4e413",
+      "jpeg": "assets/intro/mobile/sunlit-gallery-living-dining.jpeg",
+      "jpegBytes": 834140,
+      "jpegSha256": "d9c19e605008faa4dfb7bf940f0c22e81470c393a15e140247be15b6577231c0",
+      "heroPos": "50% 56%",
+      "crops": [
+        {
+          "label": "Living",
+          "zoom": 134,
+          "pos": "28% 66%"
+        },
+        {
+          "label": "Dining",
+          "zoom": 136,
+          "pos": "82% 68%"
+        }
+      ]
+    }
+  ]
+}

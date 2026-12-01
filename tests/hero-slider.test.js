@@ -5,15 +5,15 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const html = fs.readFileSync('index.html', 'utf8');
-const scatteredManifest = JSON.parse(fs.readFileSync('assets/intro/scattered-prints-manifest.json', 'utf8'));
+const cutoutManifest = JSON.parse(fs.readFileSync('assets/intro/product-cutout-showcase-manifest.json', 'utf8'));
 
 const exitStart = html.indexOf('exitDistance(g){');
 const exitEnd = html.indexOf('\npose(g,x,f,ry)', exitStart);
 if (exitStart < 0 || exitEnd < 0) throw new Error('Could not locate the production 3D exit-distance calculation');
 const exitMethod = html.slice(exitStart, exitEnd);
-const introStart = html.indexOf('/* Scoped intro (#intro): supplied Scattered Prints v3');
+const introStart = html.indexOf('/* Scoped intro (#intro): supplied Product Cutout Showcase');
 const introEnd = html.indexOf('\n/* shop */', introStart);
-if (introStart < 0 || introEnd < 0) throw new Error('Could not locate the production scattered-prints intro IIFE');
+if (introStart < 0 || introEnd < 0) throw new Error('Could not locate the production product-cutout intro IIFE');
 const introSource = html.slice(introStart, introEnd);
 
 function exitDistance(view) {
@@ -22,19 +22,29 @@ function exitDistance(view) {
   return context.measure.call(view, view.model);
 }
 
-function readLossyWebpDimensions(buffer) {
+function readVp8xWebpDimensions(buffer) {
   assert.equal(buffer.subarray(0, 4).toString('ascii'), 'RIFF');
   assert.equal(buffer.subarray(8, 12).toString('ascii'), 'WEBP');
-  assert.equal(buffer.subarray(12, 16).toString('ascii'), 'VP8 ');
-  assert.equal(buffer.subarray(23, 26).toString('hex'), '9d012a');
-  return { width: buffer.readUInt16LE(26) & 0x3fff, height: buffer.readUInt16LE(28) & 0x3fff };
+  assert.equal(buffer.subarray(12, 16).toString('ascii'), 'VP8X');
+  return { width: 1 + buffer.readUIntLE(24, 3), height: 1 + buffer.readUIntLE(27, 3) };
 }
 
 class ClassList {
   constructor() { this.values = new Set(); }
-  add(...names) { names.forEach((name) => this.values.add(name)); }
+  add(...names) { names.filter(Boolean).forEach((name) => this.values.add(name)); }
   remove(...names) { names.forEach((name) => this.values.delete(name)); }
   contains(name) { return this.values.has(name); }
+  toggle(name, force) {
+    const enabled = force === undefined ? !this.values.has(name) : !!force;
+    enabled ? this.values.add(name) : this.values.delete(name);
+    return enabled;
+  }
+}
+
+function dataKey(name) { return name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()); }
+
+class FakeText {
+  constructor(value) { this.textContent = value; this.parentElement = null; }
 }
 
 class FakeElement {
@@ -45,69 +55,117 @@ class FakeElement {
     this.children = [];
     this.listeners = new Map();
     this.attributes = new Map();
+    this.dataset = {};
     this.parentElement = null;
     this._className = '';
+    this._textContent = '';
+    this.clientWidth = 0;
+    this.clientHeight = 0;
+    this.offsetWidth = 1;
   }
   set className(value) { this._className = value; value.split(/\s+/).filter(Boolean).forEach((name) => this.classList.add(name)); }
   get className() { return this._className; }
-  set innerHTML(value) {
-    this._html = value;
-    const picture = new FakeElement('div');
-    picture.className = 'p';
-    picture.parentElement = this;
-    this.children = [picture];
+  set textContent(value) { this._textContent = String(value); this.children = []; }
+  get textContent() { return this._textContent; }
+  append(...children) {
+    children.forEach((child) => { if (child) { child.parentElement = this; this.children.push(child); } });
+    return children.at(-1);
   }
-  get firstChild() { return this.children[0] || null; }
-  append(child) { child.parentElement = this; this.children.push(child); return child; }
-  setAttribute(name, value) { this.attributes.set(name, String(value)); }
+  setAttribute(name, value) { this.attributes.set(name, String(value)); if (name.startsWith('data-')) this.dataset[dataKey(name.slice(5))] = String(value); }
   getAttribute(name) { return this.attributes.get(name) || null; }
   addEventListener(type, listener) { const listeners = this.listeners.get(type) || []; listeners.push(listener); this.listeners.set(type, listeners); }
-  dispatch(type, event) { (this.listeners.get(type) || []).forEach((listener) => listener(event)); }
-  closest(selector) {
-    if (!selector.startsWith('.')) return null;
-    const wanted = selector.slice(1);
-    for (let node = this; node; node = node.parentElement) if (node.classList?.contains(wanted)) return node;
+  dispatch(type, event = {}) { (this.listeners.get(type) || []).forEach((listener) => listener({ target: this, preventDefault() {}, ...event })); }
+  matches(selector) {
+    return selector.split(',').some((part) => {
+      const match = part.trim().match(/^([a-z]+)?(?:\.([\w-]+))?(?:\[([\w-]+)(?:=[^\]]+)?\])?$/i);
+      if (!match) return false;
+      const [, tag, className, attribute] = match;
+      if (tag && this.tagName !== tag.toUpperCase()) return false;
+      if (className && !this.classList.contains(className)) return false;
+      if (attribute && !this.attributes.has(attribute) && !(attribute.startsWith('data-') && this.dataset[dataKey(attribute.slice(5))] !== undefined)) return false;
+      return true;
+    });
+  }
+  closest(selector) { for (let node = this; node; node = node.parentElement) if (node.matches && node.matches(selector)) return node; return null; }
+  querySelector(selector) {
+    for (const child of this.children) {
+      if (child.matches && child.matches(selector)) return child;
+      const nested = child.querySelector && child.querySelector(selector);
+      if (nested) return nested;
+    }
     return null;
   }
-  getBoundingClientRect() { return { left: 0, top: 0, width: this.clientWidth || 0, height: this.clientHeight || 0 }; }
+  getBoundingClientRect() {
+    const measured = this._textContent ? this._textContent.length * 58 : this.clientWidth;
+    return { left: 0, top: 0, width: measured || 1, height: this.clientHeight || 1 };
+  }
 }
 
-async function mountScatteredIntro({ width, height, seed = 7, reduced = false }) {
+function fixtureNode(tag, className) { const element = new FakeElement(tag); element.className = className; return element; }
+
+async function mountCutoutIntro({ width, height, reduced = false } = { width: 1440, height: 900 }) {
   const root = new FakeElement('main');
   root.clientWidth = width;
   root.clientHeight = height;
-  const frameQueue = [];
+  const wordLayer = fixtureNode('div', 'rf-cutout-words');
+  const productLayer = fixtureNode('div', 'rf-cutout-products');
+  const ui = fixtureNode('div', 'rf-cutout-ui');
+  const infoLayer = fixtureNode('div', 'rf-cutout-info-list');
+  const thumbnails = fixtureNode('nav', 'rf-cutout-thumbnails');
+  const controls = fixtureNode('div', 'rf-cutout-controls');
+  const count = fixtureNode('span', 'rf-cutout-count');
+  const progress = fixtureNode('span', 'rf-cutout-progress');
+  progress.append(fixtureNode('i', ''));
+  const previous = fixtureNode('button', 'rf-cutout-previous');
+  const next = fixtureNode('button', 'rf-cutout-next');
+  const announcement = fixtureNode('span', 'rf-cutout-announcement');
+  ui.append(infoLayer, thumbnails, controls, announcement);
+  controls.append(count, progress, previous, next);
+  root.append(wordLayer, productLayer, ui);
+
+  const body = new FakeElement('body');
   const globalListeners = new Map();
+  const frameQueue = [];
   let clock = 0;
-  class FakeImage { set src(value) { this._src = value; } decode() { return Promise.resolve(); } }
+  const catalog = [
+    { id: 'right-sofa', n: 'RIGHT SOFA', c: 'Sofa', f: 'Greige', p: 34900 },
+    { id: 'flick', n: 'FLICK', c: 'Armchair', f: 'Walnut / natural linen', p: 17800 },
+    { id: 'right-bed', n: 'RIGHT BED', c: 'Bed', f: 'Natural / off-white', p: 25100 },
+    { id: 'couchy', n: 'COUCHY', c: 'Sofa', f: 'Blue', v: [{ p: 27900 }, { p: 29900 }] },
+    { id: 'ety', n: 'ETY', c: 'Dining set', f: 'Natural brown', p: 39800 },
+    { id: 'drobe-3', n: 'DROBE 3', c: 'Wardrobe', f: 'Walnut brown', p: 28000 },
+    { id: 'tri', n: 'TRI', c: 'Armchair', f: 'Blue', p: 15800 },
+  ];
+  class FakeImage {
+    set src(value) { this._src = value; }
+    decode() { return Promise.resolve(); }
+  }
   const context = {
-    Math, Number, String, Array, Object, Set, Map, Promise, URLSearchParams, Image: FakeImage,
-    innerWidth: width, innerHeight: height, location: { search: `?seed=${seed}` },
+    Math, Number, String, Array, Object, Set, Map, Promise, Image: FakeImage,
     performance: { now: () => clock }, document: {
       getElementById: (id) => id === 'intro' ? root : null,
-      createElement: (tag) => new FakeElement(tag), activeElement: { tagName: 'BODY' },
+      createElement: (tag) => new FakeElement(tag), createTextNode: (value) => new FakeText(value), body,
+      activeElement: { tagName: 'BODY' }, fonts: { ready: Promise.resolve() }, hidden: false,
     },
     matchMedia: (query) => ({ matches: reduced && query.includes('prefers-reduced-motion') }),
     requestAnimationFrame: (callback) => { frameQueue.push(callback); return frameQueue.length; },
+    cancelAnimationFrame: () => {},
     addEventListener: (type, listener) => { const listeners = globalListeners.get(type) || []; listeners.push(listener); globalListeners.set(type, listeners); },
     IntersectionObserver: class { constructor(callback) { this.callback = callback; } observe(target) { this.callback([{ isIntersecting: true, target }]); } },
+    RF_PRODUCT_CATALOG: catalog,
   };
   context.window = context;
   vm.createContext(context);
   vm.runInContext(introSource, context);
-  await Promise.resolve();
-  await Promise.resolve();
   await context.__RF_INTRO.whenHeroReady();
-  const frame = (count) => {
-    for (let index = 0; index < count; index++) {
-      const callback = frameQueue.shift();
-      assert.ok(callback, `expected animation frame ${index}`);
-      clock += 16.667;
-      callback(clock);
-    }
+  const tick = (milliseconds = 16.667) => {
+    const callback = frameQueue.shift();
+    assert.ok(callback, 'expected a scheduled animation frame');
+    clock += milliseconds;
+    callback(clock);
   };
   const dispatchGlobal = (type, event) => (globalListeners.get(type) || []).forEach((listener) => listener(event));
-  return { root, api: context.__RF_INTRO, frame, dispatchGlobal };
+  return { root, api: context.__RF_INTRO, context, tick, dispatchGlobal, layers: { wordLayer, productLayer, infoLayer, thumbnails, previous, next, count, announcement } };
 }
 
 test('3D exit distance and soft contact shadows remain intact for the product 3D stage', () => {
@@ -125,109 +183,112 @@ test('3D exit distance and soft contact shadows remain intact for the product 3D
   assert.match(html, /createRadialGradient\(128,128,0,128,128,112\)/);
 });
 
-test('scattered-prints intro uses exactly three local desktop WebP room photos at every viewport', () => {
-  assert.equal(scatteredManifest.intro, 'scattered-prints-v3');
-  assert.equal(scatteredManifest.format, 'webp');
-  assert.equal(scatteredManifest.desktopAssetsUsedAtAllViewports, true);
-  assert.deepEqual(scatteredManifest.pixelSize, [1376, 768]);
-  assert.equal(scatteredManifest.slides.length, 3);
-  for (const [index, slide] of scatteredManifest.slides.entries()) {
-    const expected = `assets/intro/room-${index + 1}.webp`;
-    assert.equal(slide.webp, expected);
-    assert.ok(slide.alt.length > 20, 'each source room photo needs useful alternative text');
-    const image = fs.readFileSync(expected);
-    assert.equal(image.length, slide.bytes);
-    assert.equal(crypto.createHash('sha256').update(image).digest('hex'), slide.sha256);
-    assert.deepEqual(readLossyWebpDimensions(image), { width: 1376, height: 768 });
-    assert.match(html, new RegExp(`--i${index}:url\\("${expected.replaceAll('/', '\\/')}"\\)`));
+test('product-cutout intro uses five local transparent WebP pieces from the supplied reference at every viewport', () => {
+  assert.equal(cutoutManifest.intro, 'product-cutout-showcase-v1');
+  assert.equal(cutoutManifest.format, 'webp');
+  assert.equal(cutoutManifest.desktopAndMobileAssets, 'same responsive product cutouts');
+  assert.equal(cutoutManifest.products.length, 5);
+  const expected = ['right-sofa', 'flick', 'couchy', 'ety', 'tri'];
+  assert.deepEqual(cutoutManifest.products.map((entry) => entry.id), expected);
+  for (const entry of cutoutManifest.products) {
+    const image = fs.readFileSync(entry.asset);
+    assert.equal(image.length, entry.bytes);
+    assert.equal(crypto.createHash('sha256').update(image).digest('hex'), entry.sha256);
+    assert.deepEqual(readVp8xWebpDimensions(image), { width: entry.pixelSize[0], height: entry.pixelSize[1] });
+    assert.match(html, new RegExp(`href="${entry.asset.replaceAll('/', '\\/')}"`));
+    assert.match(introSource, new RegExp(`src: "${entry.asset.replaceAll('/', '\\/')}"`));
   }
-  assert.match(html, /<link rel="preload" as="image" type="image\/webp" href="assets\/intro\/room-1\.webp">/);
   assert.doesNotMatch(html, /data:image\/webp;base64/i);
+  assert.doesNotMatch(introSource, /assets\/intro\/room-[123]\.webp/);
 });
 
-test('intro markup is a no-copy scattered table with an accessible hidden heading and real shop preserved below it', () => {
+test('intro markup is a no-copy accessible product showcase while the storefront shop remains below it', () => {
   const intro = html.match(/<main id="intro"[\s\S]*?<\/main>/);
   assert.ok(intro, 'expected #intro main');
-  assert.match(intro[0], /<h1 class="sr">Right Furniture — rooms worth coming home to<\/h1>/);
-  assert.doesNotMatch(intro[0], /intro-fb|intro-text|intro-button|introLiquidCanvas|intro-ring|<canvas|<button|<article/);
+  assert.match(intro[0], /<h1 class="rf-cutout-sr">Right Furniture featured collection<\/h1>/);
+  assert.match(intro[0], /aria-label="Featured pieces"/);
+  assert.match(intro[0], /aria-live="polite"/);
+  assert.match(intro[0], /aria-label="Previous featured piece"/);
+  assert.match(intro[0], /aria-label="Next featured piece"/);
+  assert.doesNotMatch(intro[0], /<canvas|intro-fb|intro-text|intro-button|introLiquidCanvas|intro-ring|<article/);
   assert.match(html, /<section id="shop">/);
   assert.doesNotMatch(html, /DESKTOP_POOL|MOBILE_POOL|wheelLocked|intro-brand|intro-card|introStage|introHero|introTop/);
   assert.doesNotMatch(html, /<header class="hero"|id="hc"|const HERO_IDS=|function showHero\(/);
 });
 
-test('scattered-prints runtime retains deterministic blue-noise arrangement, adaptive counts, photo-readiness, gusts, and scoped interaction physics', async () => {
+test('cutout runtime waits for the five images, derives products from the shared catalog, and supports controls, keys, swipe, and product opening', async () => {
   for (const required of [
-    'N = innerWidth < 700 ? 6 : innerWidth < 1000 ? 7 : 8',
-    'for (let candidate = 0; candidate < 16; candidate++)',
-    'gust.at = time + 6 + random() * 9',
-    'gust.dur = 3.4 + random() * 1.6',
-    'speed > 40',
-    'touch = event.pointerType === "touch"',
-    'whenHeroReady: () => heroReady',
-    'root.classList.add("is-ready")',
-    'new IntersectionObserver',
-  ]) assert.ok(introSource.includes(required), `missing scattered-prints contract: ${required}`);
-  assert.match(introSource, /\.14 \* hit\.weight \* \[1, \.45, \.2, \.1\]/);
-  assert.match(introSource, /1 \+ \.26 \* chosen/);
-  assert.match(introSource, /\(1 - \.75 \* card\.selected\)/);
-  assert.match(introSource, /clamp\(x, halfWidth \+ 14, W - halfWidth - 14\)/);
-  assert.match(html, /touch-action:pan-y/);
+    'const AUTOPLAY_MS = 6500', 'const catalog = Array.isArray(window.RF_PRODUCT_CATALOG)',
+    'Promise.all([fontsReady, ...products.map(product => decodeImage(product.src))])',
+    'root.classList.add("is-ready")', 'new IntersectionObserver', 'function' /* basic parse anchor */,
+    'window.openP(itemIndex, shop)', 'event.key === "ArrowRight"', 'event.key === "ArrowLeft"',
+  ]) assert.ok(introSource.includes(required), `missing cutout intro contract: ${required}`);
+  assert.match(introSource, /root\.addEventListener\("pointerup"/);
+  assert.match(introSource, /Math\.abs\(event\.clientX - swipeStartX\) > 50/);
+  assert.match(introSource, /product\.shadow\.style\.setProperty\("--rf-cutout-light-x"/);
+  assert.match(introSource, /if \(!paused && !document\.hidden && now - switchedAt > AUTOPLAY_MS\)/);
 
-  const first = await mountScatteredIntro({ width: 1440, height: 900, seed: 7 });
-  const duplicate = await mountScatteredIntro({ width: 1440, height: 900, seed: 7 });
-  const alternate = await mountScatteredIntro({ width: 1440, height: 900, seed: 8 });
-  assert.equal(first.api.getState().count, 8);
-  assert.equal(first.api.getState().ready, true, 'prints become visible only after the three image decodes resolve');
-  const signature = (api) => JSON.parse(JSON.stringify(api.getState().cards.map(({ caption, photo, nx, ny, rotation }) => ({ caption, photo, nx, ny, rotation }))));
-  assert.deepEqual(signature(first.api), signature(duplicate.api));
-  assert.notDeepEqual(signature(first.api), signature(alternate.api));
-  assert.equal((await mountScatteredIntro({ width: 900, height: 768, seed: 7 })).api.getState().count, 7);
-  assert.equal((await mountScatteredIntro({ width: 390, height: 844, seed: 7 })).api.getState().count, 6);
+  const fixture = await mountCutoutIntro({ width: 1440, height: 900 });
+  assert.equal(fixture.api.getState().ready, true, 'the hero is only released after every product image is decoded');
+  assert.deepEqual(JSON.parse(JSON.stringify(fixture.api.getState().ids)), ['right-sofa', 'flick', 'couchy', 'ety', 'tri']);
+  assert.equal(fixture.api.getState().count, 5);
+  assert.equal(fixture.layers.thumbnails.children.length, 5);
+  assert.equal(fixture.layers.infoLayer.children.length, 5);
+  assert.equal(fixture.layers.count.textContent, '01 / 05');
+
+  fixture.layers.next.dispatch('click');
+  assert.equal(fixture.api.getState().activeId, 'flick');
+  assert.equal(fixture.layers.count.textContent, '02 / 05');
+  assert.equal(fixture.layers.announcement.textContent, 'FLICK, Armchair, 2 of 5');
+  fixture.layers.previous.dispatch('click');
+  assert.equal(fixture.api.getState().activeId, 'right-sofa');
+  fixture.layers.thumbnails.dispatch('click', { target: fixture.layers.thumbnails.children[3] });
+  assert.equal(fixture.api.getState().activeId, 'ety');
+  fixture.dispatchGlobal('keydown', { key: 'ArrowLeft' });
+  assert.equal(fixture.api.getState().activeId, 'couchy');
+  fixture.root.dispatch('pointerdown', { target: fixture.root, clientX: 800, clientY: 300 });
+  fixture.root.dispatch('pointerup', { target: fixture.root, clientX: 710, clientY: 300, pointerType: 'touch' });
+  assert.equal(fixture.api.getState().activeId, 'ety', 'left swipe moves to the next feature');
+
+  fixture.context.openP = (index, source) => { fixture.context.opened = { index, source }; };
+  const shopLink = fixture.layers.infoLayer.children[3].querySelector('[data-intro-product]');
+  fixture.root.dispatch('click', { target: shopLink, preventDefault() { this.prevented = true; } });
+  assert.equal(fixture.context.opened.index, 4, 'the ETY intro link opens the matching shared catalog item');
+
+  fixture.root.dispatch('pointermove', { target: fixture.root, clientX: 1200, clientY: 220 });
+  fixture.tick();
+  assert.match(fixture.layers.wordLayer.style.transform, /^translate\(/, 'pointer parallax is applied without canvas or WebGL');
 });
 
-test('a selected scattered print is raised and enlarged, and second press, empty table, and Escape release it', async () => {
-  const fixture = await mountScatteredIntro({ width: 1440, height: 900, seed: 7 });
-  const firstCard = fixture.root.children[0];
-  fixture.root.dispatch('pointerdown', { target: firstCard, clientX: 720, clientY: 450, pointerType: 'mouse' });
-  fixture.dispatchGlobal('pointerup', { pointerType: 'mouse' });
-  fixture.frame(90);
-  let state = fixture.api.getState();
-  assert.equal(state.selected, 0);
-  assert.equal(state.cards[0].zIndex, Math.max(...state.cards.map((card) => card.zIndex)));
-  assert.ok(state.cards[0].scale > 1.25 && state.cards[0].scale < 1.28, `expected selected scale near 1.26, got ${state.cards[0].scale}`);
-
-  fixture.root.dispatch('pointerdown', { target: firstCard, clientX: 720, clientY: 450, pointerType: 'mouse' });
-  fixture.dispatchGlobal('pointerup', { pointerType: 'mouse' });
-  fixture.frame(100);
-  state = fixture.api.getState();
-  assert.equal(state.selected, -1);
-  assert.ok(state.cards[0].scale < 1.01);
-
-  fixture.root.dispatch('pointerdown', { target: firstCard, clientX: 720, clientY: 450, pointerType: 'mouse' });
-  fixture.dispatchGlobal('pointerup', { pointerType: 'mouse' });
-  fixture.root.dispatch('pointerdown', { target: fixture.root, clientX: 20, clientY: 20, pointerType: 'mouse' });
-  assert.equal(fixture.api.getState().selected, -1, 'empty table press deselects the raised print');
-
-  fixture.root.dispatch('pointerdown', { target: firstCard, clientX: 720, clientY: 450, pointerType: 'mouse' });
-  fixture.dispatchGlobal('pointerup', { pointerType: 'mouse' });
-  fixture.dispatchGlobal('keydown', { key: 'Escape' });
-  assert.equal(fixture.api.getState().selected, -1, 'Escape deselects the raised print');
+test('cutout intro is responsive and honors reduced motion without disabling manual navigation', async () => {
+  for (const [width, height] of [[1440, 900], [900, 768], [390, 844], [844, 390]]) {
+    const fixture = await mountCutoutIntro({ width, height });
+    assert.equal(fixture.api.getState().count, 5);
+    assert.equal(fixture.api.getState().ready, true);
+  }
+  const reduced = await mountCutoutIntro({ width: 390, height: 844, reduced: true });
+  assert.equal(reduced.api.getState().activeId, 'right-sofa');
+  assert.equal(reduced.api.nudge(1), true);
+  assert.equal(reduced.api.getState().activeId, 'flick');
 });
 
-test('scattered print CSS stays fully scoped, keeps the supplied paper/grain style, and has no custom cursor or unrelated intro effects', () => {
+test('cutout CSS stays scoped, preserves supplied depth treatment, and avoids a custom cursor, canvas, or WebGL', () => {
   const style = html.match(/<style id="rf-intro-styles">([\s\S]*?)<\/style>/);
   assert.ok(style);
   const css = style[1];
   for (const required of [
-    '#intro{', 'height:100svh;min-height:520px', 'perspective:1400px', 'touch-action:pan-y',
-    '#intro::before', '#intro .c{', '#intro .p{', '#intro.is-ready .c{visibility:visible}', '#intro .sr{',
-  ]) assert.ok(css.includes(required), `missing scattered intro CSS contract: ${required}`);
-  assert.doesNotMatch(css, /cursor:none|intro-ring|intro-canvas|intro-fb|@keyframes/);
-  assert.doesNotMatch(css, /(^|\n)\s*\.c\b|(^|\n)\s*\.p\b|(^|\n)\s*\.sr\b/);
+    '#intro{', 'height:100svh;min-height:560px', 'touch-action:pan-y', '#intro::before',
+    '#intro .rf-cutout-word{', '#intro .rf-cutout-product{', '#intro .rf-cutout-shadow{',
+    'mask-image:radial-gradient', '#intro .rf-cutout-thumbnails', '#intro .rf-cutout-controls',
+    '@media(max-aspect-ratio:9/10)', '@media(prefers-reduced-motion:reduce)',
+  ]) assert.ok(css.includes(required), `missing product-cutout CSS contract: ${required}`);
+  assert.doesNotMatch(css, /cursor:none|intro-ring|intro-canvas|intro-fb|\.c\{|\.p\{/);
+  assert.doesNotMatch(introSource, /canvas|WebGL|THREE|data:image/i);
 });
 
 test('obsolete intro implementations stay removed while product Three.js remains deferred for PDP 3D and AR', () => {
   assert.doesNotMatch(html, /liquid-morph|introLiquidCanvas|flowTextures|WebGL unavailable/);
+  assert.doesNotMatch(html, /Scattered Prints v3|scattered-prints/);
   assert.doesNotMatch(html, /<script src="assets\/vendor\/three-bundle\.js"><\/script>/);
   assert.match(html, /function ensureThree\(\)/);
   assert.match(html, /s\.src="assets\/vendor\/three-bundle\.js"/);

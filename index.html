@@ -8,7 +8,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" type="image/svg+xml" href="assets/brand/logo-dark.svg">
 <link rel="preload" as="image" type="image/svg+xml" href="assets/brand/logo.svg">
-<link rel="preload" as="image" type="image/webp" href="assets/intro/room-1.webp">
+<link rel="preload" as="image" type="image/webp" href="assets/intro/product-cutouts/right-sofa.webp" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="assets/intro/product-cutouts/flick.webp">
+<link rel="preload" as="image" type="image/webp" href="assets/intro/product-cutouts/couchy.webp">
+<link rel="preload" as="image" type="image/webp" href="assets/intro/product-cutouts/ety.webp">
+<link rel="preload" as="image" type="image/webp" href="assets/intro/product-cutouts/tri.webp">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 picture{display:contents}
@@ -515,18 +519,20 @@ body.cop #nav,body.cop #top,body.cop #rooms,body.cop #shop,body.cop>footer#why{d
 @media(prefers-reduced-motion:reduce){.rf-stage-orbs,.rf-split-grip,.rf-bar-fill{transition:none}}
 </style>
 <style id="rf-intro-styles">
-#intro{--paper:#fffdf9;--i0:url("assets/intro/room-1.webp");--i1:url("assets/intro/room-2.webp");--i2:url("assets/intro/room-3.webp");--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");position:relative;z-index:1;height:100vh;height:100svh;min-height:520px;overflow:hidden;isolation:isolate;perspective:1400px;touch-action:pan-y;user-select:none;-webkit-user-select:none;color:var(--ink);background:radial-gradient(90% 80% at 50% 44%,#fdfcf9 0%,var(--bg) 52%,var(--g1) 100%)}
-#intro::before{content:"";position:absolute;inset:0;background:var(--grain);opacity:.05;pointer-events:none}
-#intro .c{visibility:hidden;position:absolute;left:0;top:0;background:var(--paper);border-radius:2px;will-change:transform;-webkit-user-drag:none;box-shadow:0 0 0 1px rgba(20,18,15,.05),0 1px 1px rgba(60,42,20,.2),0 3px 6px -1px rgba(60,42,20,.14),0 14px 26px -10px rgba(60,42,20,.3)}
-#intro .c::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 38px 56px -16px rgba(60,42,20,.42),0 8px 16px rgba(60,42,20,.16);opacity:var(--l,0);pointer-events:none}
-#intro .c::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grain);opacity:.12;pointer-events:none}
-#intro .p{position:absolute;left:var(--pd);top:var(--pd);right:var(--pd);bottom:var(--pb);background-repeat:no-repeat;filter:brightness(calc(var(--br,1) + (1 - var(--br,1))*var(--l,0)))}
-#intro .p::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22),inset 0 0 16px rgba(0,0,0,.2);background:linear-gradient(125deg,rgba(255,255,255,.17),transparent 36%,transparent 70%,rgba(0,0,0,.14))}
-#intro .c i,#intro .c b{position:absolute;bottom:calc(var(--pb)*.32);font:600 var(--fs) Inter,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;font-style:normal;white-space:nowrap}
-#intro .c i{left:var(--pd);color:#6c6454}
-#intro .c b{right:var(--pd);color:var(--ink3);letter-spacing:.12em}
-#intro.is-ready .c{visibility:visible}
-#intro .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#intro{--cutout-paper:#faf8f4;--cutout-ink:#14120f;--cutout-ink2:#5e584d;--cutout-ink3:#a39b8b;--cutout-line:#e8e3d8;--cutout-pad:clamp(18px,4vw,56px);position:relative;z-index:1;height:100vh;height:100svh;min-height:560px;overflow:hidden;isolation:isolate;background-color:var(--cutout-tone,var(--cutout-paper));color:var(--cutout-ink);transition:background-color 1.4s;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#intro::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 64%,rgba(255,255,255,.7),transparent 70%);pointer-events:none}
+#intro .rf-cutout-words,#intro .rf-cutout-products{position:absolute;inset:0;pointer-events:none}#intro .rf-cutout-words{z-index:1}#intro .rf-cutout-products{z-index:2}
+#intro .rf-cutout-word{position:absolute;left:0;right:0;display:flex;justify-content:center;font:800 var(--rf-cutout-fs)/.8 Inter,system-ui,sans-serif;letter-spacing:-.055em;white-space:nowrap}#intro .rf-cutout-letter-line{display:block;overflow:hidden;padding:.08em .06em .14em}#intro .rf-cutout-word b{display:inline-block;font-weight:inherit;transform:translateY(-118%);transition:transform .8s cubic-bezier(.6,0,.9,.4)}#intro .rf-cutout-word.is-prepared b{transform:translateY(118%);transition:none}#intro .rf-cutout-word.is-active b{transform:none;transition:transform 1.25s cubic-bezier(.2,.8,.2,1) calc(.35s + var(--rf-cutout-letter)*.05s)}
+#intro .rf-cutout-product{position:absolute;inset:0;opacity:0;transform:translateX(80px) scale(.97);pointer-events:none}#intro .rf-cutout-product.is-leaving{opacity:0;transform:translateX(-80px) scale(.98);transition:opacity .7s,transform 1s cubic-bezier(.5,0,.8,.3)}#intro .rf-cutout-product.is-active{opacity:1;transform:none;transition:opacity 1.2s .3s,transform 1.5s .3s cubic-bezier(.2,.8,.2,1)}#intro.is-reversing .rf-cutout-product{transform:translateX(-80px) scale(.97)}#intro.is-reversing .rf-cutout-product.is-leaving{transform:translateX(80px) scale(.98)}#intro.is-reversing .rf-cutout-product.is-active{transform:none}
+#intro .rf-cutout-picture{position:absolute;will-change:transform}#intro .rf-cutout-picture img{width:100%;height:100%;display:block;-webkit-user-drag:none;user-select:none}#intro .rf-cutout-shadow{position:absolute;-webkit-mask-image:radial-gradient(circle var(--rf-cutout-light-radius,0px) at var(--rf-cutout-light-x,0px) var(--rf-cutout-light-y,0px),rgba(0,0,0,calc(1 - var(--rf-cutout-light-keep,0))),#000);mask-image:radial-gradient(circle var(--rf-cutout-light-radius,0px) at var(--rf-cutout-light-x,0px) var(--rf-cutout-light-y,0px),rgba(0,0,0,calc(1 - var(--rf-cutout-light-keep,0))),#000)}#intro .rf-cutout-shadow i{position:absolute;left:50%;top:50%;border-radius:50%;will-change:transform}#intro .rf-cutout-shadow-primary{background:radial-gradient(closest-side,rgba(48,34,18,.26),rgba(48,34,18,.1) 60%,transparent)}#intro .rf-cutout-shadow-contact{background:radial-gradient(closest-side,rgba(30,20,10,.58),rgba(30,20,10,.22) 55%,transparent)}
+#intro .rf-cutout-ui{position:absolute;inset:0;z-index:5;pointer-events:none}#intro .rf-cutout-info-list{position:absolute;left:var(--cutout-pad);bottom:var(--cutout-pad);width:min(340px,30vw);display:grid}#intro .rf-cutout-info{grid-area:1/1;align-self:end;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}#intro .rf-cutout-info.is-active{opacity:1;transform:none;pointer-events:auto;transition:opacity .9s .6s,transform .9s .6s}#intro .rf-cutout-info small{display:block;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--cutout-ink3);margin-bottom:12px}#intro .rf-cutout-info p{font-size:15px;line-height:1.55;color:var(--cutout-ink2);margin:0 0 20px;max-width:30ch}#intro .rf-cutout-info-footer{display:flex;align-items:center;gap:18px}#intro .rf-cutout-info em{font:600 13px Inter,system-ui,sans-serif;font-style:normal}
+#intro .rf-cutout-shop{display:inline-flex;gap:10px;align-items:center;background:var(--cutout-ink);color:#fff;padding:13px 22px;border-radius:99px;font:600 13px Inter,system-ui,sans-serif;letter-spacing:0;text-decoration:none;transition:gap .4s cubic-bezier(.2,.8,.2,1),background .25s}#intro .rf-cutout-shop:hover{gap:16px;background:var(--acc)}#intro .rf-cutout-shop:focus-visible,#intro .rf-cutout-thumbnails button:focus-visible,#intro .rf-cutout-controls button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#intro .rf-cutout-thumbnails{position:absolute;right:var(--cutout-pad);top:58%;display:flex;flex-direction:column;gap:10px;pointer-events:auto}#intro .rf-cutout-thumbnails button{width:48px;height:48px;border:0;border-radius:10px;background:rgba(20,18,15,.04);padding:6px;cursor:pointer;opacity:.5;transition:opacity .4s,background .4s,box-shadow .4s}#intro .rf-cutout-thumbnails img{width:100%;height:100%;object-fit:contain;display:block}#intro .rf-cutout-thumbnails button:hover{opacity:1}#intro .rf-cutout-thumbnails button[aria-current="true"]{opacity:1;background:#fff;box-shadow:0 0 0 1px var(--cutout-ink),0 10px 22px -10px rgba(20,18,15,.35)}
+#intro .rf-cutout-controls{position:absolute;right:var(--cutout-pad);bottom:var(--cutout-pad);display:flex;align-items:center;gap:14px;pointer-events:auto;font:600 12px Inter,system-ui,sans-serif;letter-spacing:.14em;font-variant-numeric:tabular-nums}#intro .rf-cutout-progress{width:64px;height:1px;background:var(--cutout-line);position:relative;overflow:hidden}#intro .rf-cutout-progress i{position:absolute;inset:0;background:var(--cutout-ink);transform:scaleX(0);transform-origin:left;animation:rf-cutout-progress 6.5s linear forwards}@keyframes rf-cutout-progress{to{transform:none}}#intro .rf-cutout-controls button{width:34px;height:34px;border-radius:50%;border:1px solid var(--cutout-ink3);background:none;font:400 16px Inter,system-ui,sans-serif;color:var(--cutout-ink);cursor:pointer;transition:background .3s,color .3s,border-color .3s}#intro .rf-cutout-controls button:hover{background:var(--cutout-ink);color:#fff;border-color:var(--cutout-ink)}
+#intro .rf-cutout-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+@media(max-aspect-ratio:9/10){#intro .rf-cutout-info-list{left:var(--cutout-pad);right:var(--cutout-pad);width:auto;bottom:calc(var(--cutout-pad) + 134px)}#intro .rf-cutout-thumbnails{top:auto;right:auto;left:var(--cutout-pad);bottom:calc(var(--cutout-pad) + 52px);flex-direction:row}#intro .rf-cutout-thumbnails button{width:50px;height:50px}#intro .rf-cutout-controls{left:var(--cutout-pad);right:var(--cutout-pad);justify-content:space-between}#intro .rf-cutout-controls .rf-cutout-progress{flex:1;margin:0 6px}}
+@media(max-width:480px){#intro{min-height:540px}#intro .rf-cutout-info-list{bottom:calc(var(--cutout-pad) + 126px)}#intro .rf-cutout-info p{font-size:14px;max-width:31ch;margin-bottom:14px}#intro .rf-cutout-info-footer{gap:12px}#intro .rf-cutout-shop{padding:11px 17px}#intro .rf-cutout-info em{font-size:12px}#intro .rf-cutout-thumbnails{gap:7px}#intro .rf-cutout-thumbnails button{width:42px;height:42px}}
+@media(prefers-reduced-motion:reduce){#intro,#intro .rf-cutout-word b,#intro .rf-cutout-product,#intro .rf-cutout-info,#intro .rf-cutout-shop,#intro .rf-cutout-thumbnails button,#intro .rf-cutout-controls button{transition:none!important}#intro .rf-cutout-progress i{animation:none;transform:scaleX(1)}}
 </style>
 
 </head><body class="ld">
@@ -538,8 +544,21 @@ body.cop #nav,body.cop #top,body.cop #rooms,body.cop #shop,body.cop>footer#why{d
 
 <div id="top" class="intro-shell">
 <div class="ht"><a class="hl" href="#top" aria-label="RIGHT FURNITURE"><img class="rf-brand-img" src="assets/brand/logo.svg" alt="RIGHT FURNITURE" width="1524" height="307"></a><nav><a href="#shop">Shop</a><div class="rf-menu" data-rf-menu><button class="rf-menu__trigger" type="button" data-rf-menu-trigger aria-haspopup="true" aria-expanded="false">Categories<svg class="rf-menu__chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="rf-menu__panel" data-rf-menu-panel role="menu" aria-label="Categories"></div></div><a href="#rooms">Rooms</a><a href="#why">Why us</a></nav><div class="tools"><div class="sw2"><div class="sb" id="sb2"><button id="sbtn2" aria-label="Search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><input id="sin2" dir="auto" placeholder="Search furniture" role="combobox" aria-label="Search furniture" aria-autocomplete="list" aria-controls="searchResults" aria-expanded="false" autocomplete="off"></div></div><button class="cb" onclick="openD()">Cart <b class="cc">0</b></button><button type="button" class="rf-mob-btn" data-rf-mob-toggle aria-label="Navigation menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button></div></div>
-<main id="intro" aria-label="Featured rooms">
-  <h1 class="sr">Right Furniture — rooms worth coming home to</h1>
+<main id="intro" aria-label="Featured collection">
+  <h1 class="rf-cutout-sr">Right Furniture featured collection</h1>
+  <div class="rf-cutout-words" aria-hidden="true"></div>
+  <div class="rf-cutout-products"></div>
+  <div class="rf-cutout-ui">
+    <div class="rf-cutout-info-list"></div>
+    <nav class="rf-cutout-thumbnails" aria-label="Featured pieces"></nav>
+    <div class="rf-cutout-controls" aria-label="Featured-piece controls">
+      <span class="rf-cutout-count" aria-live="polite">01 / 05</span>
+      <span class="rf-cutout-progress" aria-hidden="true"><i></i></span>
+      <button class="rf-cutout-previous" type="button" aria-label="Previous featured piece">‹</button>
+      <button class="rf-cutout-next" type="button" aria-label="Next featured piece">›</button>
+    </div>
+    <span class="rf-cutout-announcement rf-cutout-sr" aria-live="polite" aria-atomic="true"></span>
+  </div>
 </main>
 </div>
 
@@ -657,240 +676,290 @@ this.place();
 this.pose(this.cur,(1-e)*this.dir*this.exitDistance(this.cur),.6+.4*e,this.yaw+(1-e)*this.dir*.9);
 if(this.out){this.pose(this.out,-e*this.dir*this.exitDistance(this.out),1-.4*e,this.yaw-e*this.dir*.9);if(this.tt>=1){this.sc.remove(this.out);this.out=null}}this.r.render(this.sc,this.cam);this.onR&&this.onR()}
 kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();this.r.forceContextLoss()}catch(e){}}}
-/* Scoped intro (#intro): supplied Scattered Prints v3, isolated from storefront globals. */
+/* Scoped intro (#intro): supplied Product Cutout Showcase, localized for the storefront. */
 (() => {
   const root = document.getElementById("intro");
   if (!root) return;
 
+  const $ = (selector, scope = document) => scope.querySelector(selector);
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const IMAGE_URLS = ["assets/intro/room-1.webp", "assets/intro/room-2.webp", "assets/intro/room-3.webp"];
-  const SZ = [1376, 768];
-  const C = [
-    [0, "Bedroom", .58, .68, 1.5], [0, "Wardrobe", .66, .43, 1.6], [0, "Olive tree", .84, .5, 1.5], [0, "Armchair", .2, .57, 1.7], [0, "Wall art", .18, .33, 1.6],
-    [1, "Sofa", .3, .62, 1.5], [1, "Armchairs", .8, .62, 1.5], [1, "Storage", .62, .38, 1.6], [1, "Daylight", .08, .48, 1.5],
-    [2, "Dining", .8, .55, 1.4], [2, "Lounge", .3, .6, 1.4], [2, "Console", .8, .37, 1.7], [2, "Mirror", .44, .27, 1.7],
+  const AUTOPLAY_MS = 6500;
+  const BACKGROUND = [250, 248, 244];
+  const cutouts = [
+    { id: "right-sofa", src: "assets/intro/product-cutouts/right-sofa.webp", w: 885, h: 297, tone: [163, 159, 149], base: { cx: 442.5, cy: 269, len: 814.2, ang: -7.22 }, desc: "A modular sofa with clean architectural lines and balanced proportions." },
+    { id: "flick", src: "assets/intro/product-cutouts/flick.webp", w: 557, h: 463, tone: [128, 107, 93], base: { cx: 278.5, cy: 360.21965090524407, len: 512.44, ang: 1.45 }, desc: "A nostalgic lounge chair with a sturdy beechwood frame and soft linen upholstery." },
+    { id: "couchy", src: "assets/intro/product-cutouts/couchy.webp", w: 737, h: 392, tone: [157, 146, 134], base: { cx: 368.5, cy: 322.8, len: 678.04, ang: 7.42 }, desc: "A cushion-shaped sofa with soft geometric lines, deep foam and neatly stitched linen." },
+    { id: "ety", src: "assets/intro/product-cutouts/ety.webp", w: 779, h: 385, tone: [149, 121, 89], base: { cx: 389.5, cy: 319.10255108441356, len: 716.68, ang: -1.44 }, desc: "A dining table and chair set designed to bring functional warmth to the room." },
+    { id: "tri", src: "assets/intro/product-cutouts/tri.webp", w: 605, h: 585, tone: [82, 64, 44], base: { cx: 302.5, cy: 438.299592538, len: 556.6, ang: 8 }, desc: "A jumbo lounge chair with room to settle in." },
   ];
-  const seedParam = new URLSearchParams(location.search).get("seed");
-  let seed = seedParam === null || seedParam === "" ? (Math.random() * 2 ** 32) >>> 0 : Number(seedParam) >>> 0;
-  const random = () => {
-    let value = seed += 0x6D2B79F5;
-    value = Math.imul(value ^ value >>> 15, value | 1);
-    value ^= value + Math.imul(value ^ value >>> 7, value | 61);
-    return ((value ^ value >>> 14) >>> 0) / 4294967296;
-  };
-  const shuffle = items => items.map(value => [random(), value]).sort((a, b) => a[0] - b[0]).map(([, value]) => value);
-  const decodeImage = source => {
-    const image = new Image();
-    image.src = source;
-    if (typeof image.decode === "function") return image.decode().catch(() => {});
-    return new Promise(resolve => { image.onload = image.onerror = resolve; });
-  };
-  const heroReady = Promise.all(IMAGE_URLS.map(decodeImage)).then(() => root.classList.add("is-ready"));
+  const catalog = Array.isArray(window.RF_PRODUCT_CATALOG) ? window.RF_PRODUCT_CATALOG : [];
+  const formatPrice = price => `LE ${Number(price || 0).toLocaleString("en-US")}`;
+  const products = cutouts.map(spec => {
+    const product = catalog.find(entry => entry.id === spec.id) || {};
+    const variantPrices = Array.isArray(product.v) ? product.v.map(variant => variant.p).filter(Number.isFinite) : [];
+    const price = Number.isFinite(product.p) ? product.p : Math.min(...variantPrices);
+    return { ...spec, name: product.n || spec.id.toUpperCase(), category: product.c || "Furniture", finish: product.f || "", price: formatPrice(price) };
+  });
+  const productCount = products.length;
+  const wordLayer = $(".rf-cutout-words", root);
+  const productLayer = $(".rf-cutout-products", root);
+  const infoLayer = $(".rf-cutout-info-list", root);
+  const thumbnailNav = $(".rf-cutout-thumbnails", root);
+  const count = $(".rf-cutout-count", root);
+  const progress = $(".rf-cutout-progress i", root);
+  const announce = $(".rf-cutout-announcement", root);
+  const previous = $(".rf-cutout-previous", root);
+  const next = $(".rf-cutout-next", root);
+  const measure = document.createElement("span");
+  measure.setAttribute("aria-hidden", "true");
+  measure.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font:800 100px Inter,system-ui,sans-serif;letter-spacing:-.055em";
+  document.body.append(measure);
 
-  let W, H, cw, cy, rx, ry, rc, N;
-  let px = -999, py = -999, ppx = 0, ppy = 0, cvx = 0, cvy = 0;
-  let inside = false, touch = false, zTop = 0, onScreen = true, selected = null, last = performance.now();
-  const cards = [], points = [];
-  const widthWeight = Math.min(2.2, Math.max(.45, innerWidth / innerHeight * 1.1));
-  const gust = { at: performance.now() / 1000 + 1.1, dur: 3.6, str: .014, angle: 0 };
+  const text = value => document.createTextNode(value);
+  const create = (tag, className) => { const node = document.createElement(tag); node.className = className; return node; };
+  products.forEach((product, index) => {
+    const word = create("div", "rf-cutout-word");
+    word.setAttribute("aria-hidden", "true");
+    const line = create("span", "rf-cutout-letter-line");
+    [...product.name].forEach((character, letterIndex) => {
+      const letter = create("b", "");
+      letter.style.setProperty("--rf-cutout-letter", letterIndex);
+      letter.append(text(character === " " ? "\u00a0" : character));
+      line.append(letter);
+    });
+    word.append(line);
+    wordLayer.append(word);
 
-  const spot = () => {
-    let best, bestDistance = -1;
-    for (let candidate = 0; candidate < 16; candidate++) {
-      const angle = random() * Math.PI * 2;
-      const radius = Math.sqrt(random()) * .9;
-      const x = Math.cos(angle) * radius;
-      const y = Math.sin(angle) * radius;
-      const distance = points.reduce((minimum, point) => Math.min(minimum, Math.hypot((x - point[0]) * widthWeight, y - point[1])), 9);
-      if (distance > bestDistance) { bestDistance = distance; best = [x, y]; }
-    }
-    points.push(best);
-    return best;
+    const stage = create("div", "rf-cutout-product");
+    const shadow = create("div", "rf-cutout-shadow");
+    const shadowPrimary = create("i", "rf-cutout-shadow-primary");
+    const shadowContact = create("i", "rf-cutout-shadow-contact");
+    shadow.append(shadowPrimary, shadowContact);
+    const picture = create("div", "rf-cutout-picture");
+    const image = document.createElement("img");
+    image.src = product.src;
+    image.alt = `${product.name} ${product.category}`;
+    image.width = product.w;
+    image.height = product.h;
+    image.draggable = false;
+    picture.append(image);
+    stage.append(shadow, picture);
+    productLayer.append(stage);
+
+    const info = create("div", "rf-cutout-info");
+    const meta = document.createElement("small");
+    meta.textContent = product.finish ? `${product.category} · ${product.finish}` : product.category;
+    const description = document.createElement("p");
+    description.textContent = product.desc;
+    const footer = create("div", "rf-cutout-info-footer");
+    const shop = document.createElement("a");
+    shop.className = "rf-cutout-shop";
+    shop.href = "#shop";
+    shop.dataset.introProduct = product.id;
+    shop.append(text("Shop this piece "));
+    const arrow = document.createElement("span");
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "→";
+    shop.append(arrow);
+    const price = document.createElement("em");
+    price.textContent = product.price;
+    footer.append(shop, price);
+    info.append(meta, description, footer);
+    infoLayer.append(info);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", `Show ${product.name}`);
+    button.setAttribute("aria-current", "false");
+    button.dataset.introIndex = String(index);
+    const thumb = document.createElement("img");
+    thumb.src = product.src;
+    thumb.alt = "";
+    thumb.width = product.w;
+    thumb.height = product.h;
+    button.append(thumb);
+    thumbnailNav.append(button);
+    Object.assign(product, { word, stage, shadow, picture, shadowPrimary, shadowContact, info, button });
+  });
+
+  let width = 1, height = 1, current = 0, switchedAt = performance.now();
+  let pointerX = 0, pointerY = 0, lightX = 0, lightY = 0, cursorX = 0, cursorY = 0;
+  let normalizedX = .5, normalizedY = .5, pointerInside = false, paused = false, onScreen = true, swipeStartX = null;
+  let raf = 0;
+
+  const resetProgress = () => {
+    if (!progress) return;
+    progress.style.animation = "none";
+    void progress.offsetWidth;
+    progress.style.animation = "";
   };
-
-  const makeCards = () => {
-    N = innerWidth < 700 ? 6 : innerWidth < 1000 ? 7 : 8;
-    const groups = [0, 1, 2].map(photo => shuffle(C.filter(crop => crop[0] === photo)));
-    const offset = random() * 3 | 0;
-    const dark = random() * N | 0;
-    const light = (dark + 1 + (random() * (N - 1) | 0)) % N;
-    for (let index = 0; index < N; index++) {
-      const [photo, caption, focusX, focusY, zoom] = groups[(index + offset) % 3][index / 3 | 0];
-      const element = document.createElement("div");
-      const [nx, ny] = spot();
-      element.className = "c";
-      element.setAttribute("role", "img");
-      element.setAttribute("aria-label", `${caption} — Right Furniture`);
-      element.setAttribute("data-intro-print", String(index));
-      element.innerHTML = `<div class="p" style="background-image:var(--i${photo})"></div><i>${caption}</i><b>N° ${String(10 + (index * 7 + photo * 3) % 90)}</b>`;
-      const card = {
-        element, picture: element.firstChild, photo, caption, focusX, focusY, zoom, nx, ny,
-        homeRotation: (random() - .5) * .5, scale: .94 + random() * .14, aspect: [1.25, 1.25, 1.25, 1, .85][random() * 5 | 0],
-        brightness: index === dark ? .86 : index === light ? 1.08 : .95 + random() * .07,
-        sensitivity: .7 + random() * .6, phase: random() * Math.PI * 2,
-        ox: 0, oy: 0, vx: 0, vy: 0, rotationOffset: 0, rotationVelocity: 0, lift: 0, targetLift: 0, selected: 0,
-      };
-      element.style.zIndex = String(index + 1);
-      element.style.setProperty("--br", String(card.brightness));
-      element.__scatteredPrint = card;
-      zTop = index + 1;
-      root.append(element);
-      cards.push(card);
-    }
-  };
-
-  const resize = () => {
-    W = Math.max(1, root.clientWidth || innerWidth);
-    H = Math.max(1, root.clientHeight || innerHeight);
-    cw = clamp(Math.min(W * .5, H * .34), 120, 400);
-    cy = H / 2 + Math.min(30, H * .035);
-    rx = Math.min(W / 2 - cw * .62, cw * 2.5);
-    ry = Math.min(H / 2 - cw * .85, cw * 1.5);
-    rc = Math.max(18, cw * .1);
-    cards.forEach(card => {
-      const width = cw * card.scale;
-      const paper = width * .055;
-      const bottom = width * .17;
-      const photoWidth = width - 2 * paper;
-      const photoHeight = photoWidth * card.aspect;
-      const cropScale = Math.max(photoWidth / SZ[0], photoHeight / SZ[1]) * Math.max(1.12, card.zoom * .86);
-      const imageWidth = SZ[0] * cropScale;
-      const imageHeight = SZ[1] * cropScale;
-      const style = card.element.style;
-      card.width = width;
-      card.height = paper + photoHeight + bottom;
-      card.homeX = W / 2 + card.nx * rx;
-      card.homeY = cy + card.ny * ry;
-      card.ox = card.oy = card.vx = card.vy = 0;
-      style.width = `${width}px`;
-      style.height = `${card.height}px`;
-      style.setProperty("--pd", `${paper}px`);
-      style.setProperty("--pb", `${bottom}px`);
-      style.setProperty("--fs", `${Math.max(7, width * .034)}px`);
-      card.picture.style.backgroundSize = `${imageWidth}px ${imageHeight}px`;
-      card.picture.style.backgroundPosition = `${Math.min(0, Math.max(photoWidth - imageWidth, photoWidth / 2 - card.focusX * imageWidth))}px ${Math.min(0, Math.max(photoHeight - imageHeight, photoHeight / 2 - card.focusY * imageHeight))}px`;
+  const layout = () => {
+    width = Math.max(1, root.clientWidth);
+    height = Math.max(1, root.clientHeight);
+    const portrait = width < height * .9;
+    products.forEach(product => {
+      measure.textContent = product.name;
+      const wordRatio = Math.max(.1, measure.getBoundingClientRect().width / 100);
+      const maximumWidth = portrait ? width * .98 : width * .66;
+      const maximumHeight = portrait ? height * .4 : height * .52;
+      const productScale = Math.min(maximumWidth / product.w, maximumHeight / product.h, 1.3);
+      const fontSize = Math.min(width * (portrait ? .94 : .88) / wordRatio, portrait ? height * .2 : height * .5);
+      product.displayWidth = product.w * productScale;
+      product.displayHeight = product.h * productScale;
+      product.focusX = portrait ? width / 2 : width * .54;
+      const capHeight = fontSize * .727;
+      const groupTop = (portrait ? height * .37 : height * .5) - (capHeight * .55 + product.displayHeight) / 2 + (portrait ? 10 : 24);
+      product.floorY = groupTop + capHeight * .55 + product.displayHeight;
+      product.word.style.cssText = `--rf-cutout-fs:${fontSize}px;top:${groupTop + capHeight / 2 - fontSize * .57}px`;
+      Object.assign(product.picture.style, { left: `${product.focusX - product.displayWidth / 2}px`, top: `${product.floorY - product.displayHeight}px`, width: `${product.displayWidth}px`, height: `${product.displayHeight}px` });
+      const floorLength = product.base.len * productScale;
+      product.shadowCenterX = product.focusX - product.displayWidth / 2 + product.base.cx * productScale;
+      product.shadowCenterY = product.floorY - product.displayHeight + product.base.cy * productScale;
+      product.shadowWidth = floorLength * 2;
+      product.shadowHeight = floorLength * .5;
+      Object.assign(product.shadow.style, { left: `${product.shadowCenterX - product.shadowWidth / 2}px`, top: `${product.shadowCenterY - product.shadowHeight / 2}px`, width: `${product.shadowWidth}px`, height: `${product.shadowHeight}px` });
+      product.shadowPrimary.style.cssText = `width:${floorLength * 1.08}px;height:${Math.max(16, floorLength * .13)}px`;
+      product.shadowContact.style.cssText = `width:${floorLength * .88}px;height:${Math.max(9, floorLength * .04)}px`;
     });
   };
-
-  const frame = now => {
-    const dt = Math.min(.05, (now - last) / 1000);
-    const frames = dt * 60;
+  const updateUi = ({ announceChange = false } = {}) => {
+    const product = products[current];
+    count.textContent = `${String(current + 1).padStart(2, "0")} / ${String(productCount).padStart(2, "0")}`;
+    if (announce && announceChange) announce.textContent = `${product.name}, ${product.category}, ${current + 1} of ${productCount}`;
+    products.forEach((entry, index) => entry.button.setAttribute("aria-current", String(index === current)));
+    root.style.setProperty("--cutout-tone", `rgb(${BACKGROUND.map((base, index) => Math.round(base + (product.tone[index] - base) * .14)).join(",")})`);
+    resetProgress();
+  };
+  const enter = product => {
+    product.stage.classList.remove("is-leaving");
+    void product.stage.offsetWidth;
+    product.stage.classList.add("is-active");
+    product.word.classList.add("is-prepared");
+    void product.word.offsetWidth;
+    product.word.classList.remove("is-prepared");
+    product.word.classList.add("is-active");
+    product.info.classList.add("is-active");
+  };
+  const go = (requested, options = {}) => {
+    const target = (requested + productCount) % productCount;
+    if (target === current || !products[target]) return false;
+    root.classList.toggle("is-reversing", (target - current + productCount) % productCount > productCount / 2);
+    const outgoing = products[current];
+    outgoing.stage.classList.remove("is-active");
+    outgoing.stage.classList.add("is-leaving");
+    outgoing.word.classList.remove("is-active");
+    outgoing.info.classList.remove("is-active");
+    current = target;
+    enter(products[current]);
+    switchedAt = performance.now();
+    updateUi({ announceChange: !!options.announce });
+    return true;
+  };
+  const paint = now => {
+    if (!onScreen || reduced) return;
     const time = now / 1000;
-    last = now;
-    if (onScreen) {
-      if (inside) {
-        cvx += ((px - ppx) / Math.max(frames, .001) - cvx) * .4;
-        cvy += ((py - ppy) / Math.max(frames, .001) - cvy) * .4;
-        const speed = Math.hypot(cvx, cvy);
-        if (speed > 28) { cvx *= 28 / speed; cvy *= 28 / speed; }
-      } else cvx = cvy = 0;
-      ppx = px; ppy = py;
-      if (!reduced && time > gust.at + gust.dur + 1.8) {
-        gust.at = time + 6 + random() * 9;
-        gust.dur = 3.4 + random() * 1.6;
-        gust.str = .012 + random() * .012;
-        gust.angle = (random() - .5) * 1.6 + (random() < .5 ? 0 : Math.PI);
-      }
-      const hits = [];
-      const contactRadius = rc * (touch ? 1.5 : 1);
-      const gustX = Math.cos(gust.angle);
-      const gustY = Math.sin(gust.angle);
-      if (inside) cards.forEach(card => {
-        const centerX = card.homeX + card.ox;
-        const centerY = card.homeY + card.oy;
-        const angle = card.homeRotation + card.rotationOffset;
-        const cosine = Math.cos(angle);
-        const sine = Math.sin(angle);
-        const dx = px - centerX;
-        const dy = py - centerY;
-        const localX = dx * cosine + dy * sine;
-        const localY = -dx * sine + dy * cosine;
-        const closestX = clamp(localX, -card.width / 2, card.width / 2);
-        const closestY = clamp(localY, -card.height / 2, card.height / 2);
-        const distance = Math.hypot(localX - closestX, localY - closestY);
-        if (distance < contactRadius) hits.push({ card, weight: 1 - distance / contactRadius, rx: closestX * cosine - closestY * sine, ry: closestX * sine + closestY * cosine });
-      });
-      hits.sort((a, b) => Number(b.card.element.style.zIndex) - Number(a.card.element.style.zIndex)).forEach((hit, index) => {
-        const card = hit.card;
-        const coupling = .14 * hit.weight * [1, .45, .2, .1][Math.min(index, 3)] * (1 - .7 * card.selected) * frames;
-        const forceX = (cvx - card.vx) * coupling;
-        const forceY = (cvy - card.vy) * coupling;
-        card.vx += forceX;
-        card.vy += forceY;
-        card.rotationVelocity += clamp((hit.rx * forceY - hit.ry * forceX) / ((card.width * card.width + card.height * card.height) / 12) * .9, -.03, .03);
-      });
-      cards.forEach(card => {
-        const wave = (time - gust.at - ((card.homeX - W / 2) * gustX + (card.homeY - cy) * gustY) / Math.max(W, H) * 1.4) / gust.dur;
-        const wind = !reduced && wave > 0 && wave < 1 ? Math.pow(Math.sin(wave * Math.PI), 2) : 0;
-        const windWeight = wind * card.sensitivity * (1 - .75 * card.selected) * frames;
-        card.vx += gustX * gust.str * windWeight;
-        card.vy += gustY * gust.str * windWeight * .6;
-        card.rotationVelocity += Math.sin(time * 4 + card.phase) * .00004 * windWeight;
-        card.vx -= card.ox * .0013 * frames;
-        card.vy -= card.oy * .0013 * frames;
-        card.rotationVelocity -= card.rotationOffset * .0012 * frames;
-        const speed = Math.hypot(card.vx, card.vy);
-        if (speed > 40) { card.vx *= 40 / speed; card.vy *= 40 / speed; }
-        card.vx *= Math.pow(.93, frames);
-        card.vy *= Math.pow(.93, frames);
-        card.rotationVelocity *= Math.pow(.9, frames);
-        card.ox += card.vx * frames;
-        card.oy += card.vy * frames;
-        card.rotationOffset += card.rotationVelocity * frames;
-        card.lift += (card.targetLift - card.lift) * (1 - Math.pow(.9, frames));
-        card.selected += ((card === selected) - card.selected) * (1 - Math.pow(.94, frames));
-        const chosen = card.selected;
-        const alive = reduced ? 0 : 1 - chosen;
-        const scale = 1 + .26 * chosen + .04 * card.lift;
-        const halfWidth = card.width * scale / 2;
-        const halfHeight = card.height * scale / 2;
-        const x = card.homeX + (W / 2 - card.homeX) * .15 * chosen + card.ox * (1 - .6 * chosen) + Math.sin(time * .35 + card.phase) * 1.6 * alive;
-        const y = card.homeY + (cy - card.homeY) * .15 * chosen + card.oy * (1 - .6 * chosen) + Math.cos(time * .3 + card.phase * 1.3) * 1.6 * alive;
-        const safeX = x + (clamp(x, halfWidth + 14, W - halfWidth - 14) - x) * chosen;
-        const safeY = y + (clamp(y, halfHeight + 76, H - halfHeight - 14) - y) * chosen;
-        card.element.style.transform = `translate(${safeX}px,${safeY}px) translate(-50%,-50%) rotate(${card.homeRotation * (1 - .9 * chosen) + card.rotationOffset * (1 - .75 * chosen)}rad) rotateX(${clamp(card.vy * .5, -6, 6) * (1 - .8 * chosen)}deg) rotateY(${clamp(-card.vx * .5, -6, 6) * (1 - .8 * chosen)}deg) scale(${scale})`;
-        card.element.style.setProperty("--l", String(Math.max(card.lift, chosen)));
-      });
-    }
-    requestAnimationFrame(frame);
+    const targetX = pointerInside ? pointerX : width * (.5 + .38 * Math.sin(time * .22));
+    const targetY = pointerInside ? pointerY : height * .08;
+    lightX += (targetX - lightX) * .06;
+    lightY += (targetY - lightY) * .06;
+    cursorX += (pointerX - cursorX) * .12;
+    cursorY += (pointerY - cursorY) * .12;
+    normalizedX += ((pointerInside ? pointerX / width : .5) - normalizedX) * .05;
+    normalizedY += ((pointerInside ? pointerY / height : .5) - normalizedY) * .05;
+    const axisX = normalizedX - .5;
+    const axisY = normalizedY - .5;
+    wordLayer.style.transform = `translate(${axisX * 14}px,${axisY * 6}px)`;
+    products.forEach(product => {
+      product.picture.style.transform = `translate(${-axisX * 18}px,${-axisY * 8}px)`;
+      const offsetX = clamp((product.shadowCenterX - lightX) * .14, -product.displayWidth * .28, product.displayWidth * .28);
+      const offsetWeight = Math.abs(offsetX) / product.displayWidth;
+      product.shadowPrimary.style.transform = `translate(-50%,-50%) translate(${offsetX * 1.25 - axisX * 18}px,0) rotate(${product.base.ang}deg) scaleX(${1 + offsetWeight * .8})`;
+      product.shadowContact.style.transform = `translate(-50%,-50%) translate(${offsetX * .55 - axisX * 18}px,0) rotate(${product.base.ang}deg) scaleX(${1 + offsetWeight * .5})`;
+      product.shadow.style.setProperty("--rf-cutout-light-x", `${cursorX - (product.shadowCenterX - product.shadowWidth / 2)}px`);
+      product.shadow.style.setProperty("--rf-cutout-light-y", `${cursorY - (product.shadowCenterY - product.shadowHeight / 2)}px`);
+      product.shadow.style.setProperty("--rf-cutout-light-radius", `${Math.max(70, width * .07)}px`);
+      product.shadow.style.setProperty("--rf-cutout-light-keep", String(pointerInside ? .85 : 0));
+    });
+    if (!paused && !document.hidden && now - switchedAt > AUTOPLAY_MS) go(current + 1);
+    raf = requestAnimationFrame(paint);
   };
-
-  const position = event => {
+  const startAnimation = () => { if (!reduced && !raf) raf = requestAnimationFrame(paint); };
+  const stopAnimation = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
+  const positionPointer = event => {
     const bounds = root.getBoundingClientRect();
-    px = event.clientX - bounds.left;
-    py = event.clientY - bounds.top;
-    touch = event.pointerType === "touch";
-    inside = true;
+    pointerX = event.clientX - bounds.left;
+    pointerY = event.clientY - bounds.top;
+    pointerInside = true;
   };
-  root.addEventListener("pointermove", position);
-  root.addEventListener("pointerdown", event => {
-    position(event);
-    const element = event.target.closest ? event.target.closest(".c") : null;
-    if (element && element.__scatteredPrint) {
-      element.style.zIndex = String(++zTop);
-      element.__scatteredPrint.targetLift = 1;
-      selected = selected === element.__scatteredPrint ? null : element.__scatteredPrint;
-    } else selected = null;
-  });
-  addEventListener("pointerup", event => { cards.forEach(card => { card.targetLift = 0; }); if (event.pointerType === "touch") inside = false; });
-  addEventListener("keydown", event => { if (event.key === "Escape") selected = null; });
-  root.addEventListener("pointerleave", () => { inside = false; });
-  addEventListener("resize", resize);
-  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; }).observe(root);
+  const interactive = target => target && target.closest && target.closest("a,button");
 
-  makeCards();
-  resize();
-  requestAnimationFrame(frame);
+  root.addEventListener("pointermove", positionPointer);
+  root.addEventListener("pointerleave", () => { pointerInside = false; });
+  root.addEventListener("pointerdown", event => { swipeStartX = interactive(event.target) ? null : event.clientX; });
+  root.addEventListener("pointerup", event => {
+    if (swipeStartX !== null && Math.abs(event.clientX - swipeStartX) > 50) go(current + (event.clientX < swipeStartX ? 1 : -1), { announce: true });
+    swipeStartX = null;
+    if (event.pointerType === "touch") pointerInside = false;
+  });
+  root.addEventListener("click", event => {
+    const shop = event.target.closest && event.target.closest("[data-intro-product]");
+    if (!shop || typeof window.openP !== "function") return;
+    const itemIndex = catalog.findIndex(product => product.id === shop.dataset.introProduct);
+    if (itemIndex < 0) return;
+    event.preventDefault();
+    window.openP(itemIndex, shop);
+  });
+  thumbnailNav.addEventListener("click", event => {
+    const button = event.target.closest && event.target.closest("button[data-intro-index]");
+    if (button) go(Number(button.dataset.introIndex), { announce: true });
+  });
+  [thumbnailNav, previous, next, infoLayer].forEach(element => {
+    element.addEventListener("pointerenter", () => { paused = true; });
+    element.addEventListener("pointerleave", () => { paused = false; switchedAt = performance.now(); });
+    element.addEventListener("focusin", () => { paused = true; });
+    element.addEventListener("focusout", () => { paused = false; switchedAt = performance.now(); });
+  });
+  previous.addEventListener("click", () => go(current - 1, { announce: true }));
+  next.addEventListener("click", () => go(current + 1, { announce: true }));
+  addEventListener("keydown", event => {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag && /INPUT|TEXTAREA|SELECT/.test(tag)) return;
+    if (event.key === "ArrowRight") go(current + 1, { announce: true });
+    if (event.key === "ArrowLeft") go(current - 1, { announce: true });
+  });
+  addEventListener("resize", layout, { passive: true });
+  addEventListener("visibilitychange", () => { if (!document.hidden) switchedAt = performance.now(); });
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+    if (onScreen) startAnimation(); else stopAnimation();
+  }).observe(root);
+
+  const decodeImage = source => new Promise(resolve => {
+    const image = new Image();
+    const done = () => resolve();
+    image.onload = done;
+    image.onerror = done;
+    image.src = source;
+    if (typeof image.decode === "function") image.decode().then(done, done);
+  });
+  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+  const heroReady = Promise.all([fontsReady, ...products.map(product => decodeImage(product.src))]).then(() => {
+    layout();
+    pointerX = lightX = cursorX = width / 2;
+    pointerY = lightY = cursorY = height * .1;
+    enter(products[0]);
+    updateUi();
+    root.classList.add("is-ready");
+    startAnimation();
+  });
+
   window.__RF_INTRO = {
     whenHeroReady: () => heroReady,
     warmPool: () => heroReady,
-    refresh: resize,
-    nudge: () => false,
-    getState: () => ({
-      seed: seedParam, count: N, ready: root.classList.contains("is-ready"), selected: selected ? cards.indexOf(selected) : -1,
-      cards: cards.map(card => ({ caption: card.caption, photo: card.photo, nx: card.nx, ny: card.ny, rotation: card.homeRotation, zIndex: Number(card.element.style.zIndex), selected: card.selected, scale: 1 + .26 * card.selected + .04 * card.lift })),
-    }),
+    refresh: layout,
+    nudge: direction => go(current + (direction < 0 ? -1 : 1), { announce: true }),
+    getState: () => ({ current, count: productCount, ready: root.classList.contains("is-ready"), ids: products.map(product => product.id), activeId: products[current] && products[current].id }),
   };
 })();
 /* shop */
