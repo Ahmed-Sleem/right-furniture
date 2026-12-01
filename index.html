@@ -516,12 +516,15 @@ body.cop #nav,body.cop #top,body.cop #rooms,body.cop #shop,body.cop>footer#why{d
 <style id="rf-intro-styles">
 #intro{--intro-ser:'Cormorant Garamond','Times New Roman',serif;position:relative;z-index:1;height:340vh;isolation:isolate;background:var(--bg);color:var(--ink)}
 #intro .intro-stage{position:sticky;top:0;height:100svh;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y;background:var(--bg)}
-#intro .intro-stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--h) var(--hp,50% 58%)/cover no-repeat;opacity:var(--hero-bg,1)}
-#intro .intro-card{position:absolute;left:0;top:0;display:block;overflow:hidden;will-change:transform,width,height;background:#ddd5c5;backface-visibility:hidden;text-decoration:none;color:inherit;-webkit-user-drag:none}
-#intro .intro-card:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#intro .intro-stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--h) var(--hp,50% 58%)/cover no-repeat;opacity:var(--hero-bg,1);transform:scale(1.018);transition:opacity .45s ease}
+#intro .intro-stage::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(105deg,rgba(246,242,234,var(--wheel-wash,0)) 0%,rgba(246,242,234,var(--wheel-wash,0)) 42%,rgba(246,242,234,0) 80%)}
+#intro .intro-card{position:absolute;left:0;top:0;display:block;overflow:hidden;box-sizing:border-box;border:0;padding:0;appearance:none;will-change:transform,width,height,box-shadow;background:#ddd5c5;backface-visibility:hidden;text-decoration:none;color:inherit;-webkit-user-drag:none;cursor:pointer;isolation:isolate}
+#intro .intro-card::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),inset 0 -28px 34px rgba(16,12,8,.11);opacity:var(--card-edge,0);transition:opacity .2s ease}
+#intro .intro-card.is-selected::after{box-shadow:inset 0 0 0 2px rgba(198,165,92,.82),inset 0 -28px 34px rgba(16,12,8,.13);opacity:1}
+#intro .intro-card:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
 #intro .intro-a,#intro .intro-b{position:absolute;pointer-events:none}
 #intro .intro-a{left:calc(var(--i) * var(--sw) * -1);top:0;width:var(--W);height:var(--H);background:var(--h) var(--hp,50% 58%)/cover no-repeat;opacity:calc(1 - var(--x,0))}
-#intro .intro-b{inset:0;background:var(--u) var(--p)/var(--bs,auto var(--z)) no-repeat;opacity:var(--x,0)}
+#intro .intro-b{inset:0;background:var(--u) var(--p)/var(--bs,auto var(--z)) no-repeat;opacity:var(--x,0);transform:scale(1.015)}
 #intro .intro-shade{position:absolute;inset:0;z-index:150;pointer-events:none;background:linear-gradient(to top,rgba(14,11,8,.62) 0%,rgba(14,11,8,.18) 38%,transparent 65%)}
 #intro .intro-hero{position:absolute;z-index:200;left:clamp(22px,5.5vw,76px);right:24px;bottom:clamp(34px,7vh,74px);max-width:660px;color:#fbf8f2;pointer-events:none}
 #intro .intro-hero h1{font:400 clamp(36px,5.4vw,76px)/.97 var(--intro-ser);letter-spacing:-.02em;text-shadow:0 2px 26px rgba(0,0,0,.22)}
@@ -531,16 +534,19 @@ body.cop #nav,body.cop #top,body.cop #rooms,body.cop #shop,body.cop>footer#why{d
 #intro .intro-scroll i{width:38px;height:1px;background:currentColor;position:relative;overflow:hidden}
 #intro .intro-scroll i::after{content:"";position:absolute;inset:0;background:var(--acc);animation:intro-s 2.2s infinite}
 @keyframes intro-s{0%{transform:translateX(-100%)}50%{transform:translateX(0)}100%{transform:translateX(100%)}}
-#intro .intro-top{position:absolute;z-index:200;left:20px;right:20px;top:max(11.5vh,88px);text-align:center;opacity:0;pointer-events:none}
+#intro .intro-top{position:absolute;z-index:200;left:clamp(22px,5.5vw,76px);right:24px;top:max(11.5vh,88px);max-width:min(590px,calc(100vw - 48px));text-align:left;opacity:0;pointer-events:none}
 #intro .intro-eye{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--acc-lo);margin-bottom:12px;font-weight:600}
-#intro .intro-top h2{font:400 clamp(30px,4.4vw,60px)/1.03 var(--intro-ser);letter-spacing:-.018em;max-width:16ch;margin:0 auto}
+#intro .intro-top h2{font:400 clamp(30px,4.4vw,60px)/1.03 var(--intro-ser);letter-spacing:-.018em;max-width:12ch;margin:0}
 #intro .intro-top a{display:inline-flex;align-items:center;gap:10px;margin-top:clamp(14px,2.2vh,22px);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);text-decoration:none;padding-bottom:5px;border-bottom:1px solid rgba(20,18,15,.3);transition:gap .3s,border-color .3s}
 #intro .intro-top a:hover{gap:16px;border-color:var(--acc)}
-#intro .intro-cur{position:fixed;left:0;top:0;z-index:250;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;pointer-events:none;opacity:0;transition:opacity .22s}
-@media(hover:hover) and (pointer:fine){#intro .intro-cur.on{opacity:1}#intro.wheel,#intro.wheel .intro-card{cursor:none}#intro.wheel .intro-top,#intro.wheel .intro-top *{cursor:auto}#intro.wheel .intro-top a{cursor:pointer}}
+#intro .intro-cur{position:fixed;left:0;top:0;z-index:250;width:78px;height:78px;margin:-39px 0 0 -39px;border:1px solid rgba(247,239,217,.76);border-radius:50%;background:rgba(154,116,36,.94);box-shadow:0 10px 26px rgba(25,18,7,.28),inset 0 0 0 5px rgba(255,255,255,.09);color:#fffaf0;display:grid;place-items:center;font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;pointer-events:none;opacity:0;will-change:transform;transition:opacity .18s ease,background .18s ease}
+#intro .intro-cur::before{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.22);border-radius:inherit}
+#intro .intro-cur::after{content:"";position:absolute;left:50%;bottom:13px;width:16px;height:1px;transform:translateX(-50%);background:rgba(255,255,255,.7)}
+#intro .intro-cur.is-view{background:rgba(20,18,15,.94)}
+@media(hover:hover) and (pointer:fine){#intro .intro-cur.on{opacity:1}#intro .intro-stage,#intro .intro-card{cursor:none}#intro .intro-top,#intro .intro-top *{cursor:auto}#intro .intro-top a{cursor:pointer}}
 @media(hover:none),(pointer:coarse){#intro .intro-cur{display:none}}
 @media(max-width:700px){#intro{height:290vh}#intro .intro-hero h1{font-size:clamp(32px,9.5vw,46px)}#intro .intro-top{top:max(10.5vh,82px)}#intro .intro-top h2{font-size:clamp(26px,7.5vw,36px)}}
-@media(prefers-reduced-motion:reduce){#intro{height:100svh;height:100dvh}#intro .intro-hero,#intro .intro-shade{display:none}}
+@media(prefers-reduced-motion:reduce){#intro{height:100svh;height:100dvh}#intro .intro-hero,#intro .intro-shade{display:none}#intro .intro-stage::before{transition:none}#intro .intro-cur{display:none}}
 </style>
 
 </head><body class="ld">
@@ -649,7 +655,7 @@ let WEBP_OK=false;(()=>{try{const c=document.createElement("canvas");c.width=c.h
 /* splash */
 function sp(p){p=Math.round(p);const f=$("#spf"),t=$("#spp");if(f)f.style.width=p+"%";if(t)t.textContent="Preparing the collection · "+p+"%"}
 let spDone=0;function hideSplash(fast){if(spDone)return;spDone=1;const s=$("#splash");if(fast){document.body.classList.remove("ld");if(s)s.remove();return}sp(100);setTimeout(()=>{if(s)s.classList.add("out");document.body.classList.remove("ld");setTimeout(()=>{if(s)s.remove()},620)},80)}
-if(location.hash==="#checkout")hideSplash(1);else{sp(16);document.body.classList.add("ld");setTimeout(hideSplash,3500)}
+if(location.hash==="#checkout")hideSplash(1);else{sp(16);document.body.classList.add("ld")}
 /* Shared on-demand product model cache: single canonical source for Hero slideshow, Product 3D stage, and AR. */
 const MC={},MP={},ML={};let SHT=null;
 function shTex(){if(SHT)return SHT;const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d"),g=x.createRadialGradient(128,128,0,128,128,112);g.addColorStop(0,"rgba(24,16,5,.42)");g.addColorStop(.38,"rgba(24,16,5,.25)");g.addColorStop(.72,"rgba(24,16,5,.07)");g.addColorStop(1,"rgba(24,16,5,0)");x.clearRect(0,0,256,256);x.fillStyle=g;x.fillRect(0,0,256,256);SHT=new T.CanvasTexture(c);SHT.encoding=T.sRGBEncoding;return SHT}
@@ -776,6 +782,7 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
       m: c.m,
       u: resolveAsset(pool.photos[c.m].u),
       rawWebp: pool.photos[c.m].u,
+      heroPos: pool.photos[c.m].pos,
       z: c.z,
       p: c.p,
       label: c.label,
@@ -793,32 +800,70 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
   const N = 9, C = (N - 1) / 2;
   const cards = [];
   for (let i = 0; i < N; i++) {
-    const el = document.createElement("a");
+    const el = document.createElement("button");
+    el.type = "button";
     el.className = "intro-card";
-    el.href = "#shop";
+    el.setAttribute("aria-pressed", "false");
     el.style.setProperty("--i", i);
     el.innerHTML = '<div class="intro-a"></div><div class="intro-b"></div>';
     stage.insertBefore(el, shade);
     cards.push(el);
   }
 
-  let deck = null, heroImg = null, warmedMode = "";
-  function applyDeck(nextDeck) {
-    deck = nextDeck;
+  let deck = null, heroImg = null, heroReady = Promise.resolve(), warmedMode = "", selectedCard = -1;
+  function preloadHero(photo) {
+    const im = new Image();
+    im.decoding = "async";
+    im.fetchPriority = "high";
+    let finish;
+    const ready = new Promise(resolve => { finish = resolve; });
+    const settle = () => Promise.resolve(typeof im.decode === "function" ? im.decode() : undefined).catch(() => {}).then(finish);
+    if (typeof im.addEventListener !== "function") {
+      im.src = photo.u;
+      settle();
+      return { im, ready };
+    }
+    const fallback = /\.webp$/.test(photo.u) ? photo.u.replace(/\.webp$/, ".jpeg") : "";
+    let retried = false;
+    im.addEventListener("load", settle, { once: true });
+    im.addEventListener("error", () => {
+      if (!retried && fallback && fallback !== im.src) { retried = true; im.src = fallback; return; }
+      finish();
+    });
+    im.src = photo.u;
+    if (im.complete && im.naturalWidth > 0) settle();
+    return { im, ready };
+  }
+  function setHeroPhoto(photo, cardIndex = -1) {
+    if (!deck || !photo) return;
+    deck.hero = { u: photo.u, rawWebp: photo.rawWebp || photo.u, pos: photo.heroPos || photo.pos || "50% 58%" };
+    selectedCard = cardIndex;
     stage.style.setProperty("--h", `url('${deck.hero.u}')`);
     stage.style.setProperty("--hp", deck.hero.pos);
+    cards.forEach((el, i) => {
+      const on = i === selectedCard;
+      el.classList.toggle("is-selected", on);
+      el.setAttribute("aria-pressed", String(on));
+    });
+    const preload = preloadHero(deck.hero);
+    heroImg = preload.im;
+    heroReady = preload.ready;
+  }
+  function applyDeck(nextDeck) {
+    deck = nextDeck;
+    selectedCard = -1;
     stage.style.setProperty("--bs", deck.bs);
     for (let i = 0; i < N; i++) {
       const c = deck.cards[i];
       const el = cards[i];
-      el.setAttribute("aria-label", `Browse ${c.label}`);
+      el.setAttribute("aria-label", `Set hero background to ${c.label}`);
+      el.setAttribute("aria-pressed", "false");
+      el.classList.remove("is-selected");
       el.style.setProperty("--u", `url('${c.u}')`);
       el.style.setProperty("--z", c.z + "%");
       el.style.setProperty("--p", c.p);
     }
-    heroImg = new Image();
-    heroImg.decoding = "async";
-    heroImg.src = deck.hero.u;
+    setHeroPhoto(deck.hero);
   }
 
   function warmPool() {
@@ -842,13 +887,16 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
 
   let W = 0, H = 0, m = false, sw = 0, cw = 0, ch = 0, R = 0, step = 0, cy = 0, travel = 1;
   let t = reduce ? 1 : 0, wheelLocked = reduce ? 1 : 0, maxP = reduce ? 1 : 0, lockP = 0, baseRot = 0, curP = 0;
-  let rot = 0, vel = 0, mx = 0, tmx = 0;
-  let drag = 0, lx = 0, mv = 0, vis = 1, raf = 0;
+  let rot = 0, vel = 0, mx = 0, tmx = 0, my = 0, tmy = 0, selectedWash = 0, targetWash = 0;
+  let drag = 0, lx = 0, mv = 0, hoverCard = -1, vis = 1, raf = 0;
+  const hoverMix = Array.from({ length: N }, () => 0);
 
   function size() {
     const nextMode = detectMode();
     if (deck && nextMode !== deck.mode) {
       applyDeck(buildIntroDeck(nextMode));
+      targetWash = selectedWash = 0;
+      hoverCard = -1;
       if (spDone) warmPool();
     }
     W = stage.clientWidth || innerWidth;
@@ -885,20 +933,23 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
     if (Math.abs(tr - t) < .0006) t = tr;
 
     if (!drag) { rot += vel; vel *= .93; if (Math.abs(vel) < .0001) vel = 0; }
-    mx += (tmx - mx) * .06;
+    mx += (tmx - mx) * .075;
+    my += (tmy - my) * .075;
+    selectedWash += (targetWash - selectedWash) * (reduce ? 1 : .11);
 
     const sRot = reduce ? 0 : wheelLocked ? baseRot + (p - lockP) * 1.4 : (p > .62 ? (p - .62) * 2.2 : 0);
-    const total = rot + sRot + (reduce ? 0 : mx * t * .45);
+    const total = rot + sRot + (reduce ? 0 : mx * t * .58);
 
     const hOp = 1 - ss(0, .24, t);
     hero.style.opacity = hOp;
-    hero.style.transform = `translate3d(0,${-t * 36}px,0)`;
+    hero.style.transform = `translate3d(${(reduce ? 0 : mx * 10)}px,${-t * 36 + (reduce ? 0 : my * 7)}px,0)`;
     shade.style.opacity = 1 - ss(.04, .42, t);
-    stage.style.setProperty("--hero-bg", String(cl(1 - t / .04, 0, 1)));
+    stage.style.setProperty("--hero-bg", String(Math.max(cl(1 - t / .04, 0, 1), selectedWash * .24)));
+    stage.style.setProperty("--wheel-wash", (selectedWash * .78).toFixed(3));
 
     const tOp = ss(.55, .92, t);
     topEl.style.opacity = tOp;
-    topEl.style.transform = `translate3d(0,${(1 - tOp) * 18}px,0)`;
+    topEl.style.transform = `translate3d(${(reduce ? 0 : mx * 7)}px,${(1 - tOp) * 18 + (reduce ? 0 : my * 4)}px,0)`;
     topEl.style.pointerEvents = tOp > .6 ? "auto" : "none";
 
     intro.classList.toggle("wheel", t > .75);
@@ -917,25 +968,33 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
       const wy = cy - Math.cos(a) * R;
 
       const x = lp(sx, wx, t);
-      const y = lp(sy, wy, t);
+      const y = lp(sy, wy, t) + (reduce ? 0 : my * t * 11);
       const w = lp(sw, cw, t);
       const h = lp(H, ch, t);
       const r = a * t;
-
-      const focus = Math.max(0, 1 - Math.abs(d) * .045);
-      const sc = lp(1, .92 + focus * .12, t);
+      const depth = Math.max(0, 1 - Math.abs(d) / (C + 1));
+      const hovered = !reduce && !drag && i === hoverCard && t > .7 ? 1 : 0;
+      hoverMix[i] += (hovered - hoverMix[i]) * .2;
+      const hover = hoverMix[i];
+      const sc = lp(1, .76 + depth * .32, t) * (1 + hover * .18);
+      const lift = hover * Math.min(34, H * .052);
+      const shadowAlpha = shA * (.10 + depth * .27 + hover * .22);
+      const shadowY = shA * (11 + depth * 22 + hover * 13);
+      const shadowBlur = shA * (22 + depth * 38 + hover * 30);
 
       const el = cards[i];
       el.style.width = w.toFixed(2) + "px";
       el.style.height = h.toFixed(2) + "px";
       el.style.borderRadius = rad.toFixed(1) + "px";
-      el.style.transform = `translate3d(${(x - w * .5).toFixed(2)}px,${(y - h * .5).toFixed(2)}px,0) rotate(${r.toFixed(4)}rad) scale(${sc.toFixed(3)})`;
-      el.style.zIndex = Math.round(100 - Math.abs(d) * 10);
-      el.style.boxShadow = shA > .01 ? `0 ${(26 * shA).toFixed(1)}px ${(52 * shA).toFixed(1)}px -16px rgba(20,15,8,${(.26 * shA).toFixed(3)})` : "none";
+      el.style.transform = `translate3d(${(x - w * .5).toFixed(2)}px,${(y - h * .5 - lift).toFixed(2)}px,0) rotate(${r.toFixed(4)}rad) scale(${sc.toFixed(3)})`;
+      el.style.zIndex = Math.round(100 + depth * 90 + hover * 210);
+      el.style.boxShadow = shA > .01 ? `0 ${shadowY.toFixed(1)}px ${shadowBlur.toFixed(1)}px -${(12 + depth * 7).toFixed(1)}px rgba(20,15,8,${shadowAlpha.toFixed(3)}),0 ${(2 + hover * 4).toFixed(1)}px ${(8 + hover * 16).toFixed(1)}px rgba(20,15,8,${(shadowAlpha * .72).toFixed(3)})` : "none";
+      el.style.setProperty("--card-edge", (shA * (.38 + depth * .62 + hover * .3)).toFixed(3));
       el.style.setProperty("--x", xFade.toFixed(3));
     }
 
-    if (vis && (Math.abs(tr - t) > .0006 || Math.abs(vel) > .0001 || Math.abs(tmx - mx) > .002 || drag)) start();
+    const hoverAnimating = hoverMix.some((v, i) => Math.abs(v - (!reduce && !drag && i === hoverCard && t > .7 ? 1 : 0)) > .002);
+    if (vis && (Math.abs(tr - t) > .0006 || Math.abs(vel) > .0001 || Math.abs(tmx - mx) > .002 || Math.abs(tmy - my) > .002 || Math.abs(targetWash - selectedWash) > .002 || hoverAnimating || drag)) start();
   }
 
   function start() { if (!raf) raf = requestAnimationFrame(frame); }
@@ -944,41 +1003,65 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
   addEventListener("scroll", start, { passive: true });
   addEventListener("resize", () => { size(); frame(); });
 
+  const closest = (target, selector) => target && target.closest ? target.closest(selector) : null;
+  const cardIndexFor = target => cards.indexOf(closest(target, ".intro-card"));
+  function updateCursor(e, cardIndex) {
+    if (!cur || reduce) return;
+    cur.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
+    const overTop = !!closest(e.target, ".intro-top");
+    const label = overTop ? "Browse" : cardIndex >= 0 && t > .7 ? "View" : t > .7 ? "Drag" : "Scroll";
+    cur.textContent = label;
+    cur.classList.toggle("is-view", label === "View" || label === "Browse");
+  }
+  function selectCard(index) {
+    if (index < 0 || !deck || !deck.cards[index]) return;
+    setHeroPhoto(deck.cards[index], index);
+    targetWash = 1;
+    start();
+  }
+
   stage.addEventListener("pointerdown", e => {
-    if (t < .7 || e.button || e.target.closest(".intro-top")) return;
+    if (t < .7 || e.button || closest(e.target, ".intro-top")) return;
     if (!wheelLocked) { baseRot = curP > .62 ? (curP - .62) * 2.2 : 0; lockP = curP; wheelLocked = 1; }
-    drag = 1; mv = 0; lx = e.clientX; vel = 0;
+    drag = 1; mv = 0; lx = e.clientX; vel = 0; hoverCard = cardIndexFor(e.target);
     start();
   });
   addEventListener("pointermove", e => {
     tmx = (e.clientX / (W || innerWidth) - .5) * 2;
-    if (cur) {
-      cur.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
-      if (t > .75 && !e.target.closest(".intro-top")) cur.textContent = e.target.closest(".intro-card") ? "View" : "Drag";
-    }
-    if (!drag) { if (t > .5 && !reduce) start(); return; }
+    tmy = (e.clientY / (H || innerHeight) - .5) * 2;
+    const cardIndex = cardIndexFor(e.target);
+    hoverCard = cardIndex;
+    updateCursor(e, cardIndex);
+    if (!drag) { if (!reduce) start(); return; }
     const dx = e.clientX - lx; lx = e.clientX; mv += Math.abs(dx);
     const d = -dx / ((cw || 200) * .9);
     rot += d; vel = d * .45;
     start();
   });
-  const end = () => { drag = 0; };
+  const end = () => { drag = 0; start(); };
   addEventListener("pointerup", end);
   addEventListener("pointercancel", end);
 
-  stage.addEventListener("click", e => { if (mv > 6) { e.preventDefault(); mv = 0; } }, true);
-  stage.addEventListener("pointerenter", () => { if (t > .75) cur.classList.add("on"); });
-  stage.addEventListener("pointerleave", () => { cur.classList.remove("on"); tmx = 0; start(); });
+  stage.addEventListener("click", e => {
+    const cardIndex = cardIndexFor(e.target);
+    if (mv > 6) { e.preventDefault(); mv = 0; return; }
+    if (cardIndex >= 0 && t > .7) { e.preventDefault(); selectCard(cardIndex); mv = 0; }
+  }, true);
+  stage.addEventListener("pointerenter", e => { if (!reduce) { cur.classList.add("on"); updateCursor(e, cardIndexFor(e.target)); } });
+  stage.addEventListener("pointerleave", () => { cur.classList.remove("on"); cur.classList.remove("is-view"); hoverCard = -1; tmx = tmy = 0; start(); });
   addEventListener("scroll", () => cur.classList.toggle("on", false), { passive: true });
   topEl.addEventListener("pointerenter", () => cur.classList.remove("on"));
+  topEl.addEventListener("pointerleave", () => { if (!reduce) cur.classList.add("on"); });
 
   size();
   frame();
 
   window.__RF_INTRO = {
     get heroImg() { return heroImg; },
+    whenHeroReady: () => heroReady,
     warmPool,
     buildIntroDeck,
+    selectCard,
     isLocked: () => !!wheelLocked,
     lockWheel: () => { if (!wheelLocked) { baseRot = curP > .62 ? (curP - .62) * 2.2 : 0; lockP = curP; wheelLocked = 1; } start(); },
     nudge: d => { if (wheelLocked) { vel += d * .22; start(); } },
@@ -988,6 +1071,7 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
       heroUrl: deck ? deck.hero.u : "",
       heroRawWebp: deck ? deck.hero.rawWebp : "",
       heroIdx: deck ? deck.heroIdx : 0,
+      selectedCard,
       photos: deck ? deck.photos.slice() : [],
       cardUrls: deck ? deck.cards.map(c => c.u) : [],
       cardPhotoIndices: deck ? deck.cards.map(c => c.m) : [],
@@ -1112,9 +1196,10 @@ function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");cl
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.05,rootMargin:"120px 0px"});
 function rv(){requestAnimationFrame(()=>$$(".rv:not(.in)").forEach(e=>{const r=e.getBoundingClientRect();if(r.top<innerHeight*1.15&&r.bottom>-80)e.classList.add("in");else io.observe(e)}))}
 $$(".wc").forEach(c=>c.addEventListener("pointermove",e=>{const r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")}));
-function waitImageReady(im){if(!im)return Promise.resolve();const loaded=im.complete&&im.naturalWidth>0?Promise.resolve():new Promise(r=>{const done=()=>{im.removeEventListener("load",done);im.removeEventListener("error",done);r()};im.addEventListener("load",done,{once:true});im.addEventListener("error",done,{once:true})});return loaded.then(()=>typeof im.decode==="function"?im.decode().catch(()=>{}):undefined)}
-function waitCriticalVisuals(maxMs=750){const introHero=window.__RF_INTRO&&window.__RF_INTRO.heroImg,domImgs=[...(introHero?[introHero]:[]),...$$(".ht .rf-brand-img"),...$$("#rm img")],total=Math.max(1,domImgs.length);let done=0;const all=Promise.all(domImgs.map(im=>waitImageReady(im).then(()=>{done++;if(!spDone)sp(24+done/total*68)})));return Promise.race([all,new Promise(r=>setTimeout(r,maxMs))])}
+function waitImageReady(im){if(!im)return Promise.resolve();if(typeof im.addEventListener!=="function")return Promise.resolve();const loaded=im.complete&&im.naturalWidth>0?Promise.resolve():new Promise(r=>{const done=()=>{im.removeEventListener("load",done);im.removeEventListener("error",done);r()};im.addEventListener("load",done,{once:true});im.addEventListener("error",done,{once:true})});return loaded.then(()=>typeof im.decode==="function"?im.decode().catch(()=>{}):undefined)}
+/* The landing splash never uses a time escape: the chosen hero has decoded before it can reveal. */
+function waitCriticalVisuals(){const introReady=window.__RF_INTRO&&typeof window.__RF_INTRO.whenHeroReady==="function"?window.__RF_INTRO.whenHeroReady():Promise.resolve(),brandImgs=$$("#splash .rf-brand-img,.ht .rf-brand-img");const waits=[introReady,...brandImgs.map(waitImageReady)],total=Math.max(1,waits.length);let done=0;return Promise.all(waits.map(p=>Promise.resolve(p).then(()=>{done++;if(!spDone)sp(24+done/total*68)})))}
 grid();rc();rv();syncRoute();
-if(!spDone)(async()=>{sp(24);await waitCriticalVisuals(750);sp(96);hideSplash();const idle=window.requestIdleCallback||((fn)=>setTimeout(fn,160));idle(()=>{if(window.__RF_INTRO)window.__RF_INTRO.warmPool()})})();
+if(!spDone)(async()=>{sp(24);await waitCriticalVisuals();sp(96);hideSplash();const idle=window.requestIdleCallback||((fn)=>setTimeout(fn,160));idle(()=>{if(window.__RF_INTRO)window.__RF_INTRO.warmPool()})})();
 </script>
 </body></html>

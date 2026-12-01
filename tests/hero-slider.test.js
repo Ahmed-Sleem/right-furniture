@@ -302,31 +302,53 @@ test('one-way scroll latch: once scrolled into the wheel, scrolling back to top 
   assert.ok(shortSt.t > 0.999);
 });
 
-test('prefers-reduced-motion shows static formed wheel immediately and card drag suppresses accidental #shop navigation', () => {
+test('prefers-reduced-motion shows a static formed wheel; dragging suppresses activation, while a clean card click selects that card image as the hero without navigating', () => {
   const reduced = createIntroVm({ width: 1440, height: 900, reducedMotion: true });
   const st = reduced.ctx.__RF_INTRO.getState();
   assert.equal(st.wheelLocked, true);
   assert.equal(st.t, 1);
   assert.equal(reduced.intro.classList.contains('wheel'), true);
   for (const card of reduced.stage.children) {
-    assert.equal(card.href, '#shop');
+    assert.equal(card.tagName, 'BUTTON');
+    assert.equal(card.href, '');
+    assert.equal(card.getAttribute('aria-pressed'), 'false');
   }
 
-  // Simulate dragging > 6px on the wheel and verify click is cancelled, whereas clean tap navigates.
+  // Simulate dragging > 6px on the wheel: click must be suppressed and keep the hero unchanged.
   const downFn = reduced.stage.elListeners.pointerdown[0];
   const moveFn = reduced.listeners.pointermove[0];
   const upFn = reduced.listeners.pointerup[0];
   const clickFn = reduced.stage.elListeners.click[0];
+  const picked = reduced.stage.children[4];
+  const heroBeforeDrag = reduced.ctx.__RF_INTRO.getState().heroUrl;
 
-  downFn({ button: 0, clientX: 600, target: reduced.stage.children[4] });
-  moveFn({ clientX: 560, clientY: 450, target: reduced.stage.children[4] });
+  downFn({ button: 0, clientX: 600, clientY: 450, target: picked });
+  moveFn({ clientX: 560, clientY: 450, target: picked });
   upFn();
 
   let prevented = false;
-  clickFn({ preventDefault() { prevented = true; } });
-  assert.equal(prevented, true, 'dragging > 6px must suppress link click');
+  clickFn({ target: picked, preventDefault() { prevented = true; } });
+  assert.equal(prevented, true, 'dragging > 6px must suppress card activation');
+  assert.equal(reduced.ctx.__RF_INTRO.getState().heroUrl, heroBeforeDrag);
 
+  // A clean click does not route to #shop: it changes the hero/background in place and marks the selected card.
   prevented = false;
-  clickFn({ preventDefault() { prevented = true; } });
-  assert.equal(prevented, false, 'subsequent clean click without drag must navigate to #shop');
+  clickFn({ target: picked, preventDefault() { prevented = true; } });
+  const afterPick = reduced.ctx.__RF_INTRO.getState();
+  assert.equal(prevented, true, 'the card action stays in the intro instead of navigating');
+  assert.equal(afterPick.selectedCard, 4);
+  assert.equal(afterPick.heroUrl, afterPick.cardUrls[4]);
+  assert.equal(picked.getAttribute('aria-pressed'), 'true');
+  assert.equal(picked.classList.contains('is-selected'), true);
+});
+
+test('intro refinement keeps the copy left-aligned, gates the splash on decoded hero readiness, and gives the fine-pointer wheel a demo-grade cursor and hover lift', () => {
+  assert.match(html, /#intro \.intro-top\{[^}]*text-align:left/);
+  assert.match(html, /#intro \.intro-top h2\{[^}]*margin:0/);
+  assert.match(html, /whenHeroReady: \(\) => heroReady/);
+  assert.match(html, /await waitCriticalVisuals\(\);/);
+  assert.doesNotMatch(html, /waitCriticalVisuals\(750\)|setTimeout\(hideSplash,3500\)|Promise\.race\(\[all/);
+  assert.match(html, /#intro \.intro-cur\{[^}]*width:78px[^}]*border:1px solid/);
+  assert.match(html, /const lift = hover \* Math\.min\(34, H \* \.052\)/);
+  assert.match(html, /Set hero background to \$\{c\.label\}/);
 });
