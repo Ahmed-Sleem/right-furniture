@@ -74,6 +74,7 @@ def main() -> None:
         ROOT / "versions_archive/2026-11-30_22-01-46_Cairo",
         ROOT / "versions_archive/2026-12-01_03-54-10_Cairo",
         ROOT / "versions_archive/2026-12-01_04-12-35_Cairo",
+        ROOT / "versions_archive/2026-12-01_04-28-22_Cairo",
     )
     if (ROOT / "new 3d models").exists():
         fail("temporary 'new 3d models' folder at repository root must be cleaned up after integrating into assets/models/")
