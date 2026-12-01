@@ -152,4 +152,11 @@
 - [x] Rebalanced the intro with one measured stage between header and bottom UI reserves. The wordmark, cutout, and ground-shadow group is mathematically centered inside that stage at desktop, portrait, compact-landscape, and short-desktop dimensions; compact viewports no longer force a 560px minimum beyond the visible small viewport.
 - [x] Reduced/softened the right rail and its portrait equivalent: smaller responsive dimensions, lower base opacity (`.30`), deliberately subdued selected opacity (`.62`), muted contrast/saturation, centered positioning, and safe inset/controls clearance. Canonical COUCHY sofa / ETY dining-set identity remains covered by the shared catalog and source-provenance tests.
 - [x] Reformatted the scoped intro CSS into maintainable component blocks and added regression checks for crisp overlay removal, centered measured stage, quiet selected rail, direct footer scoping, safe footer content padding, and no hidden-checkout footer gap. Four deliberate regressions failed and were restored; full verifier passed (34 Node subtests, inventory/image integrity, JS syntax).
-- [ ] Publish this Session 20 correction, merge it, wait for Pages, then perform real desktop and mobile browser review. Browser automation remains unavailable in this workspace.
+- [ ] Session 20 was published in PR #23 (merge `f39d7d6`) and Pages run `46759648924` succeeded. Real desktop and mobile browser review remains required because browser automation is unavailable in this workspace.
+
+## Session 21 (2026-11-29) — remove the final footer trailing gap
+
+- [x] User-confirmed footer issue: the blank space was below the dark footer's visible content. The non-safe-area `clamp(34px,5vw,64px)` final `.fi` bottom padding introduced in Session 20 was the cause; it was removed.
+- [x] Retained only `env(safe-area-inset-bottom,0px)` through `max(0px, ...)`, so desktop/ordinary screens have no fixed footer tail while devices with a physical home-indicator inset remain safe. The scoped `footer > .fi` rule, footer component layout, and hidden checkout contract remain intact.
+- [x] Updated repository-layout and central-verifier assertions to require the zero fixed spacer. A deliberate 36px spacer failed the focused test and was restored; full verifier passes (34 Node subtests).
+- [ ] Publish this one-line layout correction, merge it, watch Pages, and inspect the true footer edge on a real desktop and phone browser.

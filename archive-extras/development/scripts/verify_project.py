@@ -551,10 +551,10 @@ def main() -> None:
     if (
         "#coView[hidden]{display:none!important}" not in html
         or "footer>.fi{display:block}" not in css
-        or ".fi{max-width:1440px;margin:auto;padding:clamp(56px,8vw,110px) var(--pad) max(clamp(34px,5vw,64px),env(safe-area-inset-bottom,0px))}" not in css
+        or ".fi{max-width:1440px;margin:auto;padding:clamp(56px,8vw,110px) var(--pad) max(0px,env(safe-area-inset-bottom,0px))}" not in css
         or "footer div{display:block;gap:0}" in css
     ):
-        fail("the hidden checkout must not reserve a viewport below the footer, and the scoped final footer must retain safe content padding without a trailing page gap")
+        fail("the hidden checkout must not reserve a viewport below the footer, and the scoped final footer must not reserve a fixed trailing spacer")
 
     workflow = pages_workflow.read_text(encoding="utf-8")
     for required_line in (
