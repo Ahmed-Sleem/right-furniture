@@ -1,0 +1,133 @@
+{
+  "intro": "product-cutout-showcase-v1",
+  "format": "webp",
+  "source": "Supplied index (2)-2.html embedded WebP payloads",
+  "desktopAndMobileAssets": "same responsive product cutouts",
+  "products": [
+    {
+      "id": "right-sofa",
+      "asset": "assets/intro/product-cutouts/right-sofa.webp",
+      "bytes": 45822,
+      "sha256": "00a01d2c63490ece0ba41d06c6815e13e99a5cf247c64c4b80b6f8dbbdf53867",
+      "pixelSize": [
+        885,
+        297
+      ],
+      "sourceData": {
+        "w": 885,
+        "h": 297,
+        "tone": [
+          163,
+          159,
+          149
+        ],
+        "base": {
+          "cx": 442.5,
+          "cy": 269.0,
+          "len": 814.2,
+          "ang": -7.22
+        }
+      }
+    },
+    {
+      "id": "flick",
+      "asset": "assets/intro/product-cutouts/flick.webp",
+      "bytes": 63226,
+      "sha256": "ccd3144182a7a8f1e4be50e016a610647a7e69bb8322d805a8864e4684c250d4",
+      "pixelSize": [
+        557,
+        463
+      ],
+      "sourceData": {
+        "w": 557,
+        "h": 463,
+        "tone": [
+          128,
+          107,
+          93
+        ],
+        "base": {
+          "cx": 278.5,
+          "cy": 360.21965090524407,
+          "len": 512.44,
+          "ang": 1.45
+        }
+      }
+    },
+    {
+      "id": "couchy",
+      "asset": "assets/intro/product-cutouts/couchy.webp",
+      "bytes": 50984,
+      "sha256": "2f48ede2c30d4e63a5492a0d7c8b6075634c25bba822c863ffccc28b584bbc61",
+      "pixelSize": [
+        737,
+        392
+      ],
+      "sourceData": {
+        "w": 737,
+        "h": 392,
+        "tone": [
+          157,
+          146,
+          134
+        ],
+        "base": {
+          "cx": 368.5,
+          "cy": 322.79999999999995,
+          "len": 678.0400000000001,
+          "ang": 7.42
+        }
+      }
+    },
+    {
+      "id": "ety",
+      "asset": "assets/intro/product-cutouts/ety.webp",
+      "bytes": 50968,
+      "sha256": "521b6541036ffc8c59515317580a1c37f15fc8a51af7aff6d4badb1abc41f454",
+      "pixelSize": [
+        779,
+        385
+      ],
+      "sourceData": {
+        "w": 779,
+        "h": 385,
+        "tone": [
+          149,
+          121,
+          89
+        ],
+        "base": {
+          "cx": 389.5,
+          "cy": 319.10255108441356,
+          "len": 716.6800000000001,
+          "ang": -1.44
+        }
+      }
+    },
+    {
+      "id": "tri",
+      "asset": "assets/intro/product-cutouts/tri.webp",
+      "bytes": 40190,
+      "sha256": "a051d114c16abc235f37ceb059cb676a7025b9c973236e5e791aef816deb6d48",
+      "pixelSize": [
+        605,
+        585
+      ],
+      "sourceData": {
+        "w": 605,
+        "h": 585,
+        "tone": [
+          82,
+          64,
+          44
+        ],
+        "base": {
+          "cx": 302.5,
+          "cy": 438.29959253799973,
+          "len": 556.6,
+          "ang": 8.0
+        }
+      }
+    }
+  ]
+}

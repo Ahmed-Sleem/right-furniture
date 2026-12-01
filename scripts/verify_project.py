@@ -78,6 +78,7 @@ def main() -> None:
         ROOT / "versions_archive/2026-12-01_05-55-48_Cairo",
         ROOT / "versions_archive/2026-11-29_11-41-53_Cairo",
         ROOT / "versions_archive/2026-11-29_20-09-01_Cairo",
+        ROOT / "versions_archive/2026-11-29_20-44-43_Cairo",
     )
     if (ROOT / "new 3d models").exists():
         fail("temporary 'new 3d models' folder at repository root must be cleaned up after integrating into assets/models/")
@@ -91,8 +92,8 @@ def main() -> None:
         assets / "brand/favicon.svg", assets / "brand/favicon.png",
         assets / "brand/apple-touch-icon.png",
         assets / "brand/logo-original.svg", assets / "brand/logo.svg", assets / "brand/logo-dark.svg",
-        assets / "intro/scattered-prints-manifest.json",
-        *(assets / "intro" / f"room-{i}.webp" for i in range(1, 4)),
+        assets / "intro/product-cutout-showcase-manifest.json",
+        *(assets / "intro" / "product-cutouts" / f"{product_id}.webp" for product_id in ("right-sofa", "flick", "couchy", "ety", "tri")),
         assets / "product-images/manifest.csv",
         assets / "room-covers/manifest.csv",
         assets / "product-images/gallery.json", assets / "models/catalog.json",
@@ -142,33 +143,38 @@ def main() -> None:
                 fail(f"forbidden OS metadata file in assets: {bad_meta.relative_to(ROOT)}")
             if "gemini_generated_image" in bad_meta.name.lower():
                 fail(f"unrenamed Gemini_Generated_Image file in assets: {bad_meta.relative_to(ROOT)}")
-        scattered_intro = json.loads((assets / "intro/scattered-prints-manifest.json").read_text(encoding="utf-8"))
-        scattered_slides = scattered_intro.get("slides", [])
+        cutout_intro = json.loads((assets / "intro/product-cutout-showcase-manifest.json").read_text(encoding="utf-8"))
+        cutout_products = cutout_intro.get("products", [])
+        expected_cutout_ids = ("right-sofa", "flick", "couchy", "ety", "tri")
         if (
-            scattered_intro.get("intro") != "scattered-prints-v3"
-            or scattered_intro.get("format") != "webp"
-            or scattered_intro.get("desktopAssetsUsedAtAllViewports") is not True
-            or scattered_intro.get("pixelSize") != [1376, 768]
-            or len(scattered_slides) != 3
+            cutout_intro.get("intro") != "product-cutout-showcase-v1"
+            or cutout_intro.get("format") != "webp"
+            or cutout_intro.get("desktopAndMobileAssets") != "same responsive product cutouts"
+            or tuple(entry.get("id") for entry in cutout_products) != expected_cutout_ids
         ):
-            fail("assets/intro/scattered-prints-manifest.json must define the three shared desktop WebP room slides")
-        for pos, slide in enumerate(scattered_slides, 1):
-            expected_path = f"assets/intro/room-{pos}.webp"
-            image_path = ROOT / slide.get("webp", "")
-            if slide.get("webp") != expected_path or not image_path.is_file():
-                fail(f"missing or incorrectly named scattered-prints intro asset: {expected_path}")
+            fail("assets/intro/product-cutout-showcase-manifest.json must define the five supplied responsive product-cutout WebPs in order")
+        for entry in cutout_products:
+            product_id = entry["id"]
+            expected_path = f"assets/intro/product-cutouts/{product_id}.webp"
+            image_path = ROOT / entry.get("asset", "")
+            if entry.get("asset") != expected_path or not image_path.is_file():
+                fail(f"missing or incorrectly named product-cutout intro asset: {expected_path}")
             image_bytes = image_path.read_bytes()
             if (
                 image_bytes[:4] != b"RIFF"
                 or image_bytes[8:12] != b"WEBP"
-                or len(image_bytes) != slide.get("bytes")
-                or hashlib.sha256(image_bytes).hexdigest() != slide.get("sha256")
+                or image_bytes[12:16] != b"VP8X"
+                or len(image_bytes) != entry.get("bytes")
+                or hashlib.sha256(image_bytes).hexdigest() != entry.get("sha256")
             ):
-                fail(f"scattered-prints intro WebP byte/hash integrity mismatch: {expected_path}")
-            if not slide.get("alt"):
-                fail(f"scattered-prints intro alternative text is missing: {expected_path}")
-            if expected_path not in html or f'--i{pos - 1}:url("{expected_path}")' not in html:
-                fail(f"index.html must wire desktop room photo {expected_path} through the scattered-prints CSS variables")
+                fail(f"product-cutout intro WebP byte/hash integrity mismatch: {expected_path}")
+            image_size = [1 + int.from_bytes(image_bytes[24:27], "little"), 1 + int.from_bytes(image_bytes[27:30], "little")]
+            if image_size != entry.get("pixelSize") or entry.get("sourceData", {}).get("w") != image_size[0] or entry.get("sourceData", {}).get("h") != image_size[1]:
+                fail(f"product-cutout intro dimensions/source metadata mismatch: {expected_path}")
+            if expected_path not in html:
+                fail(f"index.html must preload and wire product-cutout {expected_path}")
+        if "data:image/webp;base64" in html.lower():
+            fail("index.html must reference the localized product-cutout WebPs rather than carrying base64 imagery")
         with (assets / "room-covers/manifest.csv").open(encoding="utf-8", newline="") as rc_manifest_file:
             room_rows = list(csv.DictReader(rc_manifest_file))
         if len(room_rows) != 3 or [r["room_section"].lower() for r in room_rows] != ["living", "bedroom", "dining"]:
@@ -320,9 +326,13 @@ def main() -> None:
         fail("right-bed hero image must use right-bed-mattress-front.jpeg")
     intro_main = re.search(r'<main id="intro"[^>]*>(.*?)</main>', html, re.S)
     intro_style = re.search(r'<style id="rf-intro-styles">(.*?)</style>', html, re.S)
+    intro_source_start = html.find("/* Scoped intro (#intro): supplied Product Cutout Showcase")
+    intro_source_end = html.find("\n/* shop */", intro_source_start)
+    intro_source = html[intro_source_start:intro_source_end] if intro_source_start >= 0 and intro_source_end >= 0 else ""
     if (
         not intro_main
         or not intro_style
+        or not intro_source
         or '<header class="hero"' in html
         or 'id="hc"' in html
         or "const HERO_IDS=" in html
@@ -332,28 +342,32 @@ def main() -> None:
         or "wheelLocked" in html
         or "intro-brand" in html
         or "intro-card" in html
-        or 'class="sr">Right Furniture — rooms worth coming home to</h1>' not in intro_main.group(1)
-        or any(token in intro_main.group(1) for token in ("introLiquidCanvas", "intro-fb", "intro-text", "intro-button", "intro-ring", "<canvas", "<button"))
+        or 'class="rf-cutout-sr">Right Furniture featured collection</h1>' not in intro_main.group(1)
+        or any(token in intro_main.group(1) for token in ("introLiquidCanvas", "intro-fb", "intro-text", "intro-button", "intro-ring", "<canvas", "<article"))
     ):
-        fail("storefront must use the supplied no-copy scattered-prints #intro rather than the replaced wheel or liquid-morph hero")
+        fail("storefront must use the supplied no-copy product-cutout #intro rather than the replaced print, wheel, or liquid-morph hero")
     intro_css = intro_style.group(1)
+    required_cutout_css = (
+        "height:100svh;min-height:560px",
+        "touch-action:pan-y",
+        "#intro .rf-cutout-word{",
+        "#intro .rf-cutout-product{",
+        "#intro .rf-cutout-shadow{",
+        "#intro .rf-cutout-thumbnails",
+        "#intro .rf-cutout-controls",
+        "@media(max-aspect-ratio:9/10)",
+    )
     if (
-        "height:100svh;min-height:520px" not in intro_css
-        or "perspective:1400px" not in intro_css
-        or "touch-action:pan-y" not in intro_css
-        or "#intro .c{" not in intro_css
-        or "#intro .p{" not in intro_css
-        or "#intro.is-ready .c{visibility:visible}" not in intro_css
-        or "--i0:url(\"assets/intro/room-1.webp\")" not in intro_css
-        or "whenHeroReady: () => heroReady" not in html
+        any(value not in intro_css for value in required_cutout_css)
+        or "whenHeroReady: () => heroReady" not in intro_source
+        or "Promise.all([fontsReady, ...products.map(product => decodeImage(product.src))])" not in intro_source
         or "await waitCriticalVisuals();" not in html
         or "setTimeout(hideSplash,3500)" in html
         or "waitCriticalVisuals(750)" in html
         or "cursor:none" in intro_css
-        or "introLiquidCanvas" in html
-        or "liquid-morph" in html
+        or any(token in intro_source for token in ("canvas", "WebGL", "THREE", "data:image", "scattered-prints", "room-1.webp"))
     ):
-        fail("scattered-prints intro must retain its shared desktop photos, splash-readiness promise, scoped print physics, and normal cursor")
+        fail("product-cutout intro must retain its local responsive product imagery, splash-readiness promise, scoped depth physics, and normal cursor")
     if 'src="assets/product-tags.js"' not in html or "function normalizeSearchText(" not in html or "function productSearchTags(" not in html:
         fail("index.html must load assets/product-tags.js and normalize EN + AR hidden search tags")
     tags_json = json.loads((assets / "product-tags.json").read_text(encoding="utf-8"))
