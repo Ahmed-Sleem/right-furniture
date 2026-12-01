@@ -158,10 +158,10 @@ def main() -> None:
         cutout_products = cutout_intro.get("products", [])
         expected_cutout_ids = ("right-sofa", "flick", "couchy", "ety", "tri")
         expected_cutout_sources = {
-            "right-sofa": ("d757da1b-69a0-41e2-bf73-26c483270c8a_removalai_preview.png", "62437f2e37b0801541f5e6addb9d2c02fa7f8a6e8e8082105ec650f8fe14c705"),
-            "flick": ("476daad1-3cb4-422c-a09f-0d57ed3227a9_removalai_preview.png", "9b02e88aa346ee8d45dcb22837a6ee11ca66f2010068e8775cc8060cf38b80a5"),
-            "couchy": ("5914c331-cb53-48ea-8d23-654ee4e01519_removalai_preview.png", "594ce147c6bfbe947e6f0264fd460d135e3a259f02666495bf97e5c67d3a1e43"),
-            "ety": ("5e99274a-fbfe-4255-95bc-fde030ec4b69_removalai_preview.png", "e03fc9a6aa8ea68df6f7a6a27dbe67385e8c88d977ce62d874da8b3028673895"),
+            "right-sofa": ("476daad1-3cb4-422c-a09f-0d57ed3227a9_removalai_preview.png", "9b02e88aa346ee8d45dcb22837a6ee11ca66f2010068e8775cc8060cf38b80a5"),
+            "flick": ("5914c331-cb53-48ea-8d23-654ee4e01519_removalai_preview.png", "594ce147c6bfbe947e6f0264fd460d135e3a259f02666495bf97e5c67d3a1e43"),
+            "couchy": ("5e99274a-fbfe-4255-95bc-fde030ec4b69_removalai_preview.png", "e03fc9a6aa8ea68df6f7a6a27dbe67385e8c88d977ce62d874da8b3028673895"),
+            "ety": ("d757da1b-69a0-41e2-bf73-26c483270c8a_removalai_preview.png", "62437f2e37b0801541f5e6addb9d2c02fa7f8a6e8e8082105ec650f8fe14c705"),
             "tri": ("85a81c7c-d53a-4a53-abe3-6698f4efe4de_removalai_preview.png", "42ed7c2113bccb74956095f92dae98c2731f020348f802f76ab96f7eb8e737d6"),
         }
         if (
@@ -410,10 +410,16 @@ def main() -> None:
     ):
         fail("product-cutout intro must retain its local responsive product imagery, splash-readiness promise, scoped depth physics, and normal cursor")
     if (
-        "#intro .rf-cutout-controls{position:absolute;left:50%;bottom:var(--cutout-pad);transform:translateX(-50%)" not in intro_css
-        or "#intro .rf-cutout-controls{left:50%;right:auto;transform:translateX(-50%);justify-content:center;width:max-content}" not in intro_css
+        any(token not in intro_css for token in (
+            "--cutout-inset-block-start:", "--cutout-inset-inline-end:", "--cutout-inset-block-end:", "--cutout-inset-inline-start:",
+            "#intro .rf-cutout-thumbnails{position:absolute;right:var(--cutout-inset-inline-end);top:50%;transform:translateY(-50%)",
+            "#intro .rf-cutout-controls{position:absolute;left:50%;bottom:var(--cutout-inset-block-end);transform:translateX(-50%)",
+            "#intro .rf-cutout-thumbnails{top:auto;right:auto;left:var(--cutout-inset-inline-start);bottom:calc(var(--cutout-inset-block-end) + 52px);transform:none;flex-direction:row}",
+            "#intro .rf-cutout-controls{left:50%;right:auto;transform:translateX(-50%);justify-content:center;width:max-content}",
+        ))
+        or "top:58%" in intro_css
     ):
-        fail("intro count, progress, and arrow controls must stay centered on desktop and portrait layouts")
+        fail("intro thumbnails, centered controls, and safe-area insets must fit without desktop bottom cropping")
     if 'src="assets/product-tags.js"' not in html or "function normalizeSearchText(" not in html or "function productSearchTags(" not in html:
         fail("index.html must load assets/product-tags.js and normalize EN + AR hidden search tags")
     tags_json = json.loads((assets / "product-tags.json").read_text(encoding="utf-8"))

@@ -194,10 +194,10 @@ test('product-cutout intro uses five local transparent WebP pieces from the supp
   assert.equal(cutoutManifest.products.length, 5);
   const expected = ['right-sofa', 'flick', 'couchy', 'ety', 'tri'];
   const suppliedSources = {
-    'right-sofa': ['d757da1b-69a0-41e2-bf73-26c483270c8a_removalai_preview.png', '62437f2e37b0801541f5e6addb9d2c02fa7f8a6e8e8082105ec650f8fe14c705'],
-    flick: ['476daad1-3cb4-422c-a09f-0d57ed3227a9_removalai_preview.png', '9b02e88aa346ee8d45dcb22837a6ee11ca66f2010068e8775cc8060cf38b80a5'],
-    couchy: ['5914c331-cb53-48ea-8d23-654ee4e01519_removalai_preview.png', '594ce147c6bfbe947e6f0264fd460d135e3a259f02666495bf97e5c67d3a1e43'],
-    ety: ['5e99274a-fbfe-4255-95bc-fde030ec4b69_removalai_preview.png', 'e03fc9a6aa8ea68df6f7a6a27dbe67385e8c88d977ce62d874da8b3028673895'],
+    'right-sofa': ['476daad1-3cb4-422c-a09f-0d57ed3227a9_removalai_preview.png', '9b02e88aa346ee8d45dcb22837a6ee11ca66f2010068e8775cc8060cf38b80a5'],
+    flick: ['5914c331-cb53-48ea-8d23-654ee4e01519_removalai_preview.png', '594ce147c6bfbe947e6f0264fd460d135e3a259f02666495bf97e5c67d3a1e43'],
+    couchy: ['5e99274a-fbfe-4255-95bc-fde030ec4b69_removalai_preview.png', 'e03fc9a6aa8ea68df6f7a6a27dbe67385e8c88d977ce62d874da8b3028673895'],
+    ety: ['d757da1b-69a0-41e2-bf73-26c483270c8a_removalai_preview.png', '62437f2e37b0801541f5e6addb9d2c02fa7f8a6e8e8082105ec650f8fe14c705'],
     tri: ['85a81c7c-d53a-4a53-abe3-6698f4efe4de_removalai_preview.png', '42ed7c2113bccb74956095f92dae98c2731f020348f802f76ab96f7eb8e737d6'],
   };
   assert.deepEqual(cutoutManifest.products.map((entry) => entry.id), expected);
@@ -254,6 +254,16 @@ test('cutout runtime waits for the five images, derives products from the shared
   assert.equal(fixture.layers.thumbnails.children.length, 5);
   assert.equal(fixture.layers.infoLayer.children.length, 5);
   assert.equal(fixture.layers.count.textContent, '01 / 05');
+  assert.deepEqual(
+    fixture.layers.thumbnails.children.map(button => button.getAttribute('aria-label')),
+    ['Show RIGHT SOFA', 'Show FLICK', 'Show COUCHY', 'Show ETY', 'Show TRI'],
+    'each visible cutout keeps the shared catalog product identity rather than inheriting another piece’s label',
+  );
+  assert.deepEqual(
+    fixture.layers.infoLayer.children.map(info => info.children[0].textContent),
+    ['Sofa · Greige', 'Armchair · Walnut / natural linen', 'Sofa · Blue', 'Dining set · Natural brown', 'Armchair · Blue'],
+    'the intro metadata must describe the product represented by each cutout',
+  );
 
   fixture.layers.next.dispatch('click');
   assert.equal(fixture.api.getState().activeId, 'flick');
@@ -279,11 +289,17 @@ test('cutout runtime waits for the five images, derives products from the shared
   assert.match(fixture.layers.wordLayer.style.transform, /^translate\(/, 'pointer parallax is applied without canvas or WebGL');
 });
 
-test('cutout intro is responsive and honors reduced motion without disabling manual navigation', async () => {
-  for (const [width, height] of [[1440, 900], [900, 768], [390, 844], [844, 390]]) {
+test('cutout intro reserves a complete vertical stage at desktop, portrait, and compact landscape sizes while honoring reduced motion', async () => {
+  for (const [width, height] of [[1440, 900], [900, 768], [390, 844], [844, 390], [1280, 560]]) {
     const fixture = await mountCutoutIntro({ width, height });
-    assert.equal(fixture.api.getState().count, 5);
-    assert.equal(fixture.api.getState().ready, true);
+    const state = fixture.api.getState();
+    assert.equal(state.count, 5);
+    assert.equal(state.ready, true);
+    for (const geometry of state.layout) {
+      assert.ok(geometry.wordTop >= 0, `${geometry.id} label must stay below the intro top edge at ${width}×${height}`);
+      assert.ok(geometry.floorY > geometry.wordTop, `${geometry.id} image must follow its label at ${width}×${height}`);
+      assert.ok(geometry.renderedBottom <= height, `${geometry.id} cutout and its primary ground shadow must fit above the intro bottom at ${width}×${height}`);
+    }
   }
   const reduced = await mountCutoutIntro({ width: 390, height: 844, reduced: true });
   assert.equal(reduced.api.getState().activeId, 'right-sofa');
@@ -296,14 +312,17 @@ test('cutout CSS stays scoped, preserves supplied depth treatment, and avoids a 
   assert.ok(style);
   const css = style[1];
   for (const required of [
-    '#intro{', 'height:100svh;min-height:560px', 'touch-action:pan-y', '#intro::before',
+    '#intro{', 'height:100svh;min-height:560px', 'touch-action:pan-y', '--cutout-inset-block-start:',
+    '--cutout-inset-inline-end:', '--cutout-inset-block-end:', '--cutout-inset-inline-start:', '#intro::before',
     '#intro .rf-cutout-word{', '#intro .rf-cutout-product{', '#intro .rf-cutout-shadow{',
     'mask-image:radial-gradient', '#intro .rf-cutout-thumbnails', '#intro .rf-cutout-controls',
-    '#intro .rf-cutout-controls{position:absolute;left:50%;bottom:var(--cutout-pad);transform:translateX(-50%)',
+    '#intro .rf-cutout-thumbnails{position:absolute;right:var(--cutout-inset-inline-end);top:50%;transform:translateY(-50%)',
+    '#intro .rf-cutout-controls{position:absolute;left:50%;bottom:var(--cutout-inset-block-end);transform:translateX(-50%)',
+    '#intro .rf-cutout-thumbnails{top:auto;right:auto;left:var(--cutout-inset-inline-start);bottom:calc(var(--cutout-inset-block-end) + 52px);transform:none;flex-direction:row}',
     '#intro .rf-cutout-controls{left:50%;right:auto;transform:translateX(-50%);justify-content:center;width:max-content}',
     '@media(max-aspect-ratio:9/10)', '@media(prefers-reduced-motion:reduce)',
   ]) assert.ok(css.includes(required), `missing product-cutout CSS contract: ${required}`);
-  assert.doesNotMatch(css, /cursor:none|intro-ring|intro-canvas|intro-fb|\.c\{|\.p\{/);
+  assert.doesNotMatch(css, /cursor:none|intro-ring|intro-canvas|intro-fb|\.c\{|\.p\{|top:58%/);
   assert.doesNotMatch(introSource, /canvas|WebGL|THREE|data:image/i);
 });
 

@@ -139,3 +139,10 @@
 - Centered the intro progress/counter/previous-next controls in both desktop and portrait layouts. Removed the footer's fixed trailing padding and explicitly protects the hidden checkout from allocating an empty viewport after the footer.
 - Added runtime-boundary, supplied-image/provenance, control-alignment, footer, snapshot, and Pages-artifact checks. Full verifier passes with 34 Node subtests; three deliberate regressions failed as expected before restoration.
 - **Publication status:** Local commit `b1dcb4c` is ready, but the push was rejected because the connected GitHub App lacks permission to update `.github/workflows/pages.yml`. The runtime change has not been published or deployed.
+
+## 2026-11-29 session 19 — intro product identity and responsive fit repair
+
+- Corrected the supplied-cutout identity map: RIGHT SOFA now uses the three-seat sofa, FLICK the timber lounge chair, COUCHY the compact sofa, ETY the dining set, and TRI the charcoal lounge chair. Reassigned the installed alpha WebP bytes and synchronized manifest provenance, geometry, runtime metadata, tests, and the central verifier.
+- Replaced the desktop `top:58%` upcoming-piece rail with centered, safe-area-aware placement. Reworked the intro vertical layout to reserve title, product, visible shadow, controls, and portrait info/thumbnail space, avoiding bottom clipping at desktop, portrait, compact-landscape, and short desktop dimensions.
+- Validation passed: focused 7-subtest intro suite, full centralized verifier (34 Node subtests), HTTP runtime smoke checks, and a runtime-only artifact simulation. Wrong identity and off-center rail mutations failed before restoration.
+- Publication status: validated local commit is pending push/PR/merge and deployment. A real-browser visual/device check remains required after deployment.
