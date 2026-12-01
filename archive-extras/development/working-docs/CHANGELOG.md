@@ -146,3 +146,12 @@
 - Replaced the desktop `top:58%` upcoming-piece rail with centered, safe-area-aware placement. Reworked the intro vertical layout to reserve title, product, visible shadow, controls, and portrait info/thumbnail space, avoiding bottom clipping at desktop, portrait, compact-landscape, and short desktop dimensions.
 - Validation passed: focused 7-subtest intro suite, full centralized verifier (34 Node subtests), HTTP runtime smoke checks, and a runtime-only artifact simulation. Wrong identity and off-center rail mutations failed before restoration.
 - Publication status: validated local commit is pending push/PR/merge and deployment. A real-browser visual/device check remains required after deployment.
+
+
+## 2026-11-29 session 20 — crisp intro stage and footer isolation
+
+- Removed both intro white-wash layers (the hero radial and top-bar gradient), leaving the typographic wordmark and product cutouts crisp while retaining intentional ground shadows.
+- Rebuilt the intro's measured composition stage: header and bottom UI reserves bound a vertically centered title/product/shadow group; viewport-relative minimum height now stays within short mobile/landscape screens.
+- Softened the upcoming-piece rail at all breakpoints with smaller responsive thumbnails, muted filters, `.30` inactive opacity, and `.62` selected opacity; centered desktop/portrait rail positioning and safe UI clearances remain enforced.
+- Isolated final-footer layout from broad descendant styling, restored safe in-footer bottom content padding, and retained `#coView[hidden]{display:none!important}` so no checkout or footer trailing page gap is created. Added responsive footer stacking for small screens.
+- Full central verification passed with 34 Node subtests. Four intentional mutations (white wash, off-center stage, opaque active rail, and broad footer selector) failed before byte-for-byte restoration.

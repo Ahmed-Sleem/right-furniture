@@ -296,9 +296,14 @@ test('cutout intro reserves a complete vertical stage at desktop, portrait, and 
     assert.equal(state.count, 5);
     assert.equal(state.ready, true);
     for (const geometry of state.layout) {
-      assert.ok(geometry.wordTop >= 0, `${geometry.id} label must stay below the intro top edge at ${width}×${height}`);
+      assert.ok(geometry.stageTop > 0, `${geometry.id} must reserve header clearance at ${width}×${height}`);
+      assert.ok(geometry.stageBottom <= height, `${geometry.id} stage must end inside the intro at ${width}×${height}`);
+      assert.ok(geometry.visualTop >= geometry.stageTop - .01, `${geometry.id} label must stay below the reserved stage top at ${width}×${height}`);
       assert.ok(geometry.floorY > geometry.wordTop, `${geometry.id} image must follow its label at ${width}×${height}`);
-      assert.ok(geometry.renderedBottom <= height, `${geometry.id} cutout and its primary ground shadow must fit above the intro bottom at ${width}×${height}`);
+      assert.ok(geometry.renderedBottom <= geometry.stageBottom + .01, `${geometry.id} cutout and its primary ground shadow must fit above the reserved UI area at ${width}×${height}`);
+      const visualCenter = (geometry.visualTop + geometry.renderedBottom) / 2;
+      const stageCenter = (geometry.stageTop + geometry.stageBottom) / 2;
+      assert.ok(Math.abs(visualCenter - stageCenter) < .01, `${geometry.id} title/product/shadow group must be vertically centered at ${width}×${height}`);
     }
   }
   const reduced = await mountCutoutIntro({ width: 390, height: 844, reduced: true });
@@ -307,21 +312,24 @@ test('cutout intro reserves a complete vertical stage at desktop, portrait, and 
   assert.equal(reduced.api.getState().activeId, 'flick');
 });
 
-test('cutout CSS stays scoped, preserves supplied depth treatment, and avoids a custom cursor, canvas, or WebGL', () => {
+test('cutout CSS stays scoped, keeps the copy crisp, and softens the adaptive thumbnail rail without custom cursor, canvas, or WebGL', () => {
   const style = html.match(/<style id="rf-intro-styles">([\s\S]*?)<\/style>/);
   assert.ok(style);
   const css = style[1];
   for (const required of [
-    '#intro{', 'height:100svh;min-height:560px', 'touch-action:pan-y', '--cutout-inset-block-start:',
-    '--cutout-inset-inline-end:', '--cutout-inset-block-end:', '--cutout-inset-inline-start:', '#intro::before',
-    '#intro .rf-cutout-word{', '#intro .rf-cutout-product{', '#intro .rf-cutout-shadow{',
-    'mask-image:radial-gradient', '#intro .rf-cutout-thumbnails', '#intro .rf-cutout-controls',
-    '#intro .rf-cutout-thumbnails{position:absolute;right:var(--cutout-inset-inline-end);top:50%;transform:translateY(-50%)',
-    '#intro .rf-cutout-controls{position:absolute;left:50%;bottom:var(--cutout-inset-block-end);transform:translateX(-50%)',
-    '#intro .rf-cutout-thumbnails{top:auto;right:auto;left:var(--cutout-inset-inline-start);bottom:calc(var(--cutout-inset-block-end) + 52px);transform:none;flex-direction:row}',
-    '#intro .rf-cutout-controls{left:50%;right:auto;transform:translateX(-50%);justify-content:center;width:max-content}',
-    '@media(max-aspect-ratio:9/10)', '@media(prefers-reduced-motion:reduce)',
+    '#intro {', 'height:100svh', 'min-height:min(560px,100svh)', 'touch-action:pan-y',
+    '--cutout-inset-block-start:', '--cutout-inset-inline-end:', '--cutout-inset-block-end:', '--cutout-inset-inline-start:',
+    '--cutout-stage-header:', '--cutout-stage-footer:', '--cutout-rail-size:clamp(36px,3vw,42px)',
+    '#intro .rf-cutout-word {', '#intro .rf-cutout-product {', '#intro .rf-cutout-shadow {',
+    'mask-image:radial-gradient', '#intro .rf-cutout-thumbnails { position:absolute; top:50%;',
+    'opacity:.30', 'button[aria-current="true"] { opacity:.62', '#intro .rf-cutout-controls { position:absolute; bottom:var(--cutout-inset-block-end); left:50%;',
+    '#intro::before { content:none; }', '@media (max-aspect-ratio:9/10)',
+    '#intro .rf-cutout-thumbnails { right:auto; bottom:calc(var(--cutout-inset-block-end) + 48px); left:50%; flex-direction:row; transform:translateX(-50%); }',
+    '#intro .rf-cutout-controls { right:auto; bottom:var(--cutout-inset-block-end); left:50%; width:max-content; transform:translateX(-50%); justify-content:center; }',
+    '@media (prefers-reduced-motion:reduce)',
   ]) assert.ok(css.includes(required), `missing product-cutout CSS contract: ${required}`);
+  assert.match(html, /\.ht\{[^}]*text-transform:uppercase;background:transparent\}/);
+  assert.doesNotMatch(css, /#intro::before\s*\{[^}]*rgba\(255,255,255/i, 'no white wash may sit above the intro copy');
   assert.doesNotMatch(css, /cursor:none|intro-ring|intro-canvas|intro-fb|\.c\{|\.p\{|top:58%/);
   assert.doesNotMatch(introSource, /canvas|WebGL|THREE|data:image/i);
 });
