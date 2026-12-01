@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" type="image/svg+xml" href="assets/brand/logo-dark.svg">
 <link rel="preload" as="image" type="image/svg+xml" href="assets/brand/logo.svg">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 picture{display:contents}
 :root{--bg:#faf8f4;--g1:#f2efe8;--g2:#e6e1d6;--g3:#cfc8b8;--ink:#14120f;--ink2:#5e584d;--ink3:#a39b8b;--line:#e8e3d8;--acc:#B8923A;--tint:#f4ecd9;--pad:clamp(18px,4vw,56px);color-scheme:light;box-sizing:border-box}
@@ -81,23 +81,14 @@ footer{max-width:1440px;margin:70px auto 0;padding:26px var(--pad) 40px;display:
 body.ld{overflow:hidden}
 #splash{position:fixed;inset:0;z-index:300;background:#14120f;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;transition:transform .55s cubic-bezier(.76,0,.24,1)}#splash.out{transform:translateY(-100%)}
 .sb1{font-size:clamp(34px,8vw,92px);font-weight:800;letter-spacing:-.05em;line-height:.9}.sbar{width:min(260px,60vw);height:2px;background:rgba(255,255,255,.16)}.sbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s}#splash small{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.55)}
-/* hero: big name, 3D in front */
-.hero{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:calc(20px + env(safe-area-inset-top,0px)) var(--pad) 22px}
-.ht{position:relative;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}.ht nav{display:flex;gap:30px}.ht a:hover,.ht button:hover{color:var(--acc)}.ht>div:last-child{display:flex;gap:20px;justify-content:flex-end}
-.bn{position:absolute;inset:0;z-index:1;display:grid;place-content:center;text-align:center;font-weight:800;line-height:.82;letter-spacing:-.07em;font-size:min(15.4vw,25vh);color:var(--ink);pointer-events:none;user-select:none;padding-bottom:7vh}
-.stg{position:absolute;inset:0;z-index:2}.stg canvas{width:100%;height:100%;display:block;touch-action:pan-y}
-.inf{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;pointer-events:none}.inf>*{pointer-events:auto}
-.il>*{display:block}.il.an>*{animation:up .8s cubic-bezier(.2,.8,.2,1) both}.il.an>*:nth-child(2){animation-delay:.06s}.il.an>*:nth-child(3){animation-delay:.12s}.il.an>*:nth-child(4){animation-delay:.18s}@keyframes up{from{opacity:0;transform:translateY(20px)}}
-.il h2{font-size:clamp(28px,4vw,56px);margin:8px 0 6px}.hpz{font-size:17px;font-weight:600;margin-bottom:14px}
-.ir{display:flex;gap:14px;align-items:center;max-width:100%}.ths{display:flex;gap:8px;overflow:auto;scrollbar-width:none;max-width:min(520px,60vw)}.ths::-webkit-scrollbar{display:none}
-.th{flex:none;width:62px;height:50px;border-radius:8px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;opacity:.6;transition:.4s}.th img{width:84%;height:84%;object-fit:contain}.th.on{opacity:1;box-shadow:inset 0 0 0 2px var(--acc)}.th:hover{opacity:1}
-.ar2{display:flex;gap:8px}.ar2 button{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font-size:18px;touch-action:manipulation;transition:.3s}.ar2 button:hover{background:var(--ink);color:#fff}
-.pb{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(20,18,15,.08);z-index:6}.pb i{display:block;height:100%;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .1s linear}
+/* intro top bar (.ht) */
+#top{position:relative}
+.ht{position:absolute;top:0;left:0;right:0;z-index:48;padding:calc(20px + env(safe-area-inset-top,0px)) var(--pad) 28px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;background:linear-gradient(180deg,rgba(250,248,244,.84) 0%,rgba(250,248,244,.42) 56%,rgba(250,248,244,0) 100%)}
+.ht nav{display:flex;gap:30px}.ht a:hover,.ht button:hover{color:var(--acc)}.ht>div:last-child{display:flex;gap:20px;justify-content:flex-end}
 .dv{position:relative}.dv img{width:100%;transition:opacity .6s}.dv canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}.hint2{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink2);pointer-events:none}
 .sw button{width:auto!important;height:42px!important;border-radius:8px!important;padding:0 18px;background:var(--g1);font-weight:600;font-size:14px}.sw button.on{background:var(--ink);color:#fff;box-shadow:none!important}
-@media(max-width:820px){.ht nav{display:none}.ht{grid-template-columns:1fr auto}.inf{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:nowrap}.il{min-width:0;flex:1 1 auto}.il h2{margin:0 0 10px;font-size:clamp(28px,7.8vw,42px)}.il .btn{height:42px;padding:0 18px;font-size:14px}.ir{flex:none;justify-content:flex-end}.ar2 button{width:44px;height:44px}.ths{max-width:calc(100% - 110px)}.bn{padding-bottom:22vh;font-size:min(16.2vw,15vh)}}
-@media(max-width:480px){.ths{max-width:calc(100% - 104px)}.th{width:54px;height:44px}.rm{min-height:300px}.nl form{flex-direction:column;align-items:stretch}.nl input,.nl .btn{flex:none;width:100%}}
-@media(max-width:820px){.bn{place-content:start center;padding:82px 0 0;font-size:min(19vw,17vh)}}
+@media(max-width:820px){.ht nav{display:none}.ht{grid-template-columns:1fr auto}}
+@media(max-width:480px){.rm{min-height:300px}.nl form{flex-direction:column;align-items:stretch}.nl input,.nl .btn{flex:none;width:100%}}
 /* ===== v2: gold system ===== */
 :root{--acc:#C6A55C;--acc-hi:#E8D5A3;--acc-lo:#8F7233;--foil:linear-gradient(135deg,#B3924A 0%,#E3CB8F 40%,#C6A55C 62%,#A88843 100%);--tint:#f3ead7}
 .ac{color:var(--acc-lo)}
@@ -125,21 +116,14 @@ body.ld{overflow:hidden}
 .rs{position:absolute;top:48px;right:0;width:330px;max-width:calc(100vw - 24px);border-radius:14px;padding:6px;display:none;z-index:20;text-transform:none;letter-spacing:-.015em;font-weight:500;font-size:14px;color:var(--ink)}.rs.show{display:block}
 .rs button{display:flex;gap:12px;align-items:center;width:100%;padding:8px;border-radius:10px;text-align:left;font-size:14px;font-weight:500;text-transform:none;letter-spacing:-.015em}.rs button:hover{background:var(--g1)}.rs small{color:var(--ink3);display:block;font-weight:400}
 
-/* ===== hero ===== */
-.flr{position:absolute;left:0;right:0;bottom:0;height:40%;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(214,205,187,0) 0%,rgba(214,205,187,.5) 100%)}
+/* ===== intro top bar tools ===== */
 .ht{align-items:center}
 .hl{font-weight:800;font-size:14px;letter-spacing:.22em;white-space:nowrap}
 .ht .hl:hover{color:var(--ink)}
 .ht .tools{display:flex;gap:6px;align-items:center;justify-content:flex-end}
 .tools .cb,.tools .sb{text-transform:none;letter-spacing:-.015em}
 .ht nav a:hover{color:var(--acc-lo)}
-.bn{display:block;text-align:left;place-content:unset;padding:calc(96px + env(safe-area-inset-top,0px)) var(--pad) 0;font-size:min(17vw,28vh);line-height:.8;letter-spacing:-.07em}
-.bn span{display:block;margin-left:-.045em;white-space:nowrap}
-.il h2{font-size:clamp(30px,4.4vw,64px);margin:0 0 18px;letter-spacing:-.06em}
-.il.an>*{animation:up2 1.3s cubic-bezier(.16,1,.3,1) both}
-@keyframes up2{from{opacity:0;transform:translateY(24px);filter:blur(7px)}}
-.ar2 button:hover{background:var(--ink);color:var(--acc-hi)}
-@media(max-width:820px){.bn{padding-top:calc(78px + env(safe-area-inset-top,0px));font-size:min(17.6vw,15vh)}.flr{height:46%}.ht{grid-template-columns:1fr auto}}
+@media(max-width:820px){.ht{grid-template-columns:1fr auto}}
 
 /* ===== floating menu: slow, layered reveal ===== */
 #nav{box-shadow:inset 0 0 0 1px rgba(20,18,15,.07);overflow:visible;
@@ -164,12 +148,8 @@ body.ld{overflow:hidden}
 #nav.show::after{transform:scaleX(1);opacity:.75;transition:transform 2s cubic-bezier(.77,0,.175,1) .5s,opacity 1.2s ease .5s}
 
 /* ===== v3 ===== */
-.hero{background:radial-gradient(58% 55% at 57% 54%,rgba(255,247,230,.9),rgba(255,247,230,0) 72%),linear-gradient(180deg,#efe8db 0%,#e9e0d1 57%,#ded3c1 63%,#e6ddcc 100%)}
-.flr{display:none}
-.stg::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(75% 70% at 57% 55%,transparent 55%,rgba(70,52,28,.16) 100%)}
-.stg::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.07;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 #sov{position:fixed;inset:0;z-index:45;background:rgba(250,248,244,.3);backdrop-filter:blur(12px) saturate(120%);-webkit-backdrop-filter:blur(12px) saturate(120%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s,visibility .5s}
-body.sopen #sov{opacity:1;visibility:visible;pointer-events:auto}body.sopen .ht{z-index:50}
+body.sopen #sov{opacity:1;visibility:visible;pointer-events:auto}body.sopen .ht{z-index:55}
 .rs{background:rgba(250,249,247,.88);backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%)}
 .more{position:relative;z-index:4;display:flex;justify-content:center;margin-top:34px}.more[hidden]{display:none}.more .btn{height:50px;padding:0 30px;touch-action:manipulation}
 .all-back{display:none;align-items:center;gap:8px;height:38px;padding:0 15px;margin-bottom:14px;border-radius:999px;background:var(--g1);color:var(--ink);font-size:13px;font-weight:600;touch-action:manipulation;transition:background .22s,color .22s}
@@ -533,6 +513,35 @@ body.cop #nav,body.cop #top,body.cop #rooms,body.cop #shop,body.cop>footer#why{d
 }
 @media(prefers-reduced-motion:reduce){.rf-stage-orbs,.rf-split-grip,.rf-bar-fill{transition:none}}
 </style>
+<style id="rf-intro-styles">
+#intro{--intro-ser:'Cormorant Garamond','Times New Roman',serif;position:relative;z-index:1;height:340vh;isolation:isolate;background:var(--bg);color:var(--ink)}
+#intro .intro-stage{position:sticky;top:0;height:100svh;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y;background:var(--bg)}
+#intro .intro-stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--h) var(--hp,50% 58%)/cover no-repeat;opacity:var(--hero-bg,1)}
+#intro .intro-card{position:absolute;left:0;top:0;display:block;overflow:hidden;will-change:transform,width,height;background:#ddd5c5;backface-visibility:hidden;text-decoration:none;color:inherit;-webkit-user-drag:none}
+#intro .intro-card:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#intro .intro-a,#intro .intro-b{position:absolute;pointer-events:none}
+#intro .intro-a{left:calc(var(--i) * var(--sw) * -1);top:0;width:var(--W);height:var(--H);background:var(--h) var(--hp,50% 58%)/cover no-repeat;opacity:calc(1 - var(--x,0))}
+#intro .intro-b{inset:0;background:var(--u) var(--p)/var(--bs,auto var(--z)) no-repeat;opacity:var(--x,0)}
+#intro .intro-shade{position:absolute;inset:0;z-index:150;pointer-events:none;background:linear-gradient(to top,rgba(14,11,8,.62) 0%,rgba(14,11,8,.18) 38%,transparent 65%)}
+#intro .intro-hero{position:absolute;z-index:200;left:clamp(22px,5.5vw,76px);right:24px;bottom:clamp(34px,7vh,74px);max-width:660px;color:#fbf8f2;pointer-events:none}
+#intro .intro-hero h1{font:400 clamp(36px,5.4vw,76px)/.97 var(--intro-ser);letter-spacing:-.02em;text-shadow:0 2px 26px rgba(0,0,0,.22)}
+#intro .intro-hero em,#intro .intro-top em{font-style:italic;color:#e6c97a}
+#intro .intro-top em{color:var(--acc-lo)}
+#intro .intro-scroll{margin-top:clamp(18px,3vh,30px);display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.26em;text-transform:uppercase;opacity:.85}
+#intro .intro-scroll i{width:38px;height:1px;background:currentColor;position:relative;overflow:hidden}
+#intro .intro-scroll i::after{content:"";position:absolute;inset:0;background:var(--acc);animation:intro-s 2.2s infinite}
+@keyframes intro-s{0%{transform:translateX(-100%)}50%{transform:translateX(0)}100%{transform:translateX(100%)}}
+#intro .intro-top{position:absolute;z-index:200;left:20px;right:20px;top:max(11.5vh,88px);text-align:center;opacity:0;pointer-events:none}
+#intro .intro-eye{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--acc-lo);margin-bottom:12px;font-weight:600}
+#intro .intro-top h2{font:400 clamp(30px,4.4vw,60px)/1.03 var(--intro-ser);letter-spacing:-.018em;max-width:16ch;margin:0 auto}
+#intro .intro-top a{display:inline-flex;align-items:center;gap:10px;margin-top:clamp(14px,2.2vh,22px);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);text-decoration:none;padding-bottom:5px;border-bottom:1px solid rgba(20,18,15,.3);transition:gap .3s,border-color .3s}
+#intro .intro-top a:hover{gap:16px;border-color:var(--acc)}
+#intro .intro-cur{position:fixed;left:0;top:0;z-index:250;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;pointer-events:none;opacity:0;transition:opacity .22s}
+@media(hover:hover) and (pointer:fine){#intro .intro-cur.on{opacity:1}#intro.wheel,#intro.wheel .intro-card{cursor:none}#intro.wheel .intro-top,#intro.wheel .intro-top *{cursor:auto}#intro.wheel .intro-top a{cursor:pointer}}
+@media(hover:none),(pointer:coarse){#intro .intro-cur{display:none}}
+@media(max-width:700px){#intro{height:290vh}#intro .intro-hero h1{font-size:clamp(32px,9.5vw,46px)}#intro .intro-top{top:max(10.5vh,82px)}#intro .intro-top h2{font-size:clamp(26px,7.5vw,36px)}}
+@media(prefers-reduced-motion:reduce){#intro{height:100svh;height:100dvh}#intro .intro-hero,#intro .intro-shade{display:none}}
+</style>
 
 </head><body class="ld">
 <div id="splash" role="status" aria-label="Loading"><div class="sb1"><img class="rf-brand-img" src="assets/brand/logo-dark.svg" alt="RIGHT FURNITURE" width="1524" height="307"></div><div class="sbar"><i id="spf"></i></div><small id="spp">Preparing the collection · 0%</small></div>
@@ -541,14 +550,24 @@ body.cop #nav,body.cop #top,body.cop #rooms,body.cop #shop,body.cop>footer#why{d
 <div class="sw2"><div class="sb" id="sb"><button id="sbtn" aria-label="Search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><input id="sin" dir="auto" placeholder="Search furniture" role="combobox" aria-label="Search furniture" aria-autocomplete="list" aria-controls="searchResults" aria-expanded="false" autocomplete="off"></div></div>
 <button class="cb" onclick="openD()">Cart <b class="cc">0</b></button><button type="button" class="rf-mob-btn" data-rf-mob-toggle aria-label="Navigation menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button></nav>
 
-<header class="hero" id="top">
-<div class="flr"></div>
+<div id="top" class="intro-shell">
 <div class="ht"><a class="hl" href="#top" aria-label="RIGHT FURNITURE"><img class="rf-brand-img" src="assets/brand/logo.svg" alt="RIGHT FURNITURE" width="1524" height="307"></a><nav><a href="#shop">Shop</a><div class="rf-menu" data-rf-menu><button class="rf-menu__trigger" type="button" data-rf-menu-trigger aria-haspopup="true" aria-expanded="false">Categories<svg class="rf-menu__chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="rf-menu__panel" data-rf-menu-panel role="menu" aria-label="Categories"></div></div><a href="#rooms">Rooms</a><a href="#why">Why us</a></nav><div class="tools"><div class="sw2"><div class="sb" id="sb2"><button id="sbtn2" aria-label="Search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><input id="sin2" dir="auto" placeholder="Search furniture" role="combobox" aria-label="Search furniture" aria-autocomplete="list" aria-controls="searchResults" aria-expanded="false" autocomplete="off"></div></div><button class="cb" onclick="openD()">Cart <b class="cc">0</b></button><button type="button" class="rf-mob-btn" data-rf-mob-toggle aria-label="Navigation menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button></div></div>
-<div class="bn" aria-hidden="true"><span>RIGHT</span><span>FURNITURE</span></div>
-<div class="stg" id="stg"><canvas id="hc" aria-label="Interactive 3D furniture"></canvas></div>
-<div class="inf"><div class="il" id="il"><h2 id="hn"></h2><button class="btn" id="hb">View piece →</button></div>
-<div class="ir"><div class="ar2"><button class="gl" onclick="go(-1)" aria-label="Previous">←</button><button class="gl" onclick="go(1)" aria-label="Next">→</button></div></div></div>
-<div class="pb"><i id="pbi"></i></div></header>
+<main id="intro" aria-label="Featured rooms">
+  <div class="intro-stage" id="introStage">
+    <div class="intro-shade" id="introShade"></div>
+    <div class="intro-hero" id="introHero">
+      <h1>Furniture that fits the room, <em>not the other way around.</em></h1>
+      <div class="intro-scroll"><i></i>Scroll</div>
+    </div>
+    <div class="intro-top" id="introTop">
+      <div class="intro-eye">Made for real rooms</div>
+      <h2>Explore <em>every piece</em> — built to order in solid wood</h2>
+      <a href="#shop">Browse collection <span>→</span></a>
+    </div>
+    <div class="intro-cur" id="introCur" aria-hidden="true">Drag</div>
+  </div>
+</main>
+</div>
 
 <section id="rooms"><div class="sh rv"><div><span class="lb">Shop by room</span><h2>Rooms</h2></div></div><div class="rooms" id="rm"></div>
 </section>
@@ -611,7 +630,6 @@ body.cop #nav,body.cop #top,body.cop #rooms,body.cop #shop,body.cop>footer#why{d
 <div class="sc" id="sc" onclick="closeD()"></div>
 <aside id="dr" class="gl"><div class="dh"><span>Your cart</span><button onclick="closeD()" aria-label="Close">✕</button></div><div id="ci"></div><div class="dt"><span>Subtotal</span><span id="st">LE 0</span></div><button class="btn acc" style="width:100%" onclick="openCheckout()">Checkout</button></aside>
 <div id="ov"><button class="cl" aria-label="Close" onclick="closeO()"></button><div id="oc"></div></div><div id="rfXrHud" hidden><button type="button" id="rfArExit" aria-label="Exit augmented reality">Close AR</button><p id="rfArToast" role="status"></p></div><canvas id="rfArCanvas" aria-label="Augmented reality product view"></canvas><div id="toast"></div>
-<script src="assets/vendor/three-bundle.js"></script>
 <script src="assets/product-images/gallery.js"></script>
 <script src="assets/models/catalog.js"></script>
 <script src="assets/models/hashes.js"></script>
@@ -619,7 +637,9 @@ body.cop #nav,body.cop #top,body.cop #rooms,body.cop #shop,body.cop>footer#why{d
 <script src="assets/product-tags.js"></script>
 <script src="assets/product-catalog.js"></script>
 <script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],T=window.THREE,fmt=n=>"LE\u00a0"+n.toLocaleString("en-US");
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],fmt=n=>"LE\u00a0"+n.toLocaleString("en-US");
+let T=window.THREE,threePromise=null;
+function ensureThree(){if(window.THREE){T=window.THREE;return Promise.resolve(T)}return threePromise||(threePromise=new Promise((res,rej)=>{const existing=document.querySelector('script[data-rf-three="1"]');if(existing){existing.addEventListener("load",()=>{T=window.THREE;T?res(T):rej(new Error("THREE unavailable"))},{once:true});existing.addEventListener("error",()=>{threePromise=null;rej(new Error("Failed to load 3D engine"))},{once:true});return}const s=document.createElement("script");s.src="assets/vendor/three-bundle.js";s.async=true;s.dataset.rfThree="1";s.onload=()=>{T=window.THREE;T?res(T):rej(new Error("THREE unavailable"))};s.onerror=()=>{threePromise=null;s.remove();rej(new Error("Failed to load 3D engine"))};document.head.appendChild(s)}))}
 const POSTER=Object.fromEntries(Object.entries(window.RF_PRODUCT_GALLERIES||{}).map(([id,g])=>[id,g.hero]));
 const MODELS=new Set(Object.keys(window.RF_MODEL_ASSETS||{}));
 const ITEMS=window.RF_PRODUCT_CATALOG.map(x=>{x.v=x.v||[{id:"standard",l:"Standard",p:x.p,z:x.z,sx:1}];x.v.forEach(v=>{v.id=v.id||v.l.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")});x.p=Math.min(...x.v.map(v=>v.p));x.z=x.z||x.v[0].z;return x});
@@ -663,21 +683,320 @@ this.place();
 this.pose(this.cur,(1-e)*this.dir*this.exitDistance(this.cur),.6+.4*e,this.yaw+(1-e)*this.dir*.9);
 if(this.out){this.pose(this.out,-e*this.dir*this.exitDistance(this.out),1-.4*e,this.yaw-e*this.dir*.9);if(this.tt>=1){this.sc.remove(this.out);this.out=null}}this.r.render(this.sc,this.cam);this.onR&&this.onR()}
 kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();this.r.forceContextLoss()}catch(e){}}}
-/* hero slider: pure 3D curated roster (ety, flick, couchy) with zero 2D image fallback */
-const HERO_IDS=["ety","flick","couchy"],HERO=HERO_IDS.map(id=>ITEMS[IX[id]]).filter(x=>x&&MODELS.has(x.id));
-let hv=null,idx=0,pause=0,pr=0,rt,hvis=1;
-try{hv=new V($("#hc"),1.25,1);hv.look=-.1;hv.floor=-1.1;hv.pr=1.45;hv.rest=1;hv.cfg=v=>{const d=innerWidth>820;v.shx=d?.15:0;v.shy=d?.05:-.03;v.el=d?.4:.36};hv.fit();hv.onI=()=>{pause=1;pr=0;clearTimeout(rt);rt=setTimeout(()=>pause=0,6000)}}catch(e){hv=null}
-function info(it){$("#hn").textContent=it.n;$("#hb").onclick=()=>openP(IX[it.id]);const l=$("#il");l.classList.remove("an");void l.offsetWidth;l.classList.add("an")}
-let heroQueue=Promise.resolve();
-async function showHero(it,d,onP){info(it);pr=0;const defVi=defaultVariantIndex(it),files=modelVariant(it.id,defVi);return hv?await hv.show(it.id,d,variantScaleX(it,defVi,files),{...it,modelFile:files&&files.glb,onProgress:onP}):false}
-function goTo(n,dir,onP){const d=dir===undefined?(n>=idx?1:-1):dir;idx=(n+HERO.length)%HERO.length;const it=HERO[idx],task=heroQueue.then(()=>showHero(it,d,onP));heroQueue=task.catch(()=>{});return task}
-function go(d){return goTo(idx+d,d)}
-setInterval(()=>{if(pause||document.hidden||!hvis||spDone==0)return;pr+=100/9000;$("#pbi").style.transform=`scaleX(${Math.min(pr,1)})`;if(pr>=1)go(1)},100);
-new IntersectionObserver(e=>hvis=e[0].isIntersecting).observe($("#top"));
-$("#stg").addEventListener("pointerenter",()=>pause=1);$("#stg").addEventListener("pointerleave",()=>{if(!hv||!hv.drag)setTimeout(()=>pause=0,1500)});
-/* big name: fit to the page width, left aligned */
-function fitName(){const b=$(".bn");if(!b)return;b.style.fontSize="100px";const w=Math.max(1,...[...b.children].map(e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect?r.getBoundingClientRect().width:e.offsetWidth||300}));const cs=getComputedStyle(b),av=(b.clientWidth||innerWidth)-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0);b.style.fontSize=Math.min(100*av/w*.985,innerHeight*(innerWidth>820?.285:.17))+"px"}
-fitName();addEventListener("resize",fitName);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitName);
+/* Scoped intro (#intro): device-specific random hero photo -> scroll-sliced randomized arch wheel (latched until reload) */
+(() => {
+  const intro = document.getElementById("intro");
+  if (!intro) return;
+  const stage = document.getElementById("introStage");
+  const hero = document.getElementById("introHero");
+  const shade = document.getElementById("introShade");
+  const topEl = document.getElementById("introTop");
+  const cur = document.getElementById("introCur");
+
+  const DESKTOP_POOL = {
+    bs: "auto var(--z)",
+    photos: [
+      { u: "assets/intro/desktop/bedroom-suite-oak-wardrobe.webp", pos: "50% 58%" },
+      { u: "assets/intro/desktop/double-height-lounge-wardrobe.webp", pos: "50% 56%" },
+      { u: "assets/intro/desktop/open-plan-living-dining.webp", pos: "50% 58%" },
+      { u: "assets/intro/desktop/glass-block-loft-living-dining.webp", pos: "50% 58%" },
+      { u: "assets/intro/desktop/vaulted-timber-lounge-suite.webp", pos: "50% 56%" },
+      { u: "assets/intro/desktop/courtyard-arch-terrace-lounge.webp", pos: "50% 56%" },
+    ],
+    crops: [
+      { m: 0, z: 148, p: "58% 82%", label: "Bedroom" },
+      { m: 0, z: 155, p: "69% 42%", label: "Wardrobes" },
+      { m: 1, z: 148, p: "26% 78%", label: "Sofas" },
+      { m: 1, z: 152, p: "84% 82%", label: "Armchairs" },
+      { m: 2, z: 148, p: "83% 68%", label: "Dining" },
+      { m: 2, z: 148, p: "28% 72%", label: "Living" },
+      { m: 3, z: 145, p: "34% 72%", label: "Loft Living" },
+      { m: 4, z: 145, p: "52% 76%", label: "Lounge" },
+      { m: 5, z: 145, p: "50% 72%", label: "Courtyard" },
+    ],
+  };
+
+  const MOBILE_POOL = {
+    bs: "var(--z) auto",
+    photos: [
+      { u: "assets/intro/mobile/bedroom-suite-oak-wardrobe.webp", pos: "50% 54%" },
+      { u: "assets/intro/mobile/double-height-lounge-chairs.webp", pos: "50% 54%" },
+      { u: "assets/intro/mobile/open-plan-living-dining.webp", pos: "50% 54%" },
+      { u: "assets/intro/mobile/glass-block-loft-living-dining.webp", pos: "50% 56%" },
+      { u: "assets/intro/mobile/sunlit-gallery-living-dining.webp", pos: "50% 56%" },
+    ],
+    crops: [
+      { m: 0, z: 132, p: "48% 68%", label: "Bedroom" },
+      { m: 0, z: 145, p: "66% 48%", label: "Wardrobes" },
+      { m: 1, z: 136, p: "24% 66%", label: "Sofas" },
+      { m: 1, z: 138, p: "82% 68%", label: "Armchairs" },
+      { m: 2, z: 134, p: "78% 64%", label: "Dining" },
+      { m: 2, z: 138, p: "24% 52%", label: "Seating" },
+      { m: 3, z: 130, p: "46% 72%", label: "Loft Living" },
+      { m: 4, z: 134, p: "28% 66%", label: "Living" },
+      { m: 4, z: 136, p: "82% 68%", label: "Dining" },
+    ],
+  };
+
+  const resolveAsset = u => WEBP_OK ? u : u.replace(/\.webp$/, ".jpeg");
+  const detectMode = () => (innerWidth < 768 || (innerWidth < 900 && innerHeight > innerWidth)) ? "mobile" : "desktop";
+
+  function shuffleRing(items, rand) {
+    let best = items.slice();
+    for (let attempt = 0; attempt < 18; attempt++) {
+      const pool = items.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+      }
+      const out = [];
+      while (pool.length) {
+        const prevM = out.length ? out[out.length - 1].m : -1;
+        const firstM = out.length === items.length - 1 ? out[0].m : -1;
+        let pick = pool.findIndex(x => x.m !== prevM && x.m !== firstM);
+        if (pick < 0) pick = pool.findIndex(x => x.m !== prevM);
+        if (pick < 0) pick = 0;
+        out.push(pool.splice(pick, 1)[0]);
+      }
+      best = out;
+      let clashes = 0;
+      for (let i = 0; i < out.length; i++) {
+        if (out[i].m === out[(i + 1) % out.length].m) clashes++;
+      }
+      if (!clashes) return out;
+    }
+    return best;
+  }
+
+  function buildIntroDeck(mode, rand = Math.random) {
+    const pool = mode === "mobile" ? MOBILE_POOL : DESKTOP_POOL;
+    const heroIdx = Math.min(pool.photos.length - 1, Math.max(0, Math.floor(rand() * pool.photos.length)));
+    const chosenHero = pool.photos[heroIdx];
+    const arranged = shuffleRing(pool.crops, rand).map(c => ({
+      m: c.m,
+      u: resolveAsset(pool.photos[c.m].u),
+      rawWebp: pool.photos[c.m].u,
+      z: c.z,
+      p: c.p,
+      label: c.label,
+    }));
+    return {
+      mode: mode === "mobile" ? "mobile" : "desktop",
+      bs: pool.bs,
+      heroIdx,
+      hero: { u: resolveAsset(chosenHero.u), rawWebp: chosenHero.u, pos: chosenHero.pos },
+      photos: pool.photos.map(ph => resolveAsset(ph.u)),
+      cards: arranged,
+    };
+  }
+
+  const N = 9, C = (N - 1) / 2;
+  const cards = [];
+  for (let i = 0; i < N; i++) {
+    const el = document.createElement("a");
+    el.className = "intro-card";
+    el.href = "#shop";
+    el.style.setProperty("--i", i);
+    el.innerHTML = '<div class="intro-a"></div><div class="intro-b"></div>';
+    stage.insertBefore(el, shade);
+    cards.push(el);
+  }
+
+  let deck = null, heroImg = null, warmedMode = "";
+  function applyDeck(nextDeck) {
+    deck = nextDeck;
+    stage.style.setProperty("--h", `url('${deck.hero.u}')`);
+    stage.style.setProperty("--hp", deck.hero.pos);
+    stage.style.setProperty("--bs", deck.bs);
+    for (let i = 0; i < N; i++) {
+      const c = deck.cards[i];
+      const el = cards[i];
+      el.setAttribute("aria-label", `Browse ${c.label}`);
+      el.style.setProperty("--u", `url('${c.u}')`);
+      el.style.setProperty("--z", c.z + "%");
+      el.style.setProperty("--p", c.p);
+    }
+    heroImg = new Image();
+    heroImg.decoding = "async";
+    heroImg.src = deck.hero.u;
+  }
+
+  function warmPool() {
+    if (!deck || warmedMode === deck.mode) return;
+    warmedMode = deck.mode;
+    deck.photos.forEach(u => {
+      if (u === deck.hero.u) return;
+      const im = new Image();
+      im.decoding = "async";
+      im.src = u;
+    });
+  }
+
+  applyDeck(buildIntroDeck(detectMode()));
+
+  const cl = (v, a, b) => v < a ? a : v > b ? b : v;
+  const lp = (a, b, t) => a + (b - a) * t;
+  const eo = t => 1 - Math.pow(1 - t, 3);
+  const ss = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let W = 0, H = 0, m = false, sw = 0, cw = 0, ch = 0, R = 0, step = 0, cy = 0, travel = 1;
+  let t = reduce ? 1 : 0, wheelLocked = reduce ? 1 : 0, maxP = reduce ? 1 : 0, lockP = 0, baseRot = 0, curP = 0;
+  let rot = 0, vel = 0, mx = 0, tmx = 0;
+  let drag = 0, lx = 0, mv = 0, vis = 1, raf = 0;
+
+  function size() {
+    const nextMode = detectMode();
+    if (deck && nextMode !== deck.mode) {
+      applyDeck(buildIntroDeck(nextMode));
+      if (spDone) warmPool();
+    }
+    W = stage.clientWidth || innerWidth;
+    H = stage.clientHeight || innerHeight;
+    m = W < 700;
+    sw = W / N;
+    const rawCw = m ? cl(W * .44, 150, 210) : cl(W * .158, 175, 255);
+    ch = Math.min(rawCw / .66, H * .44);
+    cw = ch * .66;
+    R = m ? H * .72 : Math.max(H * 1.12, W * .62);
+    step = Math.atan2(cw * (m ? .78 : .86), R);
+    const minTopCenterY = (m ? 228 : 246) + ch * .5;
+    cy = Math.max(H * (m ? .60 : .63), minTopCenterY) + R;
+    travel = Math.max(1, intro.offsetHeight - H);
+    stage.style.setProperty("--W", W + "px");
+    stage.style.setProperty("--H", H + "px");
+    stage.style.setProperty("--sw", sw + "px");
+  }
+
+  function frame() {
+    raf = 0;
+    if (!intro.offsetHeight) return;
+    if (!W || !H) size();
+    const p = reduce ? 1 : cl(-intro.getBoundingClientRect().top / travel, 0, 1);
+    curP = p;
+    if (p > maxP) maxP = p;
+    if (!wheelLocked && (p >= 0.54 || (maxP >= 0.08 && p < maxP - 0.015))) {
+      baseRot = p > 0.62 ? (p - 0.62) * 2.2 : 0;
+      lockP = p;
+      wheelLocked = 1;
+    }
+    const tr = wheelLocked ? 1 : eo(cl(p / .62, 0, 1));
+    t += (tr - t) * (reduce ? 1 : .12);
+    if (Math.abs(tr - t) < .0006) t = tr;
+
+    if (!drag) { rot += vel; vel *= .93; if (Math.abs(vel) < .0001) vel = 0; }
+    mx += (tmx - mx) * .06;
+
+    const sRot = reduce ? 0 : wheelLocked ? baseRot + (p - lockP) * 1.4 : (p > .62 ? (p - .62) * 2.2 : 0);
+    const total = rot + sRot + (reduce ? 0 : mx * t * .45);
+
+    const hOp = 1 - ss(0, .24, t);
+    hero.style.opacity = hOp;
+    hero.style.transform = `translate3d(0,${-t * 36}px,0)`;
+    shade.style.opacity = 1 - ss(.04, .42, t);
+    stage.style.setProperty("--hero-bg", String(cl(1 - t / .04, 0, 1)));
+
+    const tOp = ss(.55, .92, t);
+    topEl.style.opacity = tOp;
+    topEl.style.transform = `translate3d(0,${(1 - tOp) * 18}px,0)`;
+    topEl.style.pointerEvents = tOp > .6 ? "auto" : "none";
+
+    intro.classList.toggle("wheel", t > .75);
+
+    const xFade = ss(.22, .72, t);
+    const rad = eo(cl((t - .04) / .5, 0, 1)) * (m ? 15 : 22);
+    const shA = ss(.18, .75, t);
+
+    for (let i = 0; i < N; i++) {
+      let d = i - C + total;
+      d -= Math.round(d / N) * N;
+
+      const sx = sw * (i + .5), sy = H * .5;
+      const a = d * step;
+      const wx = W * .5 + Math.sin(a) * R;
+      const wy = cy - Math.cos(a) * R;
+
+      const x = lp(sx, wx, t);
+      const y = lp(sy, wy, t);
+      const w = lp(sw, cw, t);
+      const h = lp(H, ch, t);
+      const r = a * t;
+
+      const focus = Math.max(0, 1 - Math.abs(d) * .045);
+      const sc = lp(1, .92 + focus * .12, t);
+
+      const el = cards[i];
+      el.style.width = w.toFixed(2) + "px";
+      el.style.height = h.toFixed(2) + "px";
+      el.style.borderRadius = rad.toFixed(1) + "px";
+      el.style.transform = `translate3d(${(x - w * .5).toFixed(2)}px,${(y - h * .5).toFixed(2)}px,0) rotate(${r.toFixed(4)}rad) scale(${sc.toFixed(3)})`;
+      el.style.zIndex = Math.round(100 - Math.abs(d) * 10);
+      el.style.boxShadow = shA > .01 ? `0 ${(26 * shA).toFixed(1)}px ${(52 * shA).toFixed(1)}px -16px rgba(20,15,8,${(.26 * shA).toFixed(3)})` : "none";
+      el.style.setProperty("--x", xFade.toFixed(3));
+    }
+
+    if (vis && (Math.abs(tr - t) > .0006 || Math.abs(vel) > .0001 || Math.abs(tmx - mx) > .002 || drag)) start();
+  }
+
+  function start() { if (!raf) raf = requestAnimationFrame(frame); }
+
+  new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis) start(); }).observe(intro);
+  addEventListener("scroll", start, { passive: true });
+  addEventListener("resize", () => { size(); frame(); });
+
+  stage.addEventListener("pointerdown", e => {
+    if (t < .7 || e.button || e.target.closest(".intro-top")) return;
+    if (!wheelLocked) { baseRot = curP > .62 ? (curP - .62) * 2.2 : 0; lockP = curP; wheelLocked = 1; }
+    drag = 1; mv = 0; lx = e.clientX; vel = 0;
+    start();
+  });
+  addEventListener("pointermove", e => {
+    tmx = (e.clientX / (W || innerWidth) - .5) * 2;
+    if (cur) {
+      cur.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
+      if (t > .75 && !e.target.closest(".intro-top")) cur.textContent = e.target.closest(".intro-card") ? "View" : "Drag";
+    }
+    if (!drag) { if (t > .5 && !reduce) start(); return; }
+    const dx = e.clientX - lx; lx = e.clientX; mv += Math.abs(dx);
+    const d = -dx / ((cw || 200) * .9);
+    rot += d; vel = d * .45;
+    start();
+  });
+  const end = () => { drag = 0; };
+  addEventListener("pointerup", end);
+  addEventListener("pointercancel", end);
+
+  stage.addEventListener("click", e => { if (mv > 6) { e.preventDefault(); mv = 0; } }, true);
+  stage.addEventListener("pointerenter", () => { if (t > .75) cur.classList.add("on"); });
+  stage.addEventListener("pointerleave", () => { cur.classList.remove("on"); tmx = 0; start(); });
+  addEventListener("scroll", () => cur.classList.toggle("on", false), { passive: true });
+  topEl.addEventListener("pointerenter", () => cur.classList.remove("on"));
+
+  size();
+  frame();
+
+  window.__RF_INTRO = {
+    get heroImg() { return heroImg; },
+    warmPool,
+    buildIntroDeck,
+    isLocked: () => !!wheelLocked,
+    lockWheel: () => { if (!wheelLocked) { baseRot = curP > .62 ? (curP - .62) * 2.2 : 0; lockP = curP; wheelLocked = 1; } start(); },
+    nudge: d => { if (wheelLocked) { vel += d * .22; start(); } },
+    refresh: () => { size(); frame(); },
+    getState: () => ({
+      mode: deck ? deck.mode : detectMode(),
+      heroUrl: deck ? deck.hero.u : "",
+      heroRawWebp: deck ? deck.hero.rawWebp : "",
+      heroIdx: deck ? deck.heroIdx : 0,
+      photos: deck ? deck.photos.slice() : [],
+      cardUrls: deck ? deck.cards.map(c => c.u) : [],
+      cardPhotoIndices: deck ? deck.cards.map(c => c.m) : [],
+      cardLabels: deck ? deck.cards.map(c => c.label) : [],
+      wheelLocked: !!wheelLocked,
+      t,
+    }),
+  };
+})();
 /* shop */
 let cat="All",collectionFilter="",sort="f",ALLP=0,gc=0,ptb=0,imgEager=0;const cols=()=>Math.max(1,getComputedStyle($("#gd")).gridTemplateColumns.split(" ").length);const cats=["All","Seating","Bedroom","Dining","Storage"],wish=new Set(),img=it=>{const g=productGallery(it),eager=imgEager>0&&(imgEager--,1),ld=eager?'fetchpriority="high"':'loading="lazy"',st=`--fp:${g.thumbPos||"50% 60%"};--fo:${g.thumbOrigin||"50% 60%"};--fs:${g.thumbScale||1.14}`,wp=g.cardWebp?`<source type="image/webp" srcset="${g.cardWebp} 640w${g.heroWebp?", "+g.heroWebp+" 1200w":""}" sizes="(max-width:640px) 92vw,(max-width:1100px) 46vw,320px">`:"";return`<picture>${wp}<img src="${POSTER[it.id]}" alt="${it.n}" ${ld} decoding="async" style="${st}"></picture>`};
 const ROOM_COVERS=[{title:"Living",cat:"Seating",src:"assets/room-covers/living-sunlit-lounge-suite.jpeg",webp:"assets/room-covers/living-sunlit-lounge-suite.webp",cardWebp:"assets/room-covers/living-sunlit-lounge-suite.card.webp",alt:"Living room featuring RIGHT SOFA and FLICK lounge chairs",fp:"50% 68%",fo:"50% 68%",fs:1.02},{title:"Bedroom",cat:"Bedroom",src:"assets/room-covers/bedroom-sunlit-suite-bed-wardrobe.jpeg",webp:"assets/room-covers/bedroom-sunlit-suite-bed-wardrobe.webp",cardWebp:"assets/room-covers/bedroom-sunlit-suite-bed-wardrobe.card.webp",alt:"Bedroom suite featuring RIGHT BED and DROBE 3 wardrobe",fp:"54% 62%",fo:"54% 62%",fs:1.02},{title:"Dining",cat:"Dining",src:"assets/room-covers/dining-sunlit-beechwood-table-set.jpeg",webp:"assets/room-covers/dining-sunlit-beechwood-table-set.webp",cardWebp:"assets/room-covers/dining-sunlit-beechwood-table-set.card.webp",alt:"Dining room featuring ETY solid beechwood dining set",fp:"50% 64%",fo:"50% 64%",fs:1.02}];
@@ -693,7 +1012,7 @@ function submitSubscribe(e,form){e.preventDefault();const inp=form.querySelector
 /* all products: same site, shop section only, curtain transition */
 let COP=0,coAttempt={key:"",fp:""};
 function closeMobNav(){$$("#nav,.ht").forEach(el=>el.classList.remove("mob-open"));$$("[data-rf-mob-toggle]").forEach(b=>b.setAttribute("aria-expanded","false"))}
-function swapAll(on,t){ALLP=on;closeMobNav();document.body.classList.toggle("allp",!!on);if(hv)hv.on=(on||COP)?0:1;grid();window.scrollTo(0,0);if(!on)try{$(t||"#shop").scrollIntoView({behavior:"instant"})}catch(e){const el=$(t||"#shop");if(el)el.scrollIntoView()}navS()}
+function swapAll(on,t){ALLP=on;closeMobNav();document.body.classList.toggle("allp",!!on);grid();window.scrollTo(0,0);if(!on){if(window.__RF_INTRO)window.__RF_INTRO.refresh();try{$(t||"#shop").scrollIntoView({behavior:"instant"})}catch(e){const el=$(t||"#shop");if(el)el.scrollIntoView()}}navS()}
 function curtain(fn){if(matchMedia("(prefers-reduced-motion: reduce)").matches){fn();return}if(ptb)return;ptb=1;const p=$("#pt"),inMs=innerWidth<820?420:720,outMs=innerWidth<820?480:820;p.classList.add("in");setTimeout(()=>{try{fn()}finally{p.classList.remove("in");p.classList.add("out");setTimeout(()=>{p.classList.remove("out");ptb=0},outMs)}},inMs)}
 function openC(handle){if(COP)closeCheckout(null,{fromHistory:true});if(handle)collectionFilter=handle;else collectionFilter="";cat="All";$$("#chs button").forEach(b=>b.classList.toggle("on",b.textContent==="All"));closeCategoryMenus();closeMobNav();if(ALLP){grid();window.scrollTo({top:0,behavior:"smooth"});return}curtain(()=>{swapAll(1);try{history.pushState(null,"","#all")}catch(e){}})}
 function closeC(t){if(!ALLP)return;collectionFilter="";cat="All";$$("#chs button").forEach(b=>b.classList.toggle("on",b.textContent==="All"));closeMobNav();curtain(()=>{swapAll(0,t);try{if(location.hash=="#all")history.replaceState(null,"",location.pathname+location.search)}catch(e){}})}
@@ -712,8 +1031,8 @@ function chg(i,d){if(!cart[i])return;cart[i].q=Math.min(20,cart[i].q+d);if(cart[
 function rc(){cart=cart.map(resolveCartLine).filter(Boolean);const pz=x=>ITEMS[x.i].v[x.vi].p,n=cart.reduce((a,x)=>a+x.q,0),tot=cart.reduce((a,x)=>a+x.q*pz(x),0);$$(".cc").forEach(b=>b.textContent=n);$("#st").textContent=fmt(tot);
 $("#ci").innerHTML=cart.length?cart.map((x,i)=>{const p=ITEMS[x.i],v=p.v[x.vi];return`<div class="it"><div class="rt">${img(p)}</div><div><b>${p.n}</b><small>${p.v.length>1?v.l+" · ":""}${fmt(v.p)}</small><br><div class="qt"><button onclick="chg(${i},-1)">−</button><b>${x.q}</b><button onclick="chg(${i},1)">+</button></div></div><b>${fmt(v.p*x.q)}</b></div>`}).join(""):`<div class="em">Your cart is empty.<br>Find something you love.</div>`;if(typeof renderCheckoutSummary==="function")renderCheckoutSummary()}
 function openD(){if(typeof closeMobNav==="function")closeMobNav();$("#sc").classList.add("show");$("#dr").classList.add("show")}function closeD(){$("#sc").classList.remove("show");$("#dr").classList.remove("show")}
-function openCheckout(opts){opts=opts||{};closeS();closeCategoryMenus();if(typeof closeMobNav==="function")closeMobNav();closeD();if(ov.classList.contains("full")||ov.classList.contains("show"))closeO(1);COP=1;document.body.classList.add("cop");const v=$("#coView");if(v)v.hidden=false;if(hv)hv.on=0;document.title="Checkout · RIGHT FURNITURE";renderCheckoutSummary();window.scrollTo(0,0);navS();if(!opts.fromHistory&&location.hash!=="#checkout")try{history.pushState({view:"checkout"},"",location.pathname+location.search+"#checkout")}catch(e){}}
-function closeCheckout(target,opts){opts=opts||{};if(!COP)return;COP=0;document.body.classList.remove("cop");const v=$("#coView");if(v)v.hidden=true;document.title="RIGHT FURNITURE · Premium furniture";if(hv&&!ALLP)hv.on=1;if(!opts.fromHistory&&location.hash==="#checkout")try{history.replaceState(null,"",location.pathname+location.search+(ALLP?"#all":""))}catch(e){}fitName();navS();rv();if(target){if(ALLP&&target!=="#shop")closeC(target);else try{$(target).scrollIntoView({behavior:"smooth"})}catch(e){}}}
+function openCheckout(opts){opts=opts||{};closeS();closeCategoryMenus();if(typeof closeMobNav==="function")closeMobNav();closeD();if(ov.classList.contains("full")||ov.classList.contains("show"))closeO(1);COP=1;document.body.classList.add("cop");const v=$("#coView");if(v)v.hidden=false;document.title="Checkout · RIGHT FURNITURE";renderCheckoutSummary();window.scrollTo(0,0);navS();if(!opts.fromHistory&&location.hash!=="#checkout")try{history.pushState({view:"checkout"},"",location.pathname+location.search+"#checkout")}catch(e){}}
+function closeCheckout(target,opts){opts=opts||{};if(!COP)return;COP=0;document.body.classList.remove("cop");const v=$("#coView");if(v)v.hidden=true;document.title="RIGHT FURNITURE · Premium furniture";if(!opts.fromHistory&&location.hash==="#checkout")try{history.replaceState(null,"",location.pathname+location.search+(ALLP?"#all":""))}catch(e){}if(!ALLP&&window.__RF_INTRO)window.__RF_INTRO.refresh();navS();rv();if(target){if(ALLP&&target!=="#shop")closeC(target);else try{$(target).scrollIntoView({behavior:"smooth"})}catch(e){}}}
 $("#items").addEventListener("click",e=>{const btn=e.target.closest("button[data-co-idx]");if(btn)chg(+btn.dataset.coIdx,+btn.dataset.coDelta)});
 $("#checkoutForm").addEventListener("submit",e=>{e.preventDefault();const form=e.currentTarget;if(form&&typeof form.reportValidity==="function"&&!form.reportValidity())return;const notice=$("#checkoutNotice");if(!cart.length){notice.textContent="Your cart is currently empty. Add at least one piece before completing your order.";notice.classList.add("show");return}const labels={cod:"Cash on delivery",instapay:"InstaPay",card:"Debit / credit card"},method=(typeof FormData==="function"?new FormData(form).get("paymentMethod"):null)||"cod",attemptKey=checkoutIdempotencyKey(method);if(notice.dataset)notice.dataset.idempotencyKey=attemptKey;notice.textContent=`Online checkout is not yet active. Your ${labels[method]||"payment"} selection was kept on this device only — no order has been placed and no payment was charged.`;notice.classList.add("show")});
 /* product page with frameless variable-size Photo & 3D stage */
@@ -731,15 +1050,17 @@ function fmtAxisVal(cm){return rfStatUnit==="m"?(cm/100).toFixed(2)+" m":Math.ro
 function updateProductStats(){if(!cp)return;const box=$("#rfDimBars");if(!box)return;const d=productDetailData(cp),vals=parseVariantDims(cp,cv_,d),labels=d.dimLabels||["Width","Depth","Height"],refCm=300;box.innerHTML=vals.map((cm,idx)=>{const pct=Math.max(10,Math.min(100,Math.round(cm/refCm*100)));return`<div class="rf-dim-row"><div class="rf-bar-head"><span>${labels[idx]||"Axis"}</span><b>${fmtAxisVal(cm)}</b></div><i class="rf-bar-track"><i class="rf-bar-fill" style="--w:${pct}%"></i></i></div>`}).join("");document.querySelectorAll("[data-rf-unit]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rfUnit===rfStatUnit)))}
 function setStageSplash(on,pct){const sp=$("#rf3dSplash"),fill=$("#rf3dSplashFill"),txt=$("#rf3dSplashText");if(!sp)return;clearTimeout(sp._t);const val=Math.max(8,Math.min(100,Math.round(pct||16)));if(fill)fill.style.width=val+"%";if(txt)txt.textContent="Loading 3D object · "+val+"%";if(on){sp.hidden=false;sp.classList.remove("is-done");sp.setAttribute("aria-busy","true")}else{sp.setAttribute("aria-busy","false");sp.classList.add("is-done");sp._t=setTimeout(()=>{if(sp.classList.contains("is-done"))sp.hidden=true},290)}}
 async function loadProduct3D(force){if(!cp||!pv)return false;const key=cp.id+":"+cv_;if(!force&&rfLoaded3dKey===key){setStageSplash(false,100);$("#rfModelFallback").hidden=true;pv.fit();pv.r.render(pv.sc,pv.cam);return true}const req=++rf3dReqId,files=modelVariant(cp.id,cv_);$("#rfModelFallback").hidden=true;setStageSplash(true,16);try{const ok=await pv.show(cp.id,0,variantScaleX(cp,cv_,files),{ay:cp.ay,modelFile:files&&files.glb,onProgress:pct=>{if(req===rf3dReqId)setStageSplash(true,pct)}});if(req!==rf3dReqId)return ok;if(ok){rfLoaded3dKey=key;setStageSplash(false,100);$("#rfModelFallback").hidden=true}else{rfLoaded3dKey="";setStageSplash(false,100);$("#rfModelFallback").hidden=false}return ok}catch(e){if(req===rf3dReqId){rfLoaded3dKey="";setStageSplash(false,100);$("#rfModelFallback").hidden=false}return false}}
-function setStageMode(mode){rfStageMode=mode==="3d"?"3d":"photo";const st=$("#rfMainStage"),lens=$("#rfGalleryLens");if(st)st.dataset.stageMode=rfStageMode;document.querySelectorAll("#rfStageToggle [data-stage-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.stageMode===rfStageMode)));if(lens)lens.classList.remove("on");if(rfStageMode==="3d"){if(pv){pv.on=1;pv.fit();loadProduct3D()}}else if(pv)pv.on=0}
+function mountProductViewer(){if(pv)return pv;const c=$("#dvc");if(!c||!T)return null;try{pv=new V(c,1,1);pv.autoFloor=1;pv.look=0;pv.el=.26;pv.on=rfStageMode==="3d"?1:0;pv.cfg=v=>{const a=Math.max(.38,v.cam.aspect),t=Math.tan(v.cam.fov*Math.PI/360),u=v.cur&&v.cur.userData,sx=v.sx||1,sw=u&&u.sz?Math.max(u.sz.x*sx,Math.hypot(u.sz.x*sx,u.sz.z)*.82)*u.b:2.55*sx,sh=u&&u.sz?(u.sz.y*Math.cos(v.el)+u.sz.z*Math.sin(v.el)*.5)*u.b:1.75,dW=sw*.5/(t*a*.93),dH=sh*.5/(t*.9);v.D=Math.max(1.75,Math.pow(Math.pow(dW,6)+Math.pow(dH,6),1/6))/v.k};pv.onI=()=>{const h=$("#rf3dHint");if(h)h.classList.add("off")};pv.fit();c.addEventListener("wheel",e=>{e.preventDefault();if(!pv)return;pv.k=Math.max(.65,Math.min(1.85,pv.k*(e.deltaY<0?1.08:.92)));pv.fit();pv.r.render(pv.sc,pv.cam);const h=$("#rf3dHint");if(h)h.classList.add("off")},{passive:false});const rb=$("#rfModelReset");if(rb)rb.onclick=()=>{if(pv){pv.k=1;pv.yaw=0;pv.pit=0;pv.vy=0;pv.sweep=1;pv.fit();pv.r.render(pv.sc,pv.cam)}};return pv}catch(e){pv=null;return null}}
+function ensureProduct3DViewer(){return ensureThree().then(()=>(ov.classList.contains("show")||ov.classList.contains("full"))?mountProductViewer():null)}
+function setStageMode(mode){rfStageMode=mode==="3d"?"3d":"photo";const st=$("#rfMainStage"),lens=$("#rfGalleryLens");if(st)st.dataset.stageMode=rfStageMode;document.querySelectorAll("#rfStageToggle [data-stage-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.stageMode===rfStageMode)));if(lens)lens.classList.remove("on");if(rfStageMode==="3d"){if(!pv&&typeof T!=="undefined"&&T&&typeof mountProductViewer==="function")mountProductViewer();if(pv){pv.on=1;pv.fit();loadProduct3D()}else if(typeof ensureProduct3DViewer==="function"){setStageSplash(true,12);ensureProduct3DViewer().then(v=>{if(rfStageMode==="3d"&&v){v.on=1;v.fit();loadProduct3D()}else if(rfStageMode==="3d"){setStageSplash(false,100);const fb=$("#rfModelFallback");if(fb)fb.hidden=false}}).catch(()=>{if(rfStageMode==="3d"){setStageSplash(false,100);const fb=$("#rfModelFallback");if(fb)fb.hidden=false}})}}else if(pv)pv.on=0}
 function renderProductDetails(p,i){const d=productDetailData(p),sections=d.sections||[],profile=d.profile||[];$("#rfDetailsCard").innerHTML=`<header class="rf-card-head"><div class="rf-card-eyebrow"><span class="lb">${p.c} · ${p.g}</span>${d.extraMetric?`<span class="rf-head-tag">${d.extraMetric}</span>`:""}</div><div class="rf-card-title"><h2>${p.n}</h2></div><div class="rf-head-price-row"><div class="rf-detail-price" id="rfDetailPrice">${fmt(p.v[cv_].p)}</div><span class="rf-head-dim" id="rfHeadDim">${p.v[cv_].z}</span></div></header><div class="rf-card-body"><section class="rf-card-sec"><div class="rf-sec-top"><span class="lb">Overview</span><span class="rf-sec-meta">${p.f}</span></div><p class="rf-detail-description">${p.d}</p></section><section class="rf-card-sec rf-stats" id="rfStatsStudio" aria-label="Dimensions and scale"><div class="rf-stats-top"><span class="lb">Dimensions & scale</span><div class="rf-unit-switch" role="group" aria-label="Measurement unit"><button type="button" data-rf-unit="cm" aria-pressed="${rfStatUnit==="cm"}">cm</button><button type="button" data-rf-unit="m" aria-pressed="${rfStatUnit==="m"}">m</button></div></div><div class="rf-dim-bars" id="rfDimBars"></div></section>${profile.length?`<section class="rf-card-sec" id="rfProfSection" aria-label="Craft and material profile"><div class="rf-sec-top"><span class="lb">Craft & material profile</span><span class="rf-sec-meta">${p.m.split(",")[0]}</span></div><div class="rf-prof-list" id="rfProfList">${profile.map(r=>`<div class="rf-prof-row"><div class="rf-bar-head"><span>${r.label}</span><b>${r.value}</b></div><i class="rf-bar-track"><i class="rf-bar-fill" style="--w:${r.pct}%"></i></i>${r.note?`<p class="rf-detail-description rf-detail-craft">${r.note}</p>`:""}</div>`).join("")}</div></section>`:""}<section class="rf-card-sec"><div class="rf-sec-top"><span class="lb">Specifications</span></div><dl class="rf-detail-facts"><dt>Dimensions</dt><dd id="rfDimension">${p.v[cv_].z}</dd>${d.extraMetric?`<dt>Key detail</dt><dd>${d.extraMetric}</dd>`:""}<dt>Materials</dt><dd>${p.m}</dd><dt>Finish</dt><dd id="rfSpecFinish">${p.f}</dd><dt>Delivery</dt><dd>Timing and availability are confirmed with our team.</dd><dt>Warranty</dt><dd>${d.warranty||"Please contact our team to confirm coverage and terms."}</dd></dl></section><div class="rf-acc-list">${sections.map((x,idx)=>`<details class="rf-acc"${idx===0?" open":""}><summary>${x.title}</summary><p>${x.text}</p></details>`).join("")}</div></div>`;const sv=$("#rfSaveBtn");if(sv)sv.onclick=function(){const on=!wish.has(p.id);on?wish.add(p.id):wish.delete(p.id);this.classList.toggle("on",on);this.setAttribute("aria-pressed",String(on));this.querySelector("svg").setAttribute("fill",on?"currentColor":"none");grid();toast(on?p.n+" saved":p.n+" removed from saved")};renderProductGallery(p);updateProductStats();const studio=$("#rfStatsStudio");if(studio)studio.onclick=e=>{const ub=e.target.closest("[data-rf-unit]");if(ub){rfStatUnit=ub.dataset.rfUnit;updateProductStats()}};syncRightDockWidth()}
 function renderProductGallery(p){const gallery=productGallery(p),images=gallery.images&&gallery.images.length?gallery.images:[{src:gallery.hero,alt:p.n,description:"product view"}],img=$("#rfGalleryImage"),thumbs=$("#rfGalleryThumbs"),frame=$("#rfGalleryFrame"),lens=$("#rfGalleryLens"),canvas=$("#rfGalleryLensCanvas"),useW=typeof WEBP_OK!=="undefined"&&WEBP_OK;let current=0,sx=0,sy=0;thumbs.innerHTML=images.map((x,i)=>`<button type="button" data-gallery-index="${i}" aria-label="Show image ${i+1}: ${x.alt}" aria-pressed="${i===0}" aria-current="${i===0}"><picture>${x.thumbWebp?`<source type="image/webp" srcset="${x.thumbWebp}">`:""}<img src="${x.src}" alt="" decoding="async"></picture></button>`).join("");const show=i=>{current=(i+images.length)%images.length;const x=images[current],u=(useW&&x.webp)||x.src;img.src=u;img.alt=x.alt;if(typeof fitProductPhoto==="function")fitProductPhoto(x);thumbs.querySelectorAll("button").forEach((b,n)=>{const on=String(n===current);b.setAttribute("aria-current",on);b.setAttribute("aria-pressed",on);if(n===current&&b.scrollIntoView)b.scrollIntoView({block:"nearest",inline:"nearest"})});lens.classList.remove("on")};if(img&&img.addEventListener)img.addEventListener("load",()=>{if(typeof fitProductPhoto==="function")fitProductPhoto()});if(frame&&frame.addEventListener){frame.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;sx=e.clientX;sy=e.clientY});frame.addEventListener("pointerup",e=>{if(e.pointerType==="mouse"||!sx)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=sy=0;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.35)show(current+(dx<0?1:-1))})}thumbs.onclick=e=>{const b=e.target.closest("button[data-gallery-index]");if(!b)return;show(+b.dataset.galleryIndex);if(rfStageMode!=="photo")setStageMode("photo")};thumbs.addEventListener("wheel",e=>{if(thumbs.scrollWidth>thumbs.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();thumbs.scrollLeft+=e.deltaY}},{passive:false});$("#rfGalleryPrev").onclick=()=>show(current-1);$("#rfGalleryNext").onclick=()=>show(current+1);const size=164,dpr=Math.min(devicePixelRatio||1,2);canvas.width=canvas.height=size*dpr;const ctx=canvas.getContext("2d");img.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||rfStageMode!=="photo"||!img.naturalWidth)return;const b=frame.getBoundingClientRect(),ib=img.getBoundingClientRect(),scale=Math.min(ib.width/img.naturalWidth,ib.height/img.naturalHeight),ox=(ib.width-img.naturalWidth*scale)/2,oy=(ib.height-img.naturalHeight*scale)/2,lx=e.clientX-b.left,ly=e.clientY-b.top,cx=(e.clientX-ib.left-ox)/scale,cy=(e.clientY-ib.top-oy)/scale;if(cx<0||cy<0||cx>img.naturalWidth||cy>img.naturalHeight){lens.classList.remove("on");return}lens.style.left=(lx-size/2)+"px";lens.style.top=(ly-size/2)+"px";ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,size,size);ctx.save();ctx.beginPath();ctx.arc(size/2,size/2,size/2-1,0,Math.PI*2);ctx.clip();const sw=size/(2.2*scale),sh=size/(2.2*scale);ctx.drawImage(img,Math.max(0,Math.min(img.naturalWidth-sw,cx-sw/2)),Math.max(0,Math.min(img.naturalHeight-sh,cy-sh/2)),sw,sh,0,0,size,size);ctx.restore();lens.classList.add("on")});img.addEventListener("pointerleave",()=>lens.classList.remove("on"));show(0)}
 function updateProductAR(){const files=modelVariant(cp.id,cv_),link=$("#rfQuickLook"),button=$("#rfArButton");if(!files){link.hidden=true;button.hidden=true;return}link.href=(typeof modelUrl==="function"?modelUrl(files.usdz):files.usdz)+"#allowsContentScaling=0";link.hidden=!RF_HAS_QUICKLOOK;button.hidden=RF_HAS_QUICKLOOK;button.dataset.modelFile=files.glb;button.dataset.usdz=files.usdz}
-function openP(i,el){closeS();closeMobNav();if(hv)hv.on=0;cp=ITEMS[i];cv_=defaultVariantIndex(cp);cq=1;rfSplitPct=RF_DEFAULT_SPLIT;rfStageMode="photo";rfLoaded3dKey="";rf3dReqId++;from=el?el.getBoundingClientRect():{top:innerHeight/2,left:innerWidth/2,width:0,height:0};const p=cp,v0=p.v[cv_],inStock=v0.inStock!==false,gallery=productGallery(p),heroUrl=(WEBP_OK&&gallery.heroWebp)||gallery.hero,cartN=cart.reduce((a,x)=>a+x.q,0),saved=wish.has(p.id),arIcon='<span class="rf-ar-badge">AR</span>';$("#oc").innerHTML=`<div class="rf-product-layout" id="rfProductLayout" style="--rf-split:${RF_DEFAULT_SPLIT}%"><button type="button" class="cb rf-corner-cart" onclick="openD()">Cart <b class="cc">${cartN}</b></button><div class="rf-product-body" id="rfProductBody"><section class="rf-left-col" id="rfLeftCol" aria-label="Product visual showcase"><div class="rf-main-stage" id="rfMainStage" data-stage-mode="photo" aria-label="Primary product visual stage"><div class="rf-stage-bar"><div class="rf-stage-cluster"><div class="rf-stage-toggle" id="rfStageToggle" role="group" aria-label="Switch between product photo and 3D object"><button type="button" data-stage-mode="photo" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-4.5-4.5L7 20"/></svg><span>Photo</span></button><button type="button" data-stage-mode="3d" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12 4 7.5"/></svg><span>3D</span></button></div><div class="rf-stage-orbs"><a id="rfQuickLook" class="rf-stage-orb rf-ar-orb" rel="ar" href="#" aria-label="View in room in augmented reality" title="View in room · AR" hidden><img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">${arIcon}</a><button id="rfArButton" class="rf-stage-orb rf-ar-orb" type="button" onclick="startAR()" aria-label="View in room in augmented reality" title="View in room · AR">${arIcon}</button><button type="button" id="rfModelReset" class="rf-stage-orb" aria-label="Reset 3D view" title="Reset 3D view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div></div></div><div class="rf-stage-viewport" id="rfStageViewport"><div class="rf-gallery-frame" id="rfGalleryFrame"><img id="rfGalleryImage" src="${heroUrl}" alt="${p.n}" fetchpriority="high" decoding="async"><div class="rf-lens" id="rfGalleryLens" aria-hidden="true"><canvas id="rfGalleryLensCanvas"></canvas></div><div class="rf-gallery-nav"><button type="button" id="rfGalleryPrev" aria-label="Previous product image">‹</button><button type="button" id="rfGalleryNext" aria-label="Next product image">›</button></div></div><div class="rf-3d-stage" id="dv"><img src="${heroUrl}" alt="" id="dvi"><canvas id="dvc" aria-label="Interactive 3D model of ${p.n}"></canvas><span class="rf-3d-hint" id="rf3dHint">Drag to rotate · Scroll to zoom</span><div class="rf-3d-splash" id="rf3dSplash" role="status" aria-live="polite" aria-busy="false" hidden><span class="rf-3d-splash__mark">3D Studio</span><b class="rf-3d-splash__title">${p.n}</b><div class="rf-3d-splash__bar"><i id="rf3dSplashFill"></i></div><small id="rf3dSplashText">Loading 3D object · 16%</small></div><div class="rf-model-fallback" id="rfModelFallback" hidden><b>3D view unavailable</b><span>Use the product photos to explore this piece.</span></div></div></div></div><div class="rf-thumbs-panel" aria-label="Product images"><div class="rf-gallery-thumbs" id="rfGalleryThumbs" role="group" aria-label="Choose product image"></div></div></section><div class="rf-split-handle" id="rfSplitHandle" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="rfLeftCol rfRightCol" aria-label="Drag to resize visual and details columns" aria-valuemin="36" aria-valuemax="76" aria-valuenow="${RF_DEFAULT_SPLIT}" title="Drag to resize · Double-click to reset"><span class="rf-split-grip" aria-hidden="true"></span></div><aside class="rf-right-col" id="rfRightCol" aria-label="Product details and buying options"><article class="rf-details-card" id="rfDetailsCard" aria-label="Product details and specifications"></article><section class="rf-buy-dock" id="rfBuyDock" data-product-id="${p.id}" data-variant-id="${v0.id}" aria-label="Buying options">${p.v.length>1?`<div class="rf-opt-group"><div class="rf-opt-label"><span>Size</span><b id="rfSizeVal">${v0.l}</b></div><div class="rf-variant-row" role="group" aria-label="Choose size">${p.v.map((x,j)=>`<button type="button" class="${j===cv_?"on":""}" data-variant-id="${x.id}" aria-pressed="${j===cv_}" onclick="selV(${j})">${x.l}</button>`).join("")}</div></div>`:""}<div class="rf-qty-row"><div class="rf-qty" aria-label="Quantity"><button type="button" onclick="qty(-1)" aria-label="Decrease quantity">−</button><b id="qv">1</b><button type="button" onclick="qty(1)" aria-label="Increase quantity">+</button></div><span class="rf-action-total" id="rfActionTotal" aria-live="polite">${fmt(v0.p)}</span></div><div class="rf-dock-actions"><button class="btn acc" id="rfAddToCart" type="button"${inStock?"":" disabled"} onclick="add(${i},cv_,cq)">${inStock?"Add to cart":"Out of stock"}</button><button class="btn rf-buy-now" id="rfBuyNow" type="button"${inStock?"":" disabled"} onclick="buyNow(${i},cv_,cq)">Buy now</button><button class="rf-save-btn${saved?" on":""}" id="rfSaveBtn" type="button" aria-label="Save piece" aria-pressed="${saved}"><svg viewBox="0 0 24 24" fill="${saved?"currentColor":"none"}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"/></svg></button></div></section></aside></div></div>`;renderProductDetails(p,i);updateProductAR();Object.assign(ov.style,{top:from.top+"px",left:from.left+"px",width:from.width+"px",height:from.height+"px"});ov.classList.add("show");ov.offsetWidth;ov.classList.add("full");Object.assign(ov.style,{top:"0px",left:"0px",width:"100%",height:"100%"});document.body.style.overflow="hidden";bindProductSplit();requestAnimationFrame(()=>fitProductPhoto());$("#oc").scrollTop=0;$("#rfProductBody").scrollTop=0;$("#rfDetailsCard").scrollTop=0;$("#rfMainStage").addEventListener("wheel",e=>{if(rfStageMode==="photo"&&innerWidth>=860){const card=$("#rfDetailsCard");if(card&&card.scrollHeight>card.clientHeight){e.preventDefault();card.scrollTop+=e.deltaY}}},{passive:false});$("#rfStageToggle").onclick=e=>{const b=e.target.closest("button[data-stage-mode]");if(!b)return;const target=b.dataset.stageMode===rfStageMode?(rfStageMode==="photo"?"3d":"photo"):b.dataset.stageMode;setStageMode(target)};const c=$("#dvc");pv=new V(c,1,1);pv.autoFloor=1;pv.look=0;pv.el=.26;pv.on=0;pv.cfg=v=>{const a=Math.max(.38,v.cam.aspect),t=Math.tan(v.cam.fov*Math.PI/360),u=v.cur&&v.cur.userData,sx=v.sx||1,sw=u&&u.sz?Math.max(u.sz.x*sx,Math.hypot(u.sz.x*sx,u.sz.z)*.82)*u.b:2.55*sx,sh=u&&u.sz?(u.sz.y*Math.cos(v.el)+u.sz.z*Math.sin(v.el)*.5)*u.b:1.75,dW=sw*.5/(t*a*.93),dH=sh*.5/(t*.9);v.D=Math.max(1.75,Math.pow(Math.pow(dW,6)+Math.pow(dH,6),1/6))/v.k};pv.onI=()=>{const h=$("#rf3dHint");if(h)h.classList.add("off")};pv.fit();c.addEventListener("wheel",e=>{e.preventDefault();if(!pv)return;pv.k=Math.max(.65,Math.min(1.85,pv.k*(e.deltaY<0?1.08:.92)));pv.fit();pv.r.render(pv.sc,pv.cam);const h=$("#rf3dHint");if(h)h.classList.add("off")},{passive:false});$("#rfModelReset").onclick=()=>{if(pv){pv.k=1;pv.yaw=0;pv.pit=0;pv.vy=0;pv.sweep=1;pv.fit();pv.r.render(pv.sc,pv.cam)}}}
+function openP(i,el){closeS();closeMobNav();cp=ITEMS[i];cv_=defaultVariantIndex(cp);cq=1;rfSplitPct=RF_DEFAULT_SPLIT;rfStageMode="photo";rfLoaded3dKey="";rf3dReqId++;if(pv){pv.kill();pv=null}from=el?el.getBoundingClientRect():{top:innerHeight/2,left:innerWidth/2,width:0,height:0};const p=cp,v0=p.v[cv_],inStock=v0.inStock!==false,gallery=productGallery(p),heroUrl=(WEBP_OK&&gallery.heroWebp)||gallery.hero,cartN=cart.reduce((a,x)=>a+x.q,0),saved=wish.has(p.id),arIcon='<span class="rf-ar-badge">AR</span>';$("#oc").innerHTML=`<div class="rf-product-layout" id="rfProductLayout" style="--rf-split:${RF_DEFAULT_SPLIT}%"><button type="button" class="cb rf-corner-cart" onclick="openD()">Cart <b class="cc">${cartN}</b></button><div class="rf-product-body" id="rfProductBody"><section class="rf-left-col" id="rfLeftCol" aria-label="Product visual showcase"><div class="rf-main-stage" id="rfMainStage" data-stage-mode="photo" aria-label="Primary product visual stage"><div class="rf-stage-bar"><div class="rf-stage-cluster"><div class="rf-stage-toggle" id="rfStageToggle" role="group" aria-label="Switch between product photo and 3D object"><button type="button" data-stage-mode="photo" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-4.5-4.5L7 20"/></svg><span>Photo</span></button><button type="button" data-stage-mode="3d" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12 4 7.5"/></svg><span>3D</span></button></div><div class="rf-stage-orbs"><a id="rfQuickLook" class="rf-stage-orb rf-ar-orb" rel="ar" href="#" aria-label="View in room in augmented reality" title="View in room · AR" hidden><img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">${arIcon}</a><button id="rfArButton" class="rf-stage-orb rf-ar-orb" type="button" onclick="startAR()" aria-label="View in room in augmented reality" title="View in room · AR">${arIcon}</button><button type="button" id="rfModelReset" class="rf-stage-orb" aria-label="Reset 3D view" title="Reset 3D view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div></div></div><div class="rf-stage-viewport" id="rfStageViewport"><div class="rf-gallery-frame" id="rfGalleryFrame"><img id="rfGalleryImage" src="${heroUrl}" alt="${p.n}" fetchpriority="high" decoding="async"><div class="rf-lens" id="rfGalleryLens" aria-hidden="true"><canvas id="rfGalleryLensCanvas"></canvas></div><div class="rf-gallery-nav"><button type="button" id="rfGalleryPrev" aria-label="Previous product image">‹</button><button type="button" id="rfGalleryNext" aria-label="Next product image">›</button></div></div><div class="rf-3d-stage" id="dv"><img src="${heroUrl}" alt="" id="dvi"><canvas id="dvc" aria-label="Interactive 3D model of ${p.n}"></canvas><span class="rf-3d-hint" id="rf3dHint">Drag to rotate · Scroll to zoom</span><div class="rf-3d-splash" id="rf3dSplash" role="status" aria-live="polite" aria-busy="false" hidden><span class="rf-3d-splash__mark">3D Studio</span><b class="rf-3d-splash__title">${p.n}</b><div class="rf-3d-splash__bar"><i id="rf3dSplashFill"></i></div><small id="rf3dSplashText">Loading 3D object · 16%</small></div><div class="rf-model-fallback" id="rfModelFallback" hidden><b>3D view unavailable</b><span>Use the product photos to explore this piece.</span></div></div></div></div><div class="rf-thumbs-panel" aria-label="Product images"><div class="rf-gallery-thumbs" id="rfGalleryThumbs" role="group" aria-label="Choose product image"></div></div></section><div class="rf-split-handle" id="rfSplitHandle" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="rfLeftCol rfRightCol" aria-label="Drag to resize visual and details columns" aria-valuemin="36" aria-valuemax="76" aria-valuenow="${RF_DEFAULT_SPLIT}" title="Drag to resize · Double-click to reset"><span class="rf-split-grip" aria-hidden="true"></span></div><aside class="rf-right-col" id="rfRightCol" aria-label="Product details and buying options"><article class="rf-details-card" id="rfDetailsCard" aria-label="Product details and specifications"></article><section class="rf-buy-dock" id="rfBuyDock" data-product-id="${p.id}" data-variant-id="${v0.id}" aria-label="Buying options">${p.v.length>1?`<div class="rf-opt-group"><div class="rf-opt-label"><span>Size</span><b id="rfSizeVal">${v0.l}</b></div><div class="rf-variant-row" role="group" aria-label="Choose size">${p.v.map((x,j)=>`<button type="button" class="${j===cv_?"on":""}" data-variant-id="${x.id}" aria-pressed="${j===cv_}" onclick="selV(${j})">${x.l}</button>`).join("")}</div></div>`:""}<div class="rf-qty-row"><div class="rf-qty" aria-label="Quantity"><button type="button" onclick="qty(-1)" aria-label="Decrease quantity">−</button><b id="qv">1</b><button type="button" onclick="qty(1)" aria-label="Increase quantity">+</button></div><span class="rf-action-total" id="rfActionTotal" aria-live="polite">${fmt(v0.p)}</span></div><div class="rf-dock-actions"><button class="btn acc" id="rfAddToCart" type="button"${inStock?"":" disabled"} onclick="add(${i},cv_,cq)">${inStock?"Add to cart":"Out of stock"}</button><button class="btn rf-buy-now" id="rfBuyNow" type="button"${inStock?"":" disabled"} onclick="buyNow(${i},cv_,cq)">Buy now</button><button class="rf-save-btn${saved?" on":""}" id="rfSaveBtn" type="button" aria-label="Save piece" aria-pressed="${saved}"><svg viewBox="0 0 24 24" fill="${saved?"currentColor":"none"}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"/></svg></button></div></section></aside></div></div>`;renderProductDetails(p,i);updateProductAR();Object.assign(ov.style,{top:from.top+"px",left:from.left+"px",width:from.width+"px",height:from.height+"px"});ov.classList.add("show");ov.offsetWidth;ov.classList.add("full");Object.assign(ov.style,{top:"0px",left:"0px",width:"100%",height:"100%"});document.body.style.overflow="hidden";bindProductSplit();requestAnimationFrame(()=>fitProductPhoto());$("#oc").scrollTop=0;$("#rfProductBody").scrollTop=0;$("#rfDetailsCard").scrollTop=0;$("#rfMainStage").addEventListener("wheel",e=>{if(rfStageMode==="photo"&&innerWidth>=860){const card=$("#rfDetailsCard");if(card&&card.scrollHeight>card.clientHeight){e.preventDefault();card.scrollTop+=e.deltaY}}},{passive:false});$("#rfStageToggle").onclick=e=>{const b=e.target.closest("button[data-stage-mode]");if(!b)return;const target=b.dataset.stageMode===rfStageMode?(rfStageMode==="photo"?"3d":"photo"):b.dataset.stageMode;setStageMode(target)};ensureThree().catch(()=>{})}
 function buyNow(i,vi,q){add(i,vi,q);openCheckout()}
-function closeO(instant){if(!ov.classList.contains("full")&&!ov.classList.contains("show"))return;if(arSession)arSession.end();rf3dReqId++;if(rfSplitRO){rfSplitRO.disconnect();rfSplitRO=null}ov.classList.remove("full");document.body.style.overflow="";if(hv&&!ALLP&&!COP)hv.on=1;if(pv){pv.kill();pv=null}if(instant){ov.classList.remove("show");return}if(from&&from.width)Object.assign(ov.style,{top:from.top+"px",left:from.left+"px",width:from.width+"px",height:from.height+"px"});else Object.assign(ov.style,{top:innerHeight/2+"px",left:innerWidth/2+"px",width:"0px",height:"0px"});setTimeout(()=>ov.classList.remove("show"),900)}
+function closeO(instant){if(!ov.classList.contains("full")&&!ov.classList.contains("show"))return;if(arSession)arSession.end();rf3dReqId++;if(rfSplitRO){rfSplitRO.disconnect();rfSplitRO=null}ov.classList.remove("full");document.body.style.overflow="";if(pv){pv.kill();pv=null}if(instant){ov.classList.remove("show");return}if(from&&from.width)Object.assign(ov.style,{top:from.top+"px",left:from.left+"px",width:from.width+"px",height:from.height+"px"});else Object.assign(ov.style,{top:innerHeight/2+"px",left:innerWidth/2+"px",width:"0px",height:"0px"});setTimeout(()=>ov.classList.remove("show"),900)}
 function selV(j){cv_=j;const v=cp.v[j],files=modelVariant(cp.id,j),sv=$("#rfSizeVal"),hd=$("#rfHeadDim"),dock=$("#rfBuyDock"),addBtn=$("#rfAddToCart"),buyBtn=$("#rfBuyNow"),avail=v.inStock!==false;if(sv)sv.textContent=v.l;if(hd)hd.textContent=v.z;if(dock&&dock.dataset)dock.dataset.variantId=v.id;if(addBtn){addBtn.disabled=!avail;addBtn.textContent=avail?"Add to cart":"Out of stock"}if(buyBtn)buyBtn.disabled=!avail;document.querySelectorAll(".rf-variant-row button").forEach((b,k)=>{b.classList.toggle("on",k===j);b.setAttribute("aria-pressed",String(k===j))});$("#rfDetailPrice").textContent=fmt(v.p);$("#rfDimension").textContent=v.z;qty(0);updateProductAR();if(typeof updateProductStats==="function")updateProductStats();if(typeof rfStageMode!=="undefined"&&rfStageMode==="3d"&&typeof loadProduct3D==="function"){loadProduct3D(true)}else if(pv){if(typeof rfLoaded3dKey!=="undefined")rfLoaded3dKey="";pv.show(cp.id,0,variantScaleX(cp,j,files),{ay:cp.ay,modelFile:files&&files.glb}).then(ok=>{if(ok&&typeof rfLoaded3dKey!=="undefined")rfLoaded3dKey=cp.id+":"+j;$("#rfModelFallback").hidden=!!ok}).catch(()=>$("#rfModelFallback").hidden=false)}}
-function startAR(){const files=modelVariant(cp.id,cv_);if(!files){toast("AR is not available for this product.");return}const android=/Android/i.test(navigator.userAgent);if(!navigator.xr){if(android){const file=new URL(files.glb,location.href).href;location.href="intent://arvr.google.com/scene-viewer/1.0?file="+encodeURIComponent(file)+"&mode=ar_only&resizable=false&title="+encodeURIComponent(cp.n)+"#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url="+encodeURIComponent(location.href)+";end;"}else toast("AR requires a supported phone browser. Try Safari on iPhone or Chrome on Android.");return}requestAR(files).catch(e=>{if(android){const file=new URL(files.glb,location.href).href;location.href="intent://arvr.google.com/scene-viewer/1.0?file="+encodeURIComponent(file)+"&mode=ar_only&resizable=false&title="+encodeURIComponent(cp.n)+"#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url="+encodeURIComponent(location.href)+";end;"}else toast(e&&e.message?e.message:"Could not start AR. Check camera permission and try again.")})}
+function startAR(){const files=modelVariant(cp.id,cv_);if(!files){toast("AR is not available for this product.");return}const android=/Android/i.test(navigator.userAgent);if(!navigator.xr){if(android){const file=new URL(files.glb,location.href).href;location.href="intent://arvr.google.com/scene-viewer/1.0?file="+encodeURIComponent(file)+"&mode=ar_only&resizable=false&title="+encodeURIComponent(cp.n)+"#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url="+encodeURIComponent(location.href)+";end;"}else toast("AR requires a supported phone browser. Try Safari on iPhone or Chrome on Android.");return}ensureThree().then(()=>requestAR(files)).catch(e=>{if(android){const file=new URL(files.glb,location.href).href;location.href="intent://arvr.google.com/scene-viewer/1.0?file="+encodeURIComponent(file)+"&mode=ar_only&resizable=false&title="+encodeURIComponent(cp.n)+"#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url="+encodeURIComponent(location.href)+";end;"}else toast(e&&e.message?e.message:"Could not start AR. Check camera permission and try again.")})}
 const RF_HAS_QUICKLOOK=(()=>{try{return document.createElement("a").relList.supports("ar")}catch(e){return false}})();
 let arRenderer=null,arScene=null,arCamera=null,arRoot=null,arReticle=null,arHitSource=null,arSession=null;
 function initAR(){if(arRenderer)return;arRenderer=new T.WebGLRenderer({canvas:$("#rfArCanvas"),antialias:true,alpha:true,powerPreference:"high-performance"});arRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.65));arRenderer.setSize(innerWidth,innerHeight);arRenderer.xr.enabled=true;arScene=new T.Scene();arCamera=new T.PerspectiveCamera(60,innerWidth/innerHeight,.01,50);arScene.add(new T.HemisphereLight(0xfffbf3,0x59677a,.62));const key=new T.DirectionalLight(0xffecd8,1.55);key.position.set(3,5,4);arScene.add(key);arRoot=new T.Group();arScene.add(arRoot);arReticle=new T.Mesh(new T.RingGeometry(.07,.095,32).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xffffff}));arReticle.matrixAutoUpdate=false;arReticle.visible=false;arScene.add(arReticle)}
@@ -786,14 +1107,14 @@ document.addEventListener("pointerdown",e=>{if(!e.target.closest(".sw2,.rs")&&ac
 addEventListener("scroll",navS,{passive:true});
 function syncRoute(){if(location.hash==="#checkout"){if(!COP)openCheckout({fromHistory:true})}else{if(COP)closeCheckout(null,{fromHistory:true});if(location.hash==="#all"&&!ALLP)swapAll(1);else if(location.hash!=="#all"&&ALLP)closeC()}}
 addEventListener("popstate",syncRoute);addEventListener("hashchange",syncRoute);
-addEventListener("keydown",e=>{if(e.key=="Escape"){const menuOpen=document.querySelector("[data-rf-menu].is-open"),mobOpen=document.querySelector("#nav.mob-open,.ht.mob-open"),o=ov.classList.contains("full"),dOpen=$("#dr").classList.contains("show");closeO();closeD();closeS();closeCategoryMenus(!!menuOpen);closeMobNav();if(!o&&!dOpen&&!menuOpen&&!mobOpen){if(COP)closeCheckout("#shop");else closeC()}}if(!ov.classList.contains("full")&&!COP&&!(e.target&&e.target.closest&&e.target.closest("input,textarea,select"))){if(e.key=="ArrowRight")go(1);if(e.key=="ArrowLeft")go(-1)}});
+addEventListener("keydown",e=>{if(e.key=="Escape"){const menuOpen=document.querySelector("[data-rf-menu].is-open"),mobOpen=document.querySelector("#nav.mob-open,.ht.mob-open"),o=ov.classList.contains("full"),dOpen=$("#dr").classList.contains("show");closeO();closeD();closeS();closeCategoryMenus(!!menuOpen);closeMobNav();if(!o&&!dOpen&&!menuOpen&&!mobOpen){if(COP)closeCheckout("#shop");else closeC()}}if(!ov.classList.contains("full")&&!COP&&window.__RF_INTRO&&!(e.target&&e.target.closest&&e.target.closest("input,textarea,select"))){if(e.key=="ArrowRight")window.__RF_INTRO.nudge(1);if(e.key=="ArrowLeft")window.__RF_INTRO.nudge(-1)}});
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove("show"),2300)}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.05,rootMargin:"120px 0px"});
 function rv(){requestAnimationFrame(()=>$$(".rv:not(.in)").forEach(e=>{const r=e.getBoundingClientRect();if(r.top<innerHeight*1.15&&r.bottom>-80)e.classList.add("in");else io.observe(e)}))}
 $$(".wc").forEach(c=>c.addEventListener("pointermove",e=>{const r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")}));
 function waitImageReady(im){if(!im)return Promise.resolve();const loaded=im.complete&&im.naturalWidth>0?Promise.resolve():new Promise(r=>{const done=()=>{im.removeEventListener("load",done);im.removeEventListener("error",done);r()};im.addEventListener("load",done,{once:true});im.addEventListener("error",done,{once:true})});return loaded.then(()=>typeof im.decode==="function"?im.decode().catch(()=>{}):undefined)}
-function waitCriticalVisuals(maxMs=750){const domImgs=[...$$(".ht .rf-brand-img"),...$$("#rm img")],total=Math.max(1,domImgs.length);let done=0;const all=Promise.all(domImgs.map(im=>waitImageReady(im).then(()=>{done++;if(!spDone)sp(24+done/total*40)})));return Promise.race([all,new Promise(r=>setTimeout(r,maxMs))])}
+function waitCriticalVisuals(maxMs=750){const introHero=window.__RF_INTRO&&window.__RF_INTRO.heroImg,domImgs=[...(introHero?[introHero]:[]),...$$(".ht .rf-brand-img"),...$$("#rm img")],total=Math.max(1,domImgs.length);let done=0;const all=Promise.all(domImgs.map(im=>waitImageReady(im).then(()=>{done++;if(!spDone)sp(24+done/total*68)})));return Promise.race([all,new Promise(r=>setTimeout(r,maxMs))])}
 grid();rc();rv();syncRoute();
-if(!spDone)(async()=>{sp(24);if(HERO[0])info(HERO[0]);const heroTask=goTo(0,0,pct=>{if(!spDone)sp(Math.max(36,Math.round(pct*.94)))}).catch(()=>false);await Promise.all([waitCriticalVisuals(750),Promise.race([heroTask,new Promise(r=>setTimeout(r,2200))])]);sp(96);hideSplash();setTimeout(()=>HERO.slice(1).forEach(it=>{const f=modelVariant(it.id,defaultVariantIndex(it));if(f&&f.glb)getModel(it.id,f.glb).catch(()=>{})}),250)})();
+if(!spDone)(async()=>{sp(24);await waitCriticalVisuals(750);sp(96);hideSplash();const idle=window.requestIdleCallback||((fn)=>setTimeout(fn,160));idle(()=>{if(window.__RF_INTRO)window.__RF_INTRO.warmPool()})})();
 </script>
 </body></html>

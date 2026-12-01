@@ -78,7 +78,7 @@ test('clean derived brand SVGs preserve logo-original.svg and wire sized light/d
   assert.match(indexHtml, /class="fbig"[^>]*><img class="rf-brand-img" src="assets\/brand\/logo-dark\.svg"/);
   assert.match(indexHtml, /<div id="pt"><span><img class="rf-brand-img" src="assets\/brand\/logo-dark\.svg"/);
   assert.match(indexHtml, /class="co-foot__brand"[^>]*><img class="rf-brand-img" src="assets\/brand\/logo-dark\.svg"/);
-  assert.match(indexHtml, /<div class="bn" aria-hidden="true"><span>RIGHT<\/span><span>FURNITURE<\/span><\/div>/);
+  assert.match(indexHtml, /<div id="top" class="intro-shell">[\s\S]*?<main id="intro"/);
 
   // Dashboard login + desktop sidebar + mobile top bar wire logo.svg.
   assert.equal((dashboardHtml.match(/src="assets\/brand\/logo\.svg"/g) || []).length, 3);
@@ -180,7 +180,7 @@ test('single-page checkout shares live cart state, resolves productId/variantId,
   let selectedPayment = 'instapay';
   let pushedHash = '';
   const bodyClasses = makeClassList();
-  const hvState = { on: 1 };
+  let introRefreshCount = 0;
 
   const ctx = {
     window: {},
@@ -214,11 +214,10 @@ test('single-page checkout shares live cart state, resolves productId/variantId,
     closeO() {},
     closeC() {},
     swapAll() {},
-    fitName() {},
     navS() {},
     rv() {},
     ov: { classList: makeClassList() },
-    hv: hvState,
+    __RF_INTRO: { refresh() { introRefreshCount++; } },
     ALLP: 0,
     COP: 0,
     coAttempt: { key: '', fp: '' },
@@ -261,7 +260,6 @@ test('single-page checkout shares live cart state, resolves productId/variantId,
   assert.equal(ctx.__co.getCOP(), 1);
   assert.equal(bodyClasses.contains('cop'), true);
   assert.equal(els['#coView'].hidden, false);
-  assert.equal(hvState.on, 0, '3D hero render loop must pause while checkout is open');
   assert.equal(pushedHash, '/#checkout');
   assert.equal(els['#coItemCount'].textContent, '3 pieces');
   assert.match(els['#items'].innerHTML, /data-product-id="right-bed" data-variant-id="queen"/);
@@ -303,12 +301,12 @@ test('single-page checkout shares live cart state, resolves productId/variantId,
   const persisted = JSON.parse(storage.get('rf-cart'));
   assert.equal(persisted.length, 2, 'cart must remain intact rather than faking an order clear');
 
-  // Closing checkout restores storefront state and resumes hero viewer.
+  // Closing checkout restores storefront state and refreshes #intro stage geometry.
   ctx.__co.closeCheckout('#shop');
   assert.equal(ctx.__co.getCOP(), 0);
   assert.equal(bodyClasses.contains('cop'), false);
   assert.equal(els['#coView'].hidden, true);
-  assert.equal(hvState.on, 1);
+  assert.equal(introRefreshCount, 1);
 
   // Direct #checkout route synchronization opens integrated checkout automatically.
   ctx.location.hash = '#checkout';

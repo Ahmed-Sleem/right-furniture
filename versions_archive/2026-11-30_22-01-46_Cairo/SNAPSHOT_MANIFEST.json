@@ -1,0 +1,99 @@
+{
+  "snapshot_id": "2026-11-30_22-01-46_Cairo",
+  "created_at_cairo": "2026-11-30T22:01:46.931841+02:00",
+  "base_commit": "f18ecf03997711969067d6a9db257948f8b17301",
+  "purpose": "Pre-edit snapshot before replacing 3D hero with responsive desktop/mobile random-hero + scroll-latched arch-wheel intro and lazy-loading three-bundle.js",
+  "file_count": 18,
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 159897,
+      "sha256": "6af363ba8661dd1df1bb76d2cc43d1966228837f5479028c4ee194e4510f79d3"
+    },
+    {
+      "path": "checkout.html",
+      "bytes": 1198,
+      "sha256": "7449bb31608d1aabef922df9b9521d8e50429431348dd2926ba126074eba7d8b"
+    },
+    {
+      "path": "dashboard.html",
+      "bytes": 51525,
+      "sha256": "928fe930078373a3e82ef482b99ea2cb6181bb0749aaa21c3bb156dd49263085"
+    },
+    {
+      "path": "assets/product-catalog.js",
+      "bytes": 2851,
+      "sha256": "a247789a7264ae88365d8d5a568d610bc199ec2c63417f18a183760e1874b420"
+    },
+    {
+      "path": "assets/product-details.js",
+      "bytes": 8039,
+      "sha256": "c75bf310780faa7cb7d0325beaf399b52b1e877b57da78119d382709191489d2"
+    },
+    {
+      "path": "assets/product-tags.json",
+      "bytes": 8881,
+      "sha256": "acfa6e7b4f02ae017569e3899f5ac83b2803d3f8b82787c946b80de7c726734e"
+    },
+    {
+      "path": "assets/product-tags.js",
+      "bytes": 8907,
+      "sha256": "2b869e5f65a6355d188709225a496a223effa9bdfd9ebbc15109fa12d99bfc4e"
+    },
+    {
+      "path": "assets/product-images/gallery.json",
+      "bytes": 18833,
+      "sha256": "e5749d53f2be6262794443930e462884bda5de6cc1a475220f9f9e8d37c2bb33"
+    },
+    {
+      "path": "assets/product-images/gallery.js",
+      "bytes": 18864,
+      "sha256": "7c7e19976044cf263c73faab40b109a48b8b9f44d97d3361ecffb99a4466d904"
+    },
+    {
+      "path": "assets/models/catalog.json",
+      "bytes": 6442,
+      "sha256": "eb0c2b6a2c4018939c8fd821d8e4eb6357d76d76a81071e5841df19994cee3bf"
+    },
+    {
+      "path": "assets/models/catalog.js",
+      "bytes": 2020,
+      "sha256": "2be6e02172187c1fafd06d1973a817efe4547a267b884a2eda63a1f2554a4252"
+    },
+    {
+      "path": "assets/models/hashes.js",
+      "bytes": 1062,
+      "sha256": "a20c52d73288d227207a1a1a67f0a9fda17eb408835a78e32a2101c3f79fff40"
+    },
+    {
+      "path": "scripts/verify_project.py",
+      "bytes": 31123,
+      "sha256": "29822e6581face46b54994a558f062a219125fee651311ffae83aac698433bcf"
+    },
+    {
+      "path": "tests/checkout.test.js",
+      "bytes": 14213,
+      "sha256": "4bcec74b4fe25e95282f3e22cfa4d0b6aed145cfe6aa4e0a58ea1be8c10fedbc"
+    },
+    {
+      "path": "tests/hero-slider.test.js",
+      "bytes": 3618,
+      "sha256": "0586babbd0f025cbd7894f90caaf9c2cb6e900a4ab1de1458bf941da855db4d9"
+    },
+    {
+      "path": "tests/navigation.test.js",
+      "bytes": 6989,
+      "sha256": "9dc122d1504b247ae12d01e4409d75f7f9e280704278288a5879b41bc6fe50e1"
+    },
+    {
+      "path": "tests/product-details.test.js",
+      "bytes": 43822,
+      "sha256": "f5cd3e05dc07e9b1b3a44ef4af5ea412df4fcf925480114b793b453df1e555b3"
+    },
+    {
+      "path": "tests/search.test.js",
+      "bytes": 7574,
+      "sha256": "59a2cddb20580d4303e482ac6b094fafaf308b305462603b60b8fdd2f95c7537"
+    }
+  ]
+}
