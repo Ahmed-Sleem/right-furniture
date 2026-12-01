@@ -76,6 +76,7 @@ def main() -> None:
         ROOT / "versions_archive/2026-12-01_04-12-35_Cairo",
         ROOT / "versions_archive/2026-12-01_04-28-22_Cairo",
         ROOT / "versions_archive/2026-12-01_05-55-48_Cairo",
+        ROOT / "versions_archive/2026-11-29_11-41-53_Cairo",
     )
     if (ROOT / "new 3d models").exists():
         fail("temporary 'new 3d models' folder at repository root must be cleaned up after integrating into assets/models/")
@@ -89,7 +90,7 @@ def main() -> None:
         assets / "brand/favicon.svg", assets / "brand/favicon.png",
         assets / "brand/apple-touch-icon.png",
         assets / "brand/logo-original.svg", assets / "brand/logo.svg", assets / "brand/logo-dark.svg",
-        assets / "intro/liquid-morph-manifest.json",
+        assets / "intro/scattered-prints-manifest.json",
         *(assets / "intro" / f"room-{i}.webp" for i in range(1, 4)),
         assets / "product-images/manifest.csv",
         assets / "room-covers/manifest.csv",
@@ -140,17 +141,21 @@ def main() -> None:
                 fail(f"forbidden OS metadata file in assets: {bad_meta.relative_to(ROOT)}")
             if "gemini_generated_image" in bad_meta.name.lower():
                 fail(f"unrenamed Gemini_Generated_Image file in assets: {bad_meta.relative_to(ROOT)}")
-        liquid_intro = json.loads((assets / "intro/liquid-morph-manifest.json").read_text(encoding="utf-8"))
-        liquid_slides = liquid_intro.get("slides", [])
-        if liquid_intro.get("format") != "webp" or len(liquid_slides) != 3:
-            fail("assets/intro/liquid-morph-manifest.json must define exactly three WebP room slides")
-        if [slide.get("focus") for slide in liquid_slides] != [0.6, 0.35, 0.75]:
-            fail("liquid-morph intro must retain its three supplied per-slide horizontal focus values")
-        for pos, slide in enumerate(liquid_slides, 1):
+        scattered_intro = json.loads((assets / "intro/scattered-prints-manifest.json").read_text(encoding="utf-8"))
+        scattered_slides = scattered_intro.get("slides", [])
+        if (
+            scattered_intro.get("intro") != "scattered-prints-v3"
+            or scattered_intro.get("format") != "webp"
+            or scattered_intro.get("desktopAssetsUsedAtAllViewports") is not True
+            or scattered_intro.get("pixelSize") != [1376, 768]
+            or len(scattered_slides) != 3
+        ):
+            fail("assets/intro/scattered-prints-manifest.json must define the three shared desktop WebP room slides")
+        for pos, slide in enumerate(scattered_slides, 1):
             expected_path = f"assets/intro/room-{pos}.webp"
             image_path = ROOT / slide.get("webp", "")
             if slide.get("webp") != expected_path or not image_path.is_file():
-                fail(f"missing or incorrectly named liquid-morph intro asset: {expected_path}")
+                fail(f"missing or incorrectly named scattered-prints intro asset: {expected_path}")
             image_bytes = image_path.read_bytes()
             if (
                 image_bytes[:4] != b"RIFF"
@@ -158,11 +163,11 @@ def main() -> None:
                 or len(image_bytes) != slide.get("bytes")
                 or hashlib.sha256(image_bytes).hexdigest() != slide.get("sha256")
             ):
-                fail(f"liquid-morph intro WebP byte/hash integrity mismatch: {expected_path}")
-            if slide.get("width") != 1376 or slide.get("height") != 768 or not slide.get("alt"):
-                fail(f"liquid-morph intro metadata mismatch: {expected_path}")
-            if expected_path not in html:
-                fail(f"index.html must wire liquid-morph intro asset {expected_path} into #intro")
+                fail(f"scattered-prints intro WebP byte/hash integrity mismatch: {expected_path}")
+            if not slide.get("alt"):
+                fail(f"scattered-prints intro alternative text is missing: {expected_path}")
+            if expected_path not in html or f'--i{pos - 1}:url("{expected_path}")' not in html:
+                fail(f"index.html must wire desktop room photo {expected_path} through the scattered-prints CSS variables")
         with (assets / "room-covers/manifest.csv").open(encoding="utf-8", newline="") as rc_manifest_file:
             room_rows = list(csv.DictReader(rc_manifest_file))
         if len(room_rows) != 3 or [r["room_section"].lower() for r in room_rows] != ["living", "bedroom", "dining"]:
@@ -326,28 +331,28 @@ def main() -> None:
         or "wheelLocked" in html
         or "intro-brand" in html
         or "intro-card" in html
-        or 'id="introLiquidCanvas"' not in intro_main.group(1)
-        or intro_main.group(1).count('class="intro-fb') != 3
-        or intro_main.group(1).count('<article class="intro-text">') != 3
-        or intro_main.group(1).count('aria-label="Show slide ') != 3
+        or 'class="sr">Right Furniture — rooms worth coming home to</h1>' not in intro_main.group(1)
+        or any(token in intro_main.group(1) for token in ("introLiquidCanvas", "intro-fb", "intro-text", "intro-button", "intro-ring", "<canvas", "<button"))
     ):
-        fail("storefront must use scoped #intro with exactly three liquid-morph room slides rather than the replaced wheel hero")
+        fail("storefront must use the supplied no-copy scattered-prints #intro rather than the replaced wheel or liquid-morph hero")
     intro_css = intro_style.group(1)
     if (
-        "height:100svh" not in intro_css
+        "height:100svh;min-height:520px" not in intro_css
+        or "perspective:1400px" not in intro_css
         or "touch-action:pan-y" not in intro_css
-        or ".intro-fb.is-active{opacity:1}" not in intro_css
-        or ".intro-ring{" not in intro_css
-        or "width:44px;height:44px" not in intro_css
-        or "@media(hover:hover) and (pointer:fine)" not in intro_css
-        or "@media(prefers-reduced-motion:reduce)" not in intro_css
+        or "#intro .c{" not in intro_css
+        or "#intro .p{" not in intro_css
+        or "#intro.is-ready .c{visibility:visible}" not in intro_css
+        or "--i0:url(\"assets/intro/room-1.webp\")" not in intro_css
         or "whenHeroReady: () => heroReady" not in html
-        or "history.scrollRestoration = \"manual\"" not in html
         or "await waitCriticalVisuals();" not in html
         or "setTimeout(hideSplash,3500)" in html
         or "waitCriticalVisuals(750)" in html
+        or "cursor:none" in intro_css
+        or "introLiquidCanvas" in html
+        or "liquid-morph" in html
     ):
-        fail("liquid-morph intro must retain full-screen fallback, fine-pointer cursor, reduced-motion, and splash-readiness behavior")
+        fail("scattered-prints intro must retain its shared desktop photos, splash-readiness promise, scoped print physics, and normal cursor")
     if 'src="assets/product-tags.js"' not in html or "function normalizeSearchText(" not in html or "function productSearchTags(" not in html:
         fail("index.html must load assets/product-tags.js and normalize EN + AR hidden search tags")
     tags_json = json.loads((assets / "product-tags.json").read_text(encoding="utf-8"))
