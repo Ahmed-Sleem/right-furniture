@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" type="image/svg+xml" href="assets/brand/logo-dark.svg">
 <link rel="preload" as="image" type="image/svg+xml" href="assets/brand/logo.svg">
+<link rel="preload" as="image" type="image/webp" href="assets/intro/room-1.webp">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 picture{display:contents}
@@ -514,32 +515,42 @@ body.cop #nav,body.cop #top,body.cop #rooms,body.cop #shop,body.cop>footer#why{d
 @media(prefers-reduced-motion:reduce){.rf-stage-orbs,.rf-split-grip,.rf-bar-fill{transition:none}}
 </style>
 <style id="rf-intro-styles">
-#intro{--intro-ser:'Cormorant Garamond','Times New Roman',serif;position:relative;z-index:1;height:340vh;isolation:isolate;background:var(--bg);color:var(--ink)}
-#intro .intro-stage{position:sticky;top:0;height:100svh;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y;background:var(--bg)}
-#intro .intro-stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--h) var(--hp,50% 58%)/cover no-repeat;opacity:var(--hero-bg,1);transform:scale(1.018);transition:opacity .45s ease}
-#intro .intro-stage::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(105deg,rgba(246,242,234,var(--wheel-wash,0)) 0%,rgba(246,242,234,var(--wheel-wash,0)) 42%,rgba(246,242,234,0) 80%)}
-#intro .intro-card{position:absolute;left:0;top:0;display:block;overflow:hidden;box-sizing:border-box;border:0;padding:0;appearance:none;will-change:transform,width,height,box-shadow;background:#ddd5c5;backface-visibility:hidden;text-decoration:none;color:inherit;-webkit-user-drag:none;cursor:pointer;isolation:isolate}
-#intro .intro-card::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),inset 0 -28px 34px rgba(16,12,8,.11);opacity:var(--card-edge,0);transition:opacity .2s ease}
-#intro .intro-card.is-selected::after{box-shadow:inset 0 0 0 2px rgba(198,165,92,.82),inset 0 -28px 34px rgba(16,12,8,.13);opacity:1}
-#intro .intro-card:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
-#intro .intro-a,#intro .intro-b{position:absolute;pointer-events:none}
-#intro .intro-a{left:calc(var(--i) * var(--sw) * -1);top:0;width:var(--W);height:var(--H);background:var(--h) var(--hp,50% 58%)/cover no-repeat;opacity:calc(1 - var(--x,0))}
-#intro .intro-b{inset:0;background:var(--u) var(--p)/var(--bs,auto var(--z)) no-repeat;opacity:var(--x,0);transform:scale(1.015)}
-#intro .intro-shade{position:absolute;inset:0;z-index:150;pointer-events:none;background:linear-gradient(to top,rgba(14,11,8,.54) 0%,rgba(14,11,8,.11) 45%,transparent 72%)}
-#intro .intro-brand{position:absolute;z-index:140;inset:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(88px,12vh,142px) clamp(22px,5.5vw,76px) clamp(46px,8vh,96px);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:min(17.2vw,27.5vh);font-weight:800;line-height:.79;letter-spacing:-.086em;color:rgba(255,251,241,.84);text-shadow:0 2px 22px rgba(16,12,7,.24);pointer-events:none;user-select:none;-webkit-user-select:none;overflow:hidden}
-#intro .intro-brand span{display:block;white-space:nowrap;will-change:transform}
-#intro .intro-brand span:last-child{margin-left:-.052em}
-#intro .intro-hero,#intro .intro-top{display:none}
-#intro .intro-card.is-expanded .intro-b{background-size:cover;background-position:var(--hero-pos,50% 50%);transform:none}
-#intro .intro-card.is-expanded::after{box-shadow:inset 0 0 0 2px rgba(198,165,92,.92),inset 0 -34px 50px rgba(16,12,8,.16);opacity:1}
-#intro .intro-cur{position:fixed;left:0;top:0;z-index:900;width:78px;height:78px;margin:-39px 0 0 -39px;border:1px solid rgba(247,239,217,.76);border-radius:50%;background:rgba(154,116,36,.94);box-shadow:0 10px 26px rgba(25,18,7,.28),inset 0 0 0 5px rgba(255,255,255,.09);color:#fffaf0;display:grid;place-items:center;font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;pointer-events:none;opacity:0;will-change:transform;transition:opacity .18s ease,background .18s ease}
-#intro .intro-cur::before{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.22);border-radius:inherit}
-#intro .intro-cur::after{content:"";position:absolute;left:50%;bottom:13px;width:16px;height:1px;transform:translateX(-50%);background:rgba(255,255,255,.7)}
-#intro .intro-cur.is-view{background:rgba(20,18,15,.94)}
-@media(hover:hover) and (pointer:fine){#intro .intro-cur.on{opacity:1}#intro .intro-stage,#intro .intro-card{cursor:none}#intro .intro-top,#intro .intro-top *{cursor:auto}#intro .intro-top a{cursor:pointer}}
-@media(hover:none),(pointer:coarse){#intro .intro-cur{display:none}}
-@media(max-width:700px){#intro{height:290vh}#intro .intro-brand{justify-content:flex-start;padding-top:max(92px,14vh);font-size:min(18.8vw,16.2vh);line-height:.8}}
-@media(prefers-reduced-motion:reduce){#intro{height:100svh;height:100dvh}#intro .intro-shade{display:none}#intro .intro-stage::before{transition:none}#intro .intro-cur{display:none}}
+#intro{position:relative;z-index:1;height:100vh;height:100svh;overflow:hidden;isolation:isolate;touch-action:pan-y;user-select:none;-webkit-user-select:none;color:#fff;background:var(--ink)}
+#intro .intro-fb,#intro .intro-canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro .intro-fb{display:block;object-fit:cover;object-position:var(--intro-focus,50%) 50%;opacity:0;transition:opacity 1.2s ease;-webkit-user-drag:none}
+#intro .intro-fb.is-active{opacity:1}
+#intro .intro-canvas{pointer-events:none;opacity:0;transition:opacity 1s ease}
+#intro.is-webgl .intro-canvas{opacity:1}
+#intro .intro-ui{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:28px;flex-wrap:wrap;padding:var(--pad) var(--pad) calc(var(--pad) + env(safe-area-inset-bottom));pointer-events:none}
+#intro .intro-texts{display:grid}
+#intro .intro-text{grid-area:1/1;align-self:end;max-width:min(820px,100%)}
+#intro .intro-text small{display:block;margin-bottom:18px;font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;opacity:0;transition:opacity .4s ease}
+#intro .intro-text.is-active small{opacity:.85;transition:opacity .8s ease .7s}
+#intro .intro-text h1{font-size:clamp(44px,9vw,132px);font-weight:700;letter-spacing:-.045em;line-height:.95}
+#intro .intro-line{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+#intro .intro-line>span{display:block}
+#intro .intro-letter{display:inline-block;font-weight:inherit;transform:translateY(-110%) rotate(-4deg);transition:transform .7s cubic-bezier(.6,0,.9,.4)}
+#intro .intro-text.is-pre .intro-letter{transform:translateY(110%) rotate(6deg);transition:none}
+#intro .intro-text.is-active .intro-letter{transform:none;transition:transform 1.1s cubic-bezier(.2,.8,.2,1) calc(.45s + var(--i)*.03s)}
+#intro .intro-text p{max-width:34ch;margin:22px 0 28px;color:rgba(255,255,255,.88);opacity:0;transition:opacity .4s ease}
+#intro .intro-button{display:inline-flex;align-items:center;justify-content:center;padding:14px 26px;border-radius:999px;background:#fff;color:var(--ink);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .4s ease,transform .4s cubic-bezier(.2,.8,.2,1)}
+#intro .intro-text.is-active p,#intro .intro-text.is-active .intro-button{opacity:1;transition:opacity .8s ease .9s,transform .4s cubic-bezier(.2,.8,.2,1)}
+#intro .intro-text.is-active .intro-button{pointer-events:auto}
+#intro .intro-controls{display:flex;align-items:center;gap:20px;pointer-events:auto;font-size:12px;font-weight:600;letter-spacing:.14em;font-variant-numeric:tabular-nums}
+#intro .intro-segments{display:flex;gap:8px}
+#intro .intro-segments button{width:44px;padding:8px 0;background:none;border:0;cursor:pointer;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+#intro .intro-segments button:focus-visible,#intro .intro-button:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+#intro .intro-segments i{display:block;height:2px;background:rgba(255,255,255,.35);position:relative;overflow:hidden}
+#intro .intro-segments i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
+#intro .intro-segments .is-done i::after{transform:none}
+#intro .intro-segments .is-active i::after{animation:intro-progress 6.5s linear forwards}
+@keyframes intro-progress{to{transform:none}}
+#intro .intro-ring{display:none;position:fixed;left:0;top:0;z-index:20;width:44px;height:44px;margin:-22px;border:1px solid rgba(255,255,255,.95);border-radius:50%;box-shadow:0 0 14px rgba(0,0,0,.14);pointer-events:none;opacity:0;transition:opacity .4s ease,background .35s ease,border-color .35s ease}
+#intro.is-cursor .intro-ring{opacity:1}
+#intro.is-control-hover .intro-ring{background:var(--acc);border-color:var(--acc);box-shadow:none}
+@media(hover:hover) and (pointer:fine){#intro,#intro .intro-button,#intro .intro-segments button{cursor:none}#intro .intro-ring{display:block}}
+@media(max-width:700px){#intro .intro-ui{gap:20px;padding-top:calc(82px + env(safe-area-inset-top,0px))}#intro .intro-text h1{font-size:clamp(42px,12.2vw,74px)}#intro .intro-controls{width:100%;justify-content:space-between}#intro .intro-text p{margin:17px 0 22px}}
+@media(prefers-reduced-motion:reduce){#intro .intro-fb,#intro .intro-canvas,#intro .intro-text small,#intro .intro-letter,#intro .intro-text p,#intro .intro-button,#intro .intro-ring{transition-duration:.01ms!important}#intro .intro-segments .is-active i::after{animation:none;transform:none}}
 </style>
 
 </head><body class="ld">
@@ -552,13 +563,19 @@ body.cop #nav,body.cop #top,body.cop #rooms,body.cop #shop,body.cop>footer#why{d
 <div id="top" class="intro-shell">
 <div class="ht"><a class="hl" href="#top" aria-label="RIGHT FURNITURE"><img class="rf-brand-img" src="assets/brand/logo.svg" alt="RIGHT FURNITURE" width="1524" height="307"></a><nav><a href="#shop">Shop</a><div class="rf-menu" data-rf-menu><button class="rf-menu__trigger" type="button" data-rf-menu-trigger aria-haspopup="true" aria-expanded="false">Categories<svg class="rf-menu__chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="rf-menu__panel" data-rf-menu-panel role="menu" aria-label="Categories"></div></div><a href="#rooms">Rooms</a><a href="#why">Why us</a></nav><div class="tools"><div class="sw2"><div class="sb" id="sb2"><button id="sbtn2" aria-label="Search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><input id="sin2" dir="auto" placeholder="Search furniture" role="combobox" aria-label="Search furniture" aria-autocomplete="list" aria-controls="searchResults" aria-expanded="false" autocomplete="off"></div></div><button class="cb" onclick="openD()">Cart <b class="cc">0</b></button><button type="button" class="rf-mob-btn" data-rf-mob-toggle aria-label="Navigation menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button></div></div>
 <main id="intro" aria-label="Featured rooms">
-  <div class="intro-stage" id="introStage">
-    <div class="intro-shade" id="introShade"></div>
-    <div class="intro-brand" aria-hidden="true"><span>RIGHT</span><span>FURNITURE</span></div>
-    <div class="intro-hero" id="introHero" aria-hidden="true"></div>
-    <div class="intro-top" id="introTop" aria-hidden="true"></div>
-    <div class="intro-cur" id="introCur" aria-hidden="true">Drag</div>
+  <img class="intro-fb is-active" style="--intro-focus:60%" alt="Sunlit bedroom with an oak bed and walnut wardrobe" src="assets/intro/room-1.webp" fetchpriority="high" decoding="async">
+  <img class="intro-fb" style="--intro-focus:35%" alt="Living room with a grey sofa, armchairs and walnut coffee table" src="assets/intro/room-2.webp" decoding="async">
+  <img class="intro-fb" style="--intro-focus:75%" alt="Dining area with an oak table and chairs beside a sofa" src="assets/intro/room-3.webp" decoding="async">
+  <canvas class="intro-canvas" id="introLiquidCanvas" aria-hidden="true"></canvas>
+  <div class="intro-ui">
+    <div class="intro-texts">
+      <article class="intro-text"><small>Right Furniture</small><h1><span class="intro-line"><span>Rooms worth</span></span><span class="intro-line"><span>coming home to.</span></span></h1><p>Premium furniture, crafted for the way you live.</p><a class="intro-button" href="#shop">Explore the collection</a></article>
+      <article class="intro-text"><small>Right Furniture</small><h1><span class="intro-line"><span>Warm by</span></span><span class="intro-line"><span>design.</span></span></h1><p>Solid oak and walnut, soft fabrics, calm lines.</p><a class="intro-button" href="#shop">Explore the collection</a></article>
+      <article class="intro-text"><small>Right Furniture</small><h1><span class="intro-line"><span>Made to be</span></span><span class="intro-line"><span>lived in.</span></span></h1><p>From the first coffee to the last conversation.</p><a class="intro-button" href="#shop">Explore the collection</a></article>
+    </div>
+    <div class="intro-controls" aria-label="Featured room slides"><span class="intro-count" id="introCount" aria-live="polite"></span><div class="intro-segments"><button type="button" aria-label="Show slide 1"><i></i></button><button type="button" aria-label="Show slide 2"><i></i></button><button type="button" aria-label="Show slide 3"><i></i></button></div></div>
   </div>
+  <i class="intro-ring" aria-hidden="true"></i>
 </main>
 </div>
 
@@ -676,446 +693,270 @@ this.place();
 this.pose(this.cur,(1-e)*this.dir*this.exitDistance(this.cur),.6+.4*e,this.yaw+(1-e)*this.dir*.9);
 if(this.out){this.pose(this.out,-e*this.dir*this.exitDistance(this.out),1-.4*e,this.yaw-e*this.dir*.9);if(this.tt>=1){this.sc.remove(this.out);this.out=null}}this.r.render(this.sc,this.cam);this.onR&&this.onR()}
 kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();this.r.forceContextLoss()}catch(e){}}}
-/* Scoped intro (#intro): device-specific random hero photo -> scroll-sliced randomized arch wheel (latched until reload) */
+/* Scoped intro (#intro): supplied liquid-morph room slideshow with a CSS fallback. */
 (() => {
-  const intro = document.getElementById("intro");
-  if (!intro) return;
-  const stage = document.getElementById("introStage");
-  const brand = stage && stage.querySelector ? stage.querySelector(".intro-brand") : null;
-  const hero = document.getElementById("introHero");
-  const shade = document.getElementById("introShade");
-  const topEl = document.getElementById("introTop");
-  const cur = document.getElementById("introCur");
+  const root = document.getElementById("intro");
+  if (!root) return;
+  const canvas = root.querySelector("#introLiquidCanvas");
+  const count = root.querySelector("#introCount");
+  const imgs = [...root.querySelectorAll(".intro-fb")];
+  const texts = [...root.querySelectorAll(".intro-text")];
+  const segments = [...root.querySelectorAll(".intro-segments button")];
+  const ring = root.querySelector(".intro-ring");
+  const n = imgs.length;
+  const F = [.6, .35, .75];
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
+  const VS = "attribute vec2 q;varying vec2 v;void main(){v=q*.5+.5;gl_Position=vec4(q,0,1);}";
+  const FS = `precision highp float;uniform sampler2D a,b,fm;uniform float p,t,d,r,fa,fb,vr;uniform vec2 s,oc;uniform vec3 lp;varying vec2 v;
+float h(vec2 x){return fract(sin(dot(x,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i),h(i+vec2(0.,1.)),f.x),f.y);}
+float g(vec2 x){return .5*n(x)+.25*n(x*2.1)+.125*n(x*4.3)+.06*n(x*8.7);}
+vec2 crop(vec2 u,float f){float k=s.x/s.y;return k>r?vec2(u.x,(1.-r/k)*.5+u.y*r/k):vec2((1.-k/r)*f+u.x*k/r,u.y);}
+void main(){
+ vec2 flow=(texture2D(fm,v).xy*255.-128.)/127.,u=v+flow*.03;
+ float lens=1.-smoothstep(max(lp.z,.001)*.2,max(lp.z,.001),length((v-lp.xy)*vec2(s.x/s.y,1.)));u=lp.xy+(u-lp.xy)*(1.-.16*lens);
+ float warp=g(v*2.5+g(v*3.-t*.05)*1.2+t*.03),x=d>0.?v.x:1.-v.x;
+ float front=(vr<.5?x*.7:vr<1.5?length((v-oc)*vec2(s.x/s.y,1.))*.8:(d>0.?v.y:1.-v.y)*.8)+(warp-.5)*(vr<.5?.9:.7);
+ float mixP=1.-smoothstep(-.12,.12,front-(p*2.1-.7)),edge=4.*mixP*(1.-mixP);
+ vec2 disp=(vec2(g(v*3.+3.+t*.1),g(v*3.-t*.1))-.5)*.16*edge;
+ vec2 ua=crop((u-.5)/(1.+.06*p)+.5+disp*mixP,fa),ub=crop((u-.5)/(1.06-.06*p)+.5-disp*(1.-mixP),fb);
+ vec3 color=mix(texture2D(a,ua).rgb,texture2D(b,ub).rgb,mixP);
+ color.r=mix(texture2D(a,ua+disp*.12+flow*.008).r,texture2D(b,ub+disp*.12+flow*.008).r,mixP);
+ color+=vec3(.95,.75,.45)*edge*.1+vec3(1.,.92,.8)*pow(edge,8.)*.3;
+ color*=1.-.45*(1.-smoothstep(0.,.6,v.y))-.35*dot(v-.5,v-.5);
+ color+=lens*.03+(h(v*s+t)-.5)*.03;gl_FragColor=vec4(color,1.);}`;
+  const QS = `precision mediump float;uniform sampler2D f;uniform vec2 m,vl;uniform float a;varying vec2 v;
+void main(){vec2 c=(texture2D(f,v).xy*255.-128.)/127.,q=(v-m)*vec2(a,1.);c-=sign(c)*min(abs(c),vec2(.012));c=clamp(c+vl*exp(-dot(q,q)*60.),-1.,1.);gl_FragColor=vec4((c*127.+128.)/255.,0.,1.);}`;
 
-  const DESKTOP_POOL = {
-    bs: "auto var(--z)",
-    photos: [
-      { u: "assets/intro/desktop/bedroom-suite-oak-wardrobe.webp", pos: "50% 58%" },
-      { u: "assets/intro/desktop/double-height-lounge-wardrobe.webp", pos: "50% 56%" },
-      { u: "assets/intro/desktop/open-plan-living-dining.webp", pos: "50% 58%" },
-      { u: "assets/intro/desktop/glass-block-loft-living-dining.webp", pos: "50% 58%" },
-      { u: "assets/intro/desktop/vaulted-timber-lounge-suite.webp", pos: "50% 56%" },
-      { u: "assets/intro/desktop/courtyard-arch-terrace-lounge.webp", pos: "50% 56%" },
-    ],
-    crops: [
-      { m: 0, z: 148, p: "58% 82%", label: "Bedroom" },
-      { m: 0, z: 155, p: "69% 42%", label: "Wardrobes" },
-      { m: 1, z: 148, p: "26% 78%", label: "Sofas" },
-      { m: 1, z: 152, p: "84% 82%", label: "Armchairs" },
-      { m: 2, z: 148, p: "83% 68%", label: "Dining" },
-      { m: 2, z: 148, p: "28% 72%", label: "Living" },
-      { m: 3, z: 145, p: "34% 72%", label: "Loft Living" },
-      { m: 4, z: 145, p: "52% 76%", label: "Lounge" },
-      { m: 5, z: 145, p: "50% 72%", label: "Courtyard" },
-    ],
+  let gl = canvas && canvas.getContext ? canvas.getContext("webgl", { antialias: false, alpha: false }) : null;
+  let morph, flowPass, textures, flowTextures, flowFrames, flowIndex = 0;
+  let current = 0, next = 1, progress = 0, targetProgress = 0, direction = 1, shown = -1;
+  let activatedAt = 0, dragging = false, startX = 0, startAt = 0, dragDirection = 0;
+  let W = 1, H = 1, ratio = 1.79, pointerX = .5, pointerY = .5, originX = .5, originY = .5;
+  let lastX = 0, lastY = 0, flowX = 0, flowY = 0, hasFlowPoint = false, velocityX = 0, velocityY = 0, activeFrames = 0;
+  let cursorX = 0, cursorY = 0, ringScale = 1, cursorVisible = 0, lensVisibility = 0, pressed = 0, overControl = 0;
+  let intersecting = true, fresh = true;
+
+  const waitImage = img => {
+    if (!img) return Promise.resolve();
+    if (img.complete && img.naturalWidth > 0) return Promise.resolve(typeof img.decode === "function" ? img.decode().catch(() => {}) : undefined);
+    if (typeof img.addEventListener !== "function") return Promise.resolve();
+    return new Promise(resolve => {
+      const done = () => { img.removeEventListener("load", done); img.removeEventListener("error", done); resolve(); };
+      img.addEventListener("load", done, { once: true });
+      img.addEventListener("error", done, { once: true });
+    }).then(() => typeof img.decode === "function" ? img.decode().catch(() => {}) : undefined);
   };
-
-  const MOBILE_POOL = {
-    bs: "var(--z) auto",
-    photos: [
-      { u: "assets/intro/mobile/bedroom-suite-oak-wardrobe.webp", pos: "50% 54%" },
-      { u: "assets/intro/mobile/double-height-lounge-chairs.webp", pos: "50% 54%" },
-      { u: "assets/intro/mobile/open-plan-living-dining.webp", pos: "50% 54%" },
-      { u: "assets/intro/mobile/glass-block-loft-living-dining.webp", pos: "50% 56%" },
-      { u: "assets/intro/mobile/sunlit-gallery-living-dining.webp", pos: "50% 56%" },
-    ],
-    crops: [
-      { m: 0, z: 132, p: "48% 68%", label: "Bedroom" },
-      { m: 0, z: 145, p: "66% 48%", label: "Wardrobes" },
-      { m: 1, z: 136, p: "24% 66%", label: "Sofas" },
-      { m: 1, z: 138, p: "82% 68%", label: "Armchairs" },
-      { m: 2, z: 134, p: "78% 64%", label: "Dining" },
-      { m: 2, z: 138, p: "24% 52%", label: "Seating" },
-      { m: 3, z: 130, p: "46% 72%", label: "Loft Living" },
-      { m: 4, z: 134, p: "28% 66%", label: "Living" },
-      { m: 4, z: 136, p: "82% 68%", label: "Dining" },
-    ],
-  };
-
-  const resolveAsset = u => WEBP_OK ? u : u.replace(/\.webp$/, ".jpeg");
-  const detectMode = () => (innerWidth < 768 || (innerWidth < 900 && innerHeight > innerWidth)) ? "mobile" : "desktop";
-
-  function shuffleRing(items, rand) {
-    let best = items.slice();
-    for (let attempt = 0; attempt < 18; attempt++) {
-      const pool = items.slice();
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(rand() * (i + 1));
-        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
-      }
-      const out = [];
-      while (pool.length) {
-        const prevM = out.length ? out[out.length - 1].m : -1;
-        const firstM = out.length === items.length - 1 ? out[0].m : -1;
-        let pick = pool.findIndex(x => x.m !== prevM && x.m !== firstM);
-        if (pick < 0) pick = pool.findIndex(x => x.m !== prevM);
-        if (pick < 0) pick = 0;
-        out.push(pool.splice(pick, 1)[0]);
-      }
-      best = out;
-      let clashes = 0;
-      for (let i = 0; i < out.length; i++) {
-        if (out[i].m === out[(i + 1) % out.length].m) clashes++;
-      }
-      if (!clashes) return out;
-    }
-    return best;
-  }
-
-  function buildIntroDeck(mode, rand = Math.random) {
-    const pool = mode === "mobile" ? MOBILE_POOL : DESKTOP_POOL;
-    const heroIdx = Math.min(pool.photos.length - 1, Math.max(0, Math.floor(rand() * pool.photos.length)));
-    const chosenHero = pool.photos[heroIdx];
-    const arranged = shuffleRing(pool.crops, rand).map(c => ({
-      m: c.m,
-      u: resolveAsset(pool.photos[c.m].u),
-      rawWebp: pool.photos[c.m].u,
-      heroPos: pool.photos[c.m].pos,
-      z: c.z,
-      p: c.p,
-      label: c.label,
-    }));
+  const heroReady = waitImage(imgs[0]);
+  const bindTexture = (unit, texture) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, texture); };
+  const textureParams = () => [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+  const program = fragment => {
+    const p = gl.createProgram();
+    [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fragment]].forEach(([kind, source]) => {
+      const shader = gl.createShader(kind);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error("Intro shader compilation failed");
+      gl.attachShader(p, shader);
+    });
+    gl.bindAttribLocation(p, 0, "q");
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error("Intro shader link failed");
+    const locations = {};
+    const location = name => locations[name] || (locations[name] = gl.getUniformLocation(p, name));
     return {
-      mode: mode === "mobile" ? "mobile" : "desktop",
-      bs: pool.bs,
-      heroIdx,
-      hero: { u: resolveAsset(chosenHero.u), rawWebp: chosenHero.u, pos: chosenHero.pos },
-      photos: pool.photos.map(ph => resolveAsset(ph.u)),
-      cards: arranged,
+      use: () => gl.useProgram(p),
+      f: (name, ...values) => gl[`uniform${values.length}f`](location(name), ...values),
+      i: (name, value) => gl.uniform1i(location(name), value),
     };
-  }
-
-  const N = 9, C = (N - 1) / 2;
-  const cards = [];
-  for (let i = 0; i < N; i++) {
-    const el = document.createElement("button");
-    el.type = "button";
-    el.className = "intro-card";
-    el.setAttribute("aria-pressed", "false");
-    el.setAttribute("aria-expanded", "false");
-    el.style.setProperty("--i", i);
-    el.innerHTML = '<div class="intro-a"></div><div class="intro-b"></div>';
-    stage.insertBefore(el, shade);
-    cards.push(el);
-  }
-
-  let deck = null, heroImg = null, heroReady = Promise.resolve(), warmedMode = "", selectedCard = -1;
-  function preloadHero(photo) {
-    const im = new Image();
-    im.decoding = "async";
-    im.fetchPriority = "high";
-    let finish;
-    const ready = new Promise(resolve => { finish = resolve; });
-    const settle = () => Promise.resolve(typeof im.decode === "function" ? im.decode() : undefined).catch(() => {}).then(finish);
-    if (typeof im.addEventListener !== "function") {
-      im.src = photo.u;
-      settle();
-      return { im, ready };
-    }
-    const fallback = /\.webp$/.test(photo.u) ? photo.u.replace(/\.webp$/, ".jpeg") : "";
-    let retried = false;
-    im.addEventListener("load", settle, { once: true });
-    im.addEventListener("error", () => {
-      if (!retried && fallback && fallback !== im.src) { retried = true; im.src = fallback; return; }
-      finish();
+  };
+  const resize = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    W = Math.max(1, root.clientWidth || innerWidth);
+    H = Math.max(1, root.clientHeight || innerHeight);
+    if (canvas) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+    fresh = true;
+  };
+  const show = index => {
+    shown = index;
+    activatedAt = performance.now();
+    imgs.forEach((img, i) => img.classList.toggle("is-active", i === index));
+    texts.forEach((text, i) => {
+      if (i === index) { text.classList.add("is-pre"); void text.offsetWidth; text.classList.remove("is-pre"); }
+      text.classList.toggle("is-active", i === index);
+      text.setAttribute("aria-hidden", String(i !== index));
     });
-    im.src = photo.u;
-    if (im.complete && im.naturalWidth > 0) settle();
-    return { im, ready };
-  }
-  function setHeroPhoto(photo, cardIndex = -1) {
-    if (!deck || !photo) return;
-    deck.hero = { u: photo.u, rawWebp: photo.rawWebp || photo.u, pos: photo.heroPos || photo.pos || "50% 58%" };
-    selectedCard = cardIndex;
-    stage.style.setProperty("--h", `url('${deck.hero.u}')`);
-    stage.style.setProperty("--hp", deck.hero.pos);
-    cards.forEach((el, i) => {
-      const on = i === selectedCard;
-      el.classList.toggle("is-selected", on);
-      el.setAttribute("aria-pressed", String(on));
+    segments.forEach((button, i) => {
+      button.classList.toggle("is-done", i < index);
+      button.classList.toggle("is-active", i === index);
+      button.setAttribute("aria-current", i === index ? "true" : "false");
     });
-    const preload = preloadHero(deck.hero);
-    heroImg = preload.im;
-    heroReady = preload.ready;
-  }
-  function applyDeck(nextDeck) {
-    deck = nextDeck;
-    selectedCard = -1;
-    stage.style.setProperty("--bs", deck.bs);
-    for (let i = 0; i < N; i++) {
-      const c = deck.cards[i];
-      const el = cards[i];
-      el.setAttribute("aria-label", `Expand ${c.label} in the intro`);
-      el.setAttribute("aria-pressed", "false");
-      el.setAttribute("aria-expanded", "false");
-      el.classList.remove("is-selected", "is-expanded");
-      el.style.setProperty("--u", `url('${c.u}')`);
-      el.style.setProperty("--z", c.z + "%");
-      el.style.setProperty("--p", c.p);
-      el.style.setProperty("--hero-pos", c.heroPos);
+    if (count) count.textContent = `0${index + 1} / 0${n}`;
+  };
+  const go = (index, dir) => {
+    if (progress || targetProgress || index === current || index < 0 || index >= n) return;
+    next = index;
+    direction = dir || (index > current ? 1 : -1);
+    targetProgress = 1;
+    originX = clamp(pointerX, .4, .6);
+    originY = clamp(pointerY, .4, .6);
+  };
+  const applyLetters = () => texts.forEach(text => text.querySelectorAll(".intro-line>span").forEach((span, line) => {
+    span.innerHTML = [...span.textContent].map((char, i) => `<b class="intro-letter" style="--i:${i + line * 5}">${char === " " ? "&nbsp;" : char}</b>`).join("");
+  }));
+  const resetOpeningScroll = () => {
+    if (typeof location !== "undefined" && (!location.hash || location.hash === "#top")) {
+      try { if (typeof history !== "undefined" && "scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (_) {}
+      if (typeof scrollTo === "function") scrollTo({ top: 0, left: 0, behavior: "instant" });
     }
-    setHeroPhoto(deck.hero);
-  }
+  };
 
-  function warmPool() {
-    if (!deck || warmedMode === deck.mode) return;
-    warmedMode = deck.mode;
-    deck.photos.forEach(u => {
-      if (u === deck.hero.u) return;
-      const im = new Image();
-      im.decoding = "async";
-      im.src = u;
-    });
-  }
+  applyLetters();
+  resetOpeningScroll();
+  addEventListener("load", resetOpeningScroll, { once: true });
+  resize();
+  show(0);
 
-  applyDeck(buildIntroDeck(detectMode()));
-
-  const cl = (v, a, b) => v < a ? a : v > b ? b : v;
-  const lp = (a, b, t) => a + (b - a) * t;
-  const eo = t => 1 - Math.pow(1 - t, 3);
-  const ss = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  let W = 0, H = 0, m = false, sw = 0, cw = 0, ch = 0, R = 0, step = 0, cy = 0, travel = 1;
-  let t = reduce ? 1 : 0, wheelLocked = reduce ? 1 : 0, maxP = reduce ? 1 : 0, lockP = 0, baseRot = 0, curP = 0;
-  let rot = 0, vel = 0, mx = 0, tmx = 0, my = 0, tmy = 0, selectedWash = 0, targetWash = 0, expandMix = 0, targetExpand = 0, expandedCard = -1;
-  let drag = 0, lx = 0, mv = 0, hoverCard = -1, pointerInStage = false, vis = 1, raf = 0;
-  const hoverMix = Array.from({ length: N }, () => 0);
-
-  function size() {
-    const nextMode = detectMode();
-    if (deck && nextMode !== deck.mode) {
-      applyDeck(buildIntroDeck(nextMode));
-      targetWash = selectedWash = targetExpand = expandMix = 0;
-      expandedCard = hoverCard = -1;
-      if (spDone) warmPool();
+  (async () => {
+    try {
+      await Promise.all(imgs.map(waitImage));
+      if (!gl) throw new Error("WebGL unavailable");
+      ratio = imgs[0].naturalWidth / imgs[0].naturalHeight || ratio;
+      morph = program(FS);
+      flowPass = program(QS);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      textures = imgs.map(img => {
+        const texture = gl.createTexture();
+        bindTexture(0, texture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        textureParams();
+        return texture;
+      });
+      flowTextures = [0, 1].map(() => {
+        const texture = gl.createTexture();
+        bindTexture(0, texture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(262144).fill(128));
+        textureParams();
+        return texture;
+      });
+      flowFrames = flowTextures.map(texture => {
+        const frame = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+        return frame;
+      });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      root.classList.add("is-webgl");
+    } catch (_) {
+      gl = null;
+      root.classList.remove("is-webgl");
     }
-    W = stage.clientWidth || innerWidth;
-    H = stage.clientHeight || innerHeight;
-    m = W < 700;
-    sw = W / N;
-    const rawCw = m ? cl(W * .44, 150, 210) : cl(W * .158, 175, 255);
-    ch = Math.min(rawCw / .66, H * .44);
-    cw = ch * .66;
-    R = m ? H * .72 : Math.max(H * 1.12, W * .62);
-    step = Math.atan2(cw * (m ? .78 : .86), R);
-    const minTopCenterY = (m ? 228 : 246) + ch * .5;
-    cy = Math.max(H * (m ? .60 : .63), minTopCenterY) + R;
-    travel = Math.max(1, intro.offsetHeight - H);
-    stage.style.setProperty("--W", W + "px");
-    stage.style.setProperty("--H", H + "px");
-    stage.style.setProperty("--sw", sw + "px");
-  }
+  })();
 
-  function frame() {
-    raf = 0;
-    if (!intro.offsetHeight) return;
-    if (!W || !H) size();
-    const p = reduce ? 1 : cl(-intro.getBoundingClientRect().top / travel, 0, 1);
-    curP = p;
-    if (p > maxP) maxP = p;
-    if (!wheelLocked && (p >= 0.54 || (maxP >= 0.08 && p < maxP - 0.015))) {
-      baseRot = p > 0.62 ? (p - 0.62) * 2.2 : 0;
-      lockP = p;
-      wheelLocked = 1;
-    }
-    const tr = wheelLocked ? 1 : eo(cl(p / .62, 0, 1));
-    t += (tr - t) * (reduce ? 1 : .085);
-    if (Math.abs(tr - t) < .0006) t = tr;
-
-    if (!drag) { rot += vel; vel *= .955; if (Math.abs(vel) < .00008) vel = 0; }
-    mx += (tmx - mx) * .045;
-    my += (tmy - my) * .045;
-    selectedWash += (targetWash - selectedWash) * (reduce ? 1 : .07);
-    expandMix += (targetExpand - expandMix) * (reduce ? 1 : .09);
-    if (!targetExpand && expandMix < .006 && expandedCard >= 0) {
-      cards[expandedCard].classList.remove("is-expanded");
-      cards[expandedCard].setAttribute("aria-expanded", "false");
-      expandedCard = -1;
-    }
-
-    const sRot = reduce ? 0 : wheelLocked ? baseRot + (p - lockP) * .92 : (p > .62 ? (p - .62) * 1.5 : 0);
-    const total = rot + sRot + (reduce ? 0 : mx * t * .34);
-
-    const hOp = 1 - ss(0, .24, t);
-    if (hero) { hero.style.opacity = hOp; hero.style.transform = `translate3d(${(reduce ? 0 : mx * 8)}px,${-t * 28 + (reduce ? 0 : my * 6)}px,0)`; }
-    if (brand) brand.style.transform = `translate3d(${(reduce ? 0 : mx * 14)}px,${(reduce ? 0 : my * 8)}px,0)`;
-    shade.style.opacity = 1 - ss(.04, .42, t);
-    stage.style.setProperty("--hero-bg", String(Math.max(cl(1 - t / .04, 0, 1), selectedWash * .24)));
-    stage.style.setProperty("--wheel-wash", (selectedWash * .78).toFixed(3));
-
-    const tOp = ss(.55, .92, t);
-    if (topEl) { topEl.style.opacity = tOp; topEl.style.transform = `translate3d(${(reduce ? 0 : mx * 7)}px,${(1 - tOp) * 18 + (reduce ? 0 : my * 4)}px,0)`; topEl.style.pointerEvents = "none"; }
-
-    intro.classList.toggle("wheel", t > .75);
-
-    const xFade = ss(.22, .72, t);
-    const rad = eo(cl((t - .04) / .5, 0, 1)) * (m ? 15 : 22);
-    const shA = ss(.18, .75, t);
-
-    for (let i = 0; i < N; i++) {
-      let d = i - C + total;
-      d -= Math.round(d / N) * N;
-
-      const sx = sw * (i + .5), sy = H * .5;
-      const a = d * step;
-      const wx = W * .5 + Math.sin(a) * R;
-      const wy = cy - Math.cos(a) * R;
-
-      let x = lp(sx, wx, t);
-      let y = lp(sy, wy, t) + (reduce ? 0 : my * t * 7);
-      let w = lp(sw, cw, t);
-      let h = lp(H, ch, t);
-      let r = a * t;
-      const depth = Math.max(0, 1 - Math.abs(d) / (C + 1));
-      const isExpanded = i === expandedCard;
-      const hovered = !reduce && !drag && !targetExpand && i === hoverCard && t > .7 ? 1 : 0;
-      hoverMix[i] += (hovered - hoverMix[i]) * .12;
-      const hover = hoverMix[i];
-      if (isExpanded && expandMix > .001) {
-        const imageAspect = m ? 768 / 1376 : 1376 / 768;
-        const expandedH = m ? H * .79 : Math.min(H * .74, W * .80 / imageAspect);
-        const expandedW = expandedH * imageAspect;
-        x = lp(x, W * .5, expandMix);
-        y = lp(y, H * .53, expandMix);
-        w = lp(w, expandedW, expandMix);
-        h = lp(h, expandedH, expandMix);
-        r = lp(r, 0, expandMix);
+  const draw = now => {
+    if (intersecting) {
+      const step = dragging ? .08 : reduced ? .2 : 1 / 105;
+      progress += clamp(targetProgress - progress, -step, step);
+      if (progress >= 1) { current = next; progress = targetProgress = 0; fresh = true; }
+      const visible = progress > .45 ? next : current;
+      if (visible !== shown) show(visible);
+      if (!progress && !targetProgress && !dragging && !reduced && now - activatedAt > 6500) go((current + 1) % n, 1);
+      if (fine && ring) {
+        const rect = root.getBoundingClientRect();
+        cursorX += (lastX - cursorX) * .18;
+        cursorY += (lastY - cursorY) * .18;
+        ringScale += ((overControl ? (pressed ? .2 : .28) : pressed ? .7 : 1) - ringScale) * .18;
+        lensVisibility += (cursorVisible - lensVisibility) * .15;
+        ring.style.transform = `translate(${cursorX}px,${cursorY}px) scale(${ringScale})`;
+        if (morph) {
+          morph.use();
+          morph.f("lp", (cursorX - rect.left) / W, 1 - (cursorY - rect.top) / H, 22 * ringScale * lensVisibility / H);
+        }
       }
-      const restingScale = lp(1, .79 + depth * .25, t) * (1 + hover * .10);
-      const sc = isExpanded ? lp(restingScale, 1, expandMix) : restingScale;
-      const lift = hover * Math.min(18, H * .028);
-      const dimmed = targetExpand && !isExpanded ? 1 - expandMix * .68 : 1;
-      const shadowAlpha = shA * (.10 + depth * .24 + hover * .14 + (isExpanded ? expandMix * .25 : 0));
-      const shadowY = shA * (11 + depth * 20 + hover * 9 + (isExpanded ? expandMix * 18 : 0));
-      const shadowBlur = shA * (22 + depth * 34 + hover * 18 + (isExpanded ? expandMix * 38 : 0));
-
-      const el = cards[i];
-      el.style.width = w.toFixed(2) + "px";
-      el.style.height = h.toFixed(2) + "px";
-      el.style.borderRadius = lp(rad, m ? 18 : 12, isExpanded ? expandMix : 0).toFixed(1) + "px";
-      el.style.transform = `translate3d(${(x - w * .5).toFixed(2)}px,${(y - h * .5 - lift).toFixed(2)}px,0) rotate(${r.toFixed(4)}rad) scale(${sc.toFixed(3)})`;
-      el.style.zIndex = isExpanded ? 700 : Math.round(lp(100, 200 + depth * 90 + hover * 120, t));
-      el.style.opacity = dimmed.toFixed(3);
-      el.style.pointerEvents = targetExpand && !isExpanded && expandMix > .55 ? "none" : "";
-      el.style.boxShadow = shA > .01 ? `0 ${shadowY.toFixed(1)}px ${shadowBlur.toFixed(1)}px -${(12 + depth * 7).toFixed(1)}px rgba(20,15,8,${shadowAlpha.toFixed(3)}),0 ${(2 + hover * 3).toFixed(1)}px ${(8 + hover * 12).toFixed(1)}px rgba(20,15,8,${(shadowAlpha * .72).toFixed(3)})` : "none";
-      el.style.setProperty("--card-edge", (shA * (.38 + depth * .52 + hover * .2 + (isExpanded ? expandMix * .3 : 0))).toFixed(3));
-      el.style.setProperty("--x", xFade.toFixed(3));
+      if (gl && morph && textures && (progress || targetProgress || fresh || activeFrames > 0)) {
+        fresh = false;
+        if (activeFrames > 0) {
+          activeFrames--;
+          gl.bindFramebuffer(gl.FRAMEBUFFER, flowFrames[1 - flowIndex]);
+          gl.viewport(0, 0, 256, 256);
+          flowPass.use();
+          bindTexture(0, flowTextures[flowIndex]);
+          flowPass.i("f", 0);
+          flowPass.f("m", pointerX, pointerY);
+          flowPass.f("vl", velocityX * 6, velocityY * 6);
+          flowPass.f("a", W / H);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          flowIndex = 1 - flowIndex;
+          velocityX = velocityY = 0;
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        }
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        morph.use();
+        bindTexture(0, textures[current]); bindTexture(1, textures[next]); bindTexture(2, flowTextures[flowIndex]);
+        morph.i("a", 0); morph.i("b", 1); morph.i("fm", 2);
+        morph.f("p", ease(progress)); morph.f("t", now / 1000); morph.f("d", direction); morph.f("r", ratio);
+        morph.f("fa", F[current]); morph.f("fb", F[next]); morph.f("vr", next % 3); morph.f("s", W, H); morph.f("oc", originX, originY);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
     }
+    requestAnimationFrame(draw);
+  };
 
-    const hoverAnimating = hoverMix.some((v, i) => Math.abs(v - (!reduce && !drag && i === hoverCard && t > .7 ? 1 : 0)) > .002);
-    if (vis && (Math.abs(tr - t) > .0006 || Math.abs(vel) > .00008 || Math.abs(tmx - mx) > .002 || Math.abs(tmy - my) > .002 || Math.abs(targetWash - selectedWash) > .002 || Math.abs(targetExpand - expandMix) > .002 || hoverAnimating || drag)) start();
-  }
-
-  function start() { if (!raf) raf = requestAnimationFrame(frame); }
-
-  new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis) start(); }).observe(intro);
-  addEventListener("scroll", start, { passive: true });
-  addEventListener("resize", () => { size(); frame(); });
-
-  const closest = (target, selector) => target && target.closest ? target.closest(selector) : null;
-  const cardIndexFor = target => cards.indexOf(closest(target, ".intro-card"));
-  const targetIsInStage = target => !!target && (target === stage || (typeof stage.contains === "function" && stage.contains(target)));
-  function updateCursor(e, cardIndex) {
-    if (!cur || reduce) return;
-    cur.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
-    const label = targetExpand > .5 && cardIndex === expandedCard ? "Close" : cardIndex >= 0 && t > .7 ? "View" : t > .7 ? "Drag" : "Scroll";
-    cur.textContent = label;
-    cur.classList.toggle("is-view", label === "View" || label === "Close");
-  }
-  function closeExpanded() {
-    if (expandedCard < 0) return;
-    targetExpand = 0;
-    start();
-  }
-  function selectCard(index) {
-    if (index < 0 || !deck || !deck.cards[index]) return;
-    if (index === expandedCard && targetExpand > .5) { closeExpanded(); return; }
-    if (expandedCard >= 0 && expandedCard !== index) {
-      cards[expandedCard].classList.remove("is-expanded");
-      cards[expandedCard].setAttribute("aria-expanded", "false");
-    }
-    setHeroPhoto(deck.cards[index], index);
-    expandedCard = index;
-    cards[index].classList.add("is-expanded");
-    cards[index].setAttribute("aria-expanded", "true");
-    targetWash = 1;
-    targetExpand = 1;
-    start();
-  }
-
-  stage.addEventListener("pointerdown", e => {
-    if (t < .7 || targetExpand > .1 || e.button || closest(e.target, ".intro-top")) return;
-    if (!wheelLocked) { baseRot = curP > .62 ? (curP - .62) * 1.5 : 0; lockP = curP; wheelLocked = 1; }
-    drag = 1; mv = 0; lx = e.clientX; vel = 0; hoverCard = cardIndexFor(e.target);
-    start();
+  root.addEventListener("pointermove", event => {
+    const rect = root.getBoundingClientRect();
+    lastX = event.clientX; lastY = event.clientY;
+    pointerX = clamp((event.clientX - rect.left) / W); pointerY = clamp(1 - (event.clientY - rect.top) / H);
+    if (hasFlowPoint) { velocityX += (event.clientX - flowX) / W; velocityY -= (event.clientY - flowY) / H; }
+    flowX = event.clientX; flowY = event.clientY; hasFlowPoint = true;
+    activeFrames = 150; cursorVisible = 1;
+    root.classList.add("is-cursor");
+    overControl = !!event.target.closest("a,button");
+    root.classList.toggle("is-control-hover", !!overControl);
   });
-  addEventListener("pointermove", e => {
-    tmx = (e.clientX / (W || innerWidth) - .5) * 2;
-    tmy = (e.clientY / (H || innerHeight) - .5) * 2;
-    const cardIndex = cardIndexFor(e.target);
-    if (targetIsInStage(e.target)) { pointerInStage = true; if (!reduce) cur.classList.add("on"); }
-    hoverCard = cardIndex;
-    updateCursor(e, cardIndex);
-    if (!drag) { if (!reduce) start(); return; }
-    const dx = e.clientX - lx; lx = e.clientX; mv += Math.abs(dx);
-    const d = -dx / ((cw || 200) * 1.1);
-    rot += d; vel = d * .28;
-    start();
+  root.addEventListener("pointerleave", () => { cursorVisible = 0; activeFrames = 60; root.classList.remove("is-cursor"); });
+  root.addEventListener("pointerdown", event => {
+    if (!progress && !targetProgress && !event.target.closest("a,button")) { dragging = true; startX = event.clientX; dragDirection = 0; startAt = performance.now(); }
+    pressed = 1;
   });
-  const end = () => { drag = 0; start(); };
-  addEventListener("pointerup", end);
-  addEventListener("pointercancel", end);
-
-  stage.addEventListener("click", e => {
-    const cardIndex = cardIndexFor(e.target);
-    if (mv > 6) { e.preventDefault(); mv = 0; return; }
-    if (cardIndex >= 0 && t > .7) { e.preventDefault(); selectCard(cardIndex); mv = 0; return; }
-    if (targetExpand > .1) { e.preventDefault(); closeExpanded(); }
-  }, true);
-  stage.addEventListener("pointerenter", e => { pointerInStage = true; if (!reduce) { cur.classList.add("on"); updateCursor(e, cardIndexFor(e.target)); } });
-  stage.addEventListener("pointerleave", () => { pointerInStage = false; cur.classList.remove("on"); cur.classList.remove("is-view"); hoverCard = -1; tmx = tmy = 0; start(); });
-  addEventListener("scroll", () => { if (!pointerInStage) cur.classList.remove("on"); }, { passive: true });
-  if (topEl) { topEl.addEventListener("pointerenter", () => cur.classList.remove("on")); topEl.addEventListener("pointerleave", () => { if (!reduce) cur.classList.add("on"); }); }
-  addEventListener("keydown", e => { if (e.key === "Escape" && targetExpand > .1) { e.preventDefault(); closeExpanded(); } });
-
-  /* A normal opening and a reload always begin with the selected single-image hero at scroll position zero. */
-  const shouldResetOpening = typeof location !== "undefined" && (!location.hash || location.hash === "#top");
-  if (shouldResetOpening) {
-    try { if (typeof history !== "undefined" && "scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (_) {}
-    const resetOpeningScroll = () => { if (typeof scrollTo === "function") scrollTo({ top: 0, left: 0, behavior: "instant" }); };
-    resetOpeningScroll();
-    addEventListener("load", resetOpeningScroll, { once: true });
-  }
-
-  size();
-  frame();
+  addEventListener("pointermove", event => {
+    if (!dragging) return;
+    const dx = event.clientX - startX;
+    if (!dragDirection && Math.abs(dx) > 8) { dragDirection = dx < 0 ? -1 : 1; next = (current - dragDirection + n) % n; direction = dragDirection; }
+    if (dragDirection) targetProgress = clamp(dx * dragDirection / (W * .5));
+  });
+  const pointerUp = () => {
+    pressed = 0;
+    if (!dragging) return;
+    dragging = false;
+    if (dragDirection) targetProgress = targetProgress > .3 ? 1 : 0;
+    else if (performance.now() - startAt < 350) startX < W / 2 ? go((current - 1 + n) % n, -1) : go((current + 1) % n, 1);
+  };
+  addEventListener("pointerup", pointerUp);
+  addEventListener("pointercancel", pointerUp);
+  addEventListener("resize", resize);
+  addEventListener("keydown", event => {
+    if (!intersecting || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    if (event.key === "ArrowRight") go((current + 1) % n, 1);
+    if (event.key === "ArrowLeft") go((current - 1 + n) % n, -1);
+  });
+  segments.forEach((button, index) => button.addEventListener("click", () => go(index, index > current ? 1 : -1)));
+  new IntersectionObserver(([entry]) => { intersecting = entry.isIntersecting; if (intersecting) fresh = true; else { cursorVisible = 0; root.classList.remove("is-cursor"); } }).observe(root);
+  requestAnimationFrame(draw);
 
   window.__RF_INTRO = {
-    get heroImg() { return heroImg; },
     whenHeroReady: () => heroReady,
-    warmPool,
-    buildIntroDeck,
-    selectCard,
-    isLocked: () => !!wheelLocked,
-    lockWheel: () => { if (!wheelLocked) { baseRot = curP > .62 ? (curP - .62) * 2.2 : 0; lockP = curP; wheelLocked = 1; } start(); },
-    nudge: d => { if (wheelLocked) { vel += d * .22; start(); } },
-    refresh: () => { size(); frame(); },
-    getState: () => ({
-      mode: deck ? deck.mode : detectMode(),
-      heroUrl: deck ? deck.hero.u : "",
-      heroRawWebp: deck ? deck.hero.rawWebp : "",
-      heroIdx: deck ? deck.heroIdx : 0,
-      selectedCard,
-      expandedCard,
-      isExpanded: targetExpand > .5 || expandMix > .5,
-      photos: deck ? deck.photos.slice() : [],
-      cardUrls: deck ? deck.cards.map(c => c.u) : [],
-      cardPhotoIndices: deck ? deck.cards.map(c => c.m) : [],
-      cardLabels: deck ? deck.cards.map(c => c.label) : [],
-      wheelLocked: !!wheelLocked,
-      t,
-    }),
+    refresh: resize,
+    warmPool: () => Promise.all(imgs.map(waitImage)),
+    nudge: amount => go((current + (amount > 0 ? 1 : -1) + n) % n, amount > 0 ? 1 : -1),
+    go,
+    getState: () => ({ current, next, progress, targetProgress, webgl: !!gl, reduced, slides: imgs.map(img => img.getAttribute("src")) }),
   };
 })();
 /* shop */

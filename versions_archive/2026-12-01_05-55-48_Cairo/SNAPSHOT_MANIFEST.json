@@ -1,0 +1,99 @@
+{
+  "snapshot_id": "2026-12-01_05-55-48_Cairo",
+  "created_at_cairo": "2026-12-01T05:55:48.604663+02:00",
+  "base_commit": "b979d8dcd75e6b8f84e000d70827d23ef59bbfec",
+  "purpose": "Pre-edit snapshot before replacing the photo-wheel intro with the supplied WebGL liquid-morph room slideshow prototype, production intro images, scoped controls, CSS fallback, and lazy product 3D preservation.",
+  "file_count": 18,
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 180106,
+      "sha256": "630700d23e3071da9f8d7fd3aa46777599da9cf48d0ae7cadab1173a49fd8d1c"
+    },
+    {
+      "path": "checkout.html",
+      "bytes": 1198,
+      "sha256": "7449bb31608d1aabef922df9b9521d8e50429431348dd2926ba126074eba7d8b"
+    },
+    {
+      "path": "dashboard.html",
+      "bytes": 51525,
+      "sha256": "928fe930078373a3e82ef482b99ea2cb6181bb0749aaa21c3bb156dd49263085"
+    },
+    {
+      "path": "assets/product-catalog.js",
+      "bytes": 2851,
+      "sha256": "a247789a7264ae88365d8d5a568d610bc199ec2c63417f18a183760e1874b420"
+    },
+    {
+      "path": "assets/product-details.js",
+      "bytes": 8039,
+      "sha256": "c75bf310780faa7cb7d0325beaf399b52b1e877b57da78119d382709191489d2"
+    },
+    {
+      "path": "assets/product-tags.json",
+      "bytes": 8881,
+      "sha256": "acfa6e7b4f02ae017569e3899f5ac83b2803d3f8b82787c946b80de7c726734e"
+    },
+    {
+      "path": "assets/product-tags.js",
+      "bytes": 8907,
+      "sha256": "2b869e5f65a6355d188709225a496a223effa9bdfd9ebbc15109fa12d99bfc4e"
+    },
+    {
+      "path": "assets/product-images/gallery.json",
+      "bytes": 18833,
+      "sha256": "e5749d53f2be6262794443930e462884bda5de6cc1a475220f9f9e8d37c2bb33"
+    },
+    {
+      "path": "assets/product-images/gallery.js",
+      "bytes": 18864,
+      "sha256": "7c7e19976044cf263c73faab40b109a48b8b9f44d97d3361ecffb99a4466d904"
+    },
+    {
+      "path": "assets/models/catalog.json",
+      "bytes": 6442,
+      "sha256": "eb0c2b6a2c4018939c8fd821d8e4eb6357d76d76a81071e5841df19994cee3bf"
+    },
+    {
+      "path": "assets/models/catalog.js",
+      "bytes": 2020,
+      "sha256": "2be6e02172187c1fafd06d1973a817efe4547a267b884a2eda63a1f2554a4252"
+    },
+    {
+      "path": "assets/models/hashes.js",
+      "bytes": 1062,
+      "sha256": "a20c52d73288d227207a1a1a67f0a9fda17eb408835a78e32a2101c3f79fff40"
+    },
+    {
+      "path": "scripts/verify_project.py",
+      "bytes": 34388,
+      "sha256": "bcb209a30b3459fa3e6176053f46a29c7e669a87957473499aa0885b78e8d659"
+    },
+    {
+      "path": "tests/checkout.test.js",
+      "bytes": 14139,
+      "sha256": "9db79a7d41d9526e8012aa63cfdece91deeb9e908e2379fccc50b006432e7ba3"
+    },
+    {
+      "path": "tests/hero-slider.test.js",
+      "bytes": 16481,
+      "sha256": "1307756283187976cef7f03962931f1ae522c247448c9c2cb1c3cc91b6cd59f5"
+    },
+    {
+      "path": "tests/navigation.test.js",
+      "bytes": 6989,
+      "sha256": "9dc122d1504b247ae12d01e4409d75f7f9e280704278288a5879b41bc6fe50e1"
+    },
+    {
+      "path": "tests/product-details.test.js",
+      "bytes": 43566,
+      "sha256": "339a57c1645def70bcb0f3927bcae978c95cc58cc7d82f4e5bb79d39e717c9e8"
+    },
+    {
+      "path": "tests/search.test.js",
+      "bytes": 7574,
+      "sha256": "59a2cddb20580d4303e482ac6b094fafaf308b305462603b60b8fdd2f95c7537"
+    }
+  ]
+}
