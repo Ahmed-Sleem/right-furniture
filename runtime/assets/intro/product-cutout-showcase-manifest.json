@@ -7,58 +7,6 @@
     {
       "id": "right-sofa",
       "asset": "assets/intro/product-cutouts/right-sofa.webp",
-      "bytes": 142476,
-      "sha256": "d162ced9d71cd4a0575c5a6e5c44dff4821985843de5fdfd457f83ecc9fa4231",
-      "pixelSize": [
-        1604,
-        816
-      ],
-      "sourceData": {
-        "w": 1604,
-        "h": 816,
-        "tone": [
-          173,
-          137,
-          91
-        ],
-        "base": {
-          "cx": 802,
-          "cy": 770,
-          "len": 1390,
-          "ang": 0.35
-        }
-      },
-      "provenance": {
-        "uploadArchive": {
-          "originalName": "no background.zip.txt",
-          "sha256": "e4930bcba3b9b97cba326d2f6a308a0ea31f5eb56a5632d6b51afdfb6a2bc930"
-        },
-        "sourceFile": "d757da1b-69a0-41e2-bf73-26c483270c8a_removalai_preview.png",
-        "sourceSha256": "62437f2e37b0801541f5e6addb9d2c02fa7f8a6e8e8082105ec650f8fe14c705",
-        "sourcePixelSize": [
-          1792,
-          2400
-        ],
-        "crop": {
-          "x": 93,
-          "y": 1207,
-          "width": 1604,
-          "height": 816,
-          "alphaThresholdPercent": 5,
-          "safetyBorderPixels": 23
-        },
-        "conversion": {
-          "tool": "ImageMagick convert",
-          "format": "webp",
-          "quality": 90,
-          "method": 6,
-          "metadata": "stripped"
-        }
-      }
-    },
-    {
-      "id": "flick",
-      "asset": "assets/intro/product-cutouts/flick.webp",
       "bytes": 110632,
       "sha256": "cc0875a683fbed0359e0fec87c3a54249e4482e89e90e7514138196274a9dee0",
       "pixelSize": [
@@ -109,8 +57,8 @@
       }
     },
     {
-      "id": "couchy",
-      "asset": "assets/intro/product-cutouts/couchy.webp",
+      "id": "flick",
+      "asset": "assets/intro/product-cutouts/flick.webp",
       "bytes": 252642,
       "sha256": "0ddc15df313065d93c6fb0553bc1dec98f9de6c159a203aaf2af933ff77d3179",
       "pixelSize": [
@@ -161,8 +109,8 @@
       }
     },
     {
-      "id": "ety",
-      "asset": "assets/intro/product-cutouts/ety.webp",
+      "id": "couchy",
+      "asset": "assets/intro/product-cutouts/couchy.webp",
       "bytes": 38862,
       "sha256": "2e1ba3f4f8b4af85642e46e5e67595bc3dee319e44d44cc78a8bc05b869a119b",
       "pixelSize": [
@@ -200,6 +148,58 @@
           "y": 345,
           "width": 782,
           "height": 438,
+          "alphaThresholdPercent": 5,
+          "safetyBorderPixels": 23
+        },
+        "conversion": {
+          "tool": "ImageMagick convert",
+          "format": "webp",
+          "quality": 90,
+          "method": 6,
+          "metadata": "stripped"
+        }
+      }
+    },
+    {
+      "id": "ety",
+      "asset": "assets/intro/product-cutouts/ety.webp",
+      "bytes": 142476,
+      "sha256": "d162ced9d71cd4a0575c5a6e5c44dff4821985843de5fdfd457f83ecc9fa4231",
+      "pixelSize": [
+        1604,
+        816
+      ],
+      "sourceData": {
+        "w": 1604,
+        "h": 816,
+        "tone": [
+          173,
+          137,
+          91
+        ],
+        "base": {
+          "cx": 802,
+          "cy": 770,
+          "len": 1390,
+          "ang": 0.35
+        }
+      },
+      "provenance": {
+        "uploadArchive": {
+          "originalName": "no background.zip.txt",
+          "sha256": "e4930bcba3b9b97cba326d2f6a308a0ea31f5eb56a5632d6b51afdfb6a2bc930"
+        },
+        "sourceFile": "d757da1b-69a0-41e2-bf73-26c483270c8a_removalai_preview.png",
+        "sourceSha256": "62437f2e37b0801541f5e6addb9d2c02fa7f8a6e8e8082105ec650f8fe14c705",
+        "sourcePixelSize": [
+          1792,
+          2400
+        ],
+        "crop": {
+          "x": 93,
+          "y": 1207,
+          "width": 1604,
+          "height": 816,
           "alphaThresholdPercent": 5,
           "safetyBorderPixels": 23
         },
