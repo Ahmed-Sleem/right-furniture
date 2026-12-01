@@ -71,6 +71,7 @@ def main() -> None:
         ROOT / "versions_archive/2026-11-29_23-28-35_Cairo",
         ROOT / "versions_archive/2026-11-30_01-03-22_Cairo",
         ROOT / "versions_archive/2026-11-30_21-11-40_Cairo",
+        ROOT / "versions_archive/2026-11-30_22-01-46_Cairo",
     )
     if (ROOT / "new 3d models").exists():
         fail("temporary 'new 3d models' folder at repository root must be cleaned up after integrating into assets/models/")
@@ -84,6 +85,8 @@ def main() -> None:
         assets / "brand/favicon.svg", assets / "brand/favicon.png",
         assets / "brand/apple-touch-icon.png",
         assets / "brand/logo-original.svg", assets / "brand/logo.svg", assets / "brand/logo-dark.svg",
+        assets / "intro/manifest.json",
+        assets / "intro/manifest.csv",
         assets / "product-images/manifest.csv",
         assets / "room-covers/manifest.csv",
         assets / "product-images/gallery.json", assets / "models/catalog.json",
@@ -131,6 +134,29 @@ def main() -> None:
         for bad_meta in assets.rglob("*"):
             if bad_meta.name in (".DS_Store", "__MACOSX") or bad_meta.name.startswith("._"):
                 fail(f"forbidden OS metadata file in assets: {bad_meta.relative_to(ROOT)}")
+            if "gemini_generated_image" in bad_meta.name.lower():
+                fail(f"unrenamed Gemini_Generated_Image file in assets: {bad_meta.relative_to(ROOT)}")
+        intro_manifest = json.loads((assets / "intro/manifest.json").read_text(encoding="utf-8"))
+        if len(intro_manifest.get("desktop", [])) != 6 or len(intro_manifest.get("mobile", [])) != 5:
+            fail("assets/intro/manifest.json must define 6 desktop and 5 mobile renamed intro images")
+        for group_name, exp_w, exp_h in (("desktop", 1376, 768), ("mobile", 768, 1376)):
+            for irec in intro_manifest[group_name]:
+                if irec.get("width") != exp_w or irec.get("height") != exp_h:
+                    fail(f"intro {group_name} dimension metadata mismatch for {irec.get('slug')}")
+                wp_path = ROOT / irec["webp"]
+                jp_path = ROOT / irec["jpeg"]
+                if not wp_path.is_file() or wp_path.stat().st_size == 0:
+                    fail(f"missing or empty intro WebP asset: {irec['webp']}")
+                if not jp_path.is_file() or jp_path.stat().st_size == 0:
+                    fail(f"missing or empty intro JPEG master: {irec['jpeg']}")
+                wp_bytes = wp_path.read_bytes()
+                jp_bytes = jp_path.read_bytes()
+                if wp_bytes[:4] != b"RIFF" or wp_bytes[8:12] != b"WEBP" or len(wp_bytes) != irec["webpBytes"] or hashlib.sha256(wp_bytes).hexdigest() != irec["webpSha256"]:
+                    fail(f"intro WebP header/size/hash mismatch: {irec['webp']}")
+                if not jp_bytes.startswith(b"\xff\xd8\xff") or len(jp_bytes) != irec["jpegBytes"] or hashlib.sha256(jp_bytes).hexdigest() != irec["jpegSha256"]:
+                    fail(f"intro JPEG header/size/hash mismatch: {irec['jpeg']}")
+                if irec["webp"] not in html:
+                    fail(f"index.html must wire intro WebP asset {irec['webp']} into #intro")
         with (assets / "room-covers/manifest.csv").open(encoding="utf-8", newline="") as rc_manifest_file:
             room_rows = list(csv.DictReader(rc_manifest_file))
         if len(room_rows) != 3 or [r["room_section"].lower() for r in room_rows] != ["living", "bedroom", "dining"]:
@@ -280,13 +306,20 @@ def main() -> None:
         fail("dashboard.html and checkout.html must wire assets/brand/logo.svg")
     if gallery_json.get("right-bed", {}).get("hero") != "assets/product-images/right-bed/right-bed-mattress-front.jpeg":
         fail("right-bed hero image must use right-bed-mattress-front.jpeg")
-    hero_header = re.search(r'<header class="hero"[^>]*>(.*?)</header>', html, re.S)
-    if not hero_header or "Drag to rotate" in hero_header.group(1) or 'id="hint"' in html or ".hint{" in html or "#hint" in html:
-        fail("hero intro must not render or reference the 'Drag to rotate' #hint overlay")
-    if 'id="hp"' in html or "leaveHeroPoster" in html or 'const HERO_IDS=["ety","flick","couchy"]' not in html:
-        fail("hero intro must showcase only ety, flick, and couchy in pure 3D with zero #hp 2D image fallback")
-    if 'aria-label="Previous"' not in hero_header.group(1) or 'aria-label="Next"' not in hero_header.group(1):
-        fail("hero intro must retain accessible Previous/Next (.ar2) arrow buttons")
+    intro_main = re.search(r'<main id="intro"[^>]*>(.*?)</main>', html, re.S)
+    intro_style = re.search(r'<style id="rf-intro-styles">(.*?)</style>', html, re.S)
+    if (
+        not intro_main
+        or not intro_style
+        or '<header class="hero"' in html
+        or 'id="hc"' in html
+        or "const HERO_IDS=" in html
+        or "function showHero(" in html
+        or "DESKTOP_POOL" not in html
+        or "MOBILE_POOL" not in html
+        or "wheelLocked" not in html
+    ):
+        fail("storefront must replace the legacy 3D hero with scoped <main id='intro'> desktop/mobile random-hero + scroll-latched arch wheel")
     if 'src="assets/product-tags.js"' not in html or "function normalizeSearchText(" not in html or "function productSearchTags(" not in html:
         fail("index.html must load assets/product-tags.js and normalize EN + AR hidden search tags")
     tags_json = json.loads((assets / "product-tags.json").read_text(encoding="utf-8"))
@@ -331,8 +364,14 @@ def main() -> None:
         fail("product overlay Photo/3D toggle bar (.rf-stage-bar) must sit cleanly above #rfStageViewport")
     if "m.userData.sz=s" not in html or "sw*.5/(t*a*.93)" not in html or "sh*.5/(t*.9)" not in html:
         fail("product 3D stage must compute adaptive frustum-fit camera distance from model bounds and live stage aspect ratio")
-    if "function waitCriticalVisuals(" not in html or 'src="assets/vendor/three-bundle.js"' not in html or 'src="assets/models/hashes.js"' not in html:
-        fail("index.html must load three-bundle.js + models/hashes.js and gate splash dismissal on waitCriticalVisuals")
+    if (
+        "function waitCriticalVisuals(" not in html
+        or '<script src="assets/vendor/three-bundle.js">' in html
+        or "function ensureThree()" not in html
+        or 's.src="assets/vendor/three-bundle.js"' not in html
+        or 'src="assets/models/hashes.js"' not in html
+    ):
+        fail("index.html must lazy-load three-bundle.js via ensureThree(), load models/hashes.js, and gate splash dismissal on waitCriticalVisuals")
     for slug, g_entry in gallery_json.items():
         for wkey in ("heroWebp", "cardWebp"):
             wp = ROOT / g_entry.get(wkey, "")

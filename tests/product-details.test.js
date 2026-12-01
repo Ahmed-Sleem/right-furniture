@@ -208,10 +208,10 @@ test('Right Bed uses styled mattress-front photo as hero/thumbnail and cards cro
   assert.doesNotMatch(currentHtml, /\.pa img,\.rt img\{[^}]*object-fit:contain/);
 });
 
-test('hero intro removes Drag to rotate hint, shop cards omit 3D badge, and #rm renders systematic Living/Bedroom/Dining room covers', () => {
+test('scoped #intro omits Drag to rotate hint, shop cards omit 3D badge, and #rm renders systematic Living/Bedroom/Dining room covers', () => {
   const currentHtml = fs.readFileSync('index.html', 'utf8');
-  const heroMatch = currentHtml.match(/<header class="hero"[\s\S]*?<\/header>/);
-  assert.ok(heroMatch, 'expected <header class="hero">');
+  const heroMatch = currentHtml.match(/<main id="intro"[\s\S]*?<\/main>/);
+  assert.ok(heroMatch, 'expected <main id="intro">');
   assert.doesNotMatch(heroMatch[0], /Drag to rotate|id="hint"|class="hint"/);
   assert.doesNotMatch(currentHtml, /#hint|\.hint\b|class="d3"|\.d3\{|<span class="d3">/);
 
@@ -846,26 +846,30 @@ test('external three-bundle.js parses reverted original couchy & right-sofa GLBs
   }
 });
 
-test('hero intro slideshow 3D objects attach directly to curated product 3D model definitions (ety, flick, couchy) and auto-bust cache via RF_MODEL_HASHES', async () => {
+test('three-bundle.js loads lazily via ensureThree() on openP while product 3D/AR models auto-bust cache via RF_MODEL_HASHES', async () => {
   const currentHtml = fs.readFileSync('index.html', 'utf8');
   const hashesJs = fs.readFileSync('assets/models/hashes.js', 'utf8');
+  assert.doesNotMatch(currentHtml, /<script src="assets\/vendor\/three-bundle\.js"><\/script>/, 'three-bundle.js must not block initial page load');
+  const ensureThreeMatch = currentHtml.match(/function ensureThree\(\)\{[^\n]+\}/);
   const defViMatch = currentHtml.match(/function defaultVariantIndex\(p\)\{[^\n]+\}/);
   const modelUrlMatch = currentHtml.match(/function modelUrl\(u\)\{[^\n]+\}/);
   const modelVarMatch = currentHtml.match(/function modelVariant\(id,vi\)\{[^\n]+\}/);
-  const scaleMatch = currentHtml.match(/function variantScaleX\(p,vi,files\)\{[^\n]+\}/);
-  const showHeroMatch = currentHtml.match(/async function showHero\(it,d,onP\)\{[^\n]+\}/);
-  const heroIdsMatch = currentHtml.match(/const HERO_IDS=\["ety","flick","couchy"\],HERO=HERO_IDS\.map\([^\n]+;/);
-  assert.ok(defViMatch && modelUrlMatch && modelVarMatch && scaleMatch && showHeroMatch && heroIdsMatch, 'expected curated hero-product 3D coupling functions');
+  assert.ok(ensureThreeMatch && defViMatch && modelUrlMatch && modelVarMatch, 'expected lazy ensureThree() and modelVariant/modelUrl helpers');
+  assert.match(currentHtml, /ensureThree\(\)\.catch\(\(\)=>\{\}\)/);
 
-  const hvCalls = [];
+  const appendedScripts = [];
+  const fakeThree = { REVISION: 'lazy-test' };
   const ctx = {
     window: {},
-    POSTER: {},
-    info: () => {},
-    hv: {
-      show: (id, d, sx, opts) => {
-        hvCalls.push({ id, d, sx, modelFile: opts.modelFile });
-        return Promise.resolve(true);
+    document: {
+      querySelector: () => null,
+      createElement: (tag) => ({ tag, dataset: {}, async: false, src: '', remove: () => {} }),
+      head: {
+        appendChild(el) {
+          appendedScripts.push(el);
+          ctx.window.THREE = fakeThree;
+          if (el.onload) el.onload();
+        },
       },
     },
   };
@@ -875,35 +879,29 @@ test('hero intro slideshow 3D objects attach directly to curated product 3D mode
   vm.runInContext(modelJs, ctx);
   vm.runInContext(hashesJs, ctx);
   vm.runInContext(`
-    const MODELS = new Set(Object.keys(window.RF_MODEL_ASSETS || {}));
+    let T = window.THREE, threePromise = null;
     const ITEMS = window.RF_PRODUCT_CATALOG.map(x => ({ ...x, v: x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }] }));
     const IX = Object.fromEntries(ITEMS.map((x, i) => [x.id, i]));
-    ${heroIdsMatch[0]}
-    let pr = 0;
+    ${ensureThreeMatch[0]}
     ${defViMatch[0]}
     ${modelUrlMatch[0]}
     ${modelVarMatch[0]}
-    ${scaleMatch[0]}
-    ${showHeroMatch[0]}
-    globalThis.__hero3d = { HERO, showHero, modelUrl, defaultVariantIndex, modelVariant };
+    globalThis.__pdpLazy = { ensureThree, modelUrl, defaultVariantIndex, modelVariant, ITEMS, getT: () => T };
   `, ctx);
 
-  const api = ctx.__hero3d;
-  assert.deepEqual(Array.from(api.HERO, (x) => x.id), ['ety', 'flick', 'couchy'], 'HERO must showcase strictly ety, flick, and couchy');
-  for (const item of api.HERO) {
-    hvCalls.length = 0;
-    const ok = await api.showHero(item, 1);
-    assert.equal(ok, true);
+  const api = ctx.__pdpLazy;
+  assert.equal(appendedScripts.length, 0, 'zero Three.js script injected before ensureThree()');
+  const loadedT = await api.ensureThree();
+  assert.equal(loadedT, fakeThree);
+  assert.equal(api.getT(), fakeThree);
+  assert.equal(appendedScripts.length, 1);
+  assert.equal(appendedScripts[0].src, 'assets/vendor/three-bundle.js');
+  await api.ensureThree();
+  assert.equal(appendedScripts.length, 1, 'subsequent ensureThree() calls reuse loaded runtime without re-injecting script');
+
+  for (const item of api.ITEMS) {
     const expectedFiles = api.modelVariant(item.id, api.defaultVariantIndex(item));
-    assert.equal(hvCalls[0].modelFile, expectedFiles.glb, `${item.id}: hero slide must bind to canonical product GLB`);
+    assert.ok(expectedFiles && expectedFiles.glb && expectedFiles.usdz);
     assert.match(api.modelUrl(expectedFiles.glb), /\?v=[0-9a-f]{10}$/, `${item.id}: modelUrl must append 10-char SHA-256 version query`);
   }
-
-  // Simulate swapping a product's 3D model in RF_MODEL_ASSETS + RF_MODEL_HASHES: hero automatically picks up the new model & hash!
-  ctx.window.RF_MODEL_ASSETS['ety'].variants[0].glb = 'assets/models/ety-v2.glb';
-  ctx.window.RF_MODEL_HASHES['assets/models/ety-v2.glb'] = 'abcdef1234';
-  hvCalls.length = 0;
-  await api.showHero(api.HERO.find((x) => x.id === 'ety'), 1);
-  assert.equal(hvCalls[0].modelFile, 'assets/models/ety-v2.glb');
-  assert.equal(api.modelUrl(hvCalls[0].modelFile), 'assets/models/ety-v2.glb?v=abcdef1234');
 });
