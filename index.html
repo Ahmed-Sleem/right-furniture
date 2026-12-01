@@ -525,28 +525,21 @@ body.cop #nav,body.cop #top,body.cop #rooms,body.cop #shop,body.cop>footer#why{d
 #intro .intro-a,#intro .intro-b{position:absolute;pointer-events:none}
 #intro .intro-a{left:calc(var(--i) * var(--sw) * -1);top:0;width:var(--W);height:var(--H);background:var(--h) var(--hp,50% 58%)/cover no-repeat;opacity:calc(1 - var(--x,0))}
 #intro .intro-b{inset:0;background:var(--u) var(--p)/var(--bs,auto var(--z)) no-repeat;opacity:var(--x,0);transform:scale(1.015)}
-#intro .intro-shade{position:absolute;inset:0;z-index:150;pointer-events:none;background:linear-gradient(to top,rgba(14,11,8,.62) 0%,rgba(14,11,8,.18) 38%,transparent 65%)}
-#intro .intro-hero{position:absolute;z-index:200;left:clamp(22px,5.5vw,76px);right:24px;bottom:clamp(34px,7vh,74px);max-width:660px;color:#fbf8f2;pointer-events:none}
-#intro .intro-hero h1{font:400 clamp(36px,5.4vw,76px)/.97 var(--intro-ser);letter-spacing:-.02em;text-shadow:0 2px 26px rgba(0,0,0,.22)}
-#intro .intro-hero em,#intro .intro-top em{font-style:italic;color:#e6c97a}
-#intro .intro-top em{color:var(--acc-lo)}
-#intro .intro-scroll{margin-top:clamp(18px,3vh,30px);display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.26em;text-transform:uppercase;opacity:.85}
-#intro .intro-scroll i{width:38px;height:1px;background:currentColor;position:relative;overflow:hidden}
-#intro .intro-scroll i::after{content:"";position:absolute;inset:0;background:var(--acc);animation:intro-s 2.2s infinite}
-@keyframes intro-s{0%{transform:translateX(-100%)}50%{transform:translateX(0)}100%{transform:translateX(100%)}}
-#intro .intro-top{position:absolute;z-index:200;left:clamp(22px,5.5vw,76px);right:24px;top:max(11.5vh,88px);max-width:min(590px,calc(100vw - 48px));text-align:left;opacity:0;pointer-events:none}
-#intro .intro-eye{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--acc-lo);margin-bottom:12px;font-weight:600}
-#intro .intro-top h2{font:400 clamp(30px,4.4vw,60px)/1.03 var(--intro-ser);letter-spacing:-.018em;max-width:12ch;margin:0}
-#intro .intro-top a{display:inline-flex;align-items:center;gap:10px;margin-top:clamp(14px,2.2vh,22px);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);text-decoration:none;padding-bottom:5px;border-bottom:1px solid rgba(20,18,15,.3);transition:gap .3s,border-color .3s}
-#intro .intro-top a:hover{gap:16px;border-color:var(--acc)}
-#intro .intro-cur{position:fixed;left:0;top:0;z-index:250;width:78px;height:78px;margin:-39px 0 0 -39px;border:1px solid rgba(247,239,217,.76);border-radius:50%;background:rgba(154,116,36,.94);box-shadow:0 10px 26px rgba(25,18,7,.28),inset 0 0 0 5px rgba(255,255,255,.09);color:#fffaf0;display:grid;place-items:center;font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;pointer-events:none;opacity:0;will-change:transform;transition:opacity .18s ease,background .18s ease}
+#intro .intro-shade{position:absolute;inset:0;z-index:150;pointer-events:none;background:linear-gradient(to top,rgba(14,11,8,.54) 0%,rgba(14,11,8,.11) 45%,transparent 72%)}
+#intro .intro-brand{position:absolute;z-index:140;inset:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(88px,12vh,142px) clamp(22px,5.5vw,76px) clamp(46px,8vh,96px);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:min(17.2vw,27.5vh);font-weight:800;line-height:.79;letter-spacing:-.086em;color:rgba(255,251,241,.84);text-shadow:0 2px 22px rgba(16,12,7,.24);pointer-events:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#intro .intro-brand span{display:block;white-space:nowrap;will-change:transform}
+#intro .intro-brand span:last-child{margin-left:-.052em}
+#intro .intro-hero,#intro .intro-top{display:none}
+#intro .intro-card.is-expanded .intro-b{background-size:cover;background-position:var(--hero-pos,50% 50%);transform:none}
+#intro .intro-card.is-expanded::after{box-shadow:inset 0 0 0 2px rgba(198,165,92,.92),inset 0 -34px 50px rgba(16,12,8,.16);opacity:1}
+#intro .intro-cur{position:fixed;left:0;top:0;z-index:900;width:78px;height:78px;margin:-39px 0 0 -39px;border:1px solid rgba(247,239,217,.76);border-radius:50%;background:rgba(154,116,36,.94);box-shadow:0 10px 26px rgba(25,18,7,.28),inset 0 0 0 5px rgba(255,255,255,.09);color:#fffaf0;display:grid;place-items:center;font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;pointer-events:none;opacity:0;will-change:transform;transition:opacity .18s ease,background .18s ease}
 #intro .intro-cur::before{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.22);border-radius:inherit}
 #intro .intro-cur::after{content:"";position:absolute;left:50%;bottom:13px;width:16px;height:1px;transform:translateX(-50%);background:rgba(255,255,255,.7)}
 #intro .intro-cur.is-view{background:rgba(20,18,15,.94)}
 @media(hover:hover) and (pointer:fine){#intro .intro-cur.on{opacity:1}#intro .intro-stage,#intro .intro-card{cursor:none}#intro .intro-top,#intro .intro-top *{cursor:auto}#intro .intro-top a{cursor:pointer}}
 @media(hover:none),(pointer:coarse){#intro .intro-cur{display:none}}
-@media(max-width:700px){#intro{height:290vh}#intro .intro-hero h1{font-size:clamp(32px,9.5vw,46px)}#intro .intro-top{top:max(10.5vh,82px)}#intro .intro-top h2{font-size:clamp(26px,7.5vw,36px)}}
-@media(prefers-reduced-motion:reduce){#intro{height:100svh;height:100dvh}#intro .intro-hero,#intro .intro-shade{display:none}#intro .intro-stage::before{transition:none}#intro .intro-cur{display:none}}
+@media(max-width:700px){#intro{height:290vh}#intro .intro-brand{justify-content:flex-start;padding-top:max(92px,14vh);font-size:min(18.8vw,16.2vh);line-height:.8}}
+@media(prefers-reduced-motion:reduce){#intro{height:100svh;height:100dvh}#intro .intro-shade{display:none}#intro .intro-stage::before{transition:none}#intro .intro-cur{display:none}}
 </style>
 
 </head><body class="ld">
@@ -561,15 +554,9 @@ body.cop #nav,body.cop #top,body.cop #rooms,body.cop #shop,body.cop>footer#why{d
 <main id="intro" aria-label="Featured rooms">
   <div class="intro-stage" id="introStage">
     <div class="intro-shade" id="introShade"></div>
-    <div class="intro-hero" id="introHero">
-      <h1>Furniture that fits the room, <em>not the other way around.</em></h1>
-      <div class="intro-scroll"><i></i>Scroll</div>
-    </div>
-    <div class="intro-top" id="introTop">
-      <div class="intro-eye">Made for real rooms</div>
-      <h2>Explore <em>every piece</em> — built to order in solid wood</h2>
-      <a href="#shop">Browse collection <span>→</span></a>
-    </div>
+    <div class="intro-brand" aria-hidden="true"><span>RIGHT</span><span>FURNITURE</span></div>
+    <div class="intro-hero" id="introHero" aria-hidden="true"></div>
+    <div class="intro-top" id="introTop" aria-hidden="true"></div>
     <div class="intro-cur" id="introCur" aria-hidden="true">Drag</div>
   </div>
 </main>
@@ -694,6 +681,7 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
   const intro = document.getElementById("intro");
   if (!intro) return;
   const stage = document.getElementById("introStage");
+  const brand = stage && stage.querySelector ? stage.querySelector(".intro-brand") : null;
   const hero = document.getElementById("introHero");
   const shade = document.getElementById("introShade");
   const topEl = document.getElementById("introTop");
@@ -804,6 +792,7 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
     el.type = "button";
     el.className = "intro-card";
     el.setAttribute("aria-pressed", "false");
+    el.setAttribute("aria-expanded", "false");
     el.style.setProperty("--i", i);
     el.innerHTML = '<div class="intro-a"></div><div class="intro-b"></div>';
     stage.insertBefore(el, shade);
@@ -856,12 +845,14 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
     for (let i = 0; i < N; i++) {
       const c = deck.cards[i];
       const el = cards[i];
-      el.setAttribute("aria-label", `Set hero background to ${c.label}`);
+      el.setAttribute("aria-label", `Expand ${c.label} in the intro`);
       el.setAttribute("aria-pressed", "false");
-      el.classList.remove("is-selected");
+      el.setAttribute("aria-expanded", "false");
+      el.classList.remove("is-selected", "is-expanded");
       el.style.setProperty("--u", `url('${c.u}')`);
       el.style.setProperty("--z", c.z + "%");
       el.style.setProperty("--p", c.p);
+      el.style.setProperty("--hero-pos", c.heroPos);
     }
     setHeroPhoto(deck.hero);
   }
@@ -887,16 +878,16 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
 
   let W = 0, H = 0, m = false, sw = 0, cw = 0, ch = 0, R = 0, step = 0, cy = 0, travel = 1;
   let t = reduce ? 1 : 0, wheelLocked = reduce ? 1 : 0, maxP = reduce ? 1 : 0, lockP = 0, baseRot = 0, curP = 0;
-  let rot = 0, vel = 0, mx = 0, tmx = 0, my = 0, tmy = 0, selectedWash = 0, targetWash = 0;
-  let drag = 0, lx = 0, mv = 0, hoverCard = -1, vis = 1, raf = 0;
+  let rot = 0, vel = 0, mx = 0, tmx = 0, my = 0, tmy = 0, selectedWash = 0, targetWash = 0, expandMix = 0, targetExpand = 0, expandedCard = -1;
+  let drag = 0, lx = 0, mv = 0, hoverCard = -1, pointerInStage = false, vis = 1, raf = 0;
   const hoverMix = Array.from({ length: N }, () => 0);
 
   function size() {
     const nextMode = detectMode();
     if (deck && nextMode !== deck.mode) {
       applyDeck(buildIntroDeck(nextMode));
-      targetWash = selectedWash = 0;
-      hoverCard = -1;
+      targetWash = selectedWash = targetExpand = expandMix = 0;
+      expandedCard = hoverCard = -1;
       if (spDone) warmPool();
     }
     W = stage.clientWidth || innerWidth;
@@ -929,28 +920,32 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
       wheelLocked = 1;
     }
     const tr = wheelLocked ? 1 : eo(cl(p / .62, 0, 1));
-    t += (tr - t) * (reduce ? 1 : .12);
+    t += (tr - t) * (reduce ? 1 : .085);
     if (Math.abs(tr - t) < .0006) t = tr;
 
-    if (!drag) { rot += vel; vel *= .93; if (Math.abs(vel) < .0001) vel = 0; }
-    mx += (tmx - mx) * .075;
-    my += (tmy - my) * .075;
-    selectedWash += (targetWash - selectedWash) * (reduce ? 1 : .11);
+    if (!drag) { rot += vel; vel *= .955; if (Math.abs(vel) < .00008) vel = 0; }
+    mx += (tmx - mx) * .045;
+    my += (tmy - my) * .045;
+    selectedWash += (targetWash - selectedWash) * (reduce ? 1 : .07);
+    expandMix += (targetExpand - expandMix) * (reduce ? 1 : .09);
+    if (!targetExpand && expandMix < .006 && expandedCard >= 0) {
+      cards[expandedCard].classList.remove("is-expanded");
+      cards[expandedCard].setAttribute("aria-expanded", "false");
+      expandedCard = -1;
+    }
 
-    const sRot = reduce ? 0 : wheelLocked ? baseRot + (p - lockP) * 1.4 : (p > .62 ? (p - .62) * 2.2 : 0);
-    const total = rot + sRot + (reduce ? 0 : mx * t * .58);
+    const sRot = reduce ? 0 : wheelLocked ? baseRot + (p - lockP) * .92 : (p > .62 ? (p - .62) * 1.5 : 0);
+    const total = rot + sRot + (reduce ? 0 : mx * t * .34);
 
     const hOp = 1 - ss(0, .24, t);
-    hero.style.opacity = hOp;
-    hero.style.transform = `translate3d(${(reduce ? 0 : mx * 10)}px,${-t * 36 + (reduce ? 0 : my * 7)}px,0)`;
+    if (hero) { hero.style.opacity = hOp; hero.style.transform = `translate3d(${(reduce ? 0 : mx * 8)}px,${-t * 28 + (reduce ? 0 : my * 6)}px,0)`; }
+    if (brand) brand.style.transform = `translate3d(${(reduce ? 0 : mx * 14)}px,${(reduce ? 0 : my * 8)}px,0)`;
     shade.style.opacity = 1 - ss(.04, .42, t);
     stage.style.setProperty("--hero-bg", String(Math.max(cl(1 - t / .04, 0, 1), selectedWash * .24)));
     stage.style.setProperty("--wheel-wash", (selectedWash * .78).toFixed(3));
 
     const tOp = ss(.55, .92, t);
-    topEl.style.opacity = tOp;
-    topEl.style.transform = `translate3d(${(reduce ? 0 : mx * 7)}px,${(1 - tOp) * 18 + (reduce ? 0 : my * 4)}px,0)`;
-    topEl.style.pointerEvents = tOp > .6 ? "auto" : "none";
+    if (topEl) { topEl.style.opacity = tOp; topEl.style.transform = `translate3d(${(reduce ? 0 : mx * 7)}px,${(1 - tOp) * 18 + (reduce ? 0 : my * 4)}px,0)`; topEl.style.pointerEvents = "none"; }
 
     intro.classList.toggle("wheel", t > .75);
 
@@ -967,34 +962,49 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
       const wx = W * .5 + Math.sin(a) * R;
       const wy = cy - Math.cos(a) * R;
 
-      const x = lp(sx, wx, t);
-      const y = lp(sy, wy, t) + (reduce ? 0 : my * t * 11);
-      const w = lp(sw, cw, t);
-      const h = lp(H, ch, t);
-      const r = a * t;
+      let x = lp(sx, wx, t);
+      let y = lp(sy, wy, t) + (reduce ? 0 : my * t * 7);
+      let w = lp(sw, cw, t);
+      let h = lp(H, ch, t);
+      let r = a * t;
       const depth = Math.max(0, 1 - Math.abs(d) / (C + 1));
-      const hovered = !reduce && !drag && i === hoverCard && t > .7 ? 1 : 0;
-      hoverMix[i] += (hovered - hoverMix[i]) * .2;
+      const isExpanded = i === expandedCard;
+      const hovered = !reduce && !drag && !targetExpand && i === hoverCard && t > .7 ? 1 : 0;
+      hoverMix[i] += (hovered - hoverMix[i]) * .12;
       const hover = hoverMix[i];
-      const sc = lp(1, .76 + depth * .32, t) * (1 + hover * .18);
-      const lift = hover * Math.min(34, H * .052);
-      const shadowAlpha = shA * (.10 + depth * .27 + hover * .22);
-      const shadowY = shA * (11 + depth * 22 + hover * 13);
-      const shadowBlur = shA * (22 + depth * 38 + hover * 30);
+      if (isExpanded && expandMix > .001) {
+        const imageAspect = m ? 768 / 1376 : 1376 / 768;
+        const expandedH = m ? H * .79 : Math.min(H * .74, W * .80 / imageAspect);
+        const expandedW = expandedH * imageAspect;
+        x = lp(x, W * .5, expandMix);
+        y = lp(y, H * .53, expandMix);
+        w = lp(w, expandedW, expandMix);
+        h = lp(h, expandedH, expandMix);
+        r = lp(r, 0, expandMix);
+      }
+      const restingScale = lp(1, .79 + depth * .25, t) * (1 + hover * .10);
+      const sc = isExpanded ? lp(restingScale, 1, expandMix) : restingScale;
+      const lift = hover * Math.min(18, H * .028);
+      const dimmed = targetExpand && !isExpanded ? 1 - expandMix * .68 : 1;
+      const shadowAlpha = shA * (.10 + depth * .24 + hover * .14 + (isExpanded ? expandMix * .25 : 0));
+      const shadowY = shA * (11 + depth * 20 + hover * 9 + (isExpanded ? expandMix * 18 : 0));
+      const shadowBlur = shA * (22 + depth * 34 + hover * 18 + (isExpanded ? expandMix * 38 : 0));
 
       const el = cards[i];
       el.style.width = w.toFixed(2) + "px";
       el.style.height = h.toFixed(2) + "px";
-      el.style.borderRadius = rad.toFixed(1) + "px";
+      el.style.borderRadius = lp(rad, m ? 18 : 12, isExpanded ? expandMix : 0).toFixed(1) + "px";
       el.style.transform = `translate3d(${(x - w * .5).toFixed(2)}px,${(y - h * .5 - lift).toFixed(2)}px,0) rotate(${r.toFixed(4)}rad) scale(${sc.toFixed(3)})`;
-      el.style.zIndex = Math.round(100 + depth * 90 + hover * 210);
-      el.style.boxShadow = shA > .01 ? `0 ${shadowY.toFixed(1)}px ${shadowBlur.toFixed(1)}px -${(12 + depth * 7).toFixed(1)}px rgba(20,15,8,${shadowAlpha.toFixed(3)}),0 ${(2 + hover * 4).toFixed(1)}px ${(8 + hover * 16).toFixed(1)}px rgba(20,15,8,${(shadowAlpha * .72).toFixed(3)})` : "none";
-      el.style.setProperty("--card-edge", (shA * (.38 + depth * .62 + hover * .3)).toFixed(3));
+      el.style.zIndex = isExpanded ? 700 : Math.round(lp(100, 200 + depth * 90 + hover * 120, t));
+      el.style.opacity = dimmed.toFixed(3);
+      el.style.pointerEvents = targetExpand && !isExpanded && expandMix > .55 ? "none" : "";
+      el.style.boxShadow = shA > .01 ? `0 ${shadowY.toFixed(1)}px ${shadowBlur.toFixed(1)}px -${(12 + depth * 7).toFixed(1)}px rgba(20,15,8,${shadowAlpha.toFixed(3)}),0 ${(2 + hover * 3).toFixed(1)}px ${(8 + hover * 12).toFixed(1)}px rgba(20,15,8,${(shadowAlpha * .72).toFixed(3)})` : "none";
+      el.style.setProperty("--card-edge", (shA * (.38 + depth * .52 + hover * .2 + (isExpanded ? expandMix * .3 : 0))).toFixed(3));
       el.style.setProperty("--x", xFade.toFixed(3));
     }
 
     const hoverAnimating = hoverMix.some((v, i) => Math.abs(v - (!reduce && !drag && i === hoverCard && t > .7 ? 1 : 0)) > .002);
-    if (vis && (Math.abs(tr - t) > .0006 || Math.abs(vel) > .0001 || Math.abs(tmx - mx) > .002 || Math.abs(tmy - my) > .002 || Math.abs(targetWash - selectedWash) > .002 || hoverAnimating || drag)) start();
+    if (vis && (Math.abs(tr - t) > .0006 || Math.abs(vel) > .00008 || Math.abs(tmx - mx) > .002 || Math.abs(tmy - my) > .002 || Math.abs(targetWash - selectedWash) > .002 || Math.abs(targetExpand - expandMix) > .002 || hoverAnimating || drag)) start();
   }
 
   function start() { if (!raf) raf = requestAnimationFrame(frame); }
@@ -1005,24 +1015,38 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
 
   const closest = (target, selector) => target && target.closest ? target.closest(selector) : null;
   const cardIndexFor = target => cards.indexOf(closest(target, ".intro-card"));
+  const targetIsInStage = target => !!target && (target === stage || (typeof stage.contains === "function" && stage.contains(target)));
   function updateCursor(e, cardIndex) {
     if (!cur || reduce) return;
     cur.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
-    const overTop = !!closest(e.target, ".intro-top");
-    const label = overTop ? "Browse" : cardIndex >= 0 && t > .7 ? "View" : t > .7 ? "Drag" : "Scroll";
+    const label = targetExpand > .5 && cardIndex === expandedCard ? "Close" : cardIndex >= 0 && t > .7 ? "View" : t > .7 ? "Drag" : "Scroll";
     cur.textContent = label;
-    cur.classList.toggle("is-view", label === "View" || label === "Browse");
+    cur.classList.toggle("is-view", label === "View" || label === "Close");
+  }
+  function closeExpanded() {
+    if (expandedCard < 0) return;
+    targetExpand = 0;
+    start();
   }
   function selectCard(index) {
     if (index < 0 || !deck || !deck.cards[index]) return;
+    if (index === expandedCard && targetExpand > .5) { closeExpanded(); return; }
+    if (expandedCard >= 0 && expandedCard !== index) {
+      cards[expandedCard].classList.remove("is-expanded");
+      cards[expandedCard].setAttribute("aria-expanded", "false");
+    }
     setHeroPhoto(deck.cards[index], index);
+    expandedCard = index;
+    cards[index].classList.add("is-expanded");
+    cards[index].setAttribute("aria-expanded", "true");
     targetWash = 1;
+    targetExpand = 1;
     start();
   }
 
   stage.addEventListener("pointerdown", e => {
-    if (t < .7 || e.button || closest(e.target, ".intro-top")) return;
-    if (!wheelLocked) { baseRot = curP > .62 ? (curP - .62) * 2.2 : 0; lockP = curP; wheelLocked = 1; }
+    if (t < .7 || targetExpand > .1 || e.button || closest(e.target, ".intro-top")) return;
+    if (!wheelLocked) { baseRot = curP > .62 ? (curP - .62) * 1.5 : 0; lockP = curP; wheelLocked = 1; }
     drag = 1; mv = 0; lx = e.clientX; vel = 0; hoverCard = cardIndexFor(e.target);
     start();
   });
@@ -1030,12 +1054,13 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
     tmx = (e.clientX / (W || innerWidth) - .5) * 2;
     tmy = (e.clientY / (H || innerHeight) - .5) * 2;
     const cardIndex = cardIndexFor(e.target);
+    if (targetIsInStage(e.target)) { pointerInStage = true; if (!reduce) cur.classList.add("on"); }
     hoverCard = cardIndex;
     updateCursor(e, cardIndex);
     if (!drag) { if (!reduce) start(); return; }
     const dx = e.clientX - lx; lx = e.clientX; mv += Math.abs(dx);
-    const d = -dx / ((cw || 200) * .9);
-    rot += d; vel = d * .45;
+    const d = -dx / ((cw || 200) * 1.1);
+    rot += d; vel = d * .28;
     start();
   });
   const end = () => { drag = 0; start(); };
@@ -1045,13 +1070,23 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
   stage.addEventListener("click", e => {
     const cardIndex = cardIndexFor(e.target);
     if (mv > 6) { e.preventDefault(); mv = 0; return; }
-    if (cardIndex >= 0 && t > .7) { e.preventDefault(); selectCard(cardIndex); mv = 0; }
+    if (cardIndex >= 0 && t > .7) { e.preventDefault(); selectCard(cardIndex); mv = 0; return; }
+    if (targetExpand > .1) { e.preventDefault(); closeExpanded(); }
   }, true);
-  stage.addEventListener("pointerenter", e => { if (!reduce) { cur.classList.add("on"); updateCursor(e, cardIndexFor(e.target)); } });
-  stage.addEventListener("pointerleave", () => { cur.classList.remove("on"); cur.classList.remove("is-view"); hoverCard = -1; tmx = tmy = 0; start(); });
-  addEventListener("scroll", () => cur.classList.toggle("on", false), { passive: true });
-  topEl.addEventListener("pointerenter", () => cur.classList.remove("on"));
-  topEl.addEventListener("pointerleave", () => { if (!reduce) cur.classList.add("on"); });
+  stage.addEventListener("pointerenter", e => { pointerInStage = true; if (!reduce) { cur.classList.add("on"); updateCursor(e, cardIndexFor(e.target)); } });
+  stage.addEventListener("pointerleave", () => { pointerInStage = false; cur.classList.remove("on"); cur.classList.remove("is-view"); hoverCard = -1; tmx = tmy = 0; start(); });
+  addEventListener("scroll", () => { if (!pointerInStage) cur.classList.remove("on"); }, { passive: true });
+  if (topEl) { topEl.addEventListener("pointerenter", () => cur.classList.remove("on")); topEl.addEventListener("pointerleave", () => { if (!reduce) cur.classList.add("on"); }); }
+  addEventListener("keydown", e => { if (e.key === "Escape" && targetExpand > .1) { e.preventDefault(); closeExpanded(); } });
+
+  /* A normal opening and a reload always begin with the selected single-image hero at scroll position zero. */
+  const shouldResetOpening = typeof location !== "undefined" && (!location.hash || location.hash === "#top");
+  if (shouldResetOpening) {
+    try { if (typeof history !== "undefined" && "scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (_) {}
+    const resetOpeningScroll = () => { if (typeof scrollTo === "function") scrollTo({ top: 0, left: 0, behavior: "instant" }); };
+    resetOpeningScroll();
+    addEventListener("load", resetOpeningScroll, { once: true });
+  }
 
   size();
   frame();
@@ -1072,6 +1107,8 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
       heroRawWebp: deck ? deck.hero.rawWebp : "",
       heroIdx: deck ? deck.heroIdx : 0,
       selectedCard,
+      expandedCard,
+      isExpanded: targetExpand > .5 || expandMix > .5,
       photos: deck ? deck.photos.slice() : [],
       cardUrls: deck ? deck.cards.map(c => c.u) : [],
       cardPhotoIndices: deck ? deck.cards.map(c => c.m) : [],
