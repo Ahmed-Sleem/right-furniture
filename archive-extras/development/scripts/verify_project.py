@@ -389,14 +389,18 @@ def main() -> None:
         fail("storefront must use the supplied no-copy product-cutout #intro rather than the replaced print, wheel, or liquid-morph hero")
     intro_css = intro_style.group(1)
     required_cutout_css = (
-        "height:100svh;min-height:560px",
+        "height:100svh",
+        "min-height:min(560px,100svh)",
         "touch-action:pan-y",
-        "#intro .rf-cutout-word{",
-        "#intro .rf-cutout-product{",
-        "#intro .rf-cutout-shadow{",
-        "#intro .rf-cutout-thumbnails",
-        "#intro .rf-cutout-controls",
-        "@media(max-aspect-ratio:9/10)",
+        "--cutout-stage-header:",
+        "--cutout-stage-footer:",
+        "--cutout-rail-size:clamp(36px,3vw,42px)",
+        "#intro .rf-cutout-word {",
+        "#intro .rf-cutout-product {",
+        "#intro .rf-cutout-shadow {",
+        "#intro .rf-cutout-thumbnails {",
+        "#intro .rf-cutout-controls {",
+        "@media (max-aspect-ratio:9/10)",
     )
     if (
         any(value not in intro_css for value in required_cutout_css)
@@ -412,14 +416,18 @@ def main() -> None:
     if (
         any(token not in intro_css for token in (
             "--cutout-inset-block-start:", "--cutout-inset-inline-end:", "--cutout-inset-block-end:", "--cutout-inset-inline-start:",
-            "#intro .rf-cutout-thumbnails{position:absolute;right:var(--cutout-inset-inline-end);top:50%;transform:translateY(-50%)",
-            "#intro .rf-cutout-controls{position:absolute;left:50%;bottom:var(--cutout-inset-block-end);transform:translateX(-50%)",
-            "#intro .rf-cutout-thumbnails{top:auto;right:auto;left:var(--cutout-inset-inline-start);bottom:calc(var(--cutout-inset-block-end) + 52px);transform:none;flex-direction:row}",
-            "#intro .rf-cutout-controls{left:50%;right:auto;transform:translateX(-50%);justify-content:center;width:max-content}",
+            "#intro .rf-cutout-thumbnails { position:absolute; top:50%; right:var(--cutout-inset-inline-end);",
+            "#intro .rf-cutout-controls { position:absolute; bottom:var(--cutout-inset-block-end); left:50%;",
+            "#intro .rf-cutout-thumbnails { right:auto; bottom:calc(var(--cutout-inset-block-end) + 48px); left:50%; flex-direction:row; transform:translateX(-50%); }",
+            "#intro .rf-cutout-controls { right:auto; bottom:var(--cutout-inset-block-end); left:50%; width:max-content; transform:translateX(-50%); justify-content:center; }",
+            "#intro::before { content:none; }",
+            "opacity:.30",
+            'button[aria-current="true"] { opacity:.62',
         ))
         or "top:58%" in intro_css
+        or re.search(r"#intro::before\s*\{[^}]*rgba\(255,255,255", intro_css, re.I)
     ):
-        fail("intro thumbnails, centered controls, and safe-area insets must fit without desktop bottom cropping")
+        fail("intro must keep crisp copy, a quiet centered thumbnail rail, centered controls, and safe-area bounds without clipping")
     if 'src="assets/product-tags.js"' not in html or "function normalizeSearchText(" not in html or "function productSearchTags(" not in html:
         fail("index.html must load assets/product-tags.js and normalize EN + AR hidden search tags")
     tags_json = json.loads((assets / "product-tags.json").read_text(encoding="utf-8"))
@@ -542,9 +550,11 @@ def main() -> None:
         fail("expected light-theme --ink token definition to remain present")
     if (
         "#coView[hidden]{display:none!important}" not in html
-        or ".fi{max-width:1440px;margin:auto;padding:clamp(56px,8vw,110px) var(--pad) max(0px,env(safe-area-inset-bottom,0px))}" not in css
+        or "footer>.fi{display:block}" not in css
+        or ".fi{max-width:1440px;margin:auto;padding:clamp(56px,8vw,110px) var(--pad) max(clamp(34px,5vw,64px),env(safe-area-inset-bottom,0px))}" not in css
+        or "footer div{display:block;gap:0}" in css
     ):
-        fail("the hidden checkout must not reserve a viewport below the footer, and the final footer must not add trailing blank space")
+        fail("the hidden checkout must not reserve a viewport below the footer, and the scoped final footer must retain safe content padding without a trailing page gap")
 
     workflow = pages_workflow.read_text(encoding="utf-8")
     for required_line in (

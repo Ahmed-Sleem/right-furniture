@@ -21,11 +21,13 @@ test('runtime is the only static document root and archive-extras holds non-runt
   assert.equal(fs.existsSync(path.join(ROOT, 'archive')), false);
 });
 
-test('Pages publishes runtime only, while the checkout stays hidden outside its route and the footer has no fixed trailing space', () => {
+test('Pages publishes runtime only, while checkout stays hidden and the scoped footer retains safe content padding without a trailing page gap', () => {
   const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/pages.yml'), 'utf8');
   const html = fs.readFileSync(path.join(RUNTIME, 'index.html'), 'utf8');
   assert.match(workflow, /cp -R runtime\/\. _site\//);
   assert.match(workflow, /archive-extras\/ is never published/);
   assert.match(html, /#coView\[hidden\]\{display:none!important\}/);
-  assert.match(html, /\.fi\{max-width:1440px;margin:auto;padding:clamp\(56px,8vw,110px\) var\(--pad\) max\(0px,env\(safe-area-inset-bottom,0px\)\)\}/);
+  assert.match(html, /footer>\.fi\{display:block\}/);
+  assert.match(html, /\.fi\{max-width:1440px;margin:auto;padding:clamp\(56px,8vw,110px\) var\(--pad\) max\(clamp\(34px,5vw,64px\),env\(safe-area-inset-bottom,0px\)\)\}/);
+  assert.doesNotMatch(html, /footer div\{display:block;gap:0\}/, 'a broad footer div override can conflict with footer component layout');
 });
