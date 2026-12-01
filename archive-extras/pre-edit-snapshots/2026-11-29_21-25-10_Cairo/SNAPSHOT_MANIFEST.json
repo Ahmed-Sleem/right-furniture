@@ -1,0 +1,949 @@
+{
+  "snapshot_id": "2026-11-29_21-25-10_Cairo",
+  "created_at_cairo": "2026-11-29T21:25:10+02:00",
+  "base_commit": "40c1b106ae0a693f8a408a33ed9124ea5f428030",
+  "purpose": "Pre-edit integrity snapshot before runtime/archive-extras repository reorganization, supplied transparent-cutout replacement, and storefront GUI corrections.",
+  "file_count": 188,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 47,
+      "sha256": "991156d5bfb328ac79d9524437f3446e9304c0ae31634267b9edfc154545dc65"
+    },
+    {
+      "path": "index.html",
+      "bytes": 180168,
+      "sha256": "b0611fdfac0b66b1f4a41c99c22f3e6f403aa7e592705fb24786566ccbcaed4c"
+    },
+    {
+      "path": "checkout.html",
+      "bytes": 1198,
+      "sha256": "7449bb31608d1aabef922df9b9521d8e50429431348dd2926ba126074eba7d8b"
+    },
+    {
+      "path": "dashboard.html",
+      "bytes": 51525,
+      "sha256": "928fe930078373a3e82ef482b99ea2cb6181bb0749aaa21c3bb156dd49263085"
+    },
+    {
+      "path": ".github/workflows/pages.yml",
+      "bytes": 976,
+      "sha256": "759ba024fe57d739fd92520d92d969a6d542c19e80e0430cdc94123218864719"
+    },
+    {
+      "path": "assets/product-catalog.js",
+      "bytes": 2851,
+      "sha256": "a247789a7264ae88365d8d5a568d610bc199ec2c63417f18a183760e1874b420"
+    },
+    {
+      "path": "assets/product-details.js",
+      "bytes": 8039,
+      "sha256": "c75bf310780faa7cb7d0325beaf399b52b1e877b57da78119d382709191489d2"
+    },
+    {
+      "path": "assets/product-tags.js",
+      "bytes": 8907,
+      "sha256": "2b869e5f65a6355d188709225a496a223effa9bdfd9ebbc15109fa12d99bfc4e"
+    },
+    {
+      "path": "assets/product-tags.json",
+      "bytes": 8881,
+      "sha256": "acfa6e7b4f02ae017569e3899f5ac83b2803d3f8b82787c946b80de7c726734e"
+    },
+    {
+      "path": "assets/brand/README.md",
+      "bytes": 910,
+      "sha256": "21dbab4e4d34dd7be6bbafbcf513b822863622e7cd6a1ba4818469e46a9800cc"
+    },
+    {
+      "path": "assets/brand/apple-touch-icon.png",
+      "bytes": 4159,
+      "sha256": "9956e07f317b8c9311adb2580ed63d9ae19743c70e0f60429cea1b98149e8397"
+    },
+    {
+      "path": "assets/brand/favicon-original.svg",
+      "bytes": 9618,
+      "sha256": "e2dca3048f30d89114252881eb45845e3b724a925cd4130f8cc39bb62d6b71fc"
+    },
+    {
+      "path": "assets/brand/favicon.png",
+      "bytes": 13947,
+      "sha256": "00720a410a65fa42778d95353a51365566cffef3f6c7ae87fd87339bad2f0752"
+    },
+    {
+      "path": "assets/brand/favicon.svg",
+      "bytes": 788,
+      "sha256": "ac6f0a883e2b5f4179fe7ae7833a7b85c788d4c0094ebb5b28b92702c64c941b"
+    },
+    {
+      "path": "assets/brand/instapay-logo-original.svg",
+      "bytes": 10367,
+      "sha256": "c73b18a62dc16d33229f2068f9530f49dea29d72fda572cf782c2e1ef27738af"
+    },
+    {
+      "path": "assets/brand/logo-dark.svg",
+      "bytes": 22892,
+      "sha256": "73daae79b538ee2a3ae4f7e8c1a20ee65ee95b20467b5bb12bb5a35fb795115c"
+    },
+    {
+      "path": "assets/brand/logo-original.svg",
+      "bytes": 35827,
+      "sha256": "9e1d56224ea63ec7df2080ad2a2f6b850844bd656c0a73db699d103838b806c5"
+    },
+    {
+      "path": "assets/brand/logo.svg",
+      "bytes": 22892,
+      "sha256": "4308e6c037d31e6c752869eaa39ce145165b2c19ec001482d4b9ec018304d465"
+    },
+    {
+      "path": "assets/intro/manifest.csv",
+      "bytes": 2315,
+      "sha256": "ef9e58486f1a3df3d6bd8f7621b18834f2808315f1bf4cbceb95dbd8c0fe06f9"
+    },
+    {
+      "path": "assets/intro/manifest.json",
+      "bytes": 8748,
+      "sha256": "9225bcc579b5855b1ae3fae203f642de8883e621f64cf0319917cd7af729a1cb"
+    },
+    {
+      "path": "assets/intro/product-cutout-showcase-manifest.json",
+      "bytes": 2848,
+      "sha256": "e99df6ebea60c7c173cd32414cccd9e7bf9ea2b397ecaa1c1e7baaf1749af870"
+    },
+    {
+      "path": "assets/intro/desktop/bedroom-suite-oak-wardrobe.jpeg",
+      "bytes": 920368,
+      "sha256": "50c8dfce601d006768bbda1bed122c5db2b120c4ef28723e31efe84fc2ed3099"
+    },
+    {
+      "path": "assets/intro/desktop/bedroom-suite-oak-wardrobe.webp",
+      "bytes": 113388,
+      "sha256": "34274d22777e8e1c7986d01c70fec0b1bb7c9294c424244aeaf4798ed7f93d00"
+    },
+    {
+      "path": "assets/intro/desktop/courtyard-arch-terrace-lounge.jpeg",
+      "bytes": 1244329,
+      "sha256": "def197c12ab676ee27c99261e52472e2b1a683f1111099c6fffea364d7c1ef06"
+    },
+    {
+      "path": "assets/intro/desktop/courtyard-arch-terrace-lounge.webp",
+      "bytes": 137518,
+      "sha256": "bdb5492cf79c823c65c753fc070ade1f1e5fb85d645c7e9d0769cfe9903107e0"
+    },
+    {
+      "path": "assets/intro/desktop/double-height-lounge-wardrobe.jpeg",
+      "bytes": 893477,
+      "sha256": "b5b3ec59aa88716e66abe5f3e41e40b32b929e9522eb9daaf3aaaad7ed0e2352"
+    },
+    {
+      "path": "assets/intro/desktop/double-height-lounge-wardrobe.webp",
+      "bytes": 119776,
+      "sha256": "46617d71a9f001dcb64676aac045ab60d0ccaf4ba9230284a78ee1beecd1916d"
+    },
+    {
+      "path": "assets/intro/desktop/glass-block-loft-living-dining.jpeg",
+      "bytes": 1172357,
+      "sha256": "abf7af4e04dfe3073f52dfcbfa0fa6d369a131d0091fcecfd7aef877231d2db6"
+    },
+    {
+      "path": "assets/intro/desktop/glass-block-loft-living-dining.webp",
+      "bytes": 141414,
+      "sha256": "e7e10dffe2bb70e07c6dd93e666ca8b0dd55e63084faf32c2f0077b4c97096af"
+    },
+    {
+      "path": "assets/intro/desktop/open-plan-living-dining.jpeg",
+      "bytes": 1013059,
+      "sha256": "71180708f7b261ede8fab0bb0689fd4d555a6f91a99aa207a6ee78501e0668b9"
+    },
+    {
+      "path": "assets/intro/desktop/open-plan-living-dining.webp",
+      "bytes": 133290,
+      "sha256": "a0a18f5d24897f44b783036992990572b842a1fdb76f15cd890fcdeded4adfa3"
+    },
+    {
+      "path": "assets/intro/desktop/vaulted-timber-lounge-suite.jpeg",
+      "bytes": 1243257,
+      "sha256": "8a0dd3444668d9df85123143a2b81b5d9fa8627cc088a79ca5d373ac1343614b"
+    },
+    {
+      "path": "assets/intro/desktop/vaulted-timber-lounge-suite.webp",
+      "bytes": 170812,
+      "sha256": "f0a3a30cce55fdf8d4192a076321378e72191dd6e96eda9aa6aedebff4883465"
+    },
+    {
+      "path": "assets/intro/mobile/bedroom-suite-oak-wardrobe.jpeg",
+      "bytes": 841599,
+      "sha256": "115a2be88d27db56e8fb29294554d4df6914021db0b84df6f398878b6fe3639e"
+    },
+    {
+      "path": "assets/intro/mobile/bedroom-suite-oak-wardrobe.webp",
+      "bytes": 96396,
+      "sha256": "3ddc6adae22b63f7d68c75896541640f066e1c3f7765f4378bd3466d26350eb2"
+    },
+    {
+      "path": "assets/intro/mobile/double-height-lounge-chairs.jpeg",
+      "bytes": 816142,
+      "sha256": "7722fd7f40e460d735277a2736900a93cdbc8fd5930e394c1c82ab104d3215c3"
+    },
+    {
+      "path": "assets/intro/mobile/double-height-lounge-chairs.webp",
+      "bytes": 80724,
+      "sha256": "c478a6c186a41cb2d9077a537ed97b97df4eb3b2822fd672128d5d21e4c2db5b"
+    },
+    {
+      "path": "assets/intro/mobile/glass-block-loft-living-dining.jpeg",
+      "bytes": 1217497,
+      "sha256": "1d97d4d9c26921469ffc60dee6c9ab4ea12d139fee4936def93e456a3516b3e9"
+    },
+    {
+      "path": "assets/intro/mobile/glass-block-loft-living-dining.webp",
+      "bytes": 142156,
+      "sha256": "92f1f6d2d4a7008b478d58d322e1745d7021574762b8751d940b15c05fd66387"
+    },
+    {
+      "path": "assets/intro/mobile/open-plan-living-dining.jpeg",
+      "bytes": 1009699,
+      "sha256": "b611bb9f964baf8d5835d92ed8338f443f2c776bbf4aa366effd541d8a6dfae4"
+    },
+    {
+      "path": "assets/intro/mobile/open-plan-living-dining.webp",
+      "bytes": 125352,
+      "sha256": "ead2e48e4c9c220e6b7f346119774c003fce38049266d251c6a42becb835a16a"
+    },
+    {
+      "path": "assets/intro/mobile/sunlit-gallery-living-dining.jpeg",
+      "bytes": 834140,
+      "sha256": "d9c19e605008faa4dfb7bf940f0c22e81470c393a15e140247be15b6577231c0"
+    },
+    {
+      "path": "assets/intro/mobile/sunlit-gallery-living-dining.webp",
+      "bytes": 116390,
+      "sha256": "93eb3af448b22475798c7a22508d64376a74a2b8556fc3c9297fb0402ab4e413"
+    },
+    {
+      "path": "assets/intro/product-cutouts/couchy.webp",
+      "bytes": 50984,
+      "sha256": "2f48ede2c30d4e63a5492a0d7c8b6075634c25bba822c863ffccc28b584bbc61"
+    },
+    {
+      "path": "assets/intro/product-cutouts/ety.webp",
+      "bytes": 50968,
+      "sha256": "521b6541036ffc8c59515317580a1c37f15fc8a51af7aff6d4badb1abc41f454"
+    },
+    {
+      "path": "assets/intro/product-cutouts/flick.webp",
+      "bytes": 63226,
+      "sha256": "ccd3144182a7a8f1e4be50e016a610647a7e69bb8322d805a8864e4684c250d4"
+    },
+    {
+      "path": "assets/intro/product-cutouts/right-sofa.webp",
+      "bytes": 45822,
+      "sha256": "00a01d2c63490ece0ba41d06c6815e13e99a5cf247c64c4b80b6f8dbbdf53867"
+    },
+    {
+      "path": "assets/intro/product-cutouts/tri.webp",
+      "bytes": 40190,
+      "sha256": "a051d114c16abc235f37ceb059cb676a7025b9c973236e5e791aef816deb6d48"
+    },
+    {
+      "path": "assets/models/SOURCE.md",
+      "bytes": 1261,
+      "sha256": "b0f641be01112be12738d068c50299fda7d015dac92d723a4b7463f9ca1227c5"
+    },
+    {
+      "path": "assets/models/catalog.js",
+      "bytes": 2020,
+      "sha256": "2be6e02172187c1fafd06d1973a817efe4547a267b884a2eda63a1f2554a4252"
+    },
+    {
+      "path": "assets/models/ety.glb",
+      "bytes": 1365804,
+      "sha256": "ec88ed625029ef8e49c515dc6fda4032d3beebf9b68f185d146d97fe67c8e8f2"
+    },
+    {
+      "path": "assets/models/catalog.json",
+      "bytes": 6442,
+      "sha256": "eb0c2b6a2c4018939c8fd821d8e4eb6357d76d76a81071e5841df19994cee3bf"
+    },
+    {
+      "path": "assets/models/couchy-200.glb",
+      "bytes": 1358564,
+      "sha256": "0be3a6665fbc21fdce04ab141ba3537e1d3402869f8453de5ad23889e642f158"
+    },
+    {
+      "path": "assets/models/couchy-200.usdz",
+      "bytes": 1871268,
+      "sha256": "9055a7316ea516b0bb5cb44aeddefe7a096afddc90c2628817b9e1c953b10272"
+    },
+    {
+      "path": "assets/models/couchy.glb",
+      "bytes": 1358448,
+      "sha256": "a112a079cd2d03e8b8e6afc48ee99c9e8b5c0baeffcfbfbf172d9e6e046a1dcd"
+    },
+    {
+      "path": "assets/models/couchy.usdz",
+      "bytes": 1871285,
+      "sha256": "1f72c249aae82ff05cbeec414a3b0d83c0873b556099cc531d68c827ce13a52d"
+    },
+    {
+      "path": "assets/models/drobe-3-180.glb",
+      "bytes": 669092,
+      "sha256": "eae06f197d690d289ef45e44a1ea64f8c88d717a63c7b856a30445206f08c47b"
+    },
+    {
+      "path": "assets/models/drobe-3-180.usdz",
+      "bytes": 919482,
+      "sha256": "df702319e456fae1185ad559f4188be1af70109afdfcafe379e82679633b148c"
+    },
+    {
+      "path": "assets/models/drobe-3.glb",
+      "bytes": 668992,
+      "sha256": "c45cb76cb4e44be00476368b29fccb1b3896baac51e505437f642d7e1ce03866"
+    },
+    {
+      "path": "assets/models/drobe-3.usdz",
+      "bytes": 919486,
+      "sha256": "565d2c23d361aff9ac05ed5b0567886d77d80fe4f5aae1c23a13c27fa3c38716"
+    },
+    {
+      "path": "assets/models/ety.usdz",
+      "bytes": 1895047,
+      "sha256": "599df14463eaa850e63e7aa8e49d10d4943647d538d23da7d76ad05c1c7f9311"
+    },
+    {
+      "path": "assets/models/flick.glb",
+      "bytes": 1445104,
+      "sha256": "98738fda963ce1067dce4f57dff8ca143fbe2df4cdd32a88c134838f36e28125"
+    },
+    {
+      "path": "assets/models/flick.usdz",
+      "bytes": 2027738,
+      "sha256": "0cd55187ec9f63ab9fc112b4b4c4a518b3581b6391910f8c1b2f2c9550e18b90"
+    },
+    {
+      "path": "assets/models/hashes.js",
+      "bytes": 1062,
+      "sha256": "a20c52d73288d227207a1a1a67f0a9fda17eb408835a78e32a2101c3f79fff40"
+    },
+    {
+      "path": "assets/models/right-bed-full.glb",
+      "bytes": 2917804,
+      "sha256": "38be510c1c85298e9dc1d7e3a9f4a1a971de64f70c29d198d9aa32bba4300fad"
+    },
+    {
+      "path": "assets/models/right-bed-full.usdz",
+      "bytes": 3115274,
+      "sha256": "1a4ebd4c41e0e2b9d3bcb9edb46e1659456ff16e1106aaa5d52e11a7305f450d"
+    },
+    {
+      "path": "assets/models/right-bed-queen.glb",
+      "bytes": 2917804,
+      "sha256": "da7dff34be6d7402fd312c8ea70ffe9ec90f7825aa8c4bc0fac1d8f8b4678e02"
+    },
+    {
+      "path": "assets/models/right-bed-queen.usdz",
+      "bytes": 3115274,
+      "sha256": "6e68ae92231cf898a5cf715e699fb76dfb70103d749392897e586880e01f8ed0"
+    },
+    {
+      "path": "assets/models/right-bed.glb",
+      "bytes": 2917688,
+      "sha256": "2722b1ba90cefaca67cd30d66c81ec85dda64360cfdb9e12f4ea2d6b46f15eb5"
+    },
+    {
+      "path": "assets/models/right-bed.usdz",
+      "bytes": 3115291,
+      "sha256": "333743ffd199a88dac42a5d10012980361244ad8aeea9c2c366ed7acb3b2475b"
+    },
+    {
+      "path": "assets/models/right-sofa.glb",
+      "bytes": 597716,
+      "sha256": "28778ed8250dc3fd14df9105c34faa1467eb4b647abc632e31df3212e03ef94b"
+    },
+    {
+      "path": "assets/models/right-sofa.usdz",
+      "bytes": 813413,
+      "sha256": "1733e15a45d88f3567dd9864a3c5c69231762ae9bd6d6ea4479b3c37a5e9ef7d"
+    },
+    {
+      "path": "assets/models/tri.glb",
+      "bytes": 1457452,
+      "sha256": "eb0d25cb09c49f4e91dfafb46dc35a693a5d8ddc229b3d94339125626931e6ea"
+    },
+    {
+      "path": "assets/models/tri.usdz",
+      "bytes": 2021554,
+      "sha256": "5e2015ad7dafc269df30619b874eeee391739afe42b9d47ceaeb518ff316c3a7"
+    },
+    {
+      "path": "assets/product-images/gallery.js",
+      "bytes": 18864,
+      "sha256": "7c7e19976044cf263c73faab40b109a48b8b9f44d97d3361ecffb99a4466d904"
+    },
+    {
+      "path": "assets/product-images/gallery.json",
+      "bytes": 18833,
+      "sha256": "e5749d53f2be6262794443930e462884bda5de6cc1a475220f9f9e8d37c2bb33"
+    },
+    {
+      "path": "assets/product-images/manifest.csv",
+      "bytes": 6930,
+      "sha256": "16ff9c90f7af3e773ae5bf9367ae74f9a1a255331879db3a23ea8a13c8952aa0"
+    },
+    {
+      "path": "assets/product-images/couchy/couchy-dimensions.card.webp",
+      "bytes": 8286,
+      "sha256": "c344df4850f4d488aad76d2c2a6f1edeae0b4a5a0f69e7181d95db498ee2b3be"
+    },
+    {
+      "path": "assets/product-images/couchy/couchy-dimensions.jpeg",
+      "bytes": 478662,
+      "sha256": "65f11deffdfbf8490b10415a09977a518b939127f0f4f994240d0462e91f6f9b"
+    },
+    {
+      "path": "assets/product-images/couchy/couchy-dimensions.webp",
+      "bytes": 30866,
+      "sha256": "ca5ec6823948dfef64afc99cab96a2ed36a46187fa61cf2c31c4b4b409ee8b63"
+    },
+    {
+      "path": "assets/product-images/couchy/couchy-front-three-quarter.card.webp",
+      "bytes": 11310,
+      "sha256": "9d42256fa8ea91a20cb957ad1a49abaacbff1a5b6a292daf1910670c4c124ee8"
+    },
+    {
+      "path": "assets/product-images/couchy/couchy-front-three-quarter.jpeg",
+      "bytes": 559454,
+      "sha256": "42f5f3856b5003ff3d63fba6aa2f2dfc8a4dc0098bee1ac3c5c922309991c650"
+    },
+    {
+      "path": "assets/product-images/couchy/couchy-front-three-quarter.webp",
+      "bytes": 42658,
+      "sha256": "f9de4a29434373c48aedf0245ca15357237cd9c32e1d5bf6774e5904174e1c59"
+    },
+    {
+      "path": "assets/product-images/couchy/couchy-rear-three-quarter.card.webp",
+      "bytes": 14602,
+      "sha256": "d0264d9ab831ddb35065b625bdc6acdbd966d2ce0acdfffaca315cf0375c4602"
+    },
+    {
+      "path": "assets/product-images/couchy/couchy-rear-three-quarter.jpeg",
+      "bytes": 598736,
+      "sha256": "ef2eaf5e62af7e0bb919b1a8d71ee1582a3ef6a9c9b1d30129020ab862a26962"
+    },
+    {
+      "path": "assets/product-images/couchy/couchy-rear-three-quarter.webp",
+      "bytes": 51056,
+      "sha256": "f3e5cf36a9eb6a89220ecb2b16bfcff2a74c8c9dafb231d93d9d19da0a34ac0d"
+    },
+    {
+      "path": "assets/product-images/drobe-3/drobe-3-dimensions-front.card.webp",
+      "bytes": 11458,
+      "sha256": "93b886f48056ed3d7fc6dc23a09a6bdc15a463579bfb2b5e3cd35b124d055b9e"
+    },
+    {
+      "path": "assets/product-images/drobe-3/drobe-3-dimensions-front.jpeg",
+      "bytes": 481564,
+      "sha256": "ef73477ac1752e0e5da08adfac8ef03436d32a9e4308654079ffa6e54298fd7a"
+    },
+    {
+      "path": "assets/product-images/drobe-3/drobe-3-dimensions-front.webp",
+      "bytes": 38978,
+      "sha256": "109fa56ed6144566cd7b587a06efa2670397a0b22f03c6bd3898798549f89568"
+    },
+    {
+      "path": "assets/product-images/drobe-3/drobe-3-front.card.webp",
+      "bytes": 8926,
+      "sha256": "48391c3d3744e06ebcb8e6323b293e41b54578c96498f5126669b8edb0fbee53"
+    },
+    {
+      "path": "assets/product-images/drobe-3/drobe-3-front.jpeg",
+      "bytes": 531491,
+      "sha256": "1bf4453d2239993cf928e30a885fb10699436a021db75ba6995f92261d7dca5e"
+    },
+    {
+      "path": "assets/product-images/drobe-3/drobe-3-front.webp",
+      "bytes": 30202,
+      "sha256": "6af8f62c751d99d2fecafaa32b53bee0fabd58d8c047e3643487aecd064292d1"
+    },
+    {
+      "path": "assets/product-images/drobe-3/drobe-3-handle-detail.card.webp",
+      "bytes": 17430,
+      "sha256": "a3f779703f73b974be0516f88741da00572a1a413e07d1e554931f474cb0797e"
+    },
+    {
+      "path": "assets/product-images/drobe-3/drobe-3-handle-detail.jpeg",
+      "bytes": 612433,
+      "sha256": "bf2c37c87212fe18722414e063c9e8f3310dd9ac1c5b65ae577c3fcf9d1244fd"
+    },
+    {
+      "path": "assets/product-images/drobe-3/drobe-3-handle-detail.webp",
+      "bytes": 64630,
+      "sha256": "63dad5a11de8a987a3c911bc3ba23d07f50bc515127ef37a46b21ed0a77d71d4"
+    },
+    {
+      "path": "assets/product-images/drobe-3/drobe-3-interior-open.card.webp",
+      "bytes": 13760,
+      "sha256": "896ecb615821ce483f1adc2aef1646196600b8c96c110e46d4d888b061b8900e"
+    },
+    {
+      "path": "assets/product-images/drobe-3/drobe-3-interior-open.jpeg",
+      "bytes": 548452,
+      "sha256": "4b0172e5cda77d4a8623b635f7aefde9d8c956a56a70653c1210d23a6d9c7479"
+    },
+    {
+      "path": "assets/product-images/drobe-3/drobe-3-interior-open.webp",
+      "bytes": 45000,
+      "sha256": "05c83427ca662dd06144e2240eb3bd01745a1a0d2f8788fd845778417ca9c3b5"
+    },
+    {
+      "path": "assets/product-images/ety/ety-chair-detail.card.webp",
+      "bytes": 11910,
+      "sha256": "e4a9c8f461b916d2301566f00a3b7e474356428c23a34f6038600c009fbb6d71"
+    },
+    {
+      "path": "assets/product-images/ety/ety-chair-detail.jpeg",
+      "bytes": 504422,
+      "sha256": "d7a397a64b03adb0d44b0f368fcd5b65402ccd7e262a83f65ac453844a2b8005"
+    },
+    {
+      "path": "assets/product-images/ety/ety-chair-detail.webp",
+      "bytes": 40490,
+      "sha256": "b2989c6139ab094898813124f46b796fee66db3a40413ca37eb0228db1b10889"
+    },
+    {
+      "path": "assets/product-images/ety/ety-dining-set-angle.card.webp",
+      "bytes": 11638,
+      "sha256": "fb7d141e9c07bf005bcff70af8d15fa032309f3cc4ac2d58e0cdda7ba09299e8"
+    },
+    {
+      "path": "assets/product-images/ety/ety-dining-set-angle.jpeg",
+      "bytes": 481956,
+      "sha256": "c3d0ba6e5282e5feefe8d880bd49f976f594463c2aecba6bb9968d0766acb2b6"
+    },
+    {
+      "path": "assets/product-images/ety/ety-dining-set-angle.webp",
+      "bytes": 33508,
+      "sha256": "9aadd92bb104592378674780fef724f981ecb834a9d2bbdbac13fede01cee406"
+    },
+    {
+      "path": "assets/product-images/ety/ety-dining-set-front-measurements.card.webp",
+      "bytes": 10440,
+      "sha256": "25b8562f8025e5d8c453222eacbd17e2b7d0ae2a9b1ed7537a5f79a92934e762"
+    },
+    {
+      "path": "assets/product-images/ety/ety-dining-set-front-measurements.jpeg",
+      "bytes": 496629,
+      "sha256": "5b9089951bf745bf9ce74fe130c0472a0b7b0187f8b9765c1043dfe8f01778b1"
+    },
+    {
+      "path": "assets/product-images/ety/ety-dining-set-front-measurements.webp",
+      "bytes": 29294,
+      "sha256": "8eaba493c8948f1d3334252a39967229654b87114f5496271f05ffcaf7cfd14e"
+    },
+    {
+      "path": "assets/product-images/ety/ety-dining-set-square-measurements.card.webp",
+      "bytes": 11268,
+      "sha256": "f31d4c37c79352e403f128deef287456a78b318c8938ca8a0358135f213253c8"
+    },
+    {
+      "path": "assets/product-images/ety/ety-dining-set-square-measurements.jpeg",
+      "bytes": 473166,
+      "sha256": "22fc750748455a3b781d56587d0d5ba7fdb10f00405e23a7ce42e86fdc0cfef1"
+    },
+    {
+      "path": "assets/product-images/ety/ety-dining-set-square-measurements.webp",
+      "bytes": 32920,
+      "sha256": "b5a4eb7799a478fc79aa28d3cd5b2823ba8add1eb481066c1935ba1d92ed9266"
+    },
+    {
+      "path": "assets/product-images/tri/tri-chair-dimensions.card.webp",
+      "bytes": 11986,
+      "sha256": "aa7bf30a779680ff3216dd667c59c02348a16ab4a4166c1ee887b77e1490eadf"
+    },
+    {
+      "path": "assets/product-images/tri/tri-chair-dimensions.jpeg",
+      "bytes": 562035,
+      "sha256": "e8cdf7e8b0fd62dd7f50d24a3db71c5129c6c68744c23f3a9716f5a880f13a13"
+    },
+    {
+      "path": "assets/product-images/tri/tri-chair-dimensions.webp",
+      "bytes": 33778,
+      "sha256": "d7961ec6723b0c2580de706954f4f66bec1fdb6a5b7a1fe498e05856b21fda7a"
+    },
+    {
+      "path": "assets/product-images/tri/tri-chair-front-three-quarter.card.webp",
+      "bytes": 9162,
+      "sha256": "e1d275c368cae3ce1f20999eb4618b1e03d0873dc9e35dd92b59f1ea66982f6a"
+    },
+    {
+      "path": "assets/product-images/tri/tri-chair-front-three-quarter.jpeg",
+      "bytes": 522415,
+      "sha256": "6c0530b6946743fba6f209e8861dbb004e39907386c9b481bafa82bf124c337c"
+    },
+    {
+      "path": "assets/product-images/tri/tri-chair-front-three-quarter.webp",
+      "bytes": 27268,
+      "sha256": "804ad5328be3e55c9df4fc89035c4ed715ba6ecdf60977cbef785caf34c40145"
+    },
+    {
+      "path": "assets/product-images/tri/tri-chair-side-rear-angle.card.webp",
+      "bytes": 9120,
+      "sha256": "cd755614f07fa8c41d9c67bf7d4b3d0bf444500ab6cc147c87e0a0411e8c780c"
+    },
+    {
+      "path": "assets/product-images/tri/tri-chair-side-rear-angle.jpeg",
+      "bytes": 493407,
+      "sha256": "a739083a79d8604b4258cd4630e861583bb1d555f2ceb0b2d9a6bc2c04f1befd"
+    },
+    {
+      "path": "assets/product-images/tri/tri-chair-side-rear-angle.webp",
+      "bytes": 28846,
+      "sha256": "7c79b0de83e6eaf24cb4d34502c138852dae0674505ba6f68092fcd057384c8b"
+    },
+    {
+      "path": "assets/product-images/tri/tri-upholstery-closeup.card.webp",
+      "bytes": 28688,
+      "sha256": "17610a9a880e05b047fb1bb5ccbcf21ec2d64897b78164b47c5c01f0f37b2967"
+    },
+    {
+      "path": "assets/product-images/tri/tri-upholstery-closeup.jpeg",
+      "bytes": 713694,
+      "sha256": "5eefc3f364cd154838c53e6dd076cdd619dfb1115bf1e8d99e62b1e2316873f7"
+    },
+    {
+      "path": "assets/product-images/tri/tri-upholstery-closeup.webp",
+      "bytes": 101008,
+      "sha256": "3d4da6765bdcfe73c165176a72b074637df197cbf0353c666005b97e3aedcae2"
+    },
+    {
+      "path": "assets/product-images/flick/flick-chair-dimensions.card.webp",
+      "bytes": 21958,
+      "sha256": "881d16aa298d255b264efe3c2e563247c812c4bad1d21973587b5b23bf5921b7"
+    },
+    {
+      "path": "assets/product-images/flick/flick-chair-dimensions.jpeg",
+      "bytes": 450943,
+      "sha256": "294686f21627f37e36db153f07f332360fa373b7c6f3d96dc88d57bb993e2b4b"
+    },
+    {
+      "path": "assets/product-images/flick/flick-chair-dimensions.webp",
+      "bytes": 56342,
+      "sha256": "3e16d9e21a9474b50911c75f89a8b9f6c5a6a4fc32264aefe3f8a2ef2e4ce124"
+    },
+    {
+      "path": "assets/product-images/flick/flick-chair-front-angle.card.webp",
+      "bytes": 19646,
+      "sha256": "2de9bdf791a45ac3a24d6bc5de75077aca957436fc130f423acc296ce07b1cef"
+    },
+    {
+      "path": "assets/product-images/flick/flick-chair-front-angle.jpeg",
+      "bytes": 445263,
+      "sha256": "ecac8fa2184d1a68c967140e485dd7e40aaf3eb527607054f51269f5bc1135b8"
+    },
+    {
+      "path": "assets/product-images/flick/flick-chair-front-angle.webp",
+      "bytes": 54116,
+      "sha256": "0e9bf5f2a45b88c1233803093d8979e6f285a75f091f3da37f5b244753eae3d6"
+    },
+    {
+      "path": "assets/product-images/flick/flick-chair-rear-angle.card.webp",
+      "bytes": 15676,
+      "sha256": "16dae71c6d697cb8dbed9dc3085834be3bcc69909d89def3d8e1ac0c0d80593c"
+    },
+    {
+      "path": "assets/product-images/flick/flick-chair-rear-angle.jpeg",
+      "bytes": 451221,
+      "sha256": "c4d462222a725cce7a7fe8caa3ba083a64d47faf9456c42f9b142d3282951e6f"
+    },
+    {
+      "path": "assets/product-images/flick/flick-chair-rear-angle.webp",
+      "bytes": 44638,
+      "sha256": "83a36182bc8d1a11801f35697e0399a93077df886fce3dc6e9169743933d6e8e"
+    },
+    {
+      "path": "assets/product-images/flick/flick-wood-frame-detail.card.webp",
+      "bytes": 65484,
+      "sha256": "8d0d4c151b180e122149d3da18b21e786bfca2d3244382725601493534180016"
+    },
+    {
+      "path": "assets/product-images/flick/flick-wood-frame-detail.jpeg",
+      "bytes": 729666,
+      "sha256": "5830cdf9543639712a1e6852eb053c43a8a3aa6e595d5fc92c0d3e93a23bee5e"
+    },
+    {
+      "path": "assets/product-images/flick/flick-wood-frame-detail.webp",
+      "bytes": 154498,
+      "sha256": "5d5ab8fdf1f7b1c77401c0eaffd8d2fac56f8fe55f0130f48d200279bc0206b2"
+    },
+    {
+      "path": "assets/product-images/right-bed/right-bed-bed-with-bedside-tables.card.webp",
+      "bytes": 10914,
+      "sha256": "4ea7801d77fb828da114f1d68a7037f002640cc738518dc43e039a6482a8d467"
+    },
+    {
+      "path": "assets/product-images/right-bed/right-bed-bed-with-bedside-tables.jpeg",
+      "bytes": 557784,
+      "sha256": "9b4eaa5e8e2700edb8cb87e17cef3fd57145a174ecf891071179439b93842997"
+    },
+    {
+      "path": "assets/product-images/right-bed/right-bed-bed-with-bedside-tables.webp",
+      "bytes": 31988,
+      "sha256": "aa6cabd049d16b5bcb547c40df23028d93a7483671e84e727e47a3525feb6f04"
+    },
+    {
+      "path": "assets/product-images/right-bed/right-bed-headboard-side-angle-2.card.webp",
+      "bytes": 18876,
+      "sha256": "a85ff9d76521a0acd298cdba14913ad295cb3484d4e3c6fe67b2ccc71fd8d448"
+    },
+    {
+      "path": "assets/product-images/right-bed/right-bed-headboard-side-angle-2.jpeg",
+      "bytes": 512564,
+      "sha256": "27f5148f98dba2a8c70828785ca8f2ce7acb811d88e1951ec4bc83c6e5608f53"
+    },
+    {
+      "path": "assets/product-images/right-bed/right-bed-headboard-side-angle-2.webp",
+      "bytes": 53494,
+      "sha256": "6d196b9c255b2795c576eec32056424a254b9476c7591365bdc8d815cde876b2"
+    },
+    {
+      "path": "assets/product-images/right-bed/right-bed-mattress-front.card.webp",
+      "bytes": 9364,
+      "sha256": "038c59049a7d15bc8fcac1b8fe37a11f7293b870d1138982fac5b4f1262ed845"
+    },
+    {
+      "path": "assets/product-images/right-bed/right-bed-mattress-front.jpeg",
+      "bytes": 535429,
+      "sha256": "70763bc263e2968e5575db1aefa3ff58f50c88b14ce8287730e6ac29fa997d56"
+    },
+    {
+      "path": "assets/product-images/right-bed/right-bed-mattress-front.webp",
+      "bytes": 29786,
+      "sha256": "17c840bd4fa62b6debf91f61f36b3dc08722936f3dd0bda4d6acc9fc3ff494d1"
+    },
+    {
+      "path": "assets/product-images/right-bed/right-bed-side-frame-angle.card.webp",
+      "bytes": 12540,
+      "sha256": "95370043dc9531e9237aef4c658905281d46483ef53a6e93b1176adf60454eb1"
+    },
+    {
+      "path": "assets/product-images/right-bed/right-bed-side-frame-angle.jpeg",
+      "bytes": 492881,
+      "sha256": "61aaa5ea07c9c555c23c074d5b1e956b7bfce75a34c855e05310ff2cd91c775d"
+    },
+    {
+      "path": "assets/product-images/right-bed/right-bed-side-frame-angle.webp",
+      "bytes": 35760,
+      "sha256": "9099b343dbeba985c7a1078c5b922ecf62d33bb50cd98cb41b30fb52e72f7a95"
+    },
+    {
+      "path": "assets/product-images/right-sofa/right-sofa-dimensions-front.card.webp",
+      "bytes": 13310,
+      "sha256": "afb1fb0e4ad29699e9ca0d6118429d713b6ad1a729082393313b293fdfa7544a"
+    },
+    {
+      "path": "assets/product-images/right-sofa/right-sofa-dimensions-front.jpeg",
+      "bytes": 563744,
+      "sha256": "a2904c6e280362732f31bdf20ca7daab95ada4fa9f9bb0f82510de15830cb8c2"
+    },
+    {
+      "path": "assets/product-images/right-sofa/right-sofa-dimensions-front.webp",
+      "bytes": 44324,
+      "sha256": "111be85b77f09e18a84e566f6b21c514097f8793a3288fc6b6ca7c1b56917404"
+    },
+    {
+      "path": "assets/product-images/right-sofa/right-sofa-front-three-quarter.card.webp",
+      "bytes": 12180,
+      "sha256": "e49c6bffa1b2e43342fd1123c9b4cd52013803bf8529707d1326bb8468cea13c"
+    },
+    {
+      "path": "assets/product-images/right-sofa/right-sofa-front-three-quarter.jpeg",
+      "bytes": 536512,
+      "sha256": "a3484a86f308169604b03bdf6db97ea6c37fff6aa920de4147d5c2035314d14c"
+    },
+    {
+      "path": "assets/product-images/right-sofa/right-sofa-front-three-quarter.webp",
+      "bytes": 36786,
+      "sha256": "5e9ba39a19e575d7eeee2303f1342324a0684fb72aee4d6f27c2b79c86229497"
+    },
+    {
+      "path": "assets/product-images/right-sofa/right-sofa-rear-side-angle.card.webp",
+      "bytes": 12350,
+      "sha256": "dcd3e19dae4930592328e1a365fc7a328bfe1edfdbfbdc348104741c70066bf6"
+    },
+    {
+      "path": "assets/product-images/right-sofa/right-sofa-rear-side-angle.jpeg",
+      "bytes": 555391,
+      "sha256": "6f459ca24f8b87c5351ff21012117552ef808c4b8fb591291374b63f8334de4d"
+    },
+    {
+      "path": "assets/product-images/right-sofa/right-sofa-rear-side-angle.webp",
+      "bytes": 43286,
+      "sha256": "f2ebd5af8813590a98e7d05f9123b298dfde742571d10154a14f04d44dbe0d0a"
+    },
+    {
+      "path": "assets/product-images/right-sofa/right-sofa-rear-view.card.webp",
+      "bytes": 12692,
+      "sha256": "b8e781784266bbc5ed0915c4f5732fedae7b69439de96a5139e024a7e9f5b0da"
+    },
+    {
+      "path": "assets/product-images/right-sofa/right-sofa-rear-view.jpeg",
+      "bytes": 481379,
+      "sha256": "9a604a2d3b82958daeb91f876a3f9be0179d46ee515b798a6a8adf1ab89c725b"
+    },
+    {
+      "path": "assets/product-images/right-sofa/right-sofa-rear-view.webp",
+      "bytes": 40138,
+      "sha256": "c18ef513d88ae02a13c574b8c66658868145baca03883ec20f220e0c75cb7598"
+    },
+    {
+      "path": "assets/product-images/right-sofa/right-sofa-upholstery-closeup.card.webp",
+      "bytes": 64948,
+      "sha256": "f6ee713bb5e73cf94bc9d938f0112cffc266c14adb5ea2a9dbedef87d8ad0772"
+    },
+    {
+      "path": "assets/product-images/right-sofa/right-sofa-upholstery-closeup.jpeg",
+      "bytes": 789101,
+      "sha256": "27b901c4d24a59c439776a13c8bdf01235ecdfb67d8c288e5e55e682df300405"
+    },
+    {
+      "path": "assets/product-images/right-sofa/right-sofa-upholstery-closeup.webp",
+      "bytes": 165278,
+      "sha256": "00ef3ec89814f838846f88da3491eb7698210cb7bae3593b0359bf6e05627c24"
+    },
+    {
+      "path": "assets/room-covers/bedroom-sunlit-suite-bed-wardrobe.card.webp",
+      "bytes": 46918,
+      "sha256": "feeced20a2b111655ddbeccb271acde31fca8e41ce575e8010bf674f87bb8886"
+    },
+    {
+      "path": "assets/room-covers/bedroom-sunlit-suite-bed-wardrobe.jpeg",
+      "bytes": 965603,
+      "sha256": "ec351f725ae2b89d098da12e3a783da035554ef31bd886d39617f74e8c846f79"
+    },
+    {
+      "path": "assets/room-covers/bedroom-sunlit-suite-bed-wardrobe.webp",
+      "bytes": 135546,
+      "sha256": "99bdb39ff12ea0dc5658294f5eed446f7e053d881099780a395dc2a46622d025"
+    },
+    {
+      "path": "assets/room-covers/dining-sunlit-beechwood-table-set.card.webp",
+      "bytes": 38940,
+      "sha256": "9144e7e802b2c83a4af06003a6aacd6d59e0755b8c4f251a166461920a7338a8"
+    },
+    {
+      "path": "assets/room-covers/dining-sunlit-beechwood-table-set.jpeg",
+      "bytes": 878087,
+      "sha256": "2c6225b83799ace10a644640ef4d2679c193540753a3446841090f97a2f2809e"
+    },
+    {
+      "path": "assets/room-covers/dining-sunlit-beechwood-table-set.webp",
+      "bytes": 114256,
+      "sha256": "697d5686782412e5450c42374e655a89a64df26493fb1c506785f493b48f638c"
+    },
+    {
+      "path": "assets/room-covers/living-sunlit-lounge-suite.card.webp",
+      "bytes": 39628,
+      "sha256": "e487ef135bb71e214d5be93eaf41c78f85be3d664c31667cf4711caa5fd07a6b"
+    },
+    {
+      "path": "assets/room-covers/living-sunlit-lounge-suite.jpeg",
+      "bytes": 758217,
+      "sha256": "b67f898cea1baef76b8f267854a50b54367d8c5b4b869e0d158359469a83811d"
+    },
+    {
+      "path": "assets/room-covers/living-sunlit-lounge-suite.webp",
+      "bytes": 95728,
+      "sha256": "e33bca47af40c86a81c660c9f99c8d892d7cd44ea053311d9f4e86a0782455e0"
+    },
+    {
+      "path": "assets/room-covers/manifest.csv",
+      "bytes": 852,
+      "sha256": "3e2f465adc584d761f70a9a5857fbc50b826f96a1e936bc078bfed8aa4a7ebaa"
+    },
+    {
+      "path": "assets/vendor/three-bundle.js",
+      "bytes": 641907,
+      "sha256": "ffe502593f0923b6c18accbbe26d02bed3b1cdfb241738a5a2da89351cc32750"
+    },
+    {
+      "path": "scripts/verify_project.py",
+      "bytes": 36062,
+      "sha256": "d951cfc10fb38904fe77543af69e190f2b46d696e49a0288cce5c9dccd5b1c64"
+    },
+    {
+      "path": "tests/checkout.test.js",
+      "bytes": 14139,
+      "sha256": "9db79a7d41d9526e8012aa63cfdece91deeb9e908e2379fccc50b006432e7ba3"
+    },
+    {
+      "path": "tests/hero-slider.test.js",
+      "bytes": 16855,
+      "sha256": "452e789ea98776fc50cb751abf494327102aca1f103b7a6fae26ce5b5f24f155"
+    },
+    {
+      "path": "tests/navigation.test.js",
+      "bytes": 6989,
+      "sha256": "9dc122d1504b247ae12d01e4409d75f7f9e280704278288a5879b41bc6fe50e1"
+    },
+    {
+      "path": "tests/product-details.test.js",
+      "bytes": 43566,
+      "sha256": "339a57c1645def70bcb0f3927bcae978c95cc58cc7d82f4e5bb79d39e717c9e8"
+    },
+    {
+      "path": "tests/search.test.js",
+      "bytes": 7574,
+      "sha256": "59a2cddb20580d4303e482ac6b094fafaf308b305462603b60b8fdd2f95c7537"
+    },
+    {
+      "path": "docs/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md",
+      "bytes": 44987,
+      "sha256": "c8fab3f3f113534bc4c05f36897d1cb00f4f46d2f8151cce35a93e60066d39c6"
+    },
+    {
+      "path": "_working_docs/AGENT_RULES.md",
+      "bytes": 20901,
+      "sha256": "6ddd622a91c177c07ecb10e33bd1a4c324f5ef0056e6f6b51ed7866a027c3f29"
+    },
+    {
+      "path": "_working_docs/AUDIT_AND_TODO.md",
+      "bytes": 24893,
+      "sha256": "4dfbb4c1ac10ad1be15680938e70a0653a719e1e7d9c61785302a968f77b7b89"
+    },
+    {
+      "path": "_working_docs/CHANGELOG.md",
+      "bytes": 27866,
+      "sha256": "79333f6be0d95903c1ca7d43379aa9dc2fff49b56cd3f000db3c0dece125df1b"
+    },
+    {
+      "path": "_working_docs/CHUNKING_MECHANISM.md",
+      "bytes": 7423,
+      "sha256": "f76e629d1d39b477ab6a824a5b6e0459fd306f324c1de756769fbf019308b104"
+    },
+    {
+      "path": "_working_docs/CODE_ASSET_REUSE_MECHANISM.md",
+      "bytes": 8858,
+      "sha256": "e455adba62853818c6070d5ba8fefa876967334162885d558545eab42793a540"
+    },
+    {
+      "path": "_working_docs/GITHUB_REPOS_RULES.md",
+      "bytes": 3301,
+      "sha256": "8286f870356ae0dee7028009978a6cb8c0aaa2f046ec3b212260f2b4e846e9e9"
+    },
+    {
+      "path": "_working_docs/IMPLEMENTATION_LOG.md",
+      "bytes": 48098,
+      "sha256": "e08718e868e06c2292d05463fd1847401397b2d7165204966e7954b46634fca5"
+    },
+    {
+      "path": "_working_docs/NEXT_SESSIONS_ROADMAP.md",
+      "bytes": 7353,
+      "sha256": "33f3df6b35035c94849f541bd433dc9c7742c9e3cb30472c59ef0e0cb3ae0556"
+    },
+    {
+      "path": "_working_docs/thinking/01_points_repository-runtime-reorganization-2026-11-29.md",
+      "bytes": 3021,
+      "sha256": "db689dae79e1080415ed82e5a3c4793a2c86c2aa498b40d93f17ae352294c24b"
+    }
+  ]
+}

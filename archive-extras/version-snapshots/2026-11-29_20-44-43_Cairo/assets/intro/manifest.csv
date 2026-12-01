@@ -1,0 +1,12 @@
+viewport,index,slug,title,width,height,webp,webpBytes,jpeg,jpegBytes
+desktop,1,bedroom-suite-oak-wardrobe,Sunlit Bedroom Suite & Oak Wardrobe,1376,768,assets/intro/desktop/bedroom-suite-oak-wardrobe.webp,113388,assets/intro/desktop/bedroom-suite-oak-wardrobe.jpeg,920368
+desktop,2,double-height-lounge-wardrobe,Double-Height Living Lounge & Armchairs,1376,768,assets/intro/desktop/double-height-lounge-wardrobe.webp,119776,assets/intro/desktop/double-height-lounge-wardrobe.jpeg,893477
+desktop,3,open-plan-living-dining,Elevated Open-Plan Living & Dining Room,1376,768,assets/intro/desktop/open-plan-living-dining.webp,133290,assets/intro/desktop/open-plan-living-dining.jpeg,1013059
+desktop,4,glass-block-loft-living-dining,Glass-Block Loft Living & Dining Suite,1376,768,assets/intro/desktop/glass-block-loft-living-dining.webp,141414,assets/intro/desktop/glass-block-loft-living-dining.jpeg,1172357
+desktop,5,vaulted-timber-lounge-suite,Vaulted Timber Living Suite,1376,768,assets/intro/desktop/vaulted-timber-lounge-suite.webp,170812,assets/intro/desktop/vaulted-timber-lounge-suite.jpeg,1243257
+desktop,6,courtyard-arch-terrace-lounge,Terracotta Courtyard Arch Lounge,1376,768,assets/intro/desktop/courtyard-arch-terrace-lounge.webp,137518,assets/intro/desktop/courtyard-arch-terrace-lounge.jpeg,1244329
+mobile,1,bedroom-suite-oak-wardrobe,Sunlit Bedroom Suite & Oak Wardrobe,768,1376,assets/intro/mobile/bedroom-suite-oak-wardrobe.webp,96396,assets/intro/mobile/bedroom-suite-oak-wardrobe.jpeg,841599
+mobile,2,double-height-lounge-chairs,Double-Height Living Lounge & Chairs,768,1376,assets/intro/mobile/double-height-lounge-chairs.webp,80724,assets/intro/mobile/double-height-lounge-chairs.jpeg,816142
+mobile,3,open-plan-living-dining,Open-Plan Living & Solid Wood Dining,768,1376,assets/intro/mobile/open-plan-living-dining.webp,125352,assets/intro/mobile/open-plan-living-dining.jpeg,1009699
+mobile,4,glass-block-loft-living-dining,Glass-Block Loft Living & Dining,768,1376,assets/intro/mobile/glass-block-loft-living-dining.webp,142156,assets/intro/mobile/glass-block-loft-living-dining.jpeg,1217497
+mobile,5,sunlit-gallery-living-dining,Sunlit Gallery Living & Dining Room,768,1376,assets/intro/mobile/sunlit-gallery-living-dining.webp,116390,assets/intro/mobile/sunlit-gallery-living-dining.jpeg,834140
