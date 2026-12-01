@@ -1,0 +1,268 @@
+{
+  "intro": "product-cutout-showcase-v1",
+  "format": "webp",
+  "source": "User-supplied no background.zip.txt transparent PNGs; originals are not deployed.",
+  "desktopAndMobileAssets": "same responsive product cutouts",
+  "products": [
+    {
+      "id": "right-sofa",
+      "asset": "assets/intro/product-cutouts/right-sofa.webp",
+      "bytes": 142476,
+      "sha256": "d162ced9d71cd4a0575c5a6e5c44dff4821985843de5fdfd457f83ecc9fa4231",
+      "pixelSize": [
+        1604,
+        816
+      ],
+      "sourceData": {
+        "w": 1604,
+        "h": 816,
+        "tone": [
+          173,
+          137,
+          91
+        ],
+        "base": {
+          "cx": 802,
+          "cy": 770,
+          "len": 1390,
+          "ang": 0.35
+        }
+      },
+      "provenance": {
+        "uploadArchive": {
+          "originalName": "no background.zip.txt",
+          "sha256": "e4930bcba3b9b97cba326d2f6a308a0ea31f5eb56a5632d6b51afdfb6a2bc930"
+        },
+        "sourceFile": "d757da1b-69a0-41e2-bf73-26c483270c8a_removalai_preview.png",
+        "sourceSha256": "62437f2e37b0801541f5e6addb9d2c02fa7f8a6e8e8082105ec650f8fe14c705",
+        "sourcePixelSize": [
+          1792,
+          2400
+        ],
+        "crop": {
+          "x": 93,
+          "y": 1207,
+          "width": 1604,
+          "height": 816,
+          "alphaThresholdPercent": 5,
+          "safetyBorderPixels": 23
+        },
+        "conversion": {
+          "tool": "ImageMagick convert",
+          "format": "webp",
+          "quality": 90,
+          "method": 6,
+          "metadata": "stripped"
+        }
+      }
+    },
+    {
+      "id": "flick",
+      "asset": "assets/intro/product-cutouts/flick.webp",
+      "bytes": 110632,
+      "sha256": "cc0875a683fbed0359e0fec87c3a54249e4482e89e90e7514138196274a9dee0",
+      "pixelSize": [
+        2258,
+        741
+      ],
+      "sourceData": {
+        "w": 2258,
+        "h": 741,
+        "tone": [
+          171,
+          166,
+          155
+        ],
+        "base": {
+          "cx": 1110,
+          "cy": 695,
+          "len": 2030,
+          "ang": -1.0
+        }
+      },
+      "provenance": {
+        "uploadArchive": {
+          "originalName": "no background.zip.txt",
+          "sha256": "e4930bcba3b9b97cba326d2f6a308a0ea31f5eb56a5632d6b51afdfb6a2bc930"
+        },
+        "sourceFile": "476daad1-3cb4-422c-a09f-0d57ed3227a9_removalai_preview.png",
+        "sourceSha256": "9b02e88aa346ee8d45dcb22837a6ee11ca66f2010068e8775cc8060cf38b80a5",
+        "sourcePixelSize": [
+          2400,
+          2400
+        ],
+        "crop": {
+          "x": 0,
+          "y": 973,
+          "width": 2258,
+          "height": 741,
+          "alphaThresholdPercent": 5,
+          "safetyBorderPixels": 23
+        },
+        "conversion": {
+          "tool": "ImageMagick convert",
+          "format": "webp",
+          "quality": 90,
+          "method": 6,
+          "metadata": "stripped"
+        }
+      }
+    },
+    {
+      "id": "couchy",
+      "asset": "assets/intro/product-cutouts/couchy.webp",
+      "bytes": 252642,
+      "sha256": "0ddc15df313065d93c6fb0553bc1dec98f9de6c159a203aaf2af933ff77d3179",
+      "pixelSize": [
+        1350,
+        1131
+      ],
+      "sourceData": {
+        "w": 1350,
+        "h": 1131,
+        "tone": [
+          133,
+          92,
+          69
+        ],
+        "base": {
+          "cx": 675,
+          "cy": 1048,
+          "len": 1030,
+          "ang": -1.1
+        }
+      },
+      "provenance": {
+        "uploadArchive": {
+          "originalName": "no background.zip.txt",
+          "sha256": "e4930bcba3b9b97cba326d2f6a308a0ea31f5eb56a5632d6b51afdfb6a2bc930"
+        },
+        "sourceFile": "5914c331-cb53-48ea-8d23-654ee4e01519_removalai_preview.png",
+        "sourceSha256": "594ce147c6bfbe947e6f0264fd460d135e3a259f02666495bf97e5c67d3a1e43",
+        "sourcePixelSize": [
+          2400,
+          2400
+        ],
+        "crop": {
+          "x": 533,
+          "y": 824,
+          "width": 1350,
+          "height": 1131,
+          "alphaThresholdPercent": 5,
+          "safetyBorderPixels": 23
+        },
+        "conversion": {
+          "tool": "ImageMagick convert",
+          "format": "webp",
+          "quality": 90,
+          "method": 6,
+          "metadata": "stripped"
+        }
+      }
+    },
+    {
+      "id": "ety",
+      "asset": "assets/intro/product-cutouts/ety.webp",
+      "bytes": 38862,
+      "sha256": "2e1ba3f4f8b4af85642e46e5e67595bc3dee319e44d44cc78a8bc05b869a119b",
+      "pixelSize": [
+        782,
+        438
+      ],
+      "sourceData": {
+        "w": 782,
+        "h": 438,
+        "tone": [
+          167,
+          152,
+          133
+        ],
+        "base": {
+          "cx": 391,
+          "cy": 405,
+          "len": 690,
+          "ang": 0.5
+        }
+      },
+      "provenance": {
+        "uploadArchive": {
+          "originalName": "no background.zip.txt",
+          "sha256": "e4930bcba3b9b97cba326d2f6a308a0ea31f5eb56a5632d6b51afdfb6a2bc930"
+        },
+        "sourceFile": "5e99274a-fbfe-4255-95bc-fde030ec4b69_removalai_preview.png",
+        "sourceSha256": "e03fc9a6aa8ea68df6f7a6a27dbe67385e8c88d977ce62d874da8b3028673895",
+        "sourcePixelSize": [
+          1200,
+          896
+        ],
+        "crop": {
+          "x": 235,
+          "y": 345,
+          "width": 782,
+          "height": 438,
+          "alphaThresholdPercent": 5,
+          "safetyBorderPixels": 23
+        },
+        "conversion": {
+          "tool": "ImageMagick convert",
+          "format": "webp",
+          "quality": 90,
+          "method": 6,
+          "metadata": "stripped"
+        }
+      }
+    },
+    {
+      "id": "tri",
+      "asset": "assets/intro/product-cutouts/tri.webp",
+      "bytes": 95840,
+      "sha256": "3a092a791914c07cd6c8b097981e2728826565956d13a984bc6983e37b73880b",
+      "pixelSize": [
+        1283,
+        1276
+      ],
+      "sourceData": {
+        "w": 1283,
+        "h": 1276,
+        "tone": [
+          95,
+          93,
+          86
+        ],
+        "base": {
+          "cx": 642,
+          "cy": 1180,
+          "len": 960,
+          "ang": 0.5
+        }
+      },
+      "provenance": {
+        "uploadArchive": {
+          "originalName": "no background.zip.txt",
+          "sha256": "e4930bcba3b9b97cba326d2f6a308a0ea31f5eb56a5632d6b51afdfb6a2bc930"
+        },
+        "sourceFile": "85a81c7c-d53a-4a53-abe3-6698f4efe4de_removalai_preview.png",
+        "sourceSha256": "42ed7c2113bccb74956095f92dae98c2731f020348f802f76ab96f7eb8e737d6",
+        "sourcePixelSize": [
+          1932,
+          2400
+        ],
+        "crop": {
+          "x": 330,
+          "y": 774,
+          "width": 1283,
+          "height": 1276,
+          "alphaThresholdPercent": 5,
+          "safetyBorderPixels": 23
+        },
+        "conversion": {
+          "tool": "ImageMagick convert",
+          "format": "webp",
+          "quality": 90,
+          "method": 6,
+          "metadata": "stripped"
+        }
+      }
+    }
+  ]
+}

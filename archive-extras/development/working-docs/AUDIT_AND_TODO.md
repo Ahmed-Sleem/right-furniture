@@ -1,0 +1,140 @@
+# Audit and Todo — Right Furniture Download (Task 1)
+
+## Open gaps (tracked, not hidden)
+
+- [ ] GAP-001 (Limitation, not a bug): Shopify dynamic features (live cart/checkout, predictive search, account) are static HTML snapshots only. They require the live store to function. No action possible in a static download. Status: OPEN — documented in right-furniture-download/README.md.
+- [ ] GAP-002 (Site content): Blog /blogs/news is empty (no articles). Verified via sitemap + page fetch. Status: OPEN — nothing to download; recorded so it is not mistaken for a missed download.
+- [ ] GAP-003 (Site content): /policies/shipping-policy returns 404 on the live site. Only privacy/terms/refund exist. Status: OPEN — recorded; do not invent a shipping policy.
+- [ ] GAP-004 (Site data): collections.json reports RIGHT SOFAS = 13 products, but the actual product list contains 8 (35 total matches products.json). The 13 appears stale in Shopify. Status: OPEN — both numbers preserved as-is; do not "fix" source data.
+
+## Closed gaps
+
+- [x] GAP-000: Shared product images initially assigned to only one product folder (right-1 missing, right had 9/14). Fixed by scripts/fix_product_images.py — now 163/163. Evidence: verify_inventory.py PASS + per-folder counts.
+
+## Session 2 (2026-11-28) — verification & restore
+
+- [x] GAP-005 (Persistence risk — RESTORED, risk remains): Between sessions the package shrank 656→463 files (394MB→123MB); 193 files missing (191 images + ucp.html + 1 text file). Root cause: workspace snapshot cap ~128MB vs 231–394MB package (best-effort persistence). All 193 restored from live URLs this session; verify PASS. Residual risk: images (216MB) still exceed the cap and may truncate again next snapshot. Essential data (16MB: HTML/CSS/JS/products/design/text) is safe. Mitigation: user should download the package now; restore script (scripts/restore_missing.py) can re-fetch anything lost. Status: RESTORED — risk OPEN.
+
+## Session 3 (2026-11-28) — GitHub repo created & pushed
+
+- [x] GAP-005 (Persistence risk): RESOLVED by pushing everything to GitHub (Ahmed-Sleem/right-furniture, commit e35954a). Workspace snapshot cap no longer matters — repo is the permanent home. Evidence: local HEAD == origin/main (e35954a), remote tree 18 entries, working tree clean, credential-free remote.
+
+## Session 4 (2026-11-28) — storefront entry + archive layout (publication pending)
+
+- [x] Original downloaded Right Furniture package moved under `archive/` without changing its internal paths; archive has 657 files / ~231 MB. `python3 archive/scripts/verify_inventory.py` PASS; break-check (temporarily move `archive/02_css/base.css`) FAIL exit 1 as expected, restore → PASS.
+- [x] Root `index.html` is the supplied new storefront; `dashboard.html` retained. The backend checklist is preserved at `docs/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md` (all text retained; its extra trailing blank line was normalized for clean diffs); it was read but no backend/API/database/payment/VPS implementation was started.
+- [x] Integrated and floating search now use one shared query state, matcher, renderer, and result markup. `tests/search.test.js` tests both entry points and no-results behavior; deliberate broken-matcher test failed as expected, restored test PASS.
+- [x] Mailing-list panel and footer now both use `var(--ink)` (#14120f). Central verifier deliberately failed when footer was changed to a mismatching color, then passed after restore.
+- [x] GitHub Pages workflow prepared to publish only `index.html` and `dashboard.html`, excluding the source archive from the deployment artifact. Local HTTP smoke test: `/`, `/index.html`, `/dashboard.html`, and archived catalog returned HTTP 200.
+- [ ] GAP-006 (External publish): Pages settings and GitHub push still pending. Previous PAT was exposed in chat and is intentionally not reused; need a fresh authorized credential before modifying the remote. Local preview is running; validated changes are committed locally as `57e49ee`, but no claim that the remote repo or Pages site is updated yet.
+
+## Session 5 (2026-11-28) — selected-store GUI and assets complete locally
+
+- [x] GAP-007 (Local storefront scope): New root storefront has exactly the seven requested products and eight requested inline-SVG category links in both navigation surfaces; source catalog mapping and category filtering are tested. No unrelated source products were removed from the full archive.
+- [x] GAP-008 (Floating-menu search parity): Both search entry points now share one active-search/query state and one results element/controller. Search switching, result persistence, no-results state, z-order/ARIA, close behavior and both DOM nav instances have automated tests; intentional controller and handle mutations were observed failing before restoring.
+- [x] Asset handoff: one ZIP plus uncompressed gallery folder include all available images for each selected product, matching product data, logo/favicon and requested site/design materials. CRC, entry-set and SHA-256 checks pass.
+- [x] README content: exactly one intended Pages URL, with no description text.
+- [ ] GAP-006 is nearly complete: `46e8d24` is pushed to `main`; the Pages URL returns HTTP 200 and the served storefront is byte-identical to local `index.html` (8,161,597 bytes, SHA-256 `0244b75278c34a373d0ece085a4a88d2448a7fb476abaaff6dafb51369d18b29`). Pages was enabled for workflow builds after the first run failed at configuration; rerun `46196648818` had build success and deploy still in progress at this update. Confirm workflow conclusion and clean remote state before closing.
+- [x] Backend remains untouched.
+
+## Session 6 (2026-11-28) — hero slider animation refinement
+
+- [x] GAP-009 (Outgoing visuals disappear before clearing view): fixed in local source. The 3D model exit distance accounts for the viewport frustum and item size; fallback poster travels beyond the viewport and fades only after its exit. Four focused regression tests cover exit geometry, deferred scene removal, poster exit/replacement and serialized requests; each was observed failing under an intentional mutation and passed after restoration.
+- [x] Existing project checks and local preview: `python3 scripts/verify_project.py` PASS (11 Node tests, 4 inline scripts parse, archive inventory PASS); local port 4173 response hash matches the changed `index.html`.
+- [x] Push: commit `a57aef25309ef36894a6d184a34640c6dac5df35` is on `main`; post-push fetch confirms local/remote hash equality, clean worktree, credential-free Git config.
+- [x] GAP-006 / Pages deployment: workflow run `46201396775` completed successfully (build and deploy); live URL returns HTTP 200 and the 8,163,143-byte `index.html` exactly matches local SHA-256 `c2d7c0fc35c03a77451d7776ea0c73a8eda2d9a97cc3d537c3a6894c9e124225`.
+
+## Session 7 (2026-11-28) — new product images, circular favicon, bilingual tags
+
+- [x] Uploaded archive validated/extracted; visual contact sheet used to map ambiguous `EXTRA` files to ETY and FLICK. Byte-identical RIGHT BED source pair deduplicated and documented.
+- [x] 28 product images organized and renamed under `assets/product-images/`; manifest includes original source mapping, final names, dimensions, bytes and SHA-256. All decoded successfully.
+- [x] Enlarged sofa favicon circle, SVG/PNG/touch icon installed in storefront and dashboard. Source logo/favicon/Instapay SVGs retained for later user direction.
+- [x] Product tags file includes seven catalog items and English/Arabic synonyms. No new search behavior introduced.
+- [x] Existing eight requested inline-SVG menu categories verified in both nav surfaces; shared implementation unchanged. Pages workflow now publishes the assets folder.
+- [x] Central verification and 11 regression tests pass. Five new-guard break checks (image, bilingual tags, favicon reference, favicon scale, workflow copy) fail as expected under mutation; restored verifier passes. `git diff --check` passes.
+- [ ] Push the validated local `main` commit and verify Pages/live assets. The PAT pasted in chat is exposed; do not reuse it. GitHub connector lookup reports unsupported; wait for a fresh safe authorization channel. Until then, do not claim the remote or live site is updated.
+- [x] Preserve the remaining original logo/SVG material without guessing about later user instructions.
+
+## Session 8 (2026-11-28) — Shop link separated from Categories dropdown
+
+- [x] Remove NEXT-DAY DELIVERY from the menu data.
+- [x] Keep Shop as a separate direct link and add a Categories dropdown trigger in both nav surfaces; seven SVG category entries remain.
+- [x] Navigation tests, central verifier, and `git diff --check` pass. Both targeted menu mutation checks fail as expected.
+- [ ] Commit/push this follow-up and verify Pages. Existing safe-auth blocker remains; GitHub connector is unsupported in this session and no PAT should be shared here.
+
+## Session 9 (2026-11-29) — checkout preview, 3-column product detail, 3D/AR models
+
+- [x] Restored `NEXT-DAY DELIVERY` in the separate `Categories` dropdown without a guessed icon; kept standalone `Shop` link in both nav surfaces.
+- [x] Added three-column product detail overlay (featured still photo, interactive 3D viewer + variant/qty/cart/Buy Now/AR actions, scrollable gallery with zoom lens + verified catalog specifications without unconfirmed warranty/lifespan/delivery figures).
+- [x] Mapped 22 local `.glb` and `.usdz` assets from `Ahmed-Sleem/3d-furniture@aba7341e19aed82eb4950b729de4cd858f210a43` across all seven products and variants, with Apple Quick Look, Android Scene Viewer, and WebXR hit-test AR controls.
+- [x] Added frontend-only `checkout.html` offering COD, InstaPay, and Visa/Mastercard preview choices without requesting card numbers/CVV or simulating order submission.
+
+## Session 10 (2026-11-29) — delta unpack, chain-gap fixes, PR push & merge
+
+- [x] GAP-010 (Pages workflow `.github/workflows/pages.yml` updated on `origin/main` at `20ec2ef`): Resolved by Ahmed on GitHub (`cp index.html checkout.html dashboard.html _site/` + `cp -R assets _site/assets`), publishing `checkout.html` and `assets/` on GitHub Pages.
+
+## Session 11 (2026-11-29) — checkout notice removal, full-bleed card cropping & product page redesign
+
+- [x] Checkout (`checkout.html`): Removed `"Prototype only: payment options are display choices, not active payment services. No payment is taken."` and unused `.notice` styling; enforced by `tests/checkout.test.js` and `scripts/verify_project.py` (break-checked).
+- [x] Main website cards (`index.html`, `checkout.html`, `assets/product-images/gallery.{json,js}`): Replaced letterboxed `object-fit: contain` + `26px` card padding with edge-to-edge `1.24` aspect-ratio `object-fit: cover` thumbnails and mathematically centered per-product focal framing (`thumbPos`, `thumbOrigin`, `thumbScale`) across shop cards, room cards, search results, cart drawer, and checkout line items.
+- [x] Product detail page (`index.html`, `assets/product-details.js`, `assets/product-images/gallery.{json,js}`): Locked `#ov`/`#oc`/`.rf-product-layout` to `100dvh` with zero whole-page scroll/scrollbar so only `.rf-details-column` scrolls on desktop (`> 760px`); replaced left panel with a full-bleed `100dvh` borderless/paddingless closeup photograph (`gallery.closeup`); made the 3D stage frameless and transparent with enlarged camera frustum (`pv.cfg`) and wheel zoom; reordered `.rf-details-column` strictly as Header -> bigger edge-to-edge labelless image slideshow -> Description -> Interactive gold-bar stats (`cm`/`m` unit switch, variant-reactive spatial scale bars, interactive craft/profile bars, truthful delivery/warranty ledger, and care accordions). All 22 checks + 6 break-checks pass.
+- [x] GAP-012 (Central verifier coverage for `checkout.html`, external JS, and 3D model/gallery catalogs): Extended `scripts/verify_project.py` to require `checkout.html` + favicons, syntax-check all 6 inline and 4 external JS scripts, enforce `gallery.js`/`gallery.json` and `models/catalog.js`/`models/catalog.json` parity, and validate all 22 `.glb`/`.usdz` byte sizes, SHA-256 digests, and binary headers. Break-checks observed failing (exit 1) and passing after restoration.
+- [x] GAP-011 (Double width-scaling of variant-specific 3D `.glb` models in Three.js viewer and WebXR AR): Added `variantScaleX(p, vi, files)` and ID-aware `modelVariant(id, vi)` in `index.html`, wired into `openP`, `selV`, and `requestAR` so pre-scaled variant `.glb` assets (`right-bed-full.glb`, `right-bed-queen.glb`, `couchy-200.glb`, `drobe-3-180.glb`) render and place in AR at 1:1 metric width (`sx = 1`) while preserving fallback `v.sx` when sharing a base `.glb`. Added VM execution regression test in `tests/product-details.test.js`; both double-scale and fallback-scale break-checks observed failing (exit 1) and passing after restoration.
+
+## Session 12 (2026-11-29) — pre-edit snapshot archive, 2-column product page with Photo/3D toggle, Intro-grade 3D shadow & splash, Right Bed hero, and cohesive checkout
+
+- [x] Pre-edit version archive (`versions_archive/2026-11-29_05-36-54_Cairo/`): Archived exact byte-for-byte pre-edit copies of `index.html`, `checkout.html`, `dashboard.html`, and all catalog/detail/gallery/model manifests at commit `218cad852e7c32174b755697d79e9bfc7f304c64` with SHA-256 verification enforced in `scripts/verify_project.py` (break-checked). Confirmed `_working_docs/{AGENT_RULES,CHUNKING_MECHANISM,CODE_ASSET_REUSE_MECHANISM}.md` and `docs/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md` are saved and verified.
+- [x] Zero demo/preview/prototype wording (`index.html`, `checkout.html`): Removed all remaining `"preview"` / `"demo"` / `"prototype"` labels across `index.html` and `checkout.html`; enforced via negative-lookbehind regex in `tests/checkout.test.js` and `scripts/verify_project.py` (break-checked).
+- [x] Right Bed hero & thumbnail (`assets/product-images/gallery.{json,js}`): Promoted `assets/product-images/right-bed/right-bed-mattress-front.jpeg` to `hero` and `images[0]` with calibrated crop framing (`thumbPos: "50% 80%"`, `thumbOrigin: "50% 96%"`, `thumbScale: 1.28`), verified across storefront cards, Bedroom room card, cart, and checkout summary.
+- [x] Product view 3D shadow realism & loading splash (`index.html`): Enabled `THREE.VSMShadowMap` directional cast shadows + `THREE.ShadowMaterial` floor plane (`pv = new V(c, 1, 1); pv.autoFloor = 1`) grounded dynamically under each model's feet (`this.floor = -m.userData.hh * bVal; this.look = 0`), matching Intro hero shadow quality; wired `GLTFLoader` download progress into a branded `#rf3dSplash` loading screen that remains visible (`aria-busy="true"`) until `pv.show(...)` resolves and renders its first shadow-mapped frame.
+- [x] Adaptive 2-column editorial product page + high-mounted `Photo` ↔ `3D Object` toggle (`index.html`, `assets/product-details.js`): Removed the old closeup side image column; built the responsive 2-column layout (Left column: gallery thumbnails at top + finish swatch, variant sizes, quantity/total, AR controls, and interactive spatial scale & craft bars below; Right column: primary hero stage with high-mounted `#rfStageToggle` switching seamlessly between Photo mode with hover zoom lens and 3D Object mode, plus the elevated white `#rfDetailsCard` below with title, dynamic price, `Add to cart`, `Buy now`, synced bookmark/save toggle, overview, care accordions, and specifications); mobile (`< 768px`) reorders naturally via `display: contents`.
+- [x] Cohesive checkout redesign + payment icons (`checkout.html`): Rebuilt `checkout.html` in RIGHT FURNITURE's exact `Inter` + `--bg`/`--g1`/`--ink`/`--acc`/`--foil` design language with frosted `.gl` header, dark `--ink` footer, inline cart quantity adjustment, and crisp vector icons for **Visa**, **Mastercard**, **InstaPay** (from `assets/brand/instapay-logo-original.svg`), and **Cash on delivery**, while maintaining truthful pre-backend non-submission behavior.
+
+## Session 13 (2026-11-29) — ultra-minimal unified product page refinement
+
+- [x] Unified single-page surface without top menu bar or color/border split (`index.html`): Removed `<header class="rf-pdp-top">`, its darker header background/border, and the left-column `border-right` divider so the entire `#ov` product page renders on one continuous `var(--bg)` (`#faf8f4`) surface matching the storefront, with quiet `RIGHT FURNITURE / Category` navigation at top-left and a floating `.cb.rf-corner-cart` pill beside `.cl` at top-right.
+- [x] Removed `"Gallery"` & `"1 / 4"` counter (`index.html`): Removed `.rf-panel-head` and `#rfThumbCount` completely so only the thumbnail images exist.
+- [x] Non-scrollable Left Column (`overflow: hidden`, zero scrollbar) + 2-row horizontal-in-place thumbnails + buying options only (`index.html`): Locked `#rfLeftCol` to `overflow: hidden` with fluid `dvh`-aware spacing (plus compact landscape `<560px` height safety and `<760px` stacked mobile order); styled `#rfGalleryThumbs` as a 2-row horizontal grid (`grid-template-rows: repeat(2, ...); grid-auto-flow: column; overflow-x: auto; scrollbar-width: none`) with dynamic `--cols` (`2`, `3`, `2.75`) and vertical-wheel-to-horizontal scroll in place; placed ONLY Finish swatch, Size variants, Quantity stepper + `#rfActionTotal`, `Add to cart`, `Buy now`, and `#rfSaveBtn` beneath the 2-row thumbnails.
+- [x] Uncropped Right-Column stage + still main image + scrolling bottom Details Card with integrated craft prose (`index.html`): Fixed `#rfGalleryFrame` (`display: flex; align-items: center; justify-content: center; overflow: hidden`) and `#rfGalleryImage` (`min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain`) so portrait, square, and landscape furniture photos appear 100% uncropped; kept `.rf-main-stage` still (`flex: 0 0 ...`) while `#rfDetailsCard` (`flex: 1 1 auto; min-height: 0; overflow-y: auto`) scrolls underneath (with desktop `wheel` forwarding from the photo stage to `#rfDetailsCard`); removed `.rf-prof-note` / `.rf-scale-note` callout boxes and wove all craft/material notes (`profile.map(r => r.note).join(" ")`) into normal `.rf-detail-craft` prose alongside Specifications, `cm`/`m` Dimensions, and Care accordions.
+- [x] Animated circular `AR` button beside `Photo` / `3D` toggle (`index.html`): Placed circular `38×38` `AR` (`#rfQuickLook` / `#rfArButton` with `.rf-ar-badge`) and `Reset` (`#rfModelReset`) orbs right beside `#rfStageToggle` inside `.rf-stage-cluster`, spring-animating smoothly into view (`data-stage-mode="3d"`) when switching to `3D` and collapsing cleanly in `Photo` mode. Enforced across `tests/product-details.test.js` and `scripts/verify_project.py` (7 mutation break-checks verified `exit=1 -> exit=0`).
+
+## Session 14 (2026-11-29) — black-on-white circular Inter `R` favicon, resizable 2-column split product page & backend-ready buy dock
+
+- [x] Pre-edit version archive (`versions_archive/2026-11-29_15-17-11_Cairo/`): Archived byte-for-byte pre-edit copies of `index.html`, `checkout.html`, `dashboard.html`, brand icons, and catalog/detail/gallery/model manifests with SHA-256 verification enforced in `scripts/verify_project.py`.
+- [x] Brand favicons (`assets/brand/{favicon.svg,favicon.png,apple-touch-icon.png}`): Updated active favicons to crisp `#000000` `Inter 800` `'R'` vector glyph inside a `#ffffff` circle while preserving `favicon-original.svg`.
+- [x] Resizable 2-column desktop split + mobile sticky `#rfBuyDock` + backend-ready `productId`/`variantId` (`index.html`, `checkout.html`): Added `#rfSplitHandle`, fixed Finish-free `#rfBuyDock`, and Backend Phase 6/7 `resolveCartLine` (`1..20` qty cap, `data-product-id`/`data-variant-id`, `inStock` hooks).
+
+## Session 15 (2026-11-29) — intro & shop card cleanup, systematic room category covers, and product page split reset / adaptive stage / full-width right-column bars
+
+- [x] Pre-edit version archive (`versions_archive/2026-11-29_15-56-47_Cairo/`): Archived byte-for-byte pre-edit copies of 12 website/asset/manifest files from commit `c91cdb2867b812c9c3bd4f19c8c88a219d74c76b` with SHA-256 verification enforced in `scripts/verify_project.py`.
+- [x] Intro `"Drag to rotate"` & shop card `3D` badge removal (`index.html`): Removed `#hint` / `.hint` from `<header class="hero">` (and `$("#hint")` inside `hv.onI`) and removed `.d3` from shop product cards.
+- [x] Room category covers (`assets/room-covers/*`, `index.html`): Unpacked `rooms.zip.txt` cleanly, installed `living-sunlit-lounge-suite.jpeg`, `bedroom-sunlit-suite-bed-wardrobe.jpeg`, and `dining-sunlit-beechwood-table-set.jpeg` + `assets/room-covers/manifest.csv` (verified in `scripts/verify_project.py`), and wired `ROOM_COVERS` into `#rm` (`Living`, `Bedroom`, `Dining`).
+- [x] Product page split reset on every `openP` (`index.html`): Removed `sessionStorage` `rf-pdp-split` carryover and reset `rfSplitPct = RF_DEFAULT_SPLIT` (`60%`) on every `openP()` (`[36%, 76%]` clamp).
+- [x] Maximized adaptive Photo & 3D stage (`index.html`): Expanded `.rf-gallery-frame img` (`width: 100%; height: 100%; object-fit: contain`) with overlaid `.rf-crumb` / `.rf-stage-bar` and upgraded `getModel` (`m.userData.sz = s`), `V.show`, and `pv.cfg` with perspective frustum fitting (`sw*.5/(t*a*.84)`, `sh*.5/(t*.8)`) so both photos and 3D models fill the stage and resize continuously while dragging `#rfSplitHandle`.
+- [x] Full-width right column & restored gold bar studios (`index.html`): Synchronized `#rfDetailsCard` and `#rfBuyDock` widths via `--rf-rpad` + `syncRightDockWidth()` (`--rf-sbw`) and rendered 100%-width Header (`<h2>`, `#rfDetailPrice`, `#rfHeadDim`, `d.extraMetric`), Overview, `Dimensions & scale` (`#rfDimBars`), all 4 per-product `Craft & material profile` gold bars (`#rfProfList` + `.rf-detail-craft` notes), `Specifications`, and Care accordions. Enforced across `tests/product-details.test.js` and `scripts/verify_project.py` (5 mutation break-checks verified `exit=1 -> exit=0`).
+
+## Session 16 (2026-11-29) — checkout PCI-note removal, clean repo brand logo integration & sizing, and integrated single-page checkout
+
+- [x] Pre-edit version archive (`versions_archive/2026-11-29_16-29-22_Cairo/`): Archived byte-for-byte pre-edit copies of 14 website/brand/manifest files from commit `93f584e95fda86e2db4db8ef1d4edfdf8e48132f` with SHA-256 verification enforced in `scripts/verify_project.py`.
+- [x] Checkout PCI security-note removal (`index.html`, `checkout.html`): Removed `.co-sec-note` (`"For security, card payments redirect to our PCI-compliant payment provider once order processing is active."`) completely; enforced in `tests/checkout.test.js` and `scripts/verify_project.py` (break-checked).
+- [x] Clean repo brand logo SVGs & responsive placement (`assets/brand/{logo.svg,logo-dark.svg,README.md}`, `index.html`, `dashboard.html`, `checkout.html`): Preserved `logo-original.svg` byte-for-byte, stripped raster-trace `#ffffff` fringe paths & edge slivers, cropped `viewBox="20 14 1524 307"`, and wired optically sized light (`logo.svg`) and dark (`logo-dark.svg`) marks across every header, splash, PDP breadcrumb, checkout header/footer, and dashboard surface while keeping `.bn` behind the 3D hero stage intact.
+- [x] Integrated single-page checkout (`index.html`, `checkout.html`, `tests/checkout.test.js`): Embedded `<section id="coView" hidden aria-label="Checkout">` inside `index.html` (`body.cop`, `openCheckout`, `closeCheckout`, `renderCheckoutSummary`, `checkoutIdempotencyKey` per `(cart + paymentMethod)` for `P7.2`, `#checkout` hash + `popstate`/`hashchange` + `hideSplash(1)` bypass, and `hv.on=0` WebGL pause), unified cart + checkout onto one single source of state, and converted `checkout.html` into an instant query-preserving redirect bridge to `./#checkout`.
+
+## Session 29 (2026-11-29) — supplied product-cutout intro replacement
+
+- [x] GAP-013 (Intro replacement): The active Scattered Prints intro is replaced with the supplied product-cutout showcase. Five source-exact local WebPs are hash/dimension recorded, image-gated before splash release, responsive across portrait/landscape layouts, keyboard/touch/pointer/reduced-motion accessible, and isolated from the storefront’s real commerce/PDP behavior.
+- [x] Integrity evidence: pre-edit `versions_archive/2026-11-29_20-44-43_Cairo/` is SHA-256 verified by the central verifier. Removing the required `tri.webp` cutout intentionally failed verification; restoration returned all 32 Node subtests and inventory checks to PASS.
+- [ ] Post-publish visual confirmation: inspect the deployed GitHub Pages intro on a real desktop and phone browser after the PR is merged. Local static smoke and JSDOM runtime validation passed, but this Arena environment did not have Chromium/Playwright for screenshots.
+
+## Session 18 (2026-11-29) — runtime-only deployment layout, supplied cutouts, and footer/control repair
+
+- [x] Created the requested two-area repository contract. `runtime/` is the complete static document root and contains exactly `index.html`, `checkout.html`, `dashboard.html`, and `assets/`. All history, source-reference material, snapshots, development scripts/tests/governance, and documentation are in `archive-extras/`; the required root `.github/` workflow is the only automation exception.
+- [x] Preserved the mandatory pre-edit archive at `archive-extras/pre-edit-snapshots/2026-11-29_21-25-10_Cairo/` and now SHA-256-verify it alongside the earlier `archive-extras/version-snapshots/` records.
+- [x] Replaced all five active intro cutouts with WebP derivatives of the user-supplied transparent PNGs. The manifest records the original archive digest, source filename/hash, alpha-aware crop metadata, conversion parameters, output bytes, dimensions, and SHA-256 digest. Original uploaded PNGs and macOS ZIP metadata were not committed or deployed.
+- [x] Moved the intro counter, progress line, and previous/next buttons to a center-aligned control group on desktop and portrait layouts. Preserved the thumbnails, swipe, arrow-key, accessible labels, and reduced-motion behavior.
+- [x] Removed the final footer's fixed 36px trailing padding and retained explicit `#coView[hidden]{display:none!important}` so the hidden checkout cannot reserve a full empty viewport after the footer.
+- [x] Updated Pages to copy `runtime/.` only. The central verifier enforces the two-area root, runtime-only payload, snapshot and asset integrity, and the Pages copy boundary; 34 Node subtests and the legacy source-inventory verifier pass.
+- [x] Intentional regression checks: changing centered controls, tampering with a cutout byte, and adding a stray root file each failed its relevant test; every mutation was restored byte-for-byte.
+- [ ] Dashboard remains a frontend-only mock. Before real staff use on a VPS, add server-side authentication/authorization and the backend described in `archive-extras/documentation/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md`.
+- [ ] Real-browser/physical-device visual review and deployment confirmation remain required after merge because Chromium/Playwright is not installed in this environment.
+- [ ] Publication blocker (recorded 2026-11-29): local commit `b1dcb4c` could not be pushed because GitHub rejected the Pages workflow update: the connected GitHub App lacks `workflows` permission. No remote branch, PR, Pages deployment, or live-site claim has been made for this task; reconnect/authorize GitHub with workflow permission, then push this exact branch and verify the run.

@@ -24,9 +24,9 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Assemble the public preview
         run: |
+          # runtime/ is the complete static document root; archive-extras/ is never published.
           mkdir -p _site
-          cp index.html checkout.html dashboard.html _site/
-          cp -R assets _site/assets
+          cp -R runtime/. _site/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
