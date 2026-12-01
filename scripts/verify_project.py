@@ -73,6 +73,7 @@ def main() -> None:
         ROOT / "versions_archive/2026-11-30_21-11-40_Cairo",
         ROOT / "versions_archive/2026-11-30_22-01-46_Cairo",
         ROOT / "versions_archive/2026-12-01_03-54-10_Cairo",
+        ROOT / "versions_archive/2026-12-01_04-12-35_Cairo",
     )
     if (ROOT / "new 3d models").exists():
         fail("temporary 'new 3d models' folder at repository root must be cleaned up after integrating into assets/models/")
@@ -323,16 +324,19 @@ def main() -> None:
         fail("storefront must replace the legacy 3D hero with scoped <main id='intro'> desktop/mobile random-hero + scroll-latched arch wheel")
     intro_css = intro_style.group(1)
     if (
-        "text-align:left" not in intro_css
+        "font-family:Inter" not in intro_css
+        or '<div class="intro-brand" aria-hidden="true"><span>RIGHT</span><span>FURNITURE</span></div>' not in html
         or "createElement(\"button\")" not in html
-        or "Set hero background to ${c.label}" not in html
+        or "Expand ${c.label} in the intro" not in html
         or "function selectCard(index)" not in html
+        or "function closeExpanded()" not in html
         or "whenHeroReady: () => heroReady" not in html
         or "await waitCriticalVisuals();" not in html
+        or "history.scrollRestoration = \"manual\"" not in html
         or "setTimeout(hideSplash,3500)" in html
         or "waitCriticalVisuals(750)" in html
     ):
-        fail("intro refinement must left-align copy, retain the splash until its selected hero decodes, and select card imagery in place without #shop navigation")
+        fail("intro refinement must restore the Inter RIGHT FURNITURE wordmark, reset normal entries to the opening hero, retain the splash until its selected hero decodes, show a visible wheel cursor, and expand selected card imagery in place")
     if 'src="assets/product-tags.js"' not in html or "function normalizeSearchText(" not in html or "function productSearchTags(" not in html:
         fail("index.html must load assets/product-tags.js and normalize EN + AR hidden search tags")
     tags_json = json.loads((assets / "product-tags.json").read_text(encoding="utf-8"))

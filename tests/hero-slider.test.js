@@ -331,24 +331,32 @@ test('prefers-reduced-motion shows a static formed wheel; dragging suppresses ac
   assert.equal(prevented, true, 'dragging > 6px must suppress card activation');
   assert.equal(reduced.ctx.__RF_INTRO.getState().heroUrl, heroBeforeDrag);
 
-  // A clean click does not route to #shop: it changes the hero/background in place and marks the selected card.
+  // A clean click does not route to #shop: it changes the hero/background in place and expands the chosen image above the wheel.
   prevented = false;
   clickFn({ target: picked, preventDefault() { prevented = true; } });
   const afterPick = reduced.ctx.__RF_INTRO.getState();
   assert.equal(prevented, true, 'the card action stays in the intro instead of navigating');
   assert.equal(afterPick.selectedCard, 4);
+  assert.equal(afterPick.expandedCard, 4);
+  assert.equal(afterPick.isExpanded, true);
   assert.equal(afterPick.heroUrl, afterPick.cardUrls[4]);
   assert.equal(picked.getAttribute('aria-pressed'), 'true');
+  assert.equal(picked.getAttribute('aria-expanded'), 'true');
   assert.equal(picked.classList.contains('is-selected'), true);
+  assert.equal(picked.classList.contains('is-expanded'), true);
 });
 
-test('intro refinement keeps the copy left-aligned, gates the splash on decoded hero readiness, and gives the fine-pointer wheel a demo-grade cursor and hover lift', () => {
-  assert.match(html, /#intro \.intro-top\{[^}]*text-align:left/);
-  assert.match(html, /#intro \.intro-top h2\{[^}]*margin:0/);
+test('intro refinement restores the Inter RIGHT FURNITURE wordmark, starts normal loads at hero scroll position zero, gates the splash on decoded hero readiness, and gives the wheel an elegant cursor/expanded-card state', () => {
+  assert.match(html, /<div class="intro-brand" aria-hidden="true"><span>RIGHT<\/span><span>FURNITURE<\/span><\/div>/);
+  assert.match(html, /#intro \.intro-brand\{[^}]*font-family:Inter[^}]*font-weight:800/);
+  assert.doesNotMatch(html, /Furniture that fits the room|Made for real rooms/);
+  assert.match(html, /shouldResetOpening = typeof location !== "undefined" && \(!location\.hash \|\| location\.hash === "#top"\)/);
+  assert.match(html, /history\.scrollRestoration = "manual"/);
   assert.match(html, /whenHeroReady: \(\) => heroReady/);
   assert.match(html, /await waitCriticalVisuals\(\);/);
   assert.doesNotMatch(html, /waitCriticalVisuals\(750\)|setTimeout\(hideSplash,3500\)|Promise\.race\(\[all/);
-  assert.match(html, /#intro \.intro-cur\{[^}]*width:78px[^}]*border:1px solid/);
-  assert.match(html, /const lift = hover \* Math\.min\(34, H \* \.052\)/);
-  assert.match(html, /Set hero background to \$\{c\.label\}/);
+  assert.match(html, /#intro \.intro-cur\{[^}]*z-index:900[^}]*width:78px/);
+  assert.match(html, /pointerInStage = true; if \(!reduce\) cur\.classList\.add\("on"\)/);
+  assert.match(html, /const expandedH = m \? H \* \.79 : Math\.min\(H \* \.74, W \* \.80 \/ imageAspect\)/);
+  assert.match(html, /Expand \$\{c\.label\} in the intro/);
 });
