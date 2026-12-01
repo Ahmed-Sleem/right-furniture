@@ -155,3 +155,9 @@
 - Softened the upcoming-piece rail at all breakpoints with smaller responsive thumbnails, muted filters, `.30` inactive opacity, and `.62` selected opacity; centered desktop/portrait rail positioning and safe UI clearances remain enforced.
 - Isolated final-footer layout from broad descendant styling, restored safe in-footer bottom content padding, and retained `#coView[hidden]{display:none!important}` so no checkout or footer trailing page gap is created. Added responsive footer stacking for small screens.
 - Full central verification passed with 34 Node subtests. Four intentional mutations (white wash, off-center stage, opaque active rail, and broad footer selector) failed before byte-for-byte restoration.
+
+
+## 2026-11-29 session 21 — remove final footer tail
+
+- Removed the fixed 34–64px `.fi` bottom padding that remained after the footer's content and presented as a trailing blank region. The footer now uses safe-area-only bottom spacing (`max(0px, env(safe-area-inset-bottom, 0px))`), preserving device clearance without a desktop/page-end gap.
+- Kept the direct `footer > .fi` scope, hidden-checkout behavior, and responsive footer structure. Added a regression guard that rejects any fixed footer trailing spacer; an intentional 36px regression failed before restoration.

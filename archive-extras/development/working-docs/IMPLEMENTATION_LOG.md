@@ -268,3 +268,10 @@
 - **Regression coverage:** `hero-slider.test.js` now verifies exact centered stage geometry at 1440×900, 900×768, 390×844, 844×390, and 1280×560 as well as no white overlay and the subdued selected rail. `repository-layout.test.js` verifies direct footer scope, retained content-safe padding, runtime-only Pages publishing, and the hidden-checkout contract. `verify_project.py` enforces the same contracts centrally.
 - **Mutation evidence:** Temporary reintroduction of a white wash, 24px group offset, fully opaque selected rail, and broad footer descendant selector each caused the matching new test to fail. All mutations were restored byte-for-byte. Full verifier PASS: 476 inventory entries, 163 product images, 34 Node subtests, and 3 inline + 7 external JavaScript syntax blocks.
 - **Limitation:** No Chromium, Chrome, Playwright, or screenshot renderer is installed. Static/VM geometry, HTTP, and artifact checks cover the implementation; a real desktop and mobile browser review remains required after deployment.
+
+
+## 2026-11-29 — GAP-015: Eliminate final footer trailing blank area
+
+- **Diagnosis:** The visible blank tail selected by the user was inside the dark footer after the final content, caused by Session 20's `.fi` bottom padding `max(clamp(34px,5vw,64px), env(...))`. It was not an intro overlap and not the hidden checkout; `#coView[hidden]{display:none!important}` remains correct.
+- **Fix:** Changed the final footer container to `max(0px, env(safe-area-inset-bottom,0px))`. This removes the fixed desktop spacer and retains only actual device safe-area accommodation. The direct `footer > .fi` scoping introduced in Session 20 remains, avoiding the older broad footer-descendant rule.
+- **Proof:** `repository-layout.test.js` and the central verifier now require the safe-area-only rule. Replacing it with `max(36px, env(...))` failed the focused test, then was restored byte-for-byte. Full verifier PASS: 476 inventory entries, 163 product images, 34 Node subtests, and 3 inline + 7 external JavaScript blocks.
