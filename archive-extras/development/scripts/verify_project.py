@@ -550,11 +550,14 @@ def main() -> None:
         fail("expected light-theme --ink token definition to remain present")
     if (
         "#coView[hidden]{display:none!important}" not in html
+        or "html{min-height:100%;background:var(--ink);scroll-behavior:smooth;scroll-padding-top:90px}" not in css
+        or "body{min-height:100dvh;" not in css
+        or "body.cop>footer#why{display:none!important}" not in html
         or "footer>.fi{display:block}" not in css
         or ".fi{max-width:1440px;margin:auto;padding:clamp(56px,8vw,110px) var(--pad) max(0px,env(safe-area-inset-bottom,0px))}" not in css
         or "footer div{display:block;gap:0}" in css
     ):
-        fail("the hidden checkout must not reserve a viewport below the footer, and the scoped final footer must not reserve a fixed trailing spacer")
+        fail("the hidden checkout must not reserve a viewport below the footer, and the root canvas/final footer must prevent a light post-footer gap")
 
     workflow = pages_workflow.read_text(encoding="utf-8")
     for required_line in (

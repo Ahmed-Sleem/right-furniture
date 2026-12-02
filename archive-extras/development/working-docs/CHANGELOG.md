@@ -161,3 +161,10 @@
 
 - Removed the fixed 34–64px `.fi` bottom padding that remained after the footer's content and presented as a trailing blank region. The footer now uses safe-area-only bottom spacing (`max(0px, env(safe-area-inset-bottom, 0px))`), preserving device clearance without a desktop/page-end gap.
 - Kept the direct `footer > .fi` scope, hidden-checkout behavior, and responsive footer structure. Added a regression guard that rejects any fixed footer trailing spacer; an intentional 36px regression failed before restoration.
+
+
+## 2026-11-29 session 22 — dark terminal canvas after the footer
+
+- Audited all content after `footer#why`: the checkout is hidden outside its route and overlays are fixed/hidden, so the intro does not add a normal-flow post-footer element.
+- Set the root HTML canvas to `--ink` and gave the body a `100dvh` minimum. Browser terminal/overscroll space now continues the dark footer rather than revealing the light storefront canvas, without adding any footer padding or page-tail element.
+- Added page-tail regression coverage; replacing the dark root canvas with `--bg` failed the focused layout test before restoration.
