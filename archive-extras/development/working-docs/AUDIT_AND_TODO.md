@@ -216,3 +216,12 @@
 - [x] Added regression coverage for high priority, eager load, JPEG recovery, and the removal of speculative warmup helpers. A deliberate removal of the `error` recovery listener failed the focused contract before restoration.
 - [x] Publication: PR #37 merged the PDP-photo reliability correction into `main` at `d7078664597283047c1ccfd887c262b55a3d2cc4`; Pages run `46965748827` completed build and deploy successfully.
 - [ ] Production follow-up: confirm the corrected PDP photo stage on desktop and phone browser/device hardware after deployment. Browser automation remains unavailable in this workspace.
+
+## Session 29 (2026-11-29) — Responsive PDP image-candidate delivery
+
+- [x] Chose browser-native responsive image selection rather than downloading a low, then medium, then full image in sequence. Sequential swaps spend bandwidth on files that are immediately discarded and can again delay the selected product photo.
+- [x] Added 480w and 800w high-quality WebP PDP candidates for all 28 gallery images, retaining each existing full WebP as the quality ceiling and original JPEG as error recovery. The browser receives one candidate through `srcset`/`sizes` based on viewport and device pixel ratio.
+- [x] The responsive candidate sets total 372,788 bytes at 480w, 900,110 bytes at 800w, and 1,420,936 bytes at full size across the catalog. Every 480w candidate is smaller than its 800w counterpart, which is smaller than its full WebP.
+- [x] The active PDP image remains eager/high priority with explicit intrinsic dimensions, and the hidden 3D-stage image no longer creates a duplicate photo request.
+- [x] `archive-extras/development/scripts/build_pdp_image_variants.py` deterministically rebuilds all 56 derivatives and synchronizes `gallery.json`/`gallery.js`; central verification now checks their presence, WebP signature, ordering, and the no-speculation photo path.
+- [ ] Production follow-up: verify the browser-selected candidate in desktop/mobile DevTools (including DPR 1/2/3) and visually compare the 480w/800w/full photo stage on physical devices after deployment.
