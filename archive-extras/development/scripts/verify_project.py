@@ -420,6 +420,8 @@ def main() -> None:
             "#intro .rf-cutout-controls { position:absolute; bottom:var(--cutout-inset-block-end); left:50%;",
             "#intro .rf-cutout-thumbnails { right:auto; bottom:calc(var(--cutout-inset-block-end) + 48px); left:50%; flex-direction:row; transform:translateX(-50%); }",
             "#intro .rf-cutout-controls { right:auto; bottom:var(--cutout-inset-block-end); left:50%; width:max-content; transform:translateX(-50%); justify-content:center; }",
+            "@media (max-width:700px)",
+            "#intro .rf-cutout-thumbnails { display:none; }",
             "#intro::before { content:none; }",
             "opacity:.30",
             'button[aria-current="true"] { opacity:.62',
@@ -427,7 +429,7 @@ def main() -> None:
         or "top:58%" in intro_css
         or re.search(r"#intro::before\s*\{[^}]*rgba\(255,255,255", intro_css, re.I)
     ):
-        fail("intro must keep crisp copy, a quiet centered thumbnail rail, centered controls, and safe-area bounds without clipping")
+        fail("intro must keep crisp copy, a quiet desktop rail, hidden phone thumbnails, centered controls, and safe-area bounds without clipping")
     if 'src="assets/product-tags.js"' not in html or "function normalizeSearchText(" not in html or "function productSearchTags(" not in html:
         fail("index.html must load assets/product-tags.js and normalize EN + AR hidden search tags")
     tags_json = json.loads((assets / "product-tags.json").read_text(encoding="utf-8"))
