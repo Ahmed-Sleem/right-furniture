@@ -550,14 +550,18 @@ def main() -> None:
         fail("expected light-theme --ink token definition to remain present")
     if (
         "#coView[hidden]{display:none!important}" not in html
-        or "html{min-height:100%;background:var(--ink);scroll-behavior:smooth;scroll-padding-top:90px}" not in css
+        or "html{min-height:100%;background:var(--ink);scroll-behavior:smooth;scroll-padding-top:90px;overscroll-behavior-y:none}" not in css
         or "body{min-height:100dvh;" not in css
+        or "overscroll-behavior-y:none" not in css
         or "body.cop>footer#why{display:none!important}" not in html
         or "footer>.fi{display:block}" not in css
         or ".fi{max-width:1440px;margin:auto;padding:clamp(56px,8vw,110px) var(--pad) max(0px,env(safe-area-inset-bottom,0px))}" not in css
-        or "footer div{display:block;gap:0}" in css
+        or ".wh{display:block;max-width:760px;padding-bottom:44px}" not in css
+        or "display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:0;background:var(--ink)" not in css
+        or "aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:0 0 58px" not in css
+        or re.search(r"footer\s+div\s*\{", css)
     ):
-        fail("the hidden checkout must not reserve a viewport below the footer, and the root canvas/final footer must prevent a light post-footer gap")
+        fail("checkout and footer contracts must keep the terminal canvas contained and the Why-us component geometry independently scoped")
 
     workflow = pages_workflow.read_text(encoding="utf-8")
     for required_line in (
