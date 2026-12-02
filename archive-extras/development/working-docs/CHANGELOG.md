@@ -206,3 +206,9 @@
 - Removed the unconditional Three.js runtime request from the default Photo-stage `openP()` path. The existing 3D-toggle and AR code still load it only when requested.
 - Added automated performance contracts to `product-details.test.js`, updated deferred-Three expectations, and expanded `verify_project.py` so the delivery policy cannot silently regress.
 - Published through PR #35 (merge `ee99ee7`); GitHub Pages build and deploy run `46962277229` succeeded.
+
+## 2026-11-29 — Task 28: PDP photo-stage reliability correction
+
+- Removed speculative product-image prefetching after a field report of slower opens and blank product-photo stages.
+- The active PDP image now explicitly requests eager/high priority and retries the same gallery JPEG if its WebP fails, preserving the original visible quality path.
+- Kept the 3D engine out of the default Photo-stage network path; 3D and AR still initialize only after an explicit request.
