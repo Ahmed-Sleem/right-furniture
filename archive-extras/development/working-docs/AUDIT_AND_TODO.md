@@ -214,4 +214,5 @@
 - [x] The selected PDP photo is explicitly eager and high-priority. If its full WebP fails, the renderer immediately retries that exact gallery image's original JPEG fallback; all seven hero WebP/JPEG pairs returned HTTP 200 from the local runtime smoke server.
 - [x] The default Photo stage still avoids the optional Three.js download; 3D and AR remain demand-driven.
 - [x] Added regression coverage for high priority, eager load, JPEG recovery, and the removal of speculative warmup helpers. A deliberate removal of the `error` recovery listener failed the focused contract before restoration.
+- [x] Publication: PR #37 merged the PDP-photo reliability correction into `main` at `d7078664597283047c1ccfd887c262b55a3d2cc4`; Pages run `46965748827` completed build and deploy successfully.
 - [ ] Production follow-up: confirm the corrected PDP photo stage on desktop and phone browser/device hardware after deployment. Browser automation remains unavailable in this workspace.

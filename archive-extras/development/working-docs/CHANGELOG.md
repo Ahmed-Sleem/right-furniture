@@ -212,3 +212,4 @@
 - Removed speculative product-image prefetching after a field report of slower opens and blank product-photo stages.
 - The active PDP image now explicitly requests eager/high priority and retries the same gallery JPEG if its WebP fails, preserving the original visible quality path.
 - Kept the 3D engine out of the default Photo-stage network path; 3D and AR still initialize only after an explicit request.
+- Published through PR #37 (merge `d707866`); GitHub Pages build and deploy run `46965748827` succeeded.
