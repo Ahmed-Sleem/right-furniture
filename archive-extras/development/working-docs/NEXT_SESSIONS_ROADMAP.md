@@ -36,5 +36,5 @@
 
 - [x] Task 26 publication complete (2026-11-29): PR #33 merged the intro-caption metadata removal at `1cbf04d`; Pages run `46959939959` completed successfully. Real desktop/tablet/phone review should confirm names, descriptions, prices, and actions remain while labels such as `Sofa · Blue` are absent.
 
-- [x] Task 27 local scope complete (2026-11-29): retained full-quality WebP PDP heroes, added connection-aware hover/focus/touch intent warming with URL deduplication, deferred a single adjacent gallery warmup until hero load + idle, and removed Three.js from the default Photo open path. See IMPLEMENTATION_LOG.md.
+- [x] Task 27 publication complete (2026-11-29): retained full-quality WebP PDP heroes, added connection-aware hover/focus/touch intent warming with URL deduplication, deferred a single adjacent gallery warmup until hero load + idle, and removed Three.js from the default Photo open path. PR #35 merged at `ee99ee7`; Pages run `46962277229` succeeded. See IMPLEMENTATION_LOG.md.
 - [ ] After Task 27 deployment: real-device/network review should confirm fast initial Photo paint, warmed desktop hover/focus transitions, touch opening behavior, Data Saver/slow-network suppression, gallery-next responsiveness, and still-working 3D/AR on explicit request.
