@@ -176,3 +176,10 @@
 - Explicitly made the heading block, feature cards, and circular icon holders component-owned; cards now stack vertically and icon holders have a fixed, non-shrinking square aspect with an explicitly sized SVG.
 - Added document/body terminal-overscroll containment while retaining the dark root canvas only as a fallback. The result prevents a large color-matched empty extension after the footer in supporting browsers.
 - Added a regression contract that rejects any broad footer descendant selector; deliberately restoring it failed before restoration.
+
+
+## 2026-11-29 session 24 — compact final footer spacing
+
+- Reduced the footer brand-links row’s 44px desktop / 30px mobile lower padding to a compact responsive 16–24px / 16px separation before copyright.
+- Capped footer terminal safe-area padding to 12px, leaving zero on ordinary screens and only a minimal usable clearance on inset devices.
+- Added a regression guard; restoring the former 44px row-tail padding failed before restoration.

@@ -555,7 +555,9 @@ def main() -> None:
         or "overscroll-behavior-y:none" not in css
         or "body.cop>footer#why{display:none!important}" not in html
         or "footer>.fi{display:block}" not in css
-        or ".fi{max-width:1440px;margin:auto;padding:clamp(56px,8vw,110px) var(--pad) max(0px,env(safe-area-inset-bottom,0px))}" not in css
+        or ".fi{max-width:1440px;margin:auto;padding:clamp(56px,8vw,110px) var(--pad) min(12px,env(safe-area-inset-bottom,0px))}" not in css
+        or "padding:56px 0 clamp(16px,2vw,24px)" not in css
+        or ".fi .fb{align-items:flex-start;padding:42px 0 16px}" not in css
         or ".wh{display:block;max-width:760px;padding-bottom:44px}" not in css
         or "display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:0;background:var(--ink)" not in css
         or "aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:0 0 58px" not in css

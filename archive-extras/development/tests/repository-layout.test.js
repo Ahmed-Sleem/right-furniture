@@ -30,7 +30,9 @@ test('Pages publishes runtime only, while checkout stays hidden and the scoped f
   assert.match(html, /html\{min-height:100%;background:var\(--ink\);scroll-behavior:smooth;scroll-padding-top:90px;overscroll-behavior-y:none\}/);
   assert.match(html, /body\{min-height:100dvh;[^}]*background:var\(--bg\)[^}]*overscroll-behavior-y:none/);
   assert.match(html, /footer>\.fi\{display:block\}/);
-  assert.match(html, /\.fi\{max-width:1440px;margin:auto;padding:clamp\(56px,8vw,110px\) var\(--pad\) max\(0px,env\(safe-area-inset-bottom,0px\)\)\}/);
+  assert.match(html, /\.fi\{max-width:1440px;margin:auto;padding:clamp\(56px,8vw,110px\) var\(--pad\) min\(12px,env\(safe-area-inset-bottom,0px\)\)\}/);
+  assert.match(html, /\.fi \.fb\{[^}]*padding:56px 0 clamp\(16px,2vw,24px\)\}/);
+  assert.match(html, /\.fi \.fb\{align-items:flex-start;padding:42px 0 16px\}/);
   assert.match(html, /\.wh\{display:block;max-width:760px;padding-bottom:44px\}/);
   assert.match(html, /\.fv \.wc\{[^}]*display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:0/);
   assert.match(html, /\.wi\{[^}]*aspect-ratio:1[^}]*flex:0 0 58px/);

@@ -29,3 +29,5 @@
 - [x] Task 22 publication complete (2026-11-29): PR #25 merged the dark terminal-canvas correction at `f69fae2`; Pages run `46785150990` completed successfully. Real desktop/phone footer review remains required because browser automation is unavailable in this workspace.
 
 - [x] Task 23 publication complete (2026-11-29): PR #27 merged the Why-us geometry and terminal-overscroll correction at `d24f718`; Pages run `46787429307` completed successfully. Real desktop/phone review of icon geometry, card stacking, and the footer terminal edge remains required because browser automation is unavailable in this workspace.
+
+- [ ] Task 24 publication pending: push the compact final-footer-spacing correction, open/merge its PR, watch Pages, then verify the Shop/Rooms/Top and copyright rows have only compact separation and no visible terminal tail on real desktop and phone browsers.
