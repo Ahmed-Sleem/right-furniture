@@ -18,8 +18,9 @@
 picture{display:contents}
 :root{--bg:#faf8f4;--g1:#f2efe8;--g2:#e6e1d6;--g3:#cfc8b8;--ink:#14120f;--ink2:#5e584d;--ink3:#a39b8b;--line:#e8e3d8;--acc:#B8923A;--tint:#f4ecd9;--pad:clamp(18px,4vw,56px);color-scheme:light;box-sizing:border-box}
 *,*::before,*::after{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;scroll-padding-top:90px}
-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.015em;overflow-x:hidden}
+/* The root canvas carries the terminal footer colour, so no light browser canvas can appear past #why. */
+html{min-height:100%;background:var(--ink);scroll-behavior:smooth;scroll-padding-top:90px}
+body{min-height:100dvh;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.015em;overflow-x:hidden}
 a,button,select{color:inherit;text-decoration:none;font:inherit;border:0;background:none;cursor:pointer}
 .ac{color:var(--acc)}.lb{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
 .btn{height:46px;padding:0 22px;border-radius:10px;background:var(--ink);color:#fff;font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .3s,transform .3s}.btn:hover{background:var(--acc)}.btn.acc{background:var(--acc)}.btn.acc:hover{background:var(--ink)}.btn.o{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--g3)}.btn.o:hover{background:var(--g1)}

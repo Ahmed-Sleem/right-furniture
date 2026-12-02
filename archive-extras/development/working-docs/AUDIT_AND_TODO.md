@@ -159,4 +159,11 @@
 - [x] User-confirmed footer issue: the blank space was below the dark footer's visible content. The non-safe-area `clamp(34px,5vw,64px)` final `.fi` bottom padding introduced in Session 20 was the cause; it was removed.
 - [x] Retained only `env(safe-area-inset-bottom,0px)` through `max(0px, ...)`, so desktop/ordinary screens have no fixed footer tail while devices with a physical home-indicator inset remain safe. The scoped `footer > .fi` rule, footer component layout, and hidden checkout contract remain intact.
 - [x] Updated repository-layout and central-verifier assertions to require the zero fixed spacer. A deliberate 36px spacer failed the focused test and was restored; full verifier passes (34 Node subtests).
-- [ ] Publish this one-line layout correction, merge it, watch Pages, and inspect the true footer edge on a real desktop and phone browser.
+- [ ] Session 21 was published in PR #24 (merge `3752c45`) and Pages run `46772057915` succeeded. Real desktop and phone browser inspection remains required.
+
+## Session 22 (2026-11-29) — eliminate light root canvas after the footer
+
+- [x] Deep source audit found no normal-flow element after `footer#why`: checkout follows it but is `hidden` with `display:none!important`, and all later storefront overlays are fixed/hidden. Intro selectors remain scoped to `#intro`; no matching selector can style the footer.
+- [x] The terminal browser canvas was still light because `html` had no dark terminal background while `body`/storefront uses `--bg`. Added a dark root canvas (`html { background: var(--ink) }`) and `body { min-height: 100dvh }`, making any terminal/overscroll region continuous with the final dark footer without introducing layout height, padding, or a fake spacer.
+- [x] Added central/root-layout assertions for the terminal canvas, body viewport minimum, hidden checkout, scoped footer, and no fixed footer spacer. Deliberately restoring a light root canvas failed `repository-layout.test.js`; full verifier passed.
+- [ ] Publish this terminal-canvas correction, merge it, watch Pages, and recheck the actual desktop/mobile footer edge.
