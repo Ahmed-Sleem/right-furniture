@@ -42,5 +42,5 @@
 - [x] Task 28 publication complete (2026-11-29): removed speculative PDP/card/gallery prefetching after the blank/slow photo report; made the active photo eager/high-priority with one-time matching-JPEG recovery, while retaining explicit-demand 3D/AR. PR #37 merged at `d707866`; Pages run `46965748827` succeeded. See IMPLEMENTATION_LOG.md.
 - [ ] After Task 28 deployment: real desktop and phone verification should open every product, confirm the Photo stage shows immediately, test a forced/blocked WebP fallback where possible, and confirm explicit 3D/AR remains operational.
 
-- [x] Task 29 local scope complete (2026-11-29): added 480w/800w responsive PDP WebP candidates for every gallery image, retained full WebP/JPEG recovery, and used browser-native source selection instead of sequential quality downloads. See IMPLEMENTATION_LOG.md.
+- [x] Task 29 publication complete (2026-11-29): added 480w/800w responsive PDP WebP candidates for every gallery image, retained full WebP/JPEG recovery, and used browser-native source selection instead of sequential quality downloads. PR #39 merged at `35876aa`; Pages run `46969750413` succeeded. See IMPLEMENTATION_LOG.md.
 - [ ] After Task 29 deployment: use real desktop/mobile DevTools to confirm one expected source-set request per PDP photo at DPR 1/2/3 and visually validate the 480w, 800w, and full-quality selections.

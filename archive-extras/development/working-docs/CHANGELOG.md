@@ -219,3 +219,4 @@
 - Replaced the proposed sequential quality swap with browser-native `srcset`/`sizes` candidate selection: a PDP now downloads one appropriate 480w, 800w, or full-quality WebP based on its rendered slot and DPR.
 - Added 56 generated high-quality WebP derivatives (two per gallery image), retained the full WebP quality ceiling/JPEG recovery path, reserved intrinsic image dimensions, and removed the hidden 3D photo source that could duplicate a request.
 - Added a deterministic ImageMagick rebuild script and validation contracts for candidate presence, byte ordering, source-set wiring, selected-image priority, and JPEG recovery.
+- Published through PR #39 (merge `35876aa`); GitHub Pages build and deploy run `46969750413` succeeded.
