@@ -213,3 +213,9 @@
 - The active PDP image now explicitly requests eager/high priority and retries the same gallery JPEG if its WebP fails, preserving the original visible quality path.
 - Kept the 3D engine out of the default Photo-stage network path; 3D and AR still initialize only after an explicit request.
 - Published through PR #37 (merge `d707866`); GitHub Pages build and deploy run `46965748827` succeeded.
+
+## 2026-11-29 — Task 29: responsive PDP image candidates
+
+- Replaced the proposed sequential quality swap with browser-native `srcset`/`sizes` candidate selection: a PDP now downloads one appropriate 480w, 800w, or full-quality WebP based on its rendered slot and DPR.
+- Added 56 generated high-quality WebP derivatives (two per gallery image), retained the full WebP quality ceiling/JPEG recovery path, reserved intrinsic image dimensions, and removed the hidden 3D photo source that could duplicate a request.
+- Added a deterministic ImageMagick rebuild script and validation contracts for candidate presence, byte ordering, source-set wiring, selected-image priority, and JPEG recovery.

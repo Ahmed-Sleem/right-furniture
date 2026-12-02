@@ -111,7 +111,7 @@ def main() -> None:
         assets / "product-images/manifest.csv",
         assets / "room-covers/manifest.csv",
         assets / "product-images/gallery.json", assets / "models/catalog.json",
-        assets / "product-tags.json", *external_scripts,
+        assets / "product-tags.json", DEVELOPMENT / "scripts/build_pdp_image_variants.py", *external_scripts,
     ):
         if not required.is_file() or required.stat().st_size == 0:
             fail(f"required file missing or empty: {required.relative_to(ROOT)}")
@@ -491,26 +491,37 @@ def main() -> None:
         fail("index.html must lazy-load three-bundle.js via ensureThree(), load models/hashes.js, and gate splash dismissal on waitCriticalVisuals")
     open_product = re.search(r"function openP\(i,el\)\{[^\n]+", html)
     visible_photo_contract = (
-        'id="rfGalleryImage" src="${heroUrl}" alt="${p.n}" fetchpriority="high"' in html
+        "const RF_PDP_IMAGE_SIZES=" in html
+        and "function productImageSrcset(image)" in html
+        and 'heroSrcset=WEBP_OK?productImageSrcset(heroImage):""' in html
+        and 'id="rfGalleryImage" src="${heroUrl}"${heroSrcset?` srcset="${heroSrcset}" sizes="${RF_PDP_IMAGE_SIZES}"`:""}' in html
+        and 'img.srcset=srcset;img.sizes=srcset?sizes:""' in html
         and 'img.fetchPriority=current===0?"high":"auto"' in html
         and 'img.loading="eager"' in html
         and 'img.addEventListener("error",recover)' in html
-        and 'recovering=true;img.src=x.src' in html
+        and 'recovering=true;img.srcset="";img.sizes="";img.src=x.src' in html
         and "function bindProductHeroWarmers" not in html
         and "function scheduleGalleryNeighborWarm" not in html
     )
     if not visible_photo_contract or not open_product or "ensureThree" in open_product.group(0):
-        fail("the visible PDP photo must remain eager and high-priority, recover from a failed WebP with its JPEG fallback, avoid speculative gallery/card prefetching, and keep 3D off the Photo-stage critical path")
+        fail("the PDP must let the browser select one responsive WebP candidate, preserve an eager high-priority hero with JPEG recovery, avoid speculative gallery/card prefetching, and keep 3D off the Photo-stage critical path")
     for slug, g_entry in gallery_json.items():
         for wkey in ("heroWebp", "cardWebp"):
             wp = RUNTIME / g_entry.get(wkey, "")
             if not wp.is_file() or not wp.read_bytes().startswith(b"RIFF"):
                 fail(f"missing or invalid WebP derivative {wkey} for {slug}: {wp}")
         for im_entry in g_entry.get("images", []):
-            for wkey in ("webp", "thumbWebp"):
+            responsive_paths = {}
+            for wkey in ("pdp480Webp", "pdp800Webp", "webp", "thumbWebp"):
                 wp = RUNTIME / im_entry.get(wkey, "")
                 if not wp.is_file() or not wp.read_bytes().startswith(b"RIFF"):
                     fail(f"missing or invalid gallery WebP {wkey} for {slug}: {wp}")
+                responsive_paths[wkey] = wp
+            if (
+                responsive_paths["pdp480Webp"].stat().st_size >= responsive_paths["pdp800Webp"].stat().st_size
+                or responsive_paths["pdp800Webp"].stat().st_size >= responsive_paths["webp"].stat().st_size
+            ):
+                fail(f"{slug} responsive PDP candidates must become progressively lighter: {im_entry.get('src')}")
     for rc_stem in ("living-sunlit-lounge-suite", "bedroom-sunlit-suite-bed-wardrobe", "dining-sunlit-beechwood-table-set"):
         for suf in (".webp", ".card.webp"):
             rc_wp = assets / "room-covers" / f"{rc_stem}{suf}"

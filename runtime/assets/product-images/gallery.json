@@ -4,7 +4,7 @@
     "images": [
       {
         "src": "assets/product-images/flick/flick-chair-front-angle.jpeg",
-        "alt": "FLICK \u2014 chair front angle",
+        "alt": "FLICK — chair front angle",
         "description": "chair-front-angle",
         "webp": "assets/product-images/flick/flick-chair-front-angle.webp",
         "thumbWebp": "assets/product-images/flick/flick-chair-front-angle.card.webp",
@@ -19,11 +19,13 @@
         "bg": [
           "#E5DBD3",
           "#D7CAC1"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/flick/flick-chair-front-angle.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/flick/flick-chair-front-angle.pdp-800.webp"
       },
       {
         "src": "assets/product-images/flick/flick-chair-dimensions.jpeg",
-        "alt": "FLICK \u2014 chair dimensions",
+        "alt": "FLICK — chair dimensions",
         "description": "chair-dimensions",
         "webp": "assets/product-images/flick/flick-chair-dimensions.webp",
         "thumbWebp": "assets/product-images/flick/flick-chair-dimensions.card.webp",
@@ -38,11 +40,13 @@
         "bg": [
           "#E4DCD4",
           "#D5C9BF"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/flick/flick-chair-dimensions.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/flick/flick-chair-dimensions.pdp-800.webp"
       },
       {
         "src": "assets/product-images/flick/flick-chair-rear-angle.jpeg",
-        "alt": "FLICK \u2014 chair rear angle",
+        "alt": "FLICK — chair rear angle",
         "description": "chair-rear-angle",
         "webp": "assets/product-images/flick/flick-chair-rear-angle.webp",
         "thumbWebp": "assets/product-images/flick/flick-chair-rear-angle.card.webp",
@@ -57,11 +61,13 @@
         "bg": [
           "#E3DAD1",
           "#D4C9C0"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/flick/flick-chair-rear-angle.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/flick/flick-chair-rear-angle.pdp-800.webp"
       },
       {
         "src": "assets/product-images/flick/flick-wood-frame-detail.jpeg",
-        "alt": "FLICK \u2014 wood frame detail",
+        "alt": "FLICK — wood frame detail",
         "description": "wood-frame-detail",
         "webp": "assets/product-images/flick/flick-wood-frame-detail.webp",
         "thumbWebp": "assets/product-images/flick/flick-wood-frame-detail.card.webp",
@@ -76,7 +82,9 @@
         "bg": [
           "#E5DFD6",
           "#605445"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/flick/flick-wood-frame-detail.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/flick/flick-wood-frame-detail.pdp-800.webp"
       }
     ],
     "closeup": "assets/product-images/flick/flick-wood-frame-detail.jpeg",
@@ -93,7 +101,7 @@
     "images": [
       {
         "src": "assets/product-images/right-sofa/right-sofa-front-three-quarter.jpeg",
-        "alt": "RIGHT SOFA \u2014 front three quarter",
+        "alt": "RIGHT SOFA — front three quarter",
         "description": "front-three-quarter",
         "webp": "assets/product-images/right-sofa/right-sofa-front-three-quarter.webp",
         "thumbWebp": "assets/product-images/right-sofa/right-sofa-front-three-quarter.card.webp",
@@ -108,11 +116,13 @@
         "bg": [
           "#CFCEC9",
           "#B8B3A9"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/right-sofa/right-sofa-front-three-quarter.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/right-sofa/right-sofa-front-three-quarter.pdp-800.webp"
       },
       {
         "src": "assets/product-images/right-sofa/right-sofa-dimensions-front.jpeg",
-        "alt": "RIGHT SOFA \u2014 dimensions front",
+        "alt": "RIGHT SOFA — dimensions front",
         "description": "dimensions-front",
         "webp": "assets/product-images/right-sofa/right-sofa-dimensions-front.webp",
         "thumbWebp": "assets/product-images/right-sofa/right-sofa-dimensions-front.card.webp",
@@ -127,11 +137,13 @@
         "bg": [
           "#D8D7D3",
           "#BCB7AC"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/right-sofa/right-sofa-dimensions-front.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/right-sofa/right-sofa-dimensions-front.pdp-800.webp"
       },
       {
         "src": "assets/product-images/right-sofa/right-sofa-rear-side-angle.jpeg",
-        "alt": "RIGHT SOFA \u2014 rear side angle",
+        "alt": "RIGHT SOFA — rear side angle",
         "description": "rear-side-angle",
         "webp": "assets/product-images/right-sofa/right-sofa-rear-side-angle.webp",
         "thumbWebp": "assets/product-images/right-sofa/right-sofa-rear-side-angle.card.webp",
@@ -146,11 +158,13 @@
         "bg": [
           "#D8D7D2",
           "#BEB7AD"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/right-sofa/right-sofa-rear-side-angle.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/right-sofa/right-sofa-rear-side-angle.pdp-800.webp"
       },
       {
         "src": "assets/product-images/right-sofa/right-sofa-rear-view.jpeg",
-        "alt": "RIGHT SOFA \u2014 rear view",
+        "alt": "RIGHT SOFA — rear view",
         "description": "rear-view",
         "webp": "assets/product-images/right-sofa/right-sofa-rear-view.webp",
         "thumbWebp": "assets/product-images/right-sofa/right-sofa-rear-view.card.webp",
@@ -165,11 +179,13 @@
         "bg": [
           "#CDCDC8",
           "#B5B1A5"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/right-sofa/right-sofa-rear-view.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/right-sofa/right-sofa-rear-view.pdp-800.webp"
       },
       {
         "src": "assets/product-images/right-sofa/right-sofa-upholstery-closeup.jpeg",
-        "alt": "RIGHT SOFA \u2014 upholstery closeup",
+        "alt": "RIGHT SOFA — upholstery closeup",
         "description": "upholstery-closeup",
         "webp": "assets/product-images/right-sofa/right-sofa-upholstery-closeup.webp",
         "thumbWebp": "assets/product-images/right-sofa/right-sofa-upholstery-closeup.card.webp",
@@ -184,7 +200,9 @@
         "bg": [
           "#C9C5BB",
           "#888177"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/right-sofa/right-sofa-upholstery-closeup.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/right-sofa/right-sofa-upholstery-closeup.pdp-800.webp"
       }
     ],
     "closeup": "assets/product-images/right-sofa/right-sofa-upholstery-closeup.jpeg",
@@ -201,7 +219,7 @@
     "images": [
       {
         "src": "assets/product-images/right-bed/right-bed-mattress-front.jpeg",
-        "alt": "RIGHT BED \u2014 mattress front",
+        "alt": "RIGHT BED — mattress front",
         "description": "mattress-front",
         "webp": "assets/product-images/right-bed/right-bed-mattress-front.webp",
         "thumbWebp": "assets/product-images/right-bed/right-bed-mattress-front.card.webp",
@@ -216,11 +234,13 @@
         "bg": [
           "#D2C8BE",
           "#C4B7A8"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/right-bed/right-bed-mattress-front.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/right-bed/right-bed-mattress-front.pdp-800.webp"
       },
       {
         "src": "assets/product-images/right-bed/right-bed-bed-with-bedside-tables.jpeg",
-        "alt": "RIGHT BED \u2014 bed with bedside tables",
+        "alt": "RIGHT BED — bed with bedside tables",
         "description": "bed-with-bedside-tables",
         "webp": "assets/product-images/right-bed/right-bed-bed-with-bedside-tables.webp",
         "thumbWebp": "assets/product-images/right-bed/right-bed-bed-with-bedside-tables.card.webp",
@@ -235,11 +255,13 @@
         "bg": [
           "#C5B8AB",
           "#DBD1C7"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/right-bed/right-bed-bed-with-bedside-tables.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/right-bed/right-bed-bed-with-bedside-tables.pdp-800.webp"
       },
       {
         "src": "assets/product-images/right-bed/right-bed-headboard-side-angle-2.jpeg",
-        "alt": "RIGHT BED \u2014 headboard side angle 2",
+        "alt": "RIGHT BED — headboard side angle 2",
         "description": "headboard-side-angle-2",
         "webp": "assets/product-images/right-bed/right-bed-headboard-side-angle-2.webp",
         "thumbWebp": "assets/product-images/right-bed/right-bed-headboard-side-angle-2.card.webp",
@@ -254,11 +276,13 @@
         "bg": [
           "#D5D4D0",
           "#B2967C"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/right-bed/right-bed-headboard-side-angle-2.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/right-bed/right-bed-headboard-side-angle-2.pdp-800.webp"
       },
       {
         "src": "assets/product-images/right-bed/right-bed-side-frame-angle.jpeg",
-        "alt": "RIGHT BED \u2014 side frame angle",
+        "alt": "RIGHT BED — side frame angle",
         "description": "side-frame-angle",
         "webp": "assets/product-images/right-bed/right-bed-side-frame-angle.webp",
         "thumbWebp": "assets/product-images/right-bed/right-bed-side-frame-angle.card.webp",
@@ -273,7 +297,9 @@
         "bg": [
           "#BEB1A2",
           "#D5CDC4"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/right-bed/right-bed-side-frame-angle.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/right-bed/right-bed-side-frame-angle.pdp-800.webp"
       }
     ],
     "closeup": "assets/product-images/right-bed/right-bed-headboard-side-angle-2.jpeg",
@@ -290,7 +316,7 @@
     "images": [
       {
         "src": "assets/product-images/couchy/couchy-front-three-quarter.jpeg",
-        "alt": "COUCHY \u2014 front three quarter",
+        "alt": "COUCHY — front three quarter",
         "description": "front-three-quarter",
         "webp": "assets/product-images/couchy/couchy-front-three-quarter.webp",
         "thumbWebp": "assets/product-images/couchy/couchy-front-three-quarter.card.webp",
@@ -305,11 +331,13 @@
         "bg": [
           "#C3BBB1",
           "#C7BFB4"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/couchy/couchy-front-three-quarter.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/couchy/couchy-front-three-quarter.pdp-800.webp"
       },
       {
         "src": "assets/product-images/couchy/couchy-dimensions.jpeg",
-        "alt": "COUCHY \u2014 dimensions",
+        "alt": "COUCHY — dimensions",
         "description": "dimensions",
         "webp": "assets/product-images/couchy/couchy-dimensions.webp",
         "thumbWebp": "assets/product-images/couchy/couchy-dimensions.card.webp",
@@ -324,11 +352,13 @@
         "bg": [
           "#C0B8AD",
           "#C2B9AE"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/couchy/couchy-dimensions.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/couchy/couchy-dimensions.pdp-800.webp"
       },
       {
         "src": "assets/product-images/couchy/couchy-rear-three-quarter.jpeg",
-        "alt": "COUCHY \u2014 rear three quarter",
+        "alt": "COUCHY — rear three quarter",
         "description": "rear-three-quarter",
         "webp": "assets/product-images/couchy/couchy-rear-three-quarter.webp",
         "thumbWebp": "assets/product-images/couchy/couchy-rear-three-quarter.card.webp",
@@ -343,7 +373,9 @@
         "bg": [
           "#C2BAB0",
           "#C4BCB1"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/couchy/couchy-rear-three-quarter.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/couchy/couchy-rear-three-quarter.pdp-800.webp"
       }
     ],
     "closeup": "assets/product-images/couchy/couchy-dimensions.jpeg",
@@ -360,7 +392,7 @@
     "images": [
       {
         "src": "assets/product-images/ety/ety-dining-set-angle.jpeg",
-        "alt": "ETY \u2014 dining set angle",
+        "alt": "ETY — dining set angle",
         "description": "dining-set-angle",
         "webp": "assets/product-images/ety/ety-dining-set-angle.webp",
         "thumbWebp": "assets/product-images/ety/ety-dining-set-angle.card.webp",
@@ -375,11 +407,13 @@
         "bg": [
           "#D2C9C1",
           "#CEC4BA"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/ety/ety-dining-set-angle.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/ety/ety-dining-set-angle.pdp-800.webp"
       },
       {
         "src": "assets/product-images/ety/ety-chair-detail.jpeg",
-        "alt": "ETY \u2014 chair detail",
+        "alt": "ETY — chair detail",
         "description": "chair-detail",
         "webp": "assets/product-images/ety/ety-chair-detail.webp",
         "thumbWebp": "assets/product-images/ety/ety-chair-detail.card.webp",
@@ -394,11 +428,13 @@
         "bg": [
           "#D8D0C8",
           "#D0C5BB"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/ety/ety-chair-detail.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/ety/ety-chair-detail.pdp-800.webp"
       },
       {
         "src": "assets/product-images/ety/ety-dining-set-front-measurements.jpeg",
-        "alt": "ETY \u2014 dining set front measurements",
+        "alt": "ETY — dining set front measurements",
         "description": "dining-set-front-measurements",
         "webp": "assets/product-images/ety/ety-dining-set-front-measurements.webp",
         "thumbWebp": "assets/product-images/ety/ety-dining-set-front-measurements.card.webp",
@@ -413,11 +449,13 @@
         "bg": [
           "#D5CCC4",
           "#D0C7BD"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/ety/ety-dining-set-front-measurements.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/ety/ety-dining-set-front-measurements.pdp-800.webp"
       },
       {
         "src": "assets/product-images/ety/ety-dining-set-square-measurements.jpeg",
-        "alt": "ETY \u2014 dining set square measurements",
+        "alt": "ETY — dining set square measurements",
         "description": "dining-set-square-measurements",
         "webp": "assets/product-images/ety/ety-dining-set-square-measurements.webp",
         "thumbWebp": "assets/product-images/ety/ety-dining-set-square-measurements.card.webp",
@@ -432,7 +470,9 @@
         "bg": [
           "#D3CBC2",
           "#CDC3B9"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/ety/ety-dining-set-square-measurements.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/ety/ety-dining-set-square-measurements.pdp-800.webp"
       }
     ],
     "closeup": "assets/product-images/ety/ety-chair-detail.jpeg",
@@ -449,7 +489,7 @@
     "images": [
       {
         "src": "assets/product-images/drobe-3/drobe-3-front.jpeg",
-        "alt": "DROBE 3 \u2014 front",
+        "alt": "DROBE 3 — front",
         "description": "front",
         "webp": "assets/product-images/drobe-3/drobe-3-front.webp",
         "thumbWebp": "assets/product-images/drobe-3/drobe-3-front.card.webp",
@@ -464,11 +504,13 @@
         "bg": [
           "#CCC4BB",
           "#B9ADA1"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/drobe-3/drobe-3-front.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/drobe-3/drobe-3-front.pdp-800.webp"
       },
       {
         "src": "assets/product-images/drobe-3/drobe-3-dimensions-front.jpeg",
-        "alt": "DROBE 3 \u2014 dimensions front",
+        "alt": "DROBE 3 — dimensions front",
         "description": "dimensions-front",
         "webp": "assets/product-images/drobe-3/drobe-3-dimensions-front.webp",
         "thumbWebp": "assets/product-images/drobe-3/drobe-3-dimensions-front.card.webp",
@@ -483,11 +525,13 @@
         "bg": [
           "#CBC4BA",
           "#B6AA9C"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/drobe-3/drobe-3-dimensions-front.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/drobe-3/drobe-3-dimensions-front.pdp-800.webp"
       },
       {
         "src": "assets/product-images/drobe-3/drobe-3-handle-detail.jpeg",
-        "alt": "DROBE 3 \u2014 handle detail",
+        "alt": "DROBE 3 — handle detail",
         "description": "handle-detail",
         "webp": "assets/product-images/drobe-3/drobe-3-handle-detail.webp",
         "thumbWebp": "assets/product-images/drobe-3/drobe-3-handle-detail.card.webp",
@@ -502,11 +546,13 @@
         "bg": [
           "#917E70",
           "#6A4C34"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/drobe-3/drobe-3-handle-detail.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/drobe-3/drobe-3-handle-detail.pdp-800.webp"
       },
       {
         "src": "assets/product-images/drobe-3/drobe-3-interior-open.jpeg",
-        "alt": "DROBE 3 \u2014 interior open",
+        "alt": "DROBE 3 — interior open",
         "description": "interior-open",
         "webp": "assets/product-images/drobe-3/drobe-3-interior-open.webp",
         "thumbWebp": "assets/product-images/drobe-3/drobe-3-interior-open.card.webp",
@@ -521,7 +567,9 @@
         "bg": [
           "#CCC5BA",
           "#B4A99C"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/drobe-3/drobe-3-interior-open.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/drobe-3/drobe-3-interior-open.pdp-800.webp"
       }
     ],
     "closeup": "assets/product-images/drobe-3/drobe-3-handle-detail.jpeg",
@@ -538,7 +586,7 @@
     "images": [
       {
         "src": "assets/product-images/tri/tri-chair-front-three-quarter.jpeg",
-        "alt": "TRI \u2014 chair front three quarter",
+        "alt": "TRI — chair front three quarter",
         "description": "chair-front-three-quarter",
         "webp": "assets/product-images/tri/tri-chair-front-three-quarter.webp",
         "thumbWebp": "assets/product-images/tri/tri-chair-front-three-quarter.card.webp",
@@ -553,11 +601,13 @@
         "bg": [
           "#E0D7CE",
           "#DED5CD"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/tri/tri-chair-front-three-quarter.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/tri/tri-chair-front-three-quarter.pdp-800.webp"
       },
       {
         "src": "assets/product-images/tri/tri-chair-dimensions.jpeg",
-        "alt": "TRI \u2014 chair dimensions",
+        "alt": "TRI — chair dimensions",
         "description": "chair-dimensions",
         "webp": "assets/product-images/tri/tri-chair-dimensions.webp",
         "thumbWebp": "assets/product-images/tri/tri-chair-dimensions.card.webp",
@@ -572,11 +622,13 @@
         "bg": [
           "#E1D8CF",
           "#DFD6CC"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/tri/tri-chair-dimensions.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/tri/tri-chair-dimensions.pdp-800.webp"
       },
       {
         "src": "assets/product-images/tri/tri-chair-side-rear-angle.jpeg",
-        "alt": "TRI \u2014 chair side rear angle",
+        "alt": "TRI — chair side rear angle",
         "description": "chair-side-rear-angle",
         "webp": "assets/product-images/tri/tri-chair-side-rear-angle.webp",
         "thumbWebp": "assets/product-images/tri/tri-chair-side-rear-angle.card.webp",
@@ -591,11 +643,13 @@
         "bg": [
           "#E1D9D1",
           "#DFD6CF"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/tri/tri-chair-side-rear-angle.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/tri/tri-chair-side-rear-angle.pdp-800.webp"
       },
       {
         "src": "assets/product-images/tri/tri-upholstery-closeup.jpeg",
-        "alt": "TRI \u2014 upholstery closeup",
+        "alt": "TRI — upholstery closeup",
         "description": "upholstery-closeup",
         "webp": "assets/product-images/tri/tri-upholstery-closeup.webp",
         "thumbWebp": "assets/product-images/tri/tri-upholstery-closeup.card.webp",
@@ -610,7 +664,9 @@
         "bg": [
           "#585856",
           "#A1703D"
-        ]
+        ],
+        "pdp480Webp": "assets/product-images/tri/tri-upholstery-closeup.pdp-480.webp",
+        "pdp800Webp": "assets/product-images/tri/tri-upholstery-closeup.pdp-800.webp"
       }
     ],
     "closeup": "assets/product-images/tri/tri-upholstery-closeup.jpeg",

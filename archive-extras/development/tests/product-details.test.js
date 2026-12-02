@@ -44,7 +44,14 @@ test('product gallery and model catalogs resolve to real local assets', () => {
   assert.equal(Object.keys(galleries).length, 7);
   assert.equal(Object.keys(models.products).length, 7);
   for (const gallery of Object.values(galleries)) {
-    for (const image of gallery.images) assert.ok(fs.existsSync(image.src), `missing image: ${image.src}`);
+    for (const image of gallery.images) {
+      assert.ok(fs.existsSync(image.src), `missing image: ${image.src}`);
+      for (const key of ['pdp480Webp', 'pdp800Webp', 'webp']) {
+        assert.ok(image[key] && fs.existsSync(image[key]), `missing ${key} responsive PDP image: ${image[key]}`);
+      }
+      assert.ok(fs.statSync(image.pdp480Webp).size < fs.statSync(image.pdp800Webp).size, `${image.src}: 480w candidate must be lighter than 800w`);
+      assert.ok(fs.statSync(image.pdp800Webp).size < fs.statSync(image.webp).size, `${image.src}: 800w candidate must be lighter than full-quality WebP`);
+    }
   }
   for (const [id, product] of Object.entries(models.products)) {
     assert.ok(galleries[id], `missing gallery mapping for ${id}`);
@@ -913,17 +920,23 @@ test('three-bundle.js stays lazy until a 3D or AR request while product 3D/AR mo
   }
 });
 
-test('visible PDP photo stays eager and high-priority, and safely falls back to its JPEG if the WebP request fails', () => {
+test('PDP uses one browser-selected responsive WebP candidate, keeps the hero eager/high-priority, and safely recovers to JPEG', () => {
   const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const srcsetMatch = currentHtml.match(/function productImageSrcset\(image\)\{[^\n]+\}/);
   const renderMatch = currentHtml.match(/function renderProductGallery\(p\)\{[^\n]+\}/);
-  assert.ok(renderMatch, 'expected single-line gallery renderer');
+  assert.ok(srcsetMatch && renderMatch, 'expected responsive source-set and gallery renderer helpers');
+  assert.match(srcsetMatch[0], /pdp480Webp,480/);
+  assert.match(srcsetMatch[0], /pdp800Webp,800/);
+  assert.match(renderMatch[0], /img\.srcset=srcset;img\.sizes=srcset\?sizes:""/);
   assert.match(renderMatch[0], /img\.fetchPriority=current===0\?"high":"auto"/);
   assert.match(renderMatch[0], /img\.loading="eager"/);
   assert.match(renderMatch[0], /img\.addEventListener\("error",recover\)/);
-  assert.match(renderMatch[0], /recovering=true;img\.src=x\.src/);
+  assert.match(renderMatch[0], /recovering=true;img\.srcset="";img\.sizes="";img\.src=x\.src/);
+  assert.match(currentHtml, /heroSrcset=WEBP_OK\?productImageSrcset\(heroImage\):""/);
+  assert.match(currentHtml, /width="\$\{heroImage\.w\|\|1200\}" height="\$\{heroImage\.h\|\|900\}"/);
 
   const listeners = {};
-  const galleryImage = { src: '', alt: '', style: {}, fetchPriority: '', loading: '', naturalWidth: 0, addEventListener: (type, fn) => { listeners[type] = fn; } };
+  const galleryImage = { src: '', srcset: '', sizes: '', alt: '', style: {}, fetchPriority: '', loading: '', width: 0, height: 0, naturalWidth: 0, addEventListener: (type, fn) => { listeners[type] = fn; } };
   const thumbs = { innerHTML: '', onclick: null, scrollWidth: 0, clientWidth: 0, scrollLeft: 0, querySelectorAll: () => [], addEventListener: () => {} };
   const lens = { classList: { remove: () => {}, add: () => {} }, style: {} };
   const canvas = { width: 0, height: 0, getContext: () => ({ setTransform: () => {}, clearRect: () => {}, save: () => {}, beginPath: () => {}, arc: () => {}, clip: () => {}, drawImage: () => {}, restore: () => {} }) };
@@ -934,18 +947,24 @@ test('visible PDP photo stays eager and high-priority, and safely falls back to 
     '#rfGalleryPrev': {}, '#rfGalleryNext': {},
   };
   const ctx = {
-    window: {}, WEBP_OK: true, rfStageMode: 'photo', devicePixelRatio: 1,
+    window: {}, WEBP_OK: true, RF_PDP_IMAGE_SIZES: '(max-width:859px) calc(100vw - 24px), 60vw', rfStageMode: 'photo', devicePixelRatio: 1,
     productGallery: (item) => galleries[item.id], fitProductPhoto: () => {}, setStageMode: () => {},
     $: (selector) => nodes[selector],
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(renderMatch[0], ctx);
-  const item = { id: 'right-sofa', n: 'RIGHT SOFA' }, gallery = galleries[item.id];
+  vm.runInContext(`${srcsetMatch[0]}\n${renderMatch[0]}`, ctx);
+  const item = { id: 'right-sofa', n: 'RIGHT SOFA' }, gallery = galleries[item.id], image = gallery.images[0];
   ctx.renderProductGallery(item);
-  assert.equal(galleryImage.src, gallery.images[0].webp);
+  assert.equal(galleryImage.src, image.webp);
+  assert.equal(galleryImage.srcset, `${image.pdp480Webp} 480w, ${image.pdp800Webp} 800w, ${image.webp} ${image.w}w`);
+  assert.equal(galleryImage.sizes, ctx.RF_PDP_IMAGE_SIZES);
   assert.equal(galleryImage.fetchPriority, 'high');
   assert.equal(galleryImage.loading, 'eager');
+  assert.equal(galleryImage.width, image.w);
+  assert.equal(galleryImage.height, image.h);
   listeners.error();
-  assert.equal(galleryImage.src, gallery.images[0].src, 'a failed WebP request must immediately retry the matching JPEG hero');
+  assert.equal(galleryImage.srcset, '', 'a failed modern candidate must be removed before retrying JPEG');
+  assert.equal(galleryImage.sizes, '');
+  assert.equal(galleryImage.src, image.src, 'a failed WebP request must immediately retry the matching JPEG hero');
 });
