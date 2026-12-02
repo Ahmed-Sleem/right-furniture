@@ -190,3 +190,10 @@
 - Hid the optional product thumbnail rail at phone widths (700px and below) to remove its competing visual layer from the already compact information and previous/next control area.
 - Kept desktop/tablet rails and all phone product-selection paths: swipe, automatic cycling, count/progress, and previous/next controls.
 - Added a guard that rejects a visible phone thumbnail rail; deliberate regression failed before restoration.
+
+
+## 2026-11-29 session 26 — editorial intro captions
+
+- Removed the visible category/finish line (for example, `Sofa · Blue`) from all product-cutout intro captions and deleted its obsolete styling.
+- Preserved product names, descriptions, pricing, and Shop this piece actions; shared catalog data remains unchanged elsewhere.
+- Added a regression guard that rejects reintroduced intro type/finish metadata.

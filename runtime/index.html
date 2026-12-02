@@ -585,7 +585,6 @@ body.cop #nav,body.cop #top,body.cop #rooms,body.cop #shop,body.cop>footer#why{d
 #intro .rf-cutout-info-list { position:absolute; left:var(--cutout-inset-inline-start); bottom:var(--cutout-inset-block-end); width:min(340px,30vw); display:grid; }
 #intro .rf-cutout-info { grid-area:1/1; align-self:end; opacity:0; transform:translateY(10px); transition:opacity .5s,transform .5s; }
 #intro .rf-cutout-info.is-active { opacity:1; transform:none; pointer-events:auto; transition:opacity .9s .6s,transform .9s .6s; }
-#intro .rf-cutout-info small { display:block; font:600 11px Inter,system-ui,sans-serif; letter-spacing:.22em; text-transform:uppercase; color:var(--cutout-ink3); margin-bottom:12px; }
 #intro .rf-cutout-info p { max-width:30ch; margin:0 0 20px; color:var(--cutout-ink2); font-size:15px; line-height:1.55; }
 #intro .rf-cutout-info-footer { display:flex; align-items:center; gap:18px; }
 #intro .rf-cutout-info em { font:600 13px Inter,system-ui,sans-serif; font-style:normal; }
@@ -801,7 +800,7 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
     const product = catalog.find(entry => entry.id === spec.id) || {};
     const variantPrices = Array.isArray(product.v) ? product.v.map(variant => variant.p).filter(Number.isFinite) : [];
     const price = Number.isFinite(product.p) ? product.p : Math.min(...variantPrices);
-    return { ...spec, name: product.n || spec.id.toUpperCase(), category: product.c || "Furniture", finish: product.f || "", price: formatPrice(price) };
+    return { ...spec, name: product.n || spec.id.toUpperCase(), category: product.c || "Furniture", price: formatPrice(price) };
   });
   const productCount = products.length;
   const wordLayer = $(".rf-cutout-words", root);
@@ -850,8 +849,6 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
     productLayer.append(stage);
 
     const info = create("div", "rf-cutout-info");
-    const meta = document.createElement("small");
-    meta.textContent = product.finish ? `${product.category} · ${product.finish}` : product.category;
     const description = document.createElement("p");
     description.textContent = product.desc;
     const footer = create("div", "rf-cutout-info-footer");
@@ -867,7 +864,8 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
     const price = document.createElement("em");
     price.textContent = product.price;
     footer.append(shop, price);
-    info.append(meta, description, footer);
+    // Keep the intro caption editorial: name, description, price, and action — not catalog type/finish metadata.
+    info.append(description, footer);
     infoLayer.append(info);
 
     const button = document.createElement("button");

@@ -388,6 +388,13 @@ def main() -> None:
     ):
         fail("storefront must use the supplied no-copy product-cutout #intro rather than the replaced print, wheel, or liquid-morph hero")
     intro_css = intro_style.group(1)
+    if (
+        'const meta = document.createElement("small")' in intro_source
+        or "info.append(meta, description, footer)" in intro_source
+        or "info.append(description, footer);" not in intro_source
+        or "#intro .rf-cutout-info small" in intro_css
+    ):
+        fail("intro captions must show editorial description/action only, not catalog type or finish metadata")
     required_cutout_css = (
         "height:100svh",
         "min-height:min(560px,100svh)",
