@@ -353,7 +353,11 @@ test('obsolete intro implementations stay removed while product Three.js remains
   assert.doesNotMatch(html, /<script src="assets\/vendor\/three-bundle\.js"><\/script>/);
   assert.match(html, /function ensureThree\(\)/);
   assert.match(html, /s\.src="assets\/vendor\/three-bundle\.js"/);
-  assert.match(html, /ensureThree\(\)\.catch\(\(\)=>\{\}\)/);
+  const openPMatch = html.match(/function openP\(i,el\)\{[^\n]+/);
+  assert.ok(openPMatch, 'expected product-open controller');
+  assert.doesNotMatch(openPMatch[0], /ensureThree/, 'opening the default Photo stage must not load the 3D runtime');
+  assert.match(html, /function ensureProduct3DViewer\(\)\{return ensureThree\(\)/, '3D runtime must remain on demand for the 3D stage');
+  assert.match(html, /startAR\(\)[\s\S]*?ensureThree\(\)\.then/);
   assert.match(html, /class V\{/);
   assert.match(html, /function getModel\(/);
 });

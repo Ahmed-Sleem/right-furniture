@@ -851,7 +851,7 @@ test('external three-bundle.js parses reverted original couchy & right-sofa GLBs
   }
 });
 
-test('three-bundle.js loads lazily via ensureThree() on openP while product 3D/AR models auto-bust cache via RF_MODEL_HASHES', async () => {
+test('three-bundle.js stays lazy until a 3D or AR request while product 3D/AR models auto-bust cache via RF_MODEL_HASHES', async () => {
   const currentHtml = fs.readFileSync('index.html', 'utf8');
   const hashesJs = fs.readFileSync('assets/models/hashes.js', 'utf8');
   assert.doesNotMatch(currentHtml, /<script src="assets\/vendor\/three-bundle\.js"><\/script>/, 'three-bundle.js must not block initial page load');
@@ -860,7 +860,9 @@ test('three-bundle.js loads lazily via ensureThree() on openP while product 3D/A
   const modelUrlMatch = currentHtml.match(/function modelUrl\(u\)\{[^\n]+\}/);
   const modelVarMatch = currentHtml.match(/function modelVariant\(id,vi\)\{[^\n]+\}/);
   assert.ok(ensureThreeMatch && defViMatch && modelUrlMatch && modelVarMatch, 'expected lazy ensureThree() and modelVariant/modelUrl helpers');
-  assert.match(currentHtml, /ensureThree\(\)\.catch\(\(\)=>\{\}\)/);
+  const openPMatch = currentHtml.match(/function openP\(i,el\)\{[^\n]+/);
+  assert.ok(openPMatch, 'expected one-line openP implementation');
+  assert.doesNotMatch(openPMatch[0], /ensureThree/, 'opening the default Photo stage must not compete with the 3D runtime download');
 
   const appendedScripts = [];
   const fakeThree = { REVISION: 'lazy-test' };
@@ -909,4 +911,78 @@ test('three-bundle.js loads lazily via ensureThree() on openP while product 3D/A
     assert.ok(expectedFiles && expectedFiles.glb && expectedFiles.usdz);
     assert.match(api.modelUrl(expectedFiles.glb), /\?v=[0-9a-f]{10}$/, `${item.id}: modelUrl must append 10-char SHA-256 version query`);
   }
+});
+
+test('product images warm only after intent, use the displayed full WebP, respect connection limits, and defer adjacent gallery work until idle', () => {
+  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const warmState = currentHtml.match(/const RF_IMAGE_WARMED=[^\n]+/);
+  const names = [
+    'productImageWarmingAllowed', 'productHeroUrl', 'galleryImageUrl', 'warmProductImageUrl',
+    'scheduleProductHeroWarm', 'cancelProductHeroWarm', 'cancelGalleryNeighborWarm', 'scheduleGalleryNeighborWarm',
+  ];
+  const fns = names.map((name) => {
+    const m = currentHtml.match(new RegExp(`function ${name}\\([^)]*\\)\\{[^\\n]+\\}`));
+    assert.ok(m, `missing ${name} image-performance helper`);
+    return m[0];
+  }).join('\n');
+  assert.ok(warmState, 'expected bounded shared image-warming state');
+  assert.match(currentHtml, /data-rf-product-id="\$\{p\.id\}"/, 'shop cards must identify the intended product without eagerly requesting its hero');
+  assert.match(currentHtml, /bindProductHeroWarmers\(\$\("#gd"\)\)/, 'shop grid must attach intent-only warm listeners after it renders');
+  assert.match(currentHtml, /"pointerenter"[\s\S]*?"focusin"[\s\S]*?"touchstart"/, 'hover, keyboard focus, and touch intent must all be covered');
+  assert.match(currentHtml, /id="rfGalleryImage" src="\$\{heroUrl\}" alt="\$\{p\.n\}" fetchpriority="high"/, 'the visible overlay hero must retain high request priority');
+  assert.match(currentHtml, /const imageUsable=\(\)=>\{[^}]*scheduleGalleryNeighborWarm\(images,current\)/, 'only a usable hero may queue its adjacent gallery image');
+  assert.match(currentHtml, /img\.addEventListener\("load",imageUsable\)/, 'the hero load event must release the adjacent-gallery warmup');
+
+  const links = [], timers = [], idles = [];
+  const ctx = {
+    window: {},
+    navigator: { connection: { saveData: false, effectiveType: '4g' } },
+    document: {
+      head: { appendChild: (el) => links.push(el) },
+      createElement: (tag) => ({ tag, dataset: {} }),
+    },
+    setTimeout: (fn, delay) => { timers.push({ fn, delay }); return timers.length; },
+    clearTimeout: () => {},
+    requestIdleCallback: (fn, opts) => { idles.push({ fn, opts }); return idles.length; },
+    cancelIdleCallback: () => {},
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(catalogJs, ctx);
+  vm.runInContext(`
+    const WEBP_OK = true;
+    const POSTER = Object.fromEntries(Object.entries(window.RF_PRODUCT_GALLERIES || {}).map(([id, g]) => [id, g.hero]));
+    const ITEMS = window.RF_PRODUCT_CATALOG.map(x => ({ ...x, v: x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }] }));
+    const IX = Object.fromEntries(ITEMS.map((x, i) => [x.id, i]));
+    function productGallery(p){ return window.RF_PRODUCT_GALLERIES[p.id]; }
+    ${warmState[0]}
+    ${fns}
+    globalThis.__imageWarm = { ITEMS, productHeroUrl, galleryImageUrl, productImageWarmingAllowed, warmProductImageUrl, scheduleProductHeroWarm, scheduleGalleryNeighborWarm };
+  `, ctx);
+  vm.runInContext(fs.readFileSync('assets/product-images/gallery.js', 'utf8'), ctx);
+
+  const api = ctx.__imageWarm;
+  const first = api.ITEMS[0], second = api.ITEMS[1];
+  const firstGallery = galleries[first.id];
+  assert.equal(api.productHeroUrl(first), firstGallery.heroWebp, 'modern browsers must warm the same full-quality WebP used by the overlay hero');
+  assert.equal(api.galleryImageUrl(firstGallery.images[1]), firstGallery.images[1].webp, 'adjacent warming must use the gallery WebP rather than a JPEG fallback or card derivative');
+  assert.equal(api.warmProductImageUrl(api.productHeroUrl(first)), true);
+  assert.equal(links.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(links[0])), { tag: 'link', dataset: { rfImageWarm: '1' }, rel: 'prefetch', as: 'image', type: 'image/webp', href: firstGallery.heroWebp, fetchPriority: 'low' });
+  assert.equal(api.warmProductImageUrl(api.productHeroUrl(first)), false, 'the same hero may not be prefetched twice');
+  assert.equal(api.scheduleProductHeroWarm(second, 110), true);
+  assert.equal(timers.length, 1, 'hover/focus intent waits briefly rather than warming every rendered card');
+  timers[0].fn();
+  assert.equal(links.length, 2);
+  assert.equal(links[1].href, galleries[second.id].heroWebp);
+  assert.equal(api.scheduleGalleryNeighborWarm(firstGallery.images, 0), true);
+  assert.equal(links.length, 2, 'the neighbor remains deferred until idle after the hero is usable');
+  idles[0].fn();
+  assert.equal(links.length, 3);
+  assert.equal(links[2].href, firstGallery.images[1].webp);
+  ctx.navigator.connection.saveData = true;
+  assert.equal(api.productImageWarmingAllowed(), false, 'Data Saver must suppress optional product-image warming');
+  ctx.navigator.connection.saveData = false;
+  ctx.navigator.connection.effectiveType = '3g';
+  assert.equal(api.productImageWarmingAllowed(), false, 'slow effective connections must suppress optional product-image warming');
 });

@@ -196,3 +196,13 @@
 - [x] Retained the product name wordmark, editorial description, price, and Shop this piece action at every viewport. Product-category context remains in non-visual image alternative text and concise live navigation announcements; product cards/details/catalog data are unchanged.
 - [x] Updated focused and central contracts to require exactly description plus action/price content in the intro caption. Deliberately restoring a visible metadata node failed `hero-slider.test.js`, then restoration passed; full verifier and runtime checks pass.
 - [x] Session 26 was published in PR #33 (merge `1cbf04d`) and Pages run `46959939959` succeeded. Real desktop, tablet, and phone browser inspection remains required because browser automation is unavailable in this workspace.
+
+## Session 27 (2026-11-29) — Product-image delivery and PDP critical-path optimization
+
+- [x] Product opening now keeps the visible full-resolution WebP hero at `fetchpriority="high"` while retaining the exact existing gallery assets and JPEG fallbacks; no visual-quality reduction or catalog/gallery change was made.
+- [x] Shop and search product controls attach **intent-only** warmups on hover, keyboard focus, and touch intent. The warmup is a deduplicated low-priority WebP image prefetch, never a page-load bulk gallery request.
+- [x] Optional warmups are disabled when `navigator.connection.saveData` is enabled or the effective connection is `slow-2g`, `2g`, or `3g`.
+- [x] A product gallery queues only its immediate next full WebP after the current visible hero has loaded and an idle slot is available; closing the PDP cancels queued neighbor work.
+- [x] The Photo default no longer injects the 641,907-byte Three.js runtime during `openP()`; 3D and AR retain their demand-driven loader paths.
+- [x] Regression coverage includes URL/quality selection, deduplication, deferred scheduling, connection gating, high-priority hero retention, and no-3D-on-Photo-open contracts. Deliberate prefetch and hero-priority mutations failed as expected and were restored.
+- [ ] Production follow-up: inspect the deployed experience on a real desktop and phone network, including a normal connection plus Data Saver/slow-network behavior. Browser automation is not available in this workspace.
