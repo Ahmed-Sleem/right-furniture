@@ -182,3 +182,10 @@
 - [x] Reduced the lower links-row separation to a responsive 16–24px desktop gap and 16px mobile gap. Capped the terminal safe-area padding at 12px; ordinary screens retain zero terminal padding while devices with an inset keep only a minimal suitable clearance.
 - [x] Updated focused and central footer contracts. Deliberately restoring the former 44px footer-row padding failed the focused layout test; full verifier and runtime HTTP/runtime-artifact checks pass.
 - [x] Session 24 was published in PR #29 (merge `337a6d3`) and Pages run `46788278488` succeeded. Real desktop and phone browser inspection remains required because browser automation is unavailable in this workspace.
+
+## Session 25 (2026-11-29) — simplify the phone intro controls
+
+- [x] GAP-019 (the product-cutout intro could visually overlap on phone-sized layouts): The portrait layout placed five small selectable images between the product information panel and previous/next controls. The thumbnails were optional because swipe, timed cycling, keyboard navigation, the count/progress indicator, and explicit previous/next controls already select every showcased piece.
+- [x] Hid only the visual thumbnail rail at `max-width:700px`. Desktop and tablet retain the quiet adaptive rail; phone layouts retain the product information, price/shop action, count/progress, previous/next controls, and swipe behavior without the competing row of thumbnails.
+- [x] Added CSS/central-verifier contracts for the phone-only hidden rail. Deliberately making the rail visible at the phone breakpoint failed `hero-slider.test.js`, then restoration passed; all viewport-stage geometry tests, full verifier, and runtime checks remain green.
+- [ ] Publish this phone intro simplification, merge it, watch Pages, and inspect it on actual portrait and landscape phone browsers.

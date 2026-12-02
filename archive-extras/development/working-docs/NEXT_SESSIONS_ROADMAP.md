@@ -31,3 +31,5 @@
 - [x] Task 23 publication complete (2026-11-29): PR #27 merged the Why-us geometry and terminal-overscroll correction at `d24f718`; Pages run `46787429307` completed successfully. Real desktop/phone review of icon geometry, card stacking, and the footer terminal edge remains required because browser automation is unavailable in this workspace.
 
 - [x] Task 24 publication complete (2026-11-29): PR #29 merged the compact final-footer-spacing correction at `337a6d3`; Pages run `46788278488` completed successfully. Real desktop/phone review of compact footer row separation and the terminal edge remains required because browser automation is unavailable in this workspace.
+
+- [ ] Task 25 publication pending: push the phone-only intro thumbnail-rail simplification, open/merge its PR, watch Pages, then verify portrait and landscape phone intro layouts have no thumbnail overlap while the previous/next and swipe controls remain usable.

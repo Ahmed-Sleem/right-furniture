@@ -312,7 +312,7 @@ test('cutout intro reserves a complete vertical stage at desktop, portrait, and 
   assert.equal(reduced.api.getState().activeId, 'flick');
 });
 
-test('cutout CSS stays scoped, keeps the copy crisp, and softens the adaptive thumbnail rail without custom cursor, canvas, or WebGL', () => {
+test('cutout CSS keeps the copy crisp, retains a quiet desktop rail, and removes thumbnail clutter on phones', () => {
   const style = html.match(/<style id="rf-intro-styles">([\s\S]*?)<\/style>/);
   assert.ok(style);
   const css = style[1];
@@ -326,6 +326,7 @@ test('cutout CSS stays scoped, keeps the copy crisp, and softens the adaptive th
     '#intro::before { content:none; }', '@media (max-aspect-ratio:9/10)',
     '#intro .rf-cutout-thumbnails { right:auto; bottom:calc(var(--cutout-inset-block-end) + 48px); left:50%; flex-direction:row; transform:translateX(-50%); }',
     '#intro .rf-cutout-controls { right:auto; bottom:var(--cutout-inset-block-end); left:50%; width:max-content; transform:translateX(-50%); justify-content:center; }',
+    '@media (max-width:700px)', '#intro .rf-cutout-thumbnails { display:none; }',
     '@media (prefers-reduced-motion:reduce)',
   ]) assert.ok(css.includes(required), `missing product-cutout CSS contract: ${required}`);
   assert.match(html, /\.ht\{[^}]*text-transform:uppercase;background:transparent\}/);

@@ -183,3 +183,10 @@
 - Reduced the footer brand-links row’s 44px desktop / 30px mobile lower padding to a compact responsive 16–24px / 16px separation before copyright.
 - Capped footer terminal safe-area padding to 12px, leaving zero on ordinary screens and only a minimal usable clearance on inset devices.
 - Added a regression guard; restoring the former 44px row-tail padding failed before restoration.
+
+
+## 2026-11-29 session 25 — simplified phone product-cutout intro
+
+- Hid the optional product thumbnail rail at phone widths (700px and below) to remove its competing visual layer from the already compact information and previous/next control area.
+- Kept desktop/tablet rails and all phone product-selection paths: swipe, automatic cycling, count/progress, and previous/next controls.
+- Added a guard that rejects a visible phone thumbnail rail; deliberate regression failed before restoration.

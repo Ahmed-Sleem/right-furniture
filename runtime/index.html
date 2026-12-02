@@ -613,6 +613,10 @@ body.cop #nav,body.cop #top,body.cop #rooms,body.cop #shop,body.cop>footer#why{d
   #intro .rf-cutout-thumbnails { right:auto; bottom:calc(var(--cutout-inset-block-end) + 48px); left:50%; flex-direction:row; transform:translateX(-50%); }
   #intro .rf-cutout-controls { right:auto; bottom:var(--cutout-inset-block-end); left:50%; width:max-content; transform:translateX(-50%); justify-content:center; }
 }
+/* Phone layouts retain swipe and previous/next controls; hide the visual thumbnail rail so it cannot compete with the information panel. */
+@media (max-width:700px) {
+  #intro .rf-cutout-thumbnails { display:none; }
+}
 @media (max-width:480px) {
   #intro { --cutout-rail-size:34px; --cutout-rail-gap:5px; }
   #intro .rf-cutout-info-list { bottom:calc(var(--cutout-inset-block-end) + 112px); }
