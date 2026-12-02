@@ -205,3 +205,4 @@
 - Gallery navigation warms only the next likely full WebP after the visible hero reports loaded and browser idle time is available; it does not eagerly fetch all gallery photos.
 - Removed the unconditional Three.js runtime request from the default Photo-stage `openP()` path. The existing 3D-toggle and AR code still load it only when requested.
 - Added automated performance contracts to `product-details.test.js`, updated deferred-Three expectations, and expanded `verify_project.py` so the delivery policy cannot silently regress.
+- Published through PR #35 (merge `ee99ee7`); GitHub Pages build and deploy run `46962277229` succeeded.

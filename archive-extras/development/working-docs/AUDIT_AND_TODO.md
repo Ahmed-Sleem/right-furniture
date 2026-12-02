@@ -205,4 +205,5 @@
 - [x] A product gallery queues only its immediate next full WebP after the current visible hero has loaded and an idle slot is available; closing the PDP cancels queued neighbor work.
 - [x] The Photo default no longer injects the 641,907-byte Three.js runtime during `openP()`; 3D and AR retain their demand-driven loader paths.
 - [x] Regression coverage includes URL/quality selection, deduplication, deferred scheduling, connection gating, high-priority hero retention, and no-3D-on-Photo-open contracts. Deliberate prefetch and hero-priority mutations failed as expected and were restored.
+- [x] Publication: PR #35 merged the image-path optimization into `main` at `ee99ee7978581e89f7f2f88607a937058f520c63`; Pages run `46962277229` completed build and deploy successfully.
 - [ ] Production follow-up: inspect the deployed experience on a real desktop and phone network, including a normal connection plus Data Saver/slow-network behavior. Browser automation is not available in this workspace.
