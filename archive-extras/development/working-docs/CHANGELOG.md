@@ -168,3 +168,11 @@
 - Audited all content after `footer#why`: the checkout is hidden outside its route and overlays are fixed/hidden, so the intro does not add a normal-flow post-footer element.
 - Set the root HTML canvas to `--ink` and gave the body a `100dvh` minimum. Browser terminal/overscroll space now continues the dark footer rather than revealing the light storefront canvas, without adding any footer padding or page-tail element.
 - Added page-tail regression coverage; replacing the dark root canvas with `--bg` failed the focused layout test before restoration.
+
+
+## 2026-11-29 session 23 — Why-us geometry and terminal overscroll
+
+- Removed the residual broad `footer div` flex selector that affected all nested Why-us containers and made the component’s heading/card flow unreliable.
+- Explicitly made the heading block, feature cards, and circular icon holders component-owned; cards now stack vertically and icon holders have a fixed, non-shrinking square aspect with an explicitly sized SVG.
+- Added document/body terminal-overscroll containment while retaining the dark root canvas only as a fallback. The result prevents a large color-matched empty extension after the footer in supporting browsers.
+- Added a regression contract that rejects any broad footer descendant selector; deliberately restoring it failed before restoration.
