@@ -175,3 +175,10 @@
 - [x] Added `overscroll-behavior-y:none` to the document/root body contract. The dark root remains only a terminal fallback; normal terminal overscroll is suppressed instead of presenting a large color-matched empty extension after the footer.
 - [x] Regression coverage rejects every broad `footer div` selector and requires the isolated heading/card/icon geometry plus the overscroll contract. Deliberately reintroducing the legacy descendant selector failed the focused test, then restoration passed; full verifier and HTTP/runtime-artifact checks pass.
 - [x] Session 23 was published in PR #27 (merge `d24f718`) and Pages run `46787429307` succeeded. Real desktop and phone browser inspection remains required because browser automation is unavailable in this workspace.
+
+## Session 24 (2026-11-29) — tighten the final footer rows
+
+- [x] GAP-018 (a remaining small visual gap below the Shop / Rooms / Top row and final copyright row): The final footer still used a fixed `44px` desktop / `30px` mobile lower padding on the brand-links row, plus an uncapped bottom safe-area value. These were now the only intentional tail-space sources after the geometry repair.
+- [x] Reduced the lower links-row separation to a responsive 16–24px desktop gap and 16px mobile gap. Capped the terminal safe-area padding at 12px; ordinary screens retain zero terminal padding while devices with an inset keep only a minimal suitable clearance.
+- [x] Updated focused and central footer contracts. Deliberately restoring the former 44px footer-row padding failed the focused layout test; full verifier and runtime HTTP/runtime-artifact checks pass.
+- [ ] Publish this final footer-spacing correction, merge it, watch Pages, and confirm the deployed footer has compact row separation with no visible terminal tail on real desktop and phone browsers.
