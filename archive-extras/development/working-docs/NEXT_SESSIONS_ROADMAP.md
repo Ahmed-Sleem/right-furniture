@@ -32,4 +32,4 @@
 
 - [x] Task 24 publication complete (2026-11-29): PR #29 merged the compact final-footer-spacing correction at `337a6d3`; Pages run `46788278488` completed successfully. Real desktop/phone review of compact footer row separation and the terminal edge remains required because browser automation is unavailable in this workspace.
 
-- [ ] Task 25 publication pending: push the phone-only intro thumbnail-rail simplification, open/merge its PR, watch Pages, then verify portrait and landscape phone intro layouts have no thumbnail overlap while the previous/next and swipe controls remain usable.
+- [x] Task 25 publication complete (2026-11-29): PR #31 merged the phone-only intro thumbnail-rail simplification at `f90f364`; Pages run `46955585810` completed successfully. Real portrait/landscape phone review of the no-thumbnail layout, previous/next controls, and swipe navigation remains required because browser automation is unavailable in this workspace.
