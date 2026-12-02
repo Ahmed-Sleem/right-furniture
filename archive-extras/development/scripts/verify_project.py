@@ -489,6 +489,25 @@ def main() -> None:
         or 'src="assets/models/hashes.js"' not in html
     ):
         fail("index.html must lazy-load three-bundle.js via ensureThree(), load models/hashes.js, and gate splash dismissal on waitCriticalVisuals")
+    open_product = re.search(r"function openP\(i,el\)\{[^\n]+", html)
+    image_warm_contract = (
+        "const RF_IMAGE_WARMED=new Set(),RF_IMAGE_WARM_TIMERS=new Map()" in html
+        and "function productImageWarmingAllowed()" in html
+        and "c.saveData" in html
+        and "slow-2g|2g|3g" in html
+        and "function warmProductImageUrl(url)" in html
+        and 'link.rel="prefetch"' in html
+        and 'link.type="image/webp"' in html
+        and 'link.fetchPriority="low"' in html
+        and "function bindProductHeroWarmers(root)" in html
+        and 'data-rf-product-id="${p.id}"' in html
+        and 'bindProductHeroWarmers($("#gd"))' in html
+        and "function scheduleGalleryNeighborWarm(images,current)" in html
+        and 'img.addEventListener("load",imageUsable)' in html
+        and 'id="rfGalleryImage" src="${heroUrl}" alt="${p.n}" fetchpriority="high"' in html
+    )
+    if not image_warm_contract or not open_product or "ensureThree" in open_product.group(0):
+        fail("product images must use deduplicated WebP-only intent warming, skip optional requests on Data Saver/slow connections, defer gallery neighbors until the high-priority hero loads, and keep 3D off the Photo-stage critical path")
     for slug, g_entry in gallery_json.items():
         for wkey in ("heroWebp", "cardWebp"):
             wp = RUNTIME / g_entry.get(wkey, "")

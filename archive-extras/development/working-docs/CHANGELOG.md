@@ -197,3 +197,11 @@
 - Removed the visible category/finish line (for example, `Sofa · Blue`) from all product-cutout intro captions and deleted its obsolete styling.
 - Preserved product names, descriptions, pricing, and Shop this piece actions; shared catalog data remains unchanged elsewhere.
 - Added a regression guard that rejects reintroduced intro type/finish metadata.
+
+## 2026-11-29 — Task 27: intent-aware product images and faster Photo-stage opening
+
+- Preserved the existing full-quality gallery WebPs and JPEG fallbacks. Product cards still use their small card WebPs; the PDP visible hero stays a high-priority full WebP.
+- Added bounded, deduplicated low-priority WebP prefetching only after hover, focus, or touch intent on shop/search products. Data Saver and `slow-2g`/`2g`/`3g` connections do not receive optional requests.
+- Gallery navigation warms only the next likely full WebP after the visible hero reports loaded and browser idle time is available; it does not eagerly fetch all gallery photos.
+- Removed the unconditional Three.js runtime request from the default Photo-stage `openP()` path. The existing 3D-toggle and AR code still load it only when requested.
+- Added automated performance contracts to `product-details.test.js`, updated deferred-Three expectations, and expanded `verify_project.py` so the delivery policy cannot silently regress.
