@@ -260,10 +260,22 @@ test('cutout runtime waits for the five images, derives products from the shared
     'each visible cutout keeps the shared catalog product identity rather than inheriting another piece’s label',
   );
   assert.deepEqual(
-    fixture.layers.infoLayer.children.map(info => info.children[0].textContent),
-    ['Sofa · Greige', 'Armchair · Walnut / natural linen', 'Sofa · Blue', 'Dining set · Natural brown', 'Armchair · Blue'],
-    'the intro metadata must describe the product represented by each cutout',
+    fixture.layers.infoLayer.children.map(info => info.children.map(child => child.tagName)),
+    Array.from({ length: 5 }, () => ['P', 'DIV']),
+    'each intro caption must contain only its description and action/price row, not catalog type or finish metadata',
   );
+  assert.deepEqual(
+    fixture.layers.infoLayer.children.map(info => info.children[0].textContent),
+    [
+      'A modular sofa with clean architectural lines and balanced proportions.',
+      'A nostalgic lounge chair with a sturdy beechwood frame and soft linen upholstery.',
+      'A cushion-shaped sofa with soft geometric lines, deep foam and neatly stitched linen.',
+      'A dining table and chair set designed to bring functional warmth to the room.',
+      'A jumbo lounge chair with room to settle in.',
+    ],
+    'the visible intro caption retains the piece description after its catalog type/finish line is removed',
+  );
+  assert.doesNotMatch(introSource, /const meta = document\.createElement\("small"\)|info\.append\(meta, description, footer\)/);
 
   fixture.layers.next.dispatch('click');
   assert.equal(fixture.api.getState().activeId, 'flick');

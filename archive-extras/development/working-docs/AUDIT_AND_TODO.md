@@ -189,3 +189,10 @@
 - [x] Hid only the visual thumbnail rail at `max-width:700px`. Desktop and tablet retain the quiet adaptive rail; phone layouts retain the product information, price/shop action, count/progress, previous/next controls, and swipe behavior without the competing row of thumbnails.
 - [x] Added CSS/central-verifier contracts for the phone-only hidden rail. Deliberately making the rail visible at the phone breakpoint failed `hero-slider.test.js`, then restoration passed; all viewport-stage geometry tests, full verifier, and runtime checks remain green.
 - [x] Session 25 was published in PR #31 (merge `f90f364`) and Pages run `46955585810` succeeded. Real portrait and landscape phone browser inspection remains required because browser automation is unavailable in this workspace.
+
+## Session 26 (2026-11-29) — remove intro catalog type/finish labels
+
+- [x] GAP-020 (the intro caption’s top line showed catalog metadata such as `Sofa · Blue`): Removed the generated visual `small` metadata node and its dedicated styling from every product-cutout intro caption. The shared catalog remains the source for product identity and semantic category context, but type, color, finish, and material labels are no longer displayed in the intro.
+- [x] Retained the product name wordmark, editorial description, price, and Shop this piece action at every viewport. Product-category context remains in non-visual image alternative text and concise live navigation announcements; product cards/details/catalog data are unchanged.
+- [x] Updated focused and central contracts to require exactly description plus action/price content in the intro caption. Deliberately restoring a visible metadata node failed `hero-slider.test.js`, then restoration passed; full verifier and runtime checks pass.
+- [ ] Publish this intro-caption simplification, merge it, watch Pages, and inspect desktop/tablet/phone product captions on the deployed site.
