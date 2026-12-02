@@ -28,4 +28,4 @@
 - [x] Task 21 publication complete (2026-11-29): PR #24 merged the safe-area-only footer-tail correction at `3752c45`; Pages run `46772057915` completed successfully. Real desktop/phone footer review remains required.
 - [x] Task 22 publication complete (2026-11-29): PR #25 merged the dark terminal-canvas correction at `f69fae2`; Pages run `46785150990` completed successfully. Real desktop/phone footer review remains required because browser automation is unavailable in this workspace.
 
-- [ ] Task 23 publication pending: push the Why-us geometry and terminal-overscroll correction, open/merge its PR, watch Pages, then verify the feature icons remain circular, cards stack correctly, and no empty terminal region appears below the footer on real desktop and phone browsers.
+- [x] Task 23 publication complete (2026-11-29): PR #27 merged the Why-us geometry and terminal-overscroll correction at `d24f718`; Pages run `46787429307` completed successfully. Real desktop/phone review of icon geometry, card stacking, and the footer terminal edge remains required because browser automation is unavailable in this workspace.
