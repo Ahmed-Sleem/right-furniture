@@ -224,4 +224,5 @@
 - [x] The responsive candidate sets total 372,788 bytes at 480w, 900,110 bytes at 800w, and 1,420,936 bytes at full size across the catalog. Every 480w candidate is smaller than its 800w counterpart, which is smaller than its full WebP.
 - [x] The active PDP image remains eager/high priority with explicit intrinsic dimensions, and the hidden 3D-stage image no longer creates a duplicate photo request.
 - [x] `archive-extras/development/scripts/build_pdp_image_variants.py` deterministically rebuilds all 56 derivatives and synchronizes `gallery.json`/`gallery.js`; central verification now checks their presence, WebP signature, ordering, and the no-speculation photo path.
+- [x] Publication: PR #39 merged the responsive PDP-candidate implementation into `main` at `35876aa45752af5f69201eaf69266564ca4e0c21`; Pages run `46969750413` completed build and deploy successfully.
 - [ ] Production follow-up: verify the browser-selected candidate in desktop/mobile DevTools (including DPR 1/2/3) and visually compare the 480w/800w/full photo stage on physical devices after deployment.
