@@ -207,3 +207,11 @@
 - [x] Regression coverage includes URL/quality selection, deduplication, deferred scheduling, connection gating, high-priority hero retention, and no-3D-on-Photo-open contracts. Deliberate prefetch and hero-priority mutations failed as expected and were restored.
 - [x] Publication: PR #35 merged the image-path optimization into `main` at `ee99ee7978581e89f7f2f88607a937058f520c63`; Pages run `46962277229` completed build and deploy successfully.
 - [ ] Production follow-up: inspect the deployed experience on a real desktop and phone network, including a normal connection plus Data Saver/slow-network behavior. Browser automation is not available in this workspace.
+
+## Session 28 (2026-11-29) — PDP-photo reliability correction after field report
+
+- [x] Reverted the speculative card/search/adjacent-gallery prefetch path after the user reported slower opens and blank PDP visual stages. No optional product-image request now runs before the visible photo request.
+- [x] The selected PDP photo is explicitly eager and high-priority. If its full WebP fails, the renderer immediately retries that exact gallery image's original JPEG fallback; all seven hero WebP/JPEG pairs returned HTTP 200 from the local runtime smoke server.
+- [x] The default Photo stage still avoids the optional Three.js download; 3D and AR remain demand-driven.
+- [x] Added regression coverage for high priority, eager load, JPEG recovery, and the removal of speculative warmup helpers. A deliberate removal of the `error` recovery listener failed the focused contract before restoration.
+- [ ] Production follow-up: confirm the corrected PDP photo stage on desktop and phone browser/device hardware after deployment. Browser automation remains unavailable in this workspace.

@@ -38,3 +38,6 @@
 
 - [x] Task 27 publication complete (2026-11-29): retained full-quality WebP PDP heroes, added connection-aware hover/focus/touch intent warming with URL deduplication, deferred a single adjacent gallery warmup until hero load + idle, and removed Three.js from the default Photo open path. PR #35 merged at `ee99ee7`; Pages run `46962277229` succeeded. See IMPLEMENTATION_LOG.md.
 - [ ] After Task 27 deployment: real-device/network review should confirm fast initial Photo paint, warmed desktop hover/focus transitions, touch opening behavior, Data Saver/slow-network suppression, gallery-next responsiveness, and still-working 3D/AR on explicit request.
+
+- [x] Task 28 local scope complete (2026-11-29): removed speculative PDP/card/gallery prefetching after the blank/slow photo report; made the active photo eager/high-priority with one-time matching-JPEG recovery, while retaining explicit-demand 3D/AR. See IMPLEMENTATION_LOG.md.
+- [ ] After Task 28 deployment: real desktop and phone verification should open every product, confirm the Photo stage shows immediately, test a forced/blocked WebP fallback where possible, and confirm explicit 3D/AR remains operational.
