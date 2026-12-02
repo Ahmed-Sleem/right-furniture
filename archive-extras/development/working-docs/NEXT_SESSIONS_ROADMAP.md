@@ -34,4 +34,4 @@
 
 - [x] Task 25 publication complete (2026-11-29): PR #31 merged the phone-only intro thumbnail-rail simplification at `f90f364`; Pages run `46955585810` completed successfully. Real portrait/landscape phone review of the no-thumbnail layout, previous/next controls, and swipe navigation remains required because browser automation is unavailable in this workspace.
 
-- [ ] Task 26 publication pending: push the intro-caption metadata removal, open/merge its PR, watch Pages, then verify product names/descriptions/prices/actions remain while type/finish labels such as `Sofa · Blue` are absent at desktop, tablet, and phone sizes.
+- [x] Task 26 publication complete (2026-11-29): PR #33 merged the intro-caption metadata removal at `1cbf04d`; Pages run `46959939959` completed successfully. Real desktop/tablet/phone review should confirm names, descriptions, prices, and actions remain while labels such as `Sofa · Blue` are absent.
