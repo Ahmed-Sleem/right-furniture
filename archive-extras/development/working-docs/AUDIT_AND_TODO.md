@@ -247,3 +247,11 @@
 
 - [x] User-directed composition correction: moved the single existing Custom Furniture & Spaces surface into the shop flow, directly after the product grid/View-all control and immediately above the “Rooms worth coming home to.” newsletter. The nested section explicitly resets inherited global section width, margin, and padding so it aligns with shop content rather than gaining a second horizontal gutter.
 - [x] The focused and central contracts now require that exact order, one service instance, geometry reset, and continued all-products hiding behavior. Temporarily restoring the old pre-Shop position made the focused contract fail; source was restored byte-for-byte.
+
+## Session 33 (2026-11-29) — Minimal Custom Furniture & Spaces call request
+
+- [x] GAP-026 (minimal service surface): Replaced the tall multi-path Custom Furniture & Spaces panel with a compact, newsletter-aligned dark surface and exactly one visible home action: **Book a call**. The single dialog description still covers tailored pieces, new designs, and complete spaces without requiring the customer to classify their request.
+- [x] GAP-027 (honest pre-backend call UI): Reduced the native dialog to required name and mobile fields. Removed intent, project-type, and brief inputs, plus the prominent technical disabled-form wording. A concise availability message makes clear that call requests are not connected and details will not be sent; no unavailable flow can claim a booking or a received request.
+- [x] The future endpoint seam, selected-PDP `productId`, source, Eastern-Arabic-digit normalization, mobile validation, accessible status, and non-persistence/non-transmission boundary remain intact. Removed visible classification fields map to neutral generic values: `intent:"general"`, `projectType:null`, and `brief:""`.
+- [x] Regression proof: temporarily replacing the sole home **Book a call** action with the old request wording made the focused consultation contract fail; source was restored byte-for-byte. Full Node coverage (36 tests), central verification, JS parsing, whitespace check, credential-pattern scan, and a seven-route static runtime smoke pass. Browser visual automation remains unavailable in this sandbox.
+- [ ] Publication: commit/push/PR merge and Pages verification remain to be recorded after this implementation is published.
