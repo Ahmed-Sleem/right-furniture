@@ -249,3 +249,4 @@
 - Simplified the native dialog to name and mobile number. It remains accessible and mobile-friendly, preserves PDP source/product context, normalizes Eastern Arabic digits, and uses one generic consultation payload with neutral values for removed classification fields.
 - Replaced the long disabled-backend notice with concise truthful availability copy. With `RF_CUSTOM_CONSULTATION_ENDPOINT` empty, no request is sent, saved, cleared, marked as received, or represented as a booked/available call.
 - Updated focused navigation coverage and the central project verifier to enforce the compact geometry, one CTA, two-field dialog, generic payload defaults, and disabled-endpoint boundary.
+- Published through PR #46 (merge `1d7bd87`); GitHub Pages build and deploy run `47093396443` succeeded.
