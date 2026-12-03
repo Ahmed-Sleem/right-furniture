@@ -452,14 +452,19 @@ def main() -> None:
     if 'id="nlPhone"' not in html or 'type="tel"' not in html or 'name="phone"' not in html or "function submitSubscribe(" not in html or 'placeholder="Your email"' in html:
         fail("newsletter subscribe section (.nl) must collect mobile phone numbers instead of email")
     rooms_at = html.find('<section id="rooms"')
-    custom_at = html.find('<section id="custom"')
     shop_at = html.find('<section id="shop"')
+    custom_at = html.find('<section id="custom"')
+    newsletter_at = html.find('<div class="nl rv"><div class="nl-copy"><h2>Rooms worth coming home to.</h2>')
     custom_dialog = re.search(r'<dialog class="rf-consultation" id="rfCustomDialog".*?</dialog>', html, re.S)
     custom_runtime_start = html.find('const RF_CUSTOM_CONSULTATION_ENDPOINT="";')
     custom_runtime_end = html.find('/* all products: same site, shop section only, curtain transition */', custom_runtime_start)
     custom_runtime = html[custom_runtime_start:custom_runtime_end] if custom_runtime_start >= 0 and custom_runtime_end > custom_runtime_start else ""
     if (
-        not (rooms_at >= 0 and rooms_at < custom_at < shop_at)
+        not (rooms_at >= 0 and rooms_at < shop_at < custom_at < newsletter_at)
+        or '<section id="custom"' not in html[shop_at:newsletter_at]
+        or html.count('<section id="custom"') != 1
+        or '#custom{max-width:none;margin:0;padding:110px 0 0}' not in html
+        or 'body.allp #top,body.allp #rooms,body.allp #custom,body.allp .more,body.allp .nl{display:none}' not in html
         or html.count('href="#custom"') != 3
         or not custom_dialog
         or 'aria-describedby="rfConsultationDescription"' not in custom_dialog.group(0)
@@ -476,7 +481,7 @@ def main() -> None:
         or 'localStorage' in custom_runtime
         or "openCustomConsultation('adapt',{productId:'${p.id}'})" not in html
     ):
-        fail("Custom Furniture & Spaces must sit between Rooms and Shop, expose nav/footer/PDP entries, collect a backend-ready phone consultation shape, and stay explicitly non-persistent before backend connection")
+        fail("Custom Furniture & Spaces must sit above the Rooms worth coming home to newsletter, expose nav/footer/PDP entries, collect a backend-ready phone consultation shape, and stay explicitly non-persistent before backend connection")
     if re.search(r'(?:call|appointment).{0,40}(?:confirmed|scheduled)|(?:confirmed|scheduled).{0,40}(?:call|appointment)', custom_dialog.group(0), re.I):
         fail("the pre-backend custom consultation dialog must not claim a confirmed or scheduled call")
     if 'class="d3"' in html or ".d3{" in html or '<span class="d3">' in html:

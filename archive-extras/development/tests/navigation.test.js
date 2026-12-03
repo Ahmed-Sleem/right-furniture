@@ -136,9 +136,14 @@ test('mobile navigation menu, View all products back control, and mobile-number 
 
 test('Custom Furniture & Spaces has truthful, reusable consultation entry points and no pre-backend persistence', async () => {
   const roomsAt = html.indexOf('<section id="rooms"');
-  const customAt = html.indexOf('<section id="custom"');
   const shopAt = html.indexOf('<section id="shop"');
-  assert.ok(roomsAt >= 0 && customAt > roomsAt && shopAt > customAt, 'custom service must sit after Rooms and before the collection shop');
+  const customAt = html.indexOf('<section id="custom"');
+  const newsletterAt = html.indexOf('<div class="nl rv"><div class="nl-copy"><h2>Rooms worth coming home to.</h2>');
+  assert.ok(roomsAt >= 0 && shopAt > roomsAt && customAt > shopAt && newsletterAt > customAt, 'custom service must sit above the Rooms worth coming home to newsletter');
+  assert.match(html.slice(shopAt, newsletterAt), /<section id="custom"/, 'custom service must stay inside the shop flow immediately before the newsletter');
+  assert.equal((html.match(/<section id="custom"/g) || []).length, 1, 'the custom service must have one home-flow instance');
+  assert.match(html, /#custom\{max-width:none;margin:0;padding:110px 0 0\}/, 'nested placement must reset global section geometry and align to the shop content');
+  assert.match(html, /body\.allp #top,body\.allp #rooms,body\.allp #custom,body\.allp \.more,body\.allp \.nl\{display:none\}/, 'all-products mode must continue to hide the moved custom service');
   assert.equal((html.match(/href="#custom"/g) || []).length, 3, 'both nav surfaces and the footer must discover the custom service');
   for (const nav of [floatingNav, heroNav]) assert.match(nav, /<a href="#custom">Custom<\/a>/);
 
