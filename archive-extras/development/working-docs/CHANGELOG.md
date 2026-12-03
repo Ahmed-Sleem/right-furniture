@@ -250,3 +250,9 @@
 - Replaced the long disabled-backend notice with concise truthful availability copy. With `RF_CUSTOM_CONSULTATION_ENDPOINT` empty, no request is sent, saved, cleared, marked as received, or represented as a booked/available call.
 - Updated focused navigation coverage and the central project verifier to enforce the compact geometry, one CTA, two-field dialog, generic payload defaults, and disabled-endpoint boundary.
 - Published through PR #46 (merge `1d7bd87`); GitHub Pages build and deploy run `47093396443` succeeded.
+
+## 2026-11-29 — Task 31.3: Distinct Custom Furniture & Spaces treatment
+
+- Restyled the compact Custom Furniture & Spaces panel as a warm, framed editorial card with an ink call action, so it no longer duplicates the adjacent dark newsletter panel.
+- Kept the surface compact, responsive, and asset-free; all call-request behavior, ordering, and backend-deferred boundaries are unchanged.
+- Updated focused and central visual contracts to require the distinct treatment and reject the prior dark newsletter-like surface.

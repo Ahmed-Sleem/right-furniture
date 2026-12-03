@@ -255,3 +255,10 @@
 - [x] The future endpoint seam, selected-PDP `productId`, source, Eastern-Arabic-digit normalization, mobile validation, accessible status, and non-persistence/non-transmission boundary remain intact. Removed visible classification fields map to neutral generic values: `intent:"general"`, `projectType:null`, and `brief:""`.
 - [x] Regression proof: temporarily replacing the sole home **Book a call** action with the old request wording made the focused consultation contract fail; source was restored byte-for-byte. Full Node coverage (36 tests), central verification, JS parsing, whitespace check, credential-pattern scan, and a seven-route static runtime smoke pass. Browser visual automation remains unavailable in this sandbox.
 - [x] Publication: PR #46 merged the minimal call-request UI into `main` at `1d7bd87fea1b5b2e5f83f702d25d1247db5cddfc`; GitHub Pages run `47093396443` completed build (11s) and deploy (8s) successfully. The only annotation was GitHub’s non-blocking Node.js 20 action-runtime deprecation warning.
+
+## Session 34 (2026-11-29) — Distinguish the Custom Furniture & Spaces surface
+
+- [x] Replaced the Custom Furniture & Spaces panel’s duplicate dark newsletter treatment with a compact warm editorial card: a restrained gold frame, soft circular accent, ink content, and a separated dark **Book a call** action. The adjacent newsletter remains the sole dark subscription panel.
+- [x] Preserved the single CTA, one section, Shop → Custom → newsletter order, all-products hiding, dialog, source/product context, and pre-backend honesty boundary.
+- [x] Focused/full contracts, central verification, static seven-route smoke, whitespace checks, and a deliberate regression proof pass. Restoring the old dark treatment caused the focused contract to fail before byte-identical source restoration. Browser visual automation remains unavailable in this sandbox.
+- [ ] Publication: commit/push/PR merge and Pages verification remain to be recorded after this visual refinement is published.

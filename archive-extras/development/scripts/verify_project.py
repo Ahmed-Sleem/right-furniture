@@ -466,7 +466,10 @@ def main() -> None:
         or '<section id="custom"' not in html[shop_at:newsletter_at]
         or html.count('<section id="custom"') != 1
         or '#custom{max-width:none;margin:0;padding:110px 0 0}' not in html
-        or '#custom{max-width:none;margin:0;padding:110px 0 0}.rf-custom{border-radius:22px;background:var(--ink);color:#fff;padding:clamp(28px,5vw,64px);display:flex' not in html
+        or '#custom{max-width:none;margin:0;padding:110px 0 0}.rf-custom{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(184,146,58,.34);border-radius:22px;background:var(--tint);color:var(--ink);padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:minmax(0,1fr) auto' not in html
+        or '.rf-custom::before{content:"";position:absolute;inset:12px;border:1px solid rgba(184,146,58,.22)' not in html
+        or '.rf-custom-actions{display:flex;flex-wrap:wrap;gap:10px;padding-left:clamp(24px,4vw,56px);border-left:1px solid rgba(20,18,15,.16)}' not in html
+        or re.search(r'#custom\{max-width:none;margin:0;padding:110px 0 0\}\.rf-custom\{[^}]*background:var\(--ink\)', html)
         or 'body.allp #top,body.allp #rooms,body.allp #custom,body.allp .more,body.allp .nl{display:none}' not in html
         or html.count('href="#custom"') != 3
         or custom_markup.count('<button') != 1
