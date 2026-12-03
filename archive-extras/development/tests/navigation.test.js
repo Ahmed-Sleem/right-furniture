@@ -134,15 +134,18 @@ test('mobile navigation menu, View all products back control, and mobile-number 
   assert.deepEqual(JSON.parse(ctx.localStorage.store['rf-subscribers']), ['01001234567']);
 });
 
-test('Custom Furniture & Spaces has truthful, reusable consultation entry points and no pre-backend persistence', async () => {
+test('Custom Furniture & Spaces is compact, has one Book a call action, and remains honest before backend connection', async () => {
   const roomsAt = html.indexOf('<section id="rooms"');
   const shopAt = html.indexOf('<section id="shop"');
   const customAt = html.indexOf('<section id="custom"');
   const newsletterAt = html.indexOf('<div class="nl rv"><div class="nl-copy"><h2>Rooms worth coming home to.</h2>');
   assert.ok(roomsAt >= 0 && shopAt > roomsAt && customAt > shopAt && newsletterAt > customAt, 'custom service must sit above the Rooms worth coming home to newsletter');
-  assert.match(html.slice(shopAt, newsletterAt), /<section id="custom"/, 'custom service must stay inside the shop flow immediately before the newsletter');
+  const customMarkup = html.match(/<section id="custom"[\s\S]*?<\/section>/)?.[0] || '';
   assert.equal((html.match(/<section id="custom"/g) || []).length, 1, 'the custom service must have one home-flow instance');
-  assert.match(html, /#custom\{max-width:none;margin:0;padding:110px 0 0\}/, 'nested placement must reset global section geometry and align to the shop content');
+  assert.equal((customMarkup.match(/<button\b/g) || []).length, 1, 'the home surface must expose one call action for every custom reason');
+  assert.match(customMarkup, /onclick="openCustomConsultation\(\)">Book a call/);
+  assert.doesNotMatch(customMarkup, /rf-custom-path|Request a design call|What can we help with/);
+  assert.match(html, /#custom\{max-width:none;margin:0;padding:110px 0 0\}\.rf-custom\{border-radius:22px;background:var\(--ink\);color:#fff;padding:clamp\(28px,5vw,64px\);display:flex/);
   assert.match(html, /body\.allp #top,body\.allp #rooms,body\.allp #custom,body\.allp \.more,body\.allp \.nl\{display:none\}/, 'all-products mode must continue to hide the moved custom service');
   assert.equal((html.match(/href="#custom"/g) || []).length, 3, 'both nav surfaces and the footer must discover the custom service');
   for (const nav of [floatingNav, heroNav]) assert.match(nav, /<a href="#custom">Custom<\/a>/);
@@ -150,31 +153,30 @@ test('Custom Furniture & Spaces has truthful, reusable consultation entry points
   const dialogMarkup = html.match(/<dialog class="rf-consultation" id="rfCustomDialog"[\s\S]*?<\/dialog>/)?.[0] || '';
   assert.match(dialogMarkup, /aria-labelledby="rfConsultationTitle" aria-describedby="rfConsultationDescription"/);
   assert.match(dialogMarkup, /id="rfConsultationForm"[^>]*onsubmit="submitCustomConsultation\(event,this\)"[^>]*novalidate/);
-  assert.match(dialogMarkup, /name="phone"[^>]*type="tel"[^>]*inputmode="tel"[^>]*autocomplete="tel"/);
-  assert.match(dialogMarkup, /<option value="adapt">Adapt a collection piece<\/option>/);
-  assert.match(dialogMarkup, /<option value="new">Create a new piece<\/option>/);
-  assert.match(dialogMarkup, /<option value="space">Furnish a complete space<\/option>/);
-  assert.match(dialogMarkup, /<option value="commercial">Commercial space<\/option>/);
-  assert.match(dialogMarkup, /does not send or save your details/);
-  assert.doesNotMatch(dialogMarkup, /(?:call|appointment).{0,30}(?:confirmed|scheduled)|(?:confirmed|scheduled).{0,30}(?:call|appointment)/i);
-  assert.match(html, /openCustomConsultation\('adapt',\{productId:'\$\{p\.id\}'\}\)/, 'a product detail page must identify the selected piece');
+  assert.match(dialogMarkup, /name="name"[^>]*type="text"[^>]*autocomplete="name"[^>]*required/);
+  assert.match(dialogMarkup, /name="phone"[^>]*type="tel"[^>]*inputmode="tel"[^>]*autocomplete="tel"[^>]*required/);
+  assert.equal((dialogMarkup.match(/type="submit"/g) || []).length, 1, 'the dialog must have one submit action');
+  assert.match(dialogMarkup, /<button class="btn acc rf-consultation__submit" type="submit">Book a call<\/button>/);
+  assert.match(dialogMarkup, /Call requests are not connected yet\. Your details will not be sent\./);
+  assert.doesNotMatch(dialogMarkup, /This call-request form is not live yet|<select\b|<textarea\b|What can we help with|Project type/);
+  assert.match(html, /openCustomConsultation\(\{productId:'\$\{p\.id\}'\}\)/, 'a product detail page must retain the selected piece context');
 
   const customStart = html.indexOf('const RF_CUSTOM_CONSULTATION_ENDPOINT="";');
   const customEnd = html.indexOf('/* all products: same site, shop section only, curtain transition */', customStart);
   assert.ok(customStart >= 0 && customEnd > customStart, 'expected one bounded consultation integration seam');
   const customRuntime = html.slice(customStart, customEnd);
   assert.match(customRuntime, /const RF_CUSTOM_CONSULTATION_ENDPOINT=""/);
-  assert.match(customRuntime, /kind:"consultation",status:"new",source:/);
+  assert.match(customRuntime, /kind:"consultation",status:"new"/);
+  assert.match(customRuntime, /intent:"general",projectType:null,brief:""/);
   assert.match(customRuntime, /JSON\.stringify\(payload\.request\)/, 'a future endpoint must receive the one shared request shape');
   assert.doesNotMatch(customRuntime, /localStorage/, 'consultation details must not be persisted client-side before the backend exists');
+  assert.doesNotMatch(customRuntime, /This call-request form is not live yet/);
 
+  const name = { value: 'Nour', focused: false, focus() { this.focused = true; } };
   const phone = { value: '٠١٠٠١٢٣٤٥٦٧', focused: false, focus() { this.focused = true; } };
   const controls = {
-    '[name="name"]': { value: 'Nour' },
+    '[name="name"]': name,
     '[name="phone"]': phone,
-    '[name="intent"]': { value: 'adapt' },
-    '[name="projectType"]': { value: 'home' },
-    '[name="brief"]': { value: 'Need a 220 cm version for a reception area.' },
     '[name="source"]': { value: 'custom-spaces' },
     '[name="productId"]': { value: '' },
   };
@@ -191,23 +193,21 @@ test('Custom Furniture & Spaces has truthful, reusable consultation entry points
   vm.createContext(ctx);
   vm.runInContext(`${customRuntime}\nglobalThis.__consultation={openCustomConsultation,customConsultationPayload,submitCustomConsultation};`, ctx);
 
-  ctx.__consultation.openCustomConsultation('space', { productId: 'right-sofa' });
+  ctx.__consultation.openCustomConsultation({ productId: 'right-sofa' });
   assert.equal(dialog.open, true);
-  assert.equal(controls['[name="intent"]'].value, 'space');
   assert.equal(controls['[name="source"]'].value, 'product-page');
   assert.equal(controls['[name="productId"]'].value, 'right-sofa');
-  assert.equal(phone.focused, true);
+  assert.equal(name.focused, true);
   const request = JSON.parse(JSON.stringify(ctx.__consultation.customConsultationPayload(form).request));
   assert.deepEqual(request, {
     kind: 'consultation', status: 'new', source: 'product-page', productId: 'right-sofa',
-    name: 'Nour', mobile: '01001234567', intent: 'space', projectType: 'home',
-    brief: 'Need a 220 cm version for a reception area.',
+    name: 'Nour', mobile: '01001234567', intent: 'general', projectType: null, brief: '',
   });
 
   await ctx.__consultation.submitCustomConsultation({ preventDefault() {} }, form);
   assert.equal(fetchCount, 0, 'the disabled endpoint must not transmit a consultation request');
   assert.equal(resetCount, 0, 'the disabled endpoint must not clear a request as if it was sent');
-  assert.match(status.textContent, /not live yet.*not been sent or saved/i);
+  assert.match(status.textContent, /not available just yet.*not sent/i);
 
   phone.value = 'call me on 01001234567';
   assert.equal(ctx.__consultation.customConsultationPayload(form).valid, false, 'custom validation must reject non-phone text when native validation is intentionally replaced with an accessible status');
@@ -215,5 +215,11 @@ test('Custom Furniture & Spaces has truthful, reusable consultation entry points
   status.hidden = true;
   await ctx.__consultation.submitCustomConsultation({ preventDefault() {} }, form);
   assert.equal(phone.focused, true);
-  assert.match(status.textContent, /valid mobile number/i);
+  assert.match(status.textContent, /name and a valid mobile number/i);
+
+  name.value = 'N';
+  phone.value = '01001234567';
+  await ctx.__consultation.submitCustomConsultation({ preventDefault() {} }, form);
+  assert.equal(name.focused, true);
+  assert.match(status.textContent, /name and a valid mobile number/i);
 });

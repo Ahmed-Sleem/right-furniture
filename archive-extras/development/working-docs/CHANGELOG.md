@@ -242,3 +242,10 @@
 
 - Moved the existing Custom Furniture & Spaces service surface directly above the “Rooms worth coming home to.” newsletter, after the collection grid/View-all control. The service remains one component with all existing nav/footer/PDP routes and consultation behavior intact.
 - Scoped the nested section’s geometry reset to retain the shop-content alignment, and updated focused/central placement contracts to prevent a return to the earlier position.
+
+## 2026-11-29 — Task 31.2: Minimal Custom Furniture & Spaces call request
+
+- Simplified the shop-flow Custom Furniture & Spaces surface to a compact newsletter-height panel with one **Book a call** CTA; removed the three visible path cards and the old request CTA.
+- Simplified the native dialog to name and mobile number. It remains accessible and mobile-friendly, preserves PDP source/product context, normalizes Eastern Arabic digits, and uses one generic consultation payload with neutral values for removed classification fields.
+- Replaced the long disabled-backend notice with concise truthful availability copy. With `RF_CUSTOM_CONSULTATION_ENDPOINT` empty, no request is sent, saved, cleared, marked as received, or represented as a booked/available call.
+- Updated focused navigation coverage and the central project verifier to enforce the compact geometry, one CTA, two-field dialog, generic payload defaults, and disabled-endpoint boundary.

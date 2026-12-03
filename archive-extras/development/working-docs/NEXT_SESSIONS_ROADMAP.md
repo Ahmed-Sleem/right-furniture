@@ -52,9 +52,9 @@
 
 - The consultation GUI shipped in PR #43 (`afd8bba`); Pages run `47085602364` succeeded. The backend/data boundary below remains intentionally open.
 
-- Keep the existing frontend request shape as the only client contract: `kind`, `status`, `source`, optional `productId`, `name`, normalized `mobile`, `intent`, `projectType`, and `brief`.
+- Keep the existing generic frontend request shape as the only client contract: `kind`, `status`, `source`, optional `productId`, `name`, normalized `mobile`, plus neutral compatibility values `intent:"general"`, `projectType:null`, and `brief:""`. Do not reintroduce classification fields unless the backend genuinely needs and documents them.
 - Implement an authenticated server endpoint, set `RF_CUSTOM_CONSULTATION_ENDPOINT` only through deployment configuration, validate/rate-limit data server-side, and persist the request as a dashboard-visible consultation/order lead. Never trust `productId` or client-provided status without server validation.
-- Replace the current disabled-endpoint notice only after the entire storage/dashboard/team-contact path is live. A successful client response may say the request was received and the team will contact the customer; it must never imply that a specific call time was booked unless an actual scheduling workflow exists.
+- Replace the current concise availability message only after the entire storage/dashboard/team-contact path is live. A successful client response may say the request was received and the team will contact the customer; it must never imply that a specific call time was booked unless an actual scheduling workflow exists.
 - Before/after deployment, manually review desktop and phone layouts, native dialog focus/Escape behavior, Arabic/English phone entry, PDP prefill, network submission/error states, dashboard visibility/authorization, and the existing browser-only PDP quality-stage matrix recorded after Task 30.
 
 - Current storefront composition: the one Custom Furniture & Spaces component sits after the Shop grid/View-all control and immediately before the “Rooms worth coming home to.” newsletter; preserve this ordering when changing the shop or newsletter layout.
