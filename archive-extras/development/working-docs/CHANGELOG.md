@@ -236,3 +236,4 @@
 - Added an accessible call-request dialog with mobile-number validation (including Eastern Arabic digits), intent/project-type choices, a concise brief, focus/status feedback, reduced-motion-compatible styling, and a future-ready `consultation` request payload.
 - The dialog is intentionally truthful before backend work: its endpoint is empty, it transmits and stores no phone data, it promises no appointment, and it explicitly says that the form is not live. A future endpoint can post the unchanged payload to create a dashboard consultation/order lead.
 - Added focused navigation/VM coverage and central verifier guards for placement, entry points, PDP context, request shape, validation, privacy boundary, and no fake call confirmation. A deliberate privacy-boundary regression failed before restoration; full validation is recorded in `IMPLEMENTATION_LOG.md`.
+- Published through PR #43 (merge `afd8bba`); GitHub Pages run `47085602364` completed successfully.

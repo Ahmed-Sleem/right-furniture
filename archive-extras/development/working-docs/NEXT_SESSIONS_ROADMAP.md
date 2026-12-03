@@ -50,6 +50,8 @@
 
 ## Next scoped backend extension — Custom Furniture & Spaces consultation leads
 
+- The consultation GUI shipped in PR #43 (`afd8bba`); Pages run `47085602364` succeeded. The backend/data boundary below remains intentionally open.
+
 - Keep the existing frontend request shape as the only client contract: `kind`, `status`, `source`, optional `productId`, `name`, normalized `mobile`, `intent`, `projectType`, and `brief`.
 - Implement an authenticated server endpoint, set `RF_CUSTOM_CONSULTATION_ENDPOINT` only through deployment configuration, validate/rate-limit data server-side, and persist the request as a dashboard-visible consultation/order lead. Never trust `productId` or client-provided status without server validation.
 - Replace the current disabled-endpoint notice only after the entire storage/dashboard/team-contact path is live. A successful client response may say the request was received and the team will contact the customer; it must never imply that a specific call time was booked unless an actual scheduling workflow exists.
