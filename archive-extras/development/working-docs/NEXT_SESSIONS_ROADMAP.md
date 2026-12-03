@@ -44,3 +44,6 @@
 
 - [x] Task 29 publication complete (2026-11-29): added 480w/800w responsive PDP WebP candidates for every gallery image, retained full WebP/JPEG recovery, and used browser-native source selection instead of sequential quality downloads. PR #39 merged at `35876aa`; Pages run `46969750413` succeeded. See IMPLEMENTATION_LOG.md.
 - [ ] After Task 29 deployment: use real desktop/mobile DevTools to confirm one expected source-set request per PDP photo at DPR 1/2/3 and visually validate the 480w, 800w, and full-quality selections.
+
+- [x] Task 30 local scope complete (2026-11-29): at the user’s direction, PDP photos now intentionally upgrade 480w → 800w → full WebP after each rendered tier is ready; intro imagery remains high-quality-only. Fixed the product-stage grid-section leak, 3D framing margin, and close-up crop cap. See IMPLEMENTATION_LOG.md.
+- [ ] After Task 30 deployment: on a Chromium/Playwright-capable desktop, run the attached `FIX_PRODUCT_STAGE.md` browser matrix (all 7 products, 1024/1100/1366/1440/1920/2560 viewports, split 36/60/76), inspect network order low → medium → full, capture 1440×900 photo/3D and 390×844 screenshots, inspect console, test 3D drag/wheel/reset and mobile swipe/sticky dock, and compare home/shop/cart/checkout/dashboard before/after.
