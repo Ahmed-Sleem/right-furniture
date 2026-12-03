@@ -58,3 +58,5 @@
 - Before/after deployment, manually review desktop and phone layouts, native dialog focus/Escape behavior, Arabic/English phone entry, PDP prefill, network submission/error states, dashboard visibility/authorization, and the existing browser-only PDP quality-stage matrix recorded after Task 30.
 
 - Current storefront composition: the one Custom Furniture & Spaces component sits after the Shop grid/View-all control and immediately before the “Rooms worth coming home to.” newsletter; preserve this ordering when changing the shop or newsletter layout.
+
+- Current visual composition: the Custom Furniture & Spaces component remains directly before the newsletter but intentionally uses a warm framed editorial-card treatment with a separate ink CTA; keep it visually distinct from the newsletter’s dark subscription panel when evolving either surface.
