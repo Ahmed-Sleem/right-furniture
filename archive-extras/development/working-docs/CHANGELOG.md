@@ -227,3 +227,4 @@
 - Fixed the PDP’s inherited global-section margin/max-width/padding leak so the photo/3D column stretches live with the splitter and the details sections no longer have 110px inherited gaps or indents.
 - Added named 3D safe-fill constants and close-up crop constraints, then updated the focused/central contracts to guard the user-selected progressive behavior and corrected stage geometry.
 - Static and VM validation passed. Browser screenshots/pixel-level visual checks could not run because no browser engine is installed in this sandbox.
+- Published in PR #41 (`1b18e77`); GitHub Pages run `47004049398` completed successfully.
