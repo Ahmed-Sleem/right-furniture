@@ -290,7 +290,9 @@ test('resizable 2-column product page resets split to 60% on every openP, maximi
   assert.match(productCss, /\.rf-product-layout\{--rf-split:60%;--rf-rpad:[^;]+;--rf-sbw:0px;[^}]*height:100dvh[^}]*background:var\(--bg\)/);
   assert.match(productCss, /\.rf-product-body\{[^}]*grid-template-columns:minmax\(340px,var\(--rf-split,60%\)\) 18px minmax\(340px,1fr\);overflow:hidden;background:var\(--bg\)/);
   assert.match(productCss, /\.rf-split-handle\{[^}]*cursor:ew-resize/);
-  assert.match(productCss, /\.rf-left-col\{[^}]*height:100%;overflow:hidden;background:var\(--bg\);[^}]*display:flex;flex-direction:column/);
+  assert.match(productCss, /\.rf-left-col\{[^}]*height:100%;margin:0;max-width:none;width:auto;overflow:hidden;background:var\(--bg\);[^}]*display:flex;flex-direction:column/);
+  assert.match(productCss, /\.rf-right-col\{[^}]*height:100%;margin:0;max-width:none;width:auto;overflow:hidden;background:var\(--bg\);[^}]*display:flex;flex-direction:column/);
+  assert.match(productCss, /\.rf-card-sec\{[^}]*margin:0;max-width:none;padding-top:0;padding-inline:0;[^}]*padding-bottom:22px/);
   assert.match(productCss, /\.rf-main-stage\{[^}]*flex:1 1 auto;min-height:0;[^}]*display:flex;flex-direction:column/);
   assert.match(productCss, /\.rf-stage-bar\{[^}]*flex:none;[^}]*display:flex;align-items:center/);
   assert.match(productCss, /\.rf-stage-viewport\{position:relative;flex:1 1 auto;min-height:0;[^}]*border:0;border-radius:0;box-shadow:none;overflow:hidden;background:transparent/);
@@ -298,10 +300,10 @@ test('resizable 2-column product page resets split to 60% on every openP, maximi
   assert.match(productCss, /\.rf-gallery-frame\{[^}]*border:0;border-radius:0;background:transparent;display:flex;align-items:center;justify-content:center;overflow:hidden/);
   assert.match(productCss, /\.rf-gallery-frame img#rfGalleryImage\{[^}]*display:block;[^}]*border:0;border-radius:0;background:transparent;box-shadow:none;object-fit:contain/);
   assert.doesNotMatch(currentHtml, /rf-crumb|rf-crumb-brand|rf-crumb-cat|rfGalleryBg|rf-gallery-bg|is-fitted/);
-  assert.match(productCss, /\.rf-right-col\{[^}]*height:100%;overflow:hidden;background:var\(--bg\);display:flex;flex-direction:column;align-items:stretch/);
+  assert.match(productCss, /\.rf-right-col\{[^}]*height:100%;margin:0;max-width:none;width:auto;overflow:hidden;background:var\(--bg\);display:flex;flex-direction:column;align-items:stretch/);
   assert.match(productCss, /\.rf-details-card\{flex:1 1 auto;min-height:0;width:100%;padding:[^;]*var\(--rf-rpad\)[^;]*;overflow-y:auto/);
   assert.match(productCss, /\.rf-card-title h2\{width:100%;[^}]*font-weight:800;[^}]*letter-spacing:-\.055em/);
-  assert.match(productCss, /\.rf-buy-dock\{flex:none;overflow:hidden;margin:10px calc\(var\(--rf-rpad\) \+ var\(--rf-sbw,0px\)\) [^;]+ var\(--rf-rpad\)/);
+  assert.match(productCss, /\.rf-buy-dock\{flex:none;max-width:none;overflow:hidden;margin:10px calc\(var\(--rf-rpad\) \+ var\(--rf-sbw,0px\)\) [^;]+ var\(--rf-rpad\)/);
   assert.match(productCss, /\.rf-stage-orbs\{[^}]*max-width:0;opacity:0;[^}]*transform:translateX\(-10px\) scale\(\.55\)/);
   assert.match(productCss, /\.rf-main-stage\[data-stage-mode="3d"\] \.rf-stage-orbs\{max-width:92px;opacity:1;[^}]*transform:translateX\(0\) scale\(1\)/);
   assert.match(productCss, /\.rf-stage-orb\{width:38px;height:38px;flex:none;border-radius:50%/);
@@ -324,8 +326,10 @@ test('resizable 2-column product page resets split to 60% on every openP, maximi
   assert.match(currentHtml, /m\.userData\.sz=s/);
   assert.match(currentHtml, /id="rf3dSplash"/);
 
+  assert.match(currentHtml, /RF_3D_FILL_W=\.8,RF_3D_FILL_H=\.82/);
   const pvCfgMatch = currentHtml.match(/pv\.cfg=v=>\{[^;]+;v\.D=[^}]+\}/);
   assert.ok(pvCfgMatch, 'expected adaptive frustum-fit pv.cfg in openP');
+  assert.match(pvCfgMatch[0], /dW=sw\*\.5\/\(t\*a\*RF_3D_FILL_W\),dH=sh\*\.5\/\(t\*RF_3D_FILL_H\)/);
 
   // Execute split resizer + reset-on-open + Photo & 3D adaptive scaling + dock width sync in VM.
   const fnNames = [
@@ -470,7 +474,7 @@ test('resizable 2-column product page resets split to 60% on every openP, maximi
   vm.runInContext(catalogJs, ctx);
   vm.runInContext(modelJs, ctx);
   vm.runInContext(`
-    const RF_DEFAULT_SPLIT = 60;
+    const RF_DEFAULT_SPLIT = 60, RF_3D_FILL_W = .8, RF_3D_FILL_H = .82;
     const ITEMS = window.RF_PRODUCT_CATALOG.map(x => ({ ...x, v: x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }] }));
     const IX = Object.fromEntries(ITEMS.map((x, i) => [x.id, i]));
     let cp = ITEMS[0], cv_ = 0, pv = null, rfStageMode = 'photo', rfLoaded3dKey = '', rf3dReqId = 0, rfSplitPct = RF_DEFAULT_SPLIT, rfSplitRO = null, rfPhotoMeta = null;
@@ -846,14 +850,18 @@ test('external three-bundle.js parses reverted original couchy & right-sofa GLBs
         if (!isClose) {
           assert.ok(r.lx + bx[0] * r.iw >= -1.5 && r.lx + (bx[0] + bx[2]) * r.iw <= W + 1.5, `${im.src} @ ${label}: furniture horizontal bounds must stay unclipped inside stage (${W}px)`);
           assert.ok(r.ly + bx[1] * r.ih >= -1.5 && r.ly + (bx[1] + bx[3]) * r.ih <= H + 1.5, `${im.src} @ ${label}: furniture vertical bounds must stay unclipped inside stage (${H}px)`);
+        } else {
+          assert.ok(r.cropX <= .2 + 1 / Math.max(1, r.iw) && r.cropY <= .2 + 1 / Math.max(1, r.ih), `${im.src} @ ${label}: close-up crop must stay within 20% per axis`);
         }
-        assert.ok(Math.max(r.visW / W, r.visH / H) >= 0.88, `${im.src} @ ${label}: visible photo must fill stage generously`);
+        assert.ok(Math.max(r.visW / W, r.visH / H) >= (isClose ? .5 : .88), `${im.src} @ ${label}: visible photo must use the largest safe fit`);
         widths.push(r.visW);
       }
-      assert.ok(
-        widths[1] <= widths[2] && widths[2] <= widths[3] && widths[3] <= widths[4] && widths[4] > widths[1],
-        `${im.src}: visible photo width (${widths.slice(1).join(' -> ')}) must grow dynamically as column widens 36% -> 75%`
-      );
+      if (!isClose) {
+        assert.ok(
+          widths[1] <= widths[2] && widths[2] <= widths[3] && widths[3] <= widths[4] && widths[4] > widths[1],
+          `${im.src}: visible photo width (${widths.slice(1).join(' -> ')}) must grow dynamically as column widens 36% -> 75%`
+        );
+      }
     }
   }
 });
@@ -920,23 +928,35 @@ test('three-bundle.js stays lazy until a 3D or AR request while product 3D/AR mo
   }
 });
 
-test('PDP uses one browser-selected responsive WebP candidate, keeps the hero eager/high-priority, and safely recovers to JPEG', () => {
+test('PDP serves the light WebP first, then sequentially promotes only fully loaded higher-quality candidates and safely recovers to JPEG', async () => {
   const currentHtml = fs.readFileSync('index.html', 'utf8');
-  const srcsetMatch = currentHtml.match(/function productImageSrcset\(image\)\{[^\n]+\}/);
+  const progressionMatch = currentHtml.match(/function productImageProgression\(image\)\{[^\n]+\}/);
   const renderMatch = currentHtml.match(/function renderProductGallery\(p\)\{[^\n]+\}/);
-  assert.ok(srcsetMatch && renderMatch, 'expected responsive source-set and gallery renderer helpers');
-  assert.match(srcsetMatch[0], /pdp480Webp,480/);
-  assert.match(srcsetMatch[0], /pdp800Webp,800/);
-  assert.match(renderMatch[0], /img\.srcset=srcset;img\.sizes=srcset\?sizes:""/);
+  assert.ok(progressionMatch && renderMatch, 'expected progressive-image and gallery renderer helpers');
+  assert.match(progressionMatch[0], /pdp480Webp/);
+  assert.match(progressionMatch[0], /pdp800Webp/);
+  assert.match(renderMatch[0], /afterPaint=typeof requestAnimationFrame==="function"\?requestAnimationFrame:fn=>fn\(\)/);
+  assert.match(renderMatch[0], /const queueUpgrade=state=>/);
+  assert.match(renderMatch[0], /const candidate=new Image\(\)/);
+  assert.match(renderMatch[0], /candidate\.fetchPriority="low"/);
+  assert.match(renderMatch[0], /candidate\.onload=.*candidate\.decode/);
+  assert.match(renderMatch[0], /state\.id!==requestId/);
   assert.match(renderMatch[0], /img\.fetchPriority=current===0\?"high":"auto"/);
   assert.match(renderMatch[0], /img\.loading="eager"/);
   assert.match(renderMatch[0], /img\.addEventListener\("error",recover\)/);
-  assert.match(renderMatch[0], /recovering=true;img\.srcset="";img\.sizes="";img\.src=x\.src/);
-  assert.match(currentHtml, /heroSrcset=WEBP_OK\?productImageSrcset\(heroImage\):""/);
-  assert.match(currentHtml, /width="\$\{heroImage\.w\|\|1200\}" height="\$\{heroImage\.h\|\|900\}"/);
+  assert.match(renderMatch[0], /recovering=true;requestId\+\+;progression=null;img\.srcset="";img\.sizes="";img\.classList\.remove\("rf-quality-upgrading"\);img\.src=x\.src/);
+  assert.match(currentHtml, /heroProgression=WEBP_OK&&typeof productImageProgression==="function"\?productImageProgression\(heroImage\):\[\]/);
+  assert.match(currentHtml, /id="rfGalleryImage" src="\$\{heroUrl\}" width="\$\{heroImage\.w\|\|1200\}" height="\$\{heroImage\.h\|\|900\}"/);
+  assert.doesNotMatch(currentHtml, /RF_PDP_IMAGE_SIZES|productImageSrcset|heroSrcset/);
 
-  const listeners = {};
-  const galleryImage = { src: '', srcset: '', sizes: '', alt: '', style: {}, fetchPriority: '', loading: '', width: 0, height: 0, naturalWidth: 0, addEventListener: (type, fn) => { listeners[type] = fn; } };
+  const listeners = {}, candidates = [];
+  class CandidateImage {
+    constructor() { this.decoding = ''; this.fetchPriority = ''; this.onload = null; this.onerror = null; candidates.push(this); }
+    set src(value) { this._src = value; }
+    get src() { return this._src; }
+  }
+  const classes = new Set();
+  const galleryImage = { src: '', currentSrc: '', srcset: '', sizes: '', alt: '', style: {}, fetchPriority: '', loading: '', width: 0, height: 0, naturalWidth: 0, offsetWidth: 0, classList: { add: c => classes.add(c), remove: c => classes.delete(c) }, addEventListener: (type, fn) => { listeners[type] = fn; } };
   const thumbs = { innerHTML: '', onclick: null, scrollWidth: 0, clientWidth: 0, scrollLeft: 0, querySelectorAll: () => [], addEventListener: () => {} };
   const lens = { classList: { remove: () => {}, add: () => {} }, style: {} };
   const canvas = { width: 0, height: 0, getContext: () => ({ setTransform: () => {}, clearRect: () => {}, save: () => {}, beginPath: () => {}, arc: () => {}, clip: () => {}, drawImage: () => {}, restore: () => {} }) };
@@ -947,24 +967,54 @@ test('PDP uses one browser-selected responsive WebP candidate, keeps the hero ea
     '#rfGalleryPrev': {}, '#rfGalleryNext': {},
   };
   const ctx = {
-    window: {}, WEBP_OK: true, RF_PDP_IMAGE_SIZES: '(max-width:859px) calc(100vw - 24px), 60vw', rfStageMode: 'photo', devicePixelRatio: 1,
+    window: {}, WEBP_OK: true, rfStageMode: 'photo', devicePixelRatio: 1, Image: CandidateImage,
     productGallery: (item) => galleries[item.id], fitProductPhoto: () => {}, setStageMode: () => {},
-    $: (selector) => nodes[selector],
+    $: (selector) => nodes[selector], Promise,
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(`${srcsetMatch[0]}\n${renderMatch[0]}`, ctx);
-  const item = { id: 'right-sofa', n: 'RIGHT SOFA' }, gallery = galleries[item.id], image = gallery.images[0];
+  vm.runInContext(`${progressionMatch[0]}\n${renderMatch[0]}`, ctx);
+  const item = { id: 'right-sofa', n: 'RIGHT SOFA' }, gallery = galleries[item.id], first = gallery.images[0];
   ctx.renderProductGallery(item);
-  assert.equal(galleryImage.src, image.webp);
-  assert.equal(galleryImage.srcset, `${image.pdp480Webp} 480w, ${image.pdp800Webp} 800w, ${image.webp} ${image.w}w`);
-  assert.equal(galleryImage.sizes, ctx.RF_PDP_IMAGE_SIZES);
+  assert.equal(galleryImage.src, first.pdp480Webp, 'the light 480w asset is the only immediate PDP image request');
+  assert.equal(candidates.length, 0, 'medium/full downloads cannot start before the light asset has rendered');
+  assert.equal(galleryImage.srcset, '');
+  assert.equal(galleryImage.sizes, '');
   assert.equal(galleryImage.fetchPriority, 'high');
   assert.equal(galleryImage.loading, 'eager');
-  assert.equal(galleryImage.width, image.w);
-  assert.equal(galleryImage.height, image.h);
+  assert.equal(galleryImage.width, first.w);
+  assert.equal(galleryImage.height, first.h);
+
+  listeners.load();
+  assert.equal(candidates.length, 1, 'the medium source starts only after the low source load event');
+  assert.equal(candidates[0].src, first.pdp800Webp);
+  assert.equal(candidates[0].fetchPriority, 'low');
+  candidates[0].onload();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(galleryImage.src, first.pdp800Webp, 'the rendered source upgrades only after medium is loaded');
+
+  listeners.load();
+  assert.equal(candidates.length, 2, 'the full source starts only after medium renders');
+  assert.equal(candidates[1].src, first.webp);
+  candidates[1].onload();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(galleryImage.src, first.webp, 'the full source promotes only after it is ready');
+  assert.ok(classes.has('rf-quality-upgrading'));
+
+  nodes['#rfGalleryNext'].onclick();
+  const second = gallery.images[1];
+  assert.equal(galleryImage.src, second.pdp480Webp, 'a gallery change immediately returns to the new image light candidate');
+  listeners.load();
+  const staleMedium = candidates[2];
+  nodes['#rfGalleryNext'].onclick();
+  const third = gallery.images[2];
+  assert.equal(galleryImage.src, third.pdp480Webp);
+  staleMedium.onload();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(galleryImage.src, third.pdp480Webp, 'a stale completed preload must not overwrite a newly selected gallery photo');
+
   listeners.error();
-  assert.equal(galleryImage.srcset, '', 'a failed modern candidate must be removed before retrying JPEG');
+  assert.equal(galleryImage.srcset, '', 'a failed initial WebP must remove any responsive selection metadata before JPEG recovery');
   assert.equal(galleryImage.sizes, '');
-  assert.equal(galleryImage.src, image.src, 'a failed WebP request must immediately retry the matching JPEG hero');
+  assert.equal(galleryImage.src, third.src, 'a failed light WebP immediately retries the matching JPEG');
 });

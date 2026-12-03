@@ -465,8 +465,14 @@ def main() -> None:
         fail("product overlay must remain ultra-minimal without top menu bar, Gallery/counter text, callout boxes, or standalone Finish swatch chip")
     if not re.search(r"\.rf-product-body\{[^}]*grid-template-columns:minmax\(340px,var\(--rf-split,60%\)\) 18px minmax\(340px,1fr\)", pcss) or 'id="rfSplitHandle"' not in html or 'role="separator"' not in html:
         fail("desktop product overlay must use a resizable 2-column grid with default 60% split and an accessible #rfSplitHandle separator")
-    if not re.search(r"\.rf-left-col\{[^}]*overflow:hidden", pcss) or not re.search(r"\.rf-main-stage\{[^}]*flex:1 1 auto;min-height:0", pcss):
-        fail("left visual column must hold the expandable primary stage at top without scrolling")
+    if (
+        not re.search(r"\.rf-left-col\{[^}]*height:100%;margin:0;max-width:none;width:auto;overflow:hidden", pcss)
+        or not re.search(r"\.rf-right-col\{[^}]*height:100%;margin:0;max-width:none;width:auto;overflow:hidden", pcss)
+        or not re.search(r"\.rf-card-sec\{[^}]*margin:0;max-width:none;padding-top:0;padding-inline:0", pcss)
+        or not re.search(r"\.rf-buy-dock\{flex:none;max-width:none", pcss)
+        or not re.search(r"\.rf-main-stage\{[^}]*flex:1 1 auto;min-height:0", pcss)
+    ):
+        fail("PDP grid sections must reset the storefront section margin/max-width/padding leak so both columns stretch and right-card sections stay flush")
     if not re.search(r"\.rf-gallery-thumbs\{[^}]*display:flex;[^}]*overflow-x:auto;overflow-y:hidden", pcss):
         fail("product thumbnails must render as a clean horizontal selector strip underneath the main stage")
     if (
@@ -479,8 +485,13 @@ def main() -> None:
         fail("primary photo & 3D stage must render frameless, borderless, uncropped, and without background color inside #rfStageViewport")
     if not re.search(r"\.rf-stage-bar\{[^}]*display:flex;align-items:center", pcss):
         fail("product overlay Photo/3D toggle bar (.rf-stage-bar) must sit cleanly above #rfStageViewport")
-    if "m.userData.sz=s" not in html or "sw*.5/(t*a*.93)" not in html or "sh*.5/(t*.9)" not in html:
-        fail("product 3D stage must compute adaptive frustum-fit camera distance from model bounds and live stage aspect ratio")
+    if (
+        "m.userData.sz=s" not in html
+        or "const RF_DEFAULT_SPLIT=60,RF_3D_FILL_W=.8,RF_3D_FILL_H=.82" not in html
+        or "sw*.5/(t*a*RF_3D_FILL_W)" not in html
+        or "sh*.5/(t*RF_3D_FILL_H)" not in html
+    ):
+        fail("product 3D stage must use named conservative frustum-fill constants from model bounds and the live stage aspect ratio")
     if (
         "function waitCriticalVisuals(" not in html
         or '<script src="assets/vendor/three-bundle.js">' in html
@@ -491,20 +502,27 @@ def main() -> None:
         fail("index.html must lazy-load three-bundle.js via ensureThree(), load models/hashes.js, and gate splash dismissal on waitCriticalVisuals")
     open_product = re.search(r"function openP\(i,el\)\{[^\n]+", html)
     visible_photo_contract = (
-        "const RF_PDP_IMAGE_SIZES=" in html
-        and "function productImageSrcset(image)" in html
-        and 'heroSrcset=WEBP_OK?productImageSrcset(heroImage):""' in html
-        and 'id="rfGalleryImage" src="${heroUrl}"${heroSrcset?` srcset="${heroSrcset}" sizes="${RF_PDP_IMAGE_SIZES}"`:""}' in html
-        and 'img.srcset=srcset;img.sizes=srcset?sizes:""' in html
+        "function productImageProgression(image)" in html
+        and "pdp480Webp,image.pdp800Webp,image.webp" in html
+        and 'heroProgression=WEBP_OK&&typeof productImageProgression==="function"?productImageProgression(heroImage):[]' in html
+        and 'id="rfGalleryImage" src="${heroUrl}" width="${heroImage.w||1200}" height="${heroImage.h||900}"' in html
+        and 'afterPaint=typeof requestAnimationFrame==="function"?requestAnimationFrame:fn=>fn()' in html
+        and "const queueUpgrade=state=>" in html
+        and "const candidate=new Image()" in html
+        and 'candidate.fetchPriority="low"' in html
+        and 'candidate.onload=()=>Promise.resolve(typeof candidate.decode==="function"&&candidate.decode())' in html
+        and "state.id!==requestId" in html
         and 'img.fetchPriority=current===0?"high":"auto"' in html
         and 'img.loading="eager"' in html
         and 'img.addEventListener("error",recover)' in html
-        and 'recovering=true;img.srcset="";img.sizes="";img.src=x.src' in html
+        and 'recovering=true;requestId++;progression=null;img.srcset="";img.sizes="";img.classList.remove("rf-quality-upgrading");img.src=x.src' in html
+        and "RF_PDP_IMAGE_SIZES" not in html
+        and "function productImageSrcset" not in html
         and "function bindProductHeroWarmers" not in html
         and "function scheduleGalleryNeighborWarm" not in html
     )
     if not visible_photo_contract or not open_product or "ensureThree" in open_product.group(0):
-        fail("the PDP must let the browser select one responsive WebP candidate, preserve an eager high-priority hero with JPEG recovery, avoid speculative gallery/card prefetching, and keep 3D off the Photo-stage critical path")
+        fail("the PDP must serve its light WebP first, promote only already-loaded medium/full candidates in sequence, retain an eager high-priority hero with JPEG recovery, avoid speculative gallery/card prefetching, and keep 3D off the Photo-stage critical path")
     for slug, g_entry in gallery_json.items():
         for wkey in ("heroWebp", "cardWebp"):
             wp = RUNTIME / g_entry.get(wkey, "")
@@ -538,7 +556,7 @@ def main() -> None:
         or "function syncRightDockWidth()" not in html
     ):
         fail("right-column details section must span 100% uniform width (--rf-rpad + syncRightDockWidth), render full-width Dimensions & Craft profile gold bars, and list Finish in Specifications")
-    if not re.search(r"\.rf-buy-dock\{flex:none;overflow:hidden;margin:10px calc\(var\(--rf-rpad\) \+ var\(--rf-sbw,0px\)\) [^;]+ var\(--rf-rpad\)", pcss) or 'id="rfBuyDock"' not in html or 'data-product-id="' not in html or 'data-variant-id="' not in html:
+    if not re.search(r"\.rf-buy-dock\{flex:none;max-width:none;overflow:hidden;margin:10px calc\(var\(--rf-rpad\) \+ var\(--rf-sbw,0px\)\) [^;]+ var\(--rf-rpad\)", pcss) or 'id="rfBuyDock"' not in html or 'data-product-id="' not in html or 'data-variant-id="' not in html:
         fail("right-column bottom buying card (#rfBuyDock) must align pixel-for-pixel with #rfDetailsCard (--rf-rpad + --rf-sbw) and expose backend-ready product/variant data attributes")
     if not re.search(r"@media\(max-width:859px\)[\s\S]*?\.rf-split-handle\{display:none\}[\s\S]*?\.rf-buy-dock\{[^}]*position:sticky;bottom:0", pcss):
         fail("mobile product overlay (<860px) must hide the desktop split handle and dock #rfBuyDock cleanly at the bottom")

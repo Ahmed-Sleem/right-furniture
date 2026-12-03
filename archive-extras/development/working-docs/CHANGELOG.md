@@ -220,3 +220,10 @@
 - Added 56 generated high-quality WebP derivatives (two per gallery image), retained the full WebP quality ceiling/JPEG recovery path, reserved intrinsic image dimensions, and removed the hidden 3D photo source that could duplicate a request.
 - Added a deterministic ImageMagick rebuild script and validation contracts for candidate presence, byte ordering, source-set wiring, selected-image priority, and JPEG recovery.
 - Published through PR #39 (merge `35876aa`); GitHub Pages build and deploy run `46969750413` succeeded.
+
+## 2026-11-29 — Task 30: progressive PDP-image upgrade and product-stage repair
+
+- Replaced PDP `srcset` selection with the requested strict 480w → 800w → full WebP sequence. Higher-quality resources start only after the currently displayed tier loads and gets a paint opportunity; the JPEG fallback, first-photo eager/high priority, gallery behavior, lens, and demand-only 3D/AR paths remain intact.
+- Fixed the PDP’s inherited global-section margin/max-width/padding leak so the photo/3D column stretches live with the splitter and the details sections no longer have 110px inherited gaps or indents.
+- Added named 3D safe-fill constants and close-up crop constraints, then updated the focused/central contracts to guard the user-selected progressive behavior and corrected stage geometry.
+- Static and VM validation passed. Browser screenshots/pixel-level visual checks could not run because no browser engine is installed in this sandbox.
