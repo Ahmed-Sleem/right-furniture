@@ -47,3 +47,10 @@
 
 - [x] Task 30 publication complete (2026-11-29): at the user’s direction, PDP photos now intentionally upgrade 480w → 800w → full WebP after each rendered tier is ready; intro imagery remains high-quality-only. Fixed the product-stage grid-section leak, 3D framing margin, and close-up crop cap. PR #41 merged at `1b18e77`; Pages run `47004049398` succeeded. See IMPLEMENTATION_LOG.md.
 - [ ] After Task 30 deployment: on a Chromium/Playwright-capable desktop, run the attached `FIX_PRODUCT_STAGE.md` browser matrix (all 7 products, 1024/1100/1366/1440/1920/2560 viewports, split 36/60/76), inspect network order low → medium → full, capture 1440×900 photo/3D and 390×844 screenshots, inspect console, test 3D drag/wheel/reset and mobile swipe/sticky dock, and compare home/shop/cart/checkout/dashboard before/after.
+
+## Next scoped backend extension — Custom Furniture & Spaces consultation leads
+
+- Keep the existing frontend request shape as the only client contract: `kind`, `status`, `source`, optional `productId`, `name`, normalized `mobile`, `intent`, `projectType`, and `brief`.
+- Implement an authenticated server endpoint, set `RF_CUSTOM_CONSULTATION_ENDPOINT` only through deployment configuration, validate/rate-limit data server-side, and persist the request as a dashboard-visible consultation/order lead. Never trust `productId` or client-provided status without server validation.
+- Replace the current disabled-endpoint notice only after the entire storage/dashboard/team-contact path is live. A successful client response may say the request was received and the team will contact the customer; it must never imply that a specific call time was booked unless an actual scheduling workflow exists.
+- Before/after deployment, manually review desktop and phone layouts, native dialog focus/Escape behavior, Arabic/English phone entry, PDP prefill, network submission/error states, dashboard visibility/authorization, and the existing browser-only PDP quality-stage matrix recorded after Task 30.
