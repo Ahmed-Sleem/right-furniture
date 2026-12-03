@@ -256,3 +256,4 @@
 - Restyled the compact Custom Furniture & Spaces panel as a warm, framed editorial card with an ink call action, so it no longer duplicates the adjacent dark newsletter panel.
 - Kept the surface compact, responsive, and asset-free; all call-request behavior, ordering, and backend-deferred boundaries are unchanged.
 - Updated focused and central visual contracts to require the distinct treatment and reject the prior dark newsletter-like surface.
+- Published through PR #48 (merge `66911df`); GitHub Pages build and deploy run `47104634315` succeeded.
