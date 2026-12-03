@@ -451,6 +451,34 @@ def main() -> None:
         fail("assets/product-tags.json must provide non-empty English and Arabic hidden tags for all 7 products")
     if 'id="nlPhone"' not in html or 'type="tel"' not in html or 'name="phone"' not in html or "function submitSubscribe(" not in html or 'placeholder="Your email"' in html:
         fail("newsletter subscribe section (.nl) must collect mobile phone numbers instead of email")
+    rooms_at = html.find('<section id="rooms"')
+    custom_at = html.find('<section id="custom"')
+    shop_at = html.find('<section id="shop"')
+    custom_dialog = re.search(r'<dialog class="rf-consultation" id="rfCustomDialog".*?</dialog>', html, re.S)
+    custom_runtime_start = html.find('const RF_CUSTOM_CONSULTATION_ENDPOINT="";')
+    custom_runtime_end = html.find('/* all products: same site, shop section only, curtain transition */', custom_runtime_start)
+    custom_runtime = html[custom_runtime_start:custom_runtime_end] if custom_runtime_start >= 0 and custom_runtime_end > custom_runtime_start else ""
+    if (
+        not (rooms_at >= 0 and rooms_at < custom_at < shop_at)
+        or html.count('href="#custom"') != 3
+        or not custom_dialog
+        or 'aria-describedby="rfConsultationDescription"' not in custom_dialog.group(0)
+        or 'name="phone"' not in custom_dialog.group(0)
+        or 'type="tel"' not in custom_dialog.group(0)
+        or 'value="adapt"' not in custom_dialog.group(0)
+        or 'value="new"' not in custom_dialog.group(0)
+        or 'value="space"' not in custom_dialog.group(0)
+        or 'value="commercial"' not in custom_dialog.group(0)
+        or 'does not send or save your details' not in custom_dialog.group(0)
+        or not custom_runtime
+        or 'kind:"consultation",status:"new"' not in custom_runtime
+        or 'JSON.stringify(payload.request)' not in custom_runtime
+        or 'localStorage' in custom_runtime
+        or "openCustomConsultation('adapt',{productId:'${p.id}'})" not in html
+    ):
+        fail("Custom Furniture & Spaces must sit between Rooms and Shop, expose nav/footer/PDP entries, collect a backend-ready phone consultation shape, and stay explicitly non-persistent before backend connection")
+    if re.search(r'(?:call|appointment).{0,40}(?:confirmed|scheduled)|(?:confirmed|scheduled).{0,40}(?:call|appointment)', custom_dialog.group(0), re.I):
+        fail("the pre-backend custom consultation dialog must not claim a confirmed or scheduled call")
     if 'class="d3"' in html or ".d3{" in html or '<span class="d3">' in html:
         fail("shop product cards must not render the .d3 '3D' badge")
     if "const ROOM_COVERS=" not in html or "ROOM_COVERS.map(" not in html:

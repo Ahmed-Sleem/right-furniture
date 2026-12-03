@@ -228,3 +228,11 @@
 - Added named 3D safe-fill constants and close-up crop constraints, then updated the focused/central contracts to guard the user-selected progressive behavior and corrected stage geometry.
 - Static and VM validation passed. Browser screenshots/pixel-level visual checks could not run because no browser engine is installed in this sandbox.
 - Published in PR #41 (`1b18e77`); GitHub Pages run `47004049398` completed successfully.
+
+## 2026-11-29 — Task 31: Custom Furniture & Spaces consultation GUI
+
+- Added a graphic-led, responsive `Custom Furniture & Spaces` home section between Rooms and Shop for exact-dimension adaptations, new furniture, and full residential/commercial spaces. The high-quality product-cutout intro and its loading behavior are unchanged.
+- Added Custom links to both shared navigation surfaces and the footer, plus a PDP action that carries the selected collection `productId` into the same consultation dialog.
+- Added an accessible call-request dialog with mobile-number validation (including Eastern Arabic digits), intent/project-type choices, a concise brief, focus/status feedback, reduced-motion-compatible styling, and a future-ready `consultation` request payload.
+- The dialog is intentionally truthful before backend work: its endpoint is empty, it transmits and stores no phone data, it promises no appointment, and it explicitly says that the form is not live. A future endpoint can post the unchanged payload to create a dashboard consultation/order lead.
+- Added focused navigation/VM coverage and central verifier guards for placement, entry points, PDP context, request shape, validation, privacy boundary, and no fake call confirmation. A deliberate privacy-boundary regression failed before restoration; full validation is recorded in `IMPLEMENTATION_LOG.md`.
