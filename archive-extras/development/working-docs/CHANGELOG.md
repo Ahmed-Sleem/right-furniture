@@ -237,3 +237,8 @@
 - The dialog is intentionally truthful before backend work: its endpoint is empty, it transmits and stores no phone data, it promises no appointment, and it explicitly says that the form is not live. A future endpoint can post the unchanged payload to create a dashboard consultation/order lead.
 - Added focused navigation/VM coverage and central verifier guards for placement, entry points, PDP context, request shape, validation, privacy boundary, and no fake call confirmation. A deliberate privacy-boundary regression failed before restoration; full validation is recorded in `IMPLEMENTATION_LOG.md`.
 - Published through PR #43 (merge `afd8bba`); GitHub Pages run `47085602364` completed successfully.
+
+## 2026-11-29 — Task 31.1: consultation-service placement correction
+
+- Moved the existing Custom Furniture & Spaces service surface directly above the “Rooms worth coming home to.” newsletter, after the collection grid/View-all control. The service remains one component with all existing nav/footer/PDP routes and consultation behavior intact.
+- Scoped the nested section’s geometry reset to retain the shop-content alignment, and updated focused/central placement contracts to prevent a return to the earlier position.
