@@ -261,4 +261,4 @@
 - [x] Replaced the Custom Furniture & Spaces panel’s duplicate dark newsletter treatment with a compact warm editorial card: a restrained gold frame, soft circular accent, ink content, and a separated dark **Book a call** action. The adjacent newsletter remains the sole dark subscription panel.
 - [x] Preserved the single CTA, one section, Shop → Custom → newsletter order, all-products hiding, dialog, source/product context, and pre-backend honesty boundary.
 - [x] Focused/full contracts, central verification, static seven-route smoke, whitespace checks, and a deliberate regression proof pass. Restoring the old dark treatment caused the focused contract to fail before byte-identical source restoration. Browser visual automation remains unavailable in this sandbox.
-- [ ] Publication: commit/push/PR merge and Pages verification remain to be recorded after this visual refinement is published.
+- [x] Publication: PR #48 merged the distinct Custom surface into `main` at `66911df4b9b88dedcaf1d6ea392409def3b26066`; GitHub Pages run `47104634315` completed build (23s) and deploy (11s) successfully.
