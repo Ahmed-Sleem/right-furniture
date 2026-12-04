@@ -263,3 +263,4 @@
 - Removed the unexplained desktop vertical divider and narrow-layout top divider from the Custom Furniture & Spaces call action.
 - Preserved the warm framed editorial card, one Book a call CTA, responsive behavior, consultation flow, and newsletter distinction.
 - Updated focused and central contracts to reject a border divider on the custom action container.
+- Published through PR #50 (merge `48a0c21`); GitHub Pages build and deploy run `47403091356` succeeded.
