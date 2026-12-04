@@ -147,7 +147,8 @@ test('Custom Furniture & Spaces is compact, has one Book a call action, and rema
   assert.doesNotMatch(customMarkup, /rf-custom-path|Request a design call|What can we help with/);
   assert.match(html, /#custom\{max-width:none;margin:0;padding:110px 0 0\}\.rf-custom\{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba\(184,146,58,.34\);border-radius:22px;background:var\(--tint\);color:var\(--ink\);padding:clamp\(28px,5vw,56px\);display:grid;grid-template-columns:minmax\(0,1fr\) auto/);
   assert.match(html, /\.rf-custom::before\{content:"";position:absolute;inset:12px;border:1px solid rgba\(184,146,58,.22\)/, 'the custom surface needs its own inset architectural frame');
-  assert.match(html, /\.rf-custom-actions\{display:flex;flex-wrap:wrap;gap:10px;padding-left:clamp\(24px,4vw,56px\);border-left:1px solid rgba\(20,18,15,.16\)\}/, 'the custom call action must retain its separated editorial treatment');
+  assert.match(html, /\.rf-custom-actions\{display:flex;flex-wrap:wrap;gap:10px\}\.rf-custom-actions \.btn\{height:50px;min-height:50px;flex:0 0 auto;background:var\(--ink\)\}/, 'the custom call action must remain cleanly distinct without a decorative divider');
+  assert.doesNotMatch(html, /\.rf-custom-actions\{[^}]*border-(?:left|top):/, 'the custom call action must not use an unexplained divider line');
   assert.doesNotMatch(html, /#custom\{max-width:none;margin:0;padding:110px 0 0\}\.rf-custom\{[^}]*background:var\(--ink\)/, 'the custom surface must not repeat the newsletter dark-panel treatment');
   assert.match(html, /body\.allp #top,body\.allp #rooms,body\.allp #custom,body\.allp \.more,body\.allp \.nl\{display:none\}/, 'all-products mode must continue to hide the moved custom service');
   assert.equal((html.match(/href="#custom"/g) || []).length, 3, 'both nav surfaces and the footer must discover the custom service');

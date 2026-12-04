@@ -262,3 +262,10 @@
 - [x] Preserved the single CTA, one section, Shop → Custom → newsletter order, all-products hiding, dialog, source/product context, and pre-backend honesty boundary.
 - [x] Focused/full contracts, central verification, static seven-route smoke, whitespace checks, and a deliberate regression proof pass. Restoring the old dark treatment caused the focused contract to fail before byte-identical source restoration. Browser visual automation remains unavailable in this sandbox.
 - [x] Publication: PR #48 merged the distinct Custom surface into `main` at `66911df4b9b88dedcaf1d6ea392409def3b26066`; GitHub Pages run `47104634315` completed build (23s) and deploy (11s) successfully.
+
+## Session 35 (2026-11-29) — Remove the Custom call-action divider
+
+- [x] Audit correction: removed the unneeded vertical rule beside the Custom Furniture & Spaces **Book a call** action. Its narrow-layout top-rule counterpart was removed too, leaving the intentional warm card frame and natural grid spacing without an unexplained separator.
+- [x] Kept the compact layout, one CTA, responsive full-width phone action, service order, dialog, PDP context, and backend-deferred behavior unchanged.
+- [x] Focused/full contracts, central verification, static seven-route smoke, whitespace/credential checks, and a deliberate regression proof pass. Reintroducing the CTA divider caused the focused contract to fail before byte-identical source restoration. Browser visual automation remains unavailable in this sandbox.
+- [ ] Publication: commit/push/PR merge and Pages verification remain to be recorded after this correction is published.
