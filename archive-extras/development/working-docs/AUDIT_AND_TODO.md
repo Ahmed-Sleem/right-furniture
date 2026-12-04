@@ -268,4 +268,4 @@
 - [x] Audit correction: removed the unneeded vertical rule beside the Custom Furniture & Spaces **Book a call** action. Its narrow-layout top-rule counterpart was removed too, leaving the intentional warm card frame and natural grid spacing without an unexplained separator.
 - [x] Kept the compact layout, one CTA, responsive full-width phone action, service order, dialog, PDP context, and backend-deferred behavior unchanged.
 - [x] Focused/full contracts, central verification, static seven-route smoke, whitespace/credential checks, and a deliberate regression proof pass. Reintroducing the CTA divider caused the focused contract to fail before byte-identical source restoration. Browser visual automation remains unavailable in this sandbox.
-- [ ] Publication: commit/push/PR merge and Pages verification remain to be recorded after this correction is published.
+- [x] Publication: PR #50 merged the divider correction into `main` at `48a0c217dc5763e5ed10d307de3078fd7a6962a1`; GitHub Pages run `47403091356` completed build (22s) and deploy (11s) successfully. The only annotation was GitHub’s non-blocking Node.js 20 action-runtime deprecation warning.
