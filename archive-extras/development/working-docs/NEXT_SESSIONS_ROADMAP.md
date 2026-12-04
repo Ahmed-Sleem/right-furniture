@@ -60,3 +60,9 @@
 - Current storefront composition: the one Custom Furniture & Spaces component sits after the Shop grid/View-all control and immediately before the “Rooms worth coming home to.” newsletter; preserve this ordering when changing the shop or newsletter layout.
 
 - Current visual composition: the Custom Furniture & Spaces component remains directly before the newsletter but intentionally uses a warm framed editorial-card treatment with a separate ink CTA; keep it visually distinct from the newsletter’s dark subscription panel when evolving either surface.
+
+## Backend readiness gate — established by the 2026-11-29 audit
+
+- **Do not start backend implementation yet.** Read `GUI_AND_BACKEND_READINESS_AUDIT.md` first. It records current GUI seams, owner prerequisites, and the required Phase-1-only sequencing.
+- Resolve/decide GAP-028 through GAP-032 before treating the GUI as backend-ready: inactive checkout presentation, newsletter channel/consent, public dashboard mock, accessibility semantics, and completion/reconciliation of the backend plan.
+- The backend checklist must be completed with its missing phases/appendices and current contracts before Phase 1. In particular, do not infer a payment solution for the currently visible InstaPay choice, a phone/newsletter consent model, or a consultation-lead lifecycle.
