@@ -257,3 +257,9 @@
 - Kept the surface compact, responsive, and asset-free; all call-request behavior, ordering, and backend-deferred boundaries are unchanged.
 - Updated focused and central visual contracts to require the distinct treatment and reject the prior dark newsletter-like surface.
 - Published through PR #48 (merge `66911df`); GitHub Pages build and deploy run `47104634315` succeeded.
+
+## 2026-11-29 — Task 31.4: Remove the Custom call-action divider
+
+- Removed the unexplained desktop vertical divider and narrow-layout top divider from the Custom Furniture & Spaces call action.
+- Preserved the warm framed editorial card, one Book a call CTA, responsive behavior, consultation flow, and newsletter distinction.
+- Updated focused and central contracts to reject a border divider on the custom action container.
