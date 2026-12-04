@@ -92,3 +92,33 @@ All are unchecked in the available plan. At minimum: VPS and SSH public-key acce
 ## Audit conclusion
 
 The static storefront has strong regression and integrity coverage and correctly avoids faking an order or custom-call submission. It is **not ready to begin backend implementation blindly**: the backend plan needs completion/reconciliation, owner prerequisites are all outstanding, and the four UI gaps plus the backend-plan gate require decisions or fixes. No backend work was started by this audit.
+
+## Architecture and dashboard revision — 2026-11-29
+
+This revision supersedes the audit's dashboard and backend-plan observations where they described the earlier files.
+
+### Dashboard boundary corrected
+
+`runtime/dashboard.html` no longer accepts arbitrary email/password input, exposes `API.login`, writes `rf-admin`, or reads a browser pseudo-session. It now opens with a clear **Static workflow preview** disclosure: generated sample records only; no authenticated API, live customer data, payment access, request storage, or staff sign-in. The source and central verifier reject a return to the fake-auth pattern.
+
+The preview adds a **Custom calls** destination and overview attention counts. Its sample workflow has a searchable/filterable queue, request/source/product context, internal notes, assignee/follow-up information, and a lead detail screen. It makes the distinction required for the eventual backend visible and executable in sample state:
+
+- a new request has `appointmentAt: null` and says **No call time is booked**;
+- a staff-only **Save booked call** action requires a concrete date/time and is the only preview action that sets `status:"booked"`;
+- status controls cannot turn a request into `booked` without that scheduling action;
+- an existing booking can be rescheduled or cleared back to follow-up.
+
+This is a truthful visual/API-adapter target, not proof of real access control. Cloudflare Access, server JWT validation, database staff roles, CSRF/origin checks, scoped queries, audit events, and persistent endpoints remain mandatory before real use.
+
+### Backend-plan blocker corrected
+
+`archive-extras/documentation/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md` v2.0 replaces the old incomplete Hostinger-first plan. It deliberately selects a PostgreSQL-first portable design: Hono/Web-standard route and domain code with distinct Cloudflare Worker and Node adapters; Neon PostgreSQL for the constrained Cloudflare-first profile; standard PostgreSQL on a VPS later; shared SQL migrations, data model, API schemas, Cloudflare Access identity mapping, and explicit migration/recovery runbook.
+
+The plan does **not** promise that a Worker and Docker are the same runtime or that a free tier is indefinitely reliable. It retains Cloudflare at the edge after VPS migration, documents static/dynamic route separation, free-tier controls, and a trigger/rehearsal for an orderly move. It also makes payment/InstaPay, newsletter consent, retention/legal review, staff identity, backup ownership, and commercial rules owner-controlled P0 gates rather than inferred implementation details.
+
+### Current readiness status
+
+- The earlier checklist-completeness defect is closed as documentation work (GAP-032).
+- The misleading fake-dashboard boundary is closed for the current public preview (GAP-030).
+- Actual backend implementation remains blocked by owner P0 ratification (GAP-033), plus the still-open checkout, newsletter, and accessibility decisions/fixes (GAP-028, GAP-029, GAP-031).
+- The current static Custom Furniture dialog remains correctly disabled/non-persistent until P4 completes; no frontend copy has been changed to imply receipt or booking.

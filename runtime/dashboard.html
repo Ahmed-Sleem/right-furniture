@@ -28,16 +28,15 @@ label.f{display:block}label.f>span{display:block;font-size:12px;font-weight:600;
 .card{background:var(--card);border-radius:16px;box-shadow:0 0 0 1px var(--line);padding:20px}
 .card h3{font-size:15px;font-weight:700;letter-spacing:-.02em;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--g1);color:var(--ink2)}
-.p-new{background:#f3ead7;color:#8F7233}.p-confirmed{background:#e6edf3;color:#3d5a73}.p-shipped{background:#e9e5f4;color:#4b4380}.p-delivered,.p-ok{background:#e3efe6;color:#2f6a43}.p-cancelled{background:#f4e4e1;color:#a3402f}.p-warn{background:#f6ead0;color:#8a5a14}
-/* login */
+.p-new{background:#f3ead7;color:#8F7233}.p-confirmed{background:#e6edf3;color:#3d5a73}.p-shipped{background:#e9e5f4;color:#4b4380}.p-delivered,.p-ok,.p-booked{background:#e3efe6;color:#2f6a43}.p-cancelled,.p-closed-lost{background:#f4e4e1;color:#a3402f}.p-warn,.p-follow-up{background:#f6ead0;color:#8a5a14}.p-contacting{background:#e9e5f4;color:#4b4380}.p-requested{background:#e6edf3;color:#3d5a73}
+/* static workflow preview gate — deliberately not authentication */
 #login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
 .lv{background:radial-gradient(60% 55% at 60% 50%,rgba(255,247,230,.9),rgba(255,247,230,0) 70%),linear-gradient(180deg,#efe8db 0%,#e9e0d1 58%,#ded3c1 64%,#e6ddcc 100%);padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
 .lv .lv-brand{display:inline-flex;align-items:center;align-self:flex-start}.lv .lv-brand img{display:block;height:clamp(32px,3vw,40px);width:auto;max-width:100%}
 .lv h1{font-size:clamp(54px,9vw,150px);font-weight:800;letter-spacing:-.07em;line-height:.82}
 .lv small{font-size:13px;color:var(--ink2)}
 .lf{display:flex;align-items:center;justify-content:center;padding:var(--pad)}
-.lf form{width:min(380px,100%);display:grid;gap:16px}.lf h2{font-size:30px;font-weight:800;letter-spacing:-.05em}.lf p{color:var(--ink2);margin-top:-8px}
-.err{color:#a3402f;font-size:13px;min-height:18px}
+.lf .preview-gate{width:min(420px,100%);display:grid;gap:16px}.lf h2{font-size:30px;font-weight:800;letter-spacing:-.05em}.lf p{color:var(--ink2);line-height:1.55}.preview-note{padding:14px;border-radius:12px;background:#f6ead0;color:#735018;font-size:13px;line-height:1.5}.preview-note b{display:block;color:#4d3510;margin-bottom:3px}
 @media(max-width:820px){#login{grid-template-columns:1fr}.lv{min-height:240px}.lv h1{font-size:clamp(44px,15vw,90px)}}
 /* shell */
 #app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
@@ -65,7 +64,7 @@ label.f{display:block}label.f>span{display:block;font-size:12px;font-weight:600;
 .ro{grid-template-columns:84px 1.4fr 1fr 110px 118px}
 .rp{grid-template-columns:26px 1.7fr 90px 120px 100px}
 .rc{grid-template-columns:1.6fr 1fr 80px 120px 110px}
-.ro.mini{grid-template-columns:80px 1fr 100px 110px}
+.ro.mini{grid-template-columns:80px 1fr 100px 110px}.rl{grid-template-columns:92px minmax(170px,1.4fr) minmax(130px,1fr) 120px 118px}.notice{margin:0 0 18px;padding:13px 15px;border-radius:12px;background:#f6ead0;color:#735018;line-height:1.5}.notice b{color:#4d3510}
 .av{width:36px;height:36px;border-radius:50%;background:var(--g2);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--ink2);flex:none}
 .cu{display:flex;gap:12px;align-items:center}
 .th{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--g1),var(--g2));display:grid;place-items:center;font-weight:800;font-size:12px;color:var(--acc-lo);flex:none;overflow:hidden}.th img{width:100%;height:100%;object-fit:cover}
@@ -78,6 +77,7 @@ label.f{display:block}label.f>span{display:block;font-size:12px;font-weight:600;
  .rp{grid-template-columns:26px 1fr auto;grid-template-areas:"k n p" "k s v"}.rp>:nth-child(1){grid-area:k}.rp>:nth-child(2){grid-area:n}.rp>:nth-child(3){grid-area:s}.rp>:nth-child(4){grid-area:p}.rp>:nth-child(5){grid-area:v;justify-self:end}
  .rc{grid-template-columns:1fr auto;grid-template-areas:"n p" "c l"}.rc>:nth-child(1){grid-area:n}.rc>:nth-child(2){grid-area:c;color:var(--ink3)}.rc>:nth-child(3){display:none}.rc>:nth-child(4){grid-area:p}.rc>:nth-child(5){grid-area:l;text-align:right;font-size:12px;color:var(--ink3)}
  .ro.mini{grid-template-columns:1fr auto;grid-template-areas:"a e" "b d"}
+ .rl{grid-template-columns:1fr auto;grid-template-areas:"a e" "b d" "c c";gap:4px 12px}.rl>:nth-child(1){grid-area:a}.rl>:nth-child(2){grid-area:b}.rl>:nth-child(3){grid-area:c;font-size:12px;color:var(--ink3)}.rl>:nth-child(4){grid-area:d}.rl>:nth-child(5){grid-area:e;justify-self:end}
 }
 /* detail */
 .dg{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:start}@media(max-width:980px){.dg{grid-template-columns:1fr}}
@@ -109,7 +109,7 @@ label.f{display:block}label.f>span{display:block;font-size:12px;font-weight:600;
  #top{display:flex;position:sticky;top:0;z-index:30;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) var(--pad) 12px;background:rgba(250,248,244,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--line)}
  #top .br{padding:0}#top .br img{height:26px}#top button{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--g1);color:var(--ink2)}
  #main{padding-bottom:110px}
- #bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:40;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.88);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-radius:18px;box-shadow:0 0 0 1px var(--line),0 16px 40px -16px rgba(0,0,0,.25);padding:6px}
+ #bnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;z-index:40;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.88);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-radius:18px;box-shadow:0 0 0 1px var(--line),0 16px 40px -16px rgba(0,0,0,.25);padding:6px}
  #bnav a{display:grid;place-items:center;gap:3px;padding:8px 0;border-radius:12px;font-size:10.5px;font-weight:600;color:var(--ink3);position:relative}#bnav a.on{background:var(--ink);color:#fff}#bnav a.on svg{color:var(--acc)}
  #bnav em{position:absolute;top:3px;right:calc(50% - 20px);font-style:normal;font-size:10px;min-width:16px;height:16px;border-radius:99px;display:grid;place-items:center;background:var(--foil);color:#17130b;font-weight:700}
  .tb select{flex:1}
@@ -118,32 +118,31 @@ label.f{display:block}label.f>span{display:block;font-size:12px;font-weight:600;
 </style></head><body>
 
 <section id="login">
- <div class="lv"><a class="lv-brand" href="./" aria-label="RIGHT FURNITURE"><img src="assets/brand/logo.svg" alt="RIGHT FURNITURE" width="1524" height="307"></a><h1>Store<br>dashboard</h1><small>Orders, products and customers in one place.</small></div>
- <div class="lf"><form id="lform" autocomplete="on"><h2>Sign in</h2><p>Use your admin account.</p>
-  <label class="f"><span>Email</span><input id="lem" type="email" required autocomplete="username" placeholder="you@rightfurniture.com"></label>
-  <label class="f"><span>Password</span><input id="lpw" type="password" required autocomplete="current-password" placeholder="••••••••"></label>
-  <div class="err" id="lerr"></div><button class="btn gold" style="height:46px">Sign in</button></form></div>
+ <div class="lv"><a class="lv-brand" href="./" aria-label="RIGHT FURNITURE"><img src="assets/brand/logo.svg" alt="RIGHT FURNITURE" width="1524" height="307"></a><h1>Store<br>workflow</h1><small>Orders, products, custom pieces and calls in one place.</small></div>
+ <div class="lf"><div class="preview-gate"><h2>Static workflow preview</h2><p>Explore the planned staff screens with generated sample records. This page is public static front-end code, not a staff sign-in.</p><div class="preview-note"><b>No live operations here.</b>It has no authenticated API, no real customer records, no payment access, and no request storage. Do not enter customer or staff information.</div><button class="btn gold" id="previewEnter" style="height:46px">View sample workspace</button><a class="back" href="./">← Return to store</a></div></div>
 </section>
 
 <div id="app" hidden>
- <aside id="side"><div class="br"><img src="assets/brand/logo.svg" alt="RIGHT FURNITURE" width="1524" height="307"><i>Dashboard</i></div><nav class="nv" id="nv"></nav>
-  <div class="sf"><a href="./" target="_blank" rel="noopener">↗ View store</a><button onclick="logout()">⎋ Sign out</button></div></aside>
- <div id="wrap"><header id="top"><div class="br"><img src="assets/brand/logo.svg" alt="RIGHT FURNITURE" width="1524" height="307"><i>Dashboard</i></div><button onclick="logout()" aria-label="Sign out">⎋</button></header><main id="main"></main></div>
+ <aside id="side"><div class="br"><img src="assets/brand/logo.svg" alt="RIGHT FURNITURE" width="1524" height="307"><i>Sample workflow</i></div><nav class="nv" id="nv"></nav>
+  <div class="sf"><a href="./" target="_blank" rel="noopener">↗ View store</a><button onclick="leavePreview()">⎋ Leave preview</button></div></aside>
+ <div id="wrap"><header id="top"><div class="br"><img src="assets/brand/logo.svg" alt="RIGHT FURNITURE" width="1524" height="307"><i>Sample workflow</i></div><button onclick="leavePreview()" aria-label="Leave sample workflow">⎋</button></header><main id="main"></main></div>
  <nav id="bnav"></nav>
 </div>
 <div id="md"><div class="bx"></div></div><div id="toast"></div>
 
 <script>
 /* ============================================================
-   RIGHT FURNITURE dashboard (front-end only)
-   All data goes through the API object below. Replace each
-   function with a fetch() to your backend; keep the shapes.
+   RIGHT FURNITURE static workflow preview — never staff software.
+   Generated sample records live only in this tab. The API-shaped
+   adapter is a replacement seam for the future authenticated API.
    ============================================================ */
+const DASHBOARD_PREVIEW_MODE=true;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],fmt=n=>"LE\u00a0"+Math.round(n).toLocaleString("en-US"),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const DAY=864e5,NOW=Date.now();
-const dt=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),dtm=t=>dt(t)+" · "+new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),ago=t=>{const d=Math.floor((NOW-t)/DAY);return d<1?"Today":d==1?"Yesterday":d+" days ago"};
+const dt=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),dtm=t=>dt(t)+" · "+new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),dtInput=t=>{const d=new Date(t),local=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return local.toISOString().slice(0,16)},ago=t=>{const d=Math.floor((NOW-t)/DAY);return d<1?"Today":d==1?"Yesterday":d+" days ago"};
 const ST={new:"New",confirmed:"Confirmed",shipped:"Shipped",delivered:"Delivered",cancelled:"Cancelled"},NEXT={new:"confirmed",confirmed:"shipped",shipped:"delivered"},NEXTL={new:"Confirm order",confirmed:"Mark as shipped",shipped:"Mark as delivered"};
-const I={grid:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',bag:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2 .7 3.5 2.6 3.5 5.6"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',back:'<path d="M15 5l-7 7 7 7"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'};
+const CONSULTATION_ST={requested:"New request",contacting:"Contacting",follow_up:"Follow up",booked:"Call booked",closed_won:"Converted",closed_lost:"Closed"};
+const I={phone:'<path d="M6.6 2.8 9 2.2l1.8 4.4-1.8 1.6c1.3 2.7 3.4 4.8 6.1 6.1l1.6-1.8 4.4 1.8-.6 2.4c-.3 1.3-1.5 2.2-2.8 2.1C9.5 18.3 3.7 12.5 3.1 5.6 3 4.3 4 3.1 5.3 2.8z/>',grid:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',bag:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2 .7 3.5 2.6 3.5 5.6"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',back:'<path d="M15 5l-7 7 7 7"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'};
 const ic=(n,s=19)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
 
 /* ---------- demo data (delete when the backend is connected) ---------- */
@@ -168,9 +167,18 @@ for(let i=0;i<70;i++){const age=Math.floor(Math.pow(R(),1.5)*90),at=NOW-age*DAY-
  ORDERS.push({id:"RF-"+(1001+i),cid:c.id,at,items,sub,ship,total:sub+ship,st,pay:card?"Card":"Cash on delivery",paid:card?st!="cancelled":st=="delivered",addr:`${Math.floor(R()*90+3)} ${pick(["Nile St","Tahrir St","Gameyet El Dowal","Road 9","El Nasr Rd"])}, ${c.area}, ${c.city}`,note:R()<.2?"Please call before delivery.":""})}
 ORDERS.sort((a,b)=>b.at-a.at);
 
-/* ---------- API layer: swap these for real requests ---------- */
+/* Generated examples only. A requested call has appointmentAt:null. Only a staff booking action may set it. */
+const CONSULTATIONS=[
+ {id:"CF-1007",name:"Sample customer 07",mobile:"+20 10 0000 0007",source:"custom-spaces",productName:"Complete space",status:"requested",createdAt:NOW-2*36e5,followUpAt:NOW+DAY,appointmentAt:null,assignee:"Unassigned",notes:[],history:[{label:"Request received",at:NOW-2*36e5}]},
+ {id:"CF-1006",name:"Sample customer 06",mobile:"+20 10 0000 0006",source:"product-page",productName:"RIGHT BED",status:"contacting",createdAt:NOW-26*36e5,followUpAt:NOW+4*36e5,appointmentAt:null,assignee:"Sample team",notes:[{body:"Call after 5 pm.",at:NOW-5*36e5,actor:"Sample team"}],history:[{label:"Request received",at:NOW-26*36e5},{label:"Follow-up started",at:NOW-5*36e5}]},
+ {id:"CF-1005",name:"Sample customer 05",mobile:"+20 10 0000 0005",source:"custom-spaces",productName:"Custom storage",status:"follow_up",createdAt:NOW-3*DAY,followUpAt:NOW+2*DAY,appointmentAt:null,assignee:"Sample team",notes:[],history:[{label:"Request received",at:NOW-3*DAY},{label:"Follow-up set",at:NOW-DAY}]},
+ {id:"CF-1004",name:"Sample customer 04",mobile:"+20 10 0000 0004",source:"product-page",productName:"RIGHT SOFA",status:"booked",createdAt:NOW-4*DAY,followUpAt:null,appointmentAt:NOW+2*DAY+2*36e5,assignee:"Sample team",notes:[{body:"Dimensions to review on the call.",at:NOW-DAY,actor:"Sample team"}],history:[{label:"Request received",at:NOW-4*DAY},{label:"Call booked by staff",at:NOW-DAY}]},
+ {id:"CF-1003",name:"Sample customer 03",mobile:"+20 10 0000 0003",source:"custom-spaces",productName:"New piece",status:"closed_won",createdAt:NOW-12*DAY,followUpAt:null,appointmentAt:NOW-9*DAY,assignee:"Sample team",notes:[],history:[{label:"Request received",at:NOW-12*DAY},{label:"Call booked by staff",at:NOW-10*DAY},{label:"Converted",at:NOW-8*DAY}]},
+ {id:"CF-1002",name:"Sample customer 02",mobile:"+20 10 0000 0002",source:"custom-spaces",productName:"Complete space",status:"closed_lost",createdAt:NOW-18*DAY,followUpAt:null,appointmentAt:null,assignee:"Sample team",notes:[],history:[{label:"Request received",at:NOW-18*DAY},{label:"Closed",at:NOW-14*DAY}]}
+];
+
+/* ---------- API-shaped sample adapter: replace with authenticated requests later ---------- */
 const API={
- async login(email,pw){await wait();if(!email||!pw)throw Error("Enter your email and password.");return{name:"Admin",email}},
  async orders(){await wait();return ORDERS},
  async order(id){await wait();return ORDERS.find(o=>o.id==id)},
  async setOrderStatus(id,st){await wait();const o=ORDERS.find(x=>x.id==id);o.st=st;o.tl=null;(o.history||(o.history=[])).push({s:st,t:Date.now()});if(st=="delivered"&&o.pay!="Card")o.paid=true;return o},
@@ -178,7 +186,11 @@ const API={
  async saveProduct(p){await wait();const i=PRODUCTS.findIndex(x=>x.id==p.id);i<0?PRODUCTS.unshift(p):PRODUCTS[i]=p;return p},
  async patchProducts(ids,patch){await wait();PRODUCTS.forEach(p=>{if(ids.includes(p.id))Object.assign(p,patch)})},
  async deleteProducts(ids){await wait();ids.forEach(id=>{const i=PRODUCTS.findIndex(p=>p.id==id);if(i>=0)PRODUCTS.splice(i,1)})},
- async customers(){await wait();return CUSTOMERS}
+ async customers(){await wait();return CUSTOMERS},
+ async consultations(){await wait();return CONSULTATIONS},
+ async consultation(id){await wait();return CONSULTATIONS.find(x=>x.id==id)},
+ async updateConsultation(id,patch){await wait();const lead=CONSULTATIONS.find(x=>x.id==id);if(!lead)throw Error("Request not found.");Object.assign(lead,patch);return lead},
+ async addConsultationNote(id,body){await wait();const lead=CONSULTATIONS.find(x=>x.id==id);if(!lead)throw Error("Request not found.");lead.notes.unshift({body,at:Date.now(),actor:"Sample team"});lead.history.push({label:"Internal note added",at:Date.now()});return lead}
 };
 const wait=()=>new Promise(r=>setTimeout(r,80));
 const timeline=o=>{const base=[{s:"new",t:o.at}];const ex=(o.history||[]);const seed=ORDERS_TL[o.id]||[];return [...seed,...ex]};
@@ -191,6 +203,7 @@ const tlOf=o=>[o.tlBase||{s:"new",t:o.at},...(o.history||[])];
 /* ---------- helpers ---------- */
 const cust=id=>CUSTOMERS.find(c=>c.id==id)||{},ini=n=>n.split(" ").map(x=>x[0]).slice(0,2).join("");
 const pill=s=>`<span class="pill p-${s}">${ST[s]||s}</span>`;
+const consultationPill=s=>`<span class="pill p-${s}">${CONSULTATION_ST[s]||s}</span>`;
 const prodPrice=p=>Math.min(...p.opts.map(o=>o.p)),prodStatus=p=>!p.visible?'<span class="pill">Hidden</span>':p.stock<=0?'<span class="pill p-cancelled">Out of stock</span>':p.stock<=5?'<span class="pill p-warn">Low stock</span>':'<span class="pill p-ok">Visible</span>';
 const tile=p=>`<div class="th">${p.img?`<img src="${p.img}" alt="">`:esc(p.name.slice(0,2))}</div>`;
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove("show"),2400)}
@@ -210,31 +223,48 @@ function bars(v,lab){const W=640,H=200,pl=30,pb=26,max=Math.max(...v,1)*1.15,bw=
 const hbar=(rows,f=fmt)=>{const m=Math.max(...rows.map(r=>r[1]),1);return`<div class="hb">${rows.map(r=>`<div><em>${esc(r[0])}</em><i style="--w:${r[1]/m*100}%"></i><span>${f(r[1])}</span></div>`).join("")}</div>`};
 
 /* ---------- state + router ---------- */
-const F={o:{st:"all",q:""},p:{f:"all",q:"",sel:new Set()},c:{q:"",sort:"spent"},a:30};
-const NAV=[["overview","Overview","grid"],["orders","Orders","bag"],["products","Products","box"],["customers","Customers","users"],["analytics","Analytics","chart"]];
-function drawNav(sec){const n=ORDERS.filter(o=>o.st=="new").length;const h=(cls)=>NAV.map(([k,l,i])=>`<a href="#/${k}" class="${k==sec?"on":""}">${ic(i)}${cls?`<span>${l.replace("Overview","Home")}</span>`:l}${k=="orders"&&n?`<em>${n}</em>`:""}</a>`).join("");$("#nv").innerHTML=h(0);$("#bnav").innerHTML=h(1)}
+const F={o:{st:"all",q:""},p:{f:"all",q:"",sel:new Set()},c:{q:"",sort:"spent"},l:{st:"all",q:""},a:30};
+const NAV=[["overview","Overview","grid"],["consultations","Custom calls","phone"],["orders","Orders","bag"],["products","Products","box"],["customers","Customers","users"],["analytics","Analytics","chart"]];
+function drawNav(sec){const orders=ORDERS.filter(o=>o.st=="new").length,leads=CONSULTATIONS.filter(l=>l.status=="requested").length;const h=(compact)=>NAV.map(([k,l,i])=>{const n=k=="orders"?orders:k=="consultations"?leads:0;return`<a href="#/${k}" class="${k==sec?"on":""}">${ic(i)}${compact?`<span>${l=="Overview"?"Home":l=="Custom calls"?"Calls":l}</span>`:l}${n?`<em>${n}</em>`:""}</a>`}).join("");$("#nv").innerHTML=h(0);$("#bnav").innerHTML=h(1)}
 async function route(){if($("#app").hidden)return;const [,sec="overview",id]=location.hash.split("/");drawNav(sec);const m=$("#main");m.classList.remove("fade");void m.offsetWidth;m.classList.add("fade");scrollTo(0,0);
- const V={overview:vOverview,orders:id?vOrder:vOrders,products:id?vProduct:vProducts,customers:id?vCustomer:vCustomers,analytics:vAnalytics}[sec]||vOverview;await V(decodeURIComponent(id||""))}
+ const V={overview:vOverview,consultations:id?vConsultation:vConsultations,orders:id?vOrder:vOrders,products:id?vProduct:vProducts,customers:id?vCustomer:vCustomers,analytics:vAnalytics}[sec]||vOverview;await V(decodeURIComponent(id||""))}
 addEventListener("hashchange",route);
 
-/* ---------- login ---------- */
-const sess=()=>{try{return localStorage.getItem("rf-admin")}catch(e){return null}};
-function enter(){$("#login").hidden=true;$("#app").hidden=false;if(!location.hash)location.hash="#/overview";route()}
-$("#lform").onsubmit=async e=>{e.preventDefault();$("#lerr").textContent="";try{const u=await API.login($("#lem").value.trim(),$("#lpw").value);try{localStorage.setItem("rf-admin",u.email)}catch(e){}enter()}catch(er){$("#lerr").textContent=er.message}};
-function logout(){try{localStorage.removeItem("rf-admin")}catch(e){}$("#app").hidden=true;$("#login").hidden=false;$("#lpw").value=""}
-if(sess())enter();
+/* ---------- preview gate (this intentionally creates no session) ---------- */
+function enterPreview(){$("#login").hidden=true;$("#app").hidden=false;if(!location.hash)location.hash="#/overview";route()}
+function leavePreview(){$("#app").hidden=true;$("#login").hidden=false;location.hash=""}
+$("#previewEnter").onclick=enterPreview;
 
 /* ---------- Overview ---------- */
-async function vOverview(){const os=await API.orders(),live=o=>o.st!="cancelled",rng_=(a,b)=>os.filter(o=>o.at>=NOW-b*DAY&&o.at<NOW-a*DAY),cur=rng_(0,30),prv=rng_(30,60);
+async function vOverview(){const os=await API.orders(),leads=await API.consultations(),live=o=>o.st!="cancelled",rng_=(a,b)=>os.filter(o=>o.at>=NOW-b*DAY&&o.at<NOW-a*DAY),cur=rng_(0,30),prv=rng_(30,60);
  const rev=l=>l.filter(live).reduce((a,o)=>a+o.total,0),dl=(a,b)=>b?Math.round((a-b)/b*100):0,d=(a,b)=>{const x=dl(a,b);return`<small class="${x>=0?"up":"dn"}">${x>=0?"▲":"▼"} ${Math.abs(x)}% vs previous 30 days</small>`};
  const nc=CUSTOMERS.filter(c=>c.joined>=NOW-30*DAY).length,aov=cur.filter(live).length?rev(cur)/cur.filter(live).length:0,pa=prv.filter(live).length?rev(prv)/prv.filter(live).length:0;
- const b=bucket(os,30),newO=os.filter(o=>o.st=="new"),low=PRODUCTS.filter(p=>p.stock<=5);
+ const b=bucket(os,30),newO=os.filter(o=>o.st=="new"),newLeads=leads.filter(l=>l.status=="requested"),unbooked=leads.filter(l=>!l.appointmentAt&&!["closed_won","closed_lost"].includes(l.status)),low=PRODUCTS.filter(p=>p.stock<=5);
  $("#main").innerHTML=`<div class="ph"><div><h1>Overview</h1><p>Last 30 days</p></div></div>
  <div class="g4"><div class="card kp"><span class="lb">Revenue</span><b>${fmt(rev(cur))}</b>${d(rev(cur),rev(prv))}</div><div class="card kp"><span class="lb">Orders</span><b>${cur.length}</b>${d(cur.length,prv.length)}</div><div class="card kp"><span class="lb">Average order</span><b>${fmt(aov)}</b>${d(aov,pa)}</div><div class="card kp"><span class="lb">New customers</span><b>${nc}</b><small>Joined in the last 30 days</small></div></div>
  <div class="g2"><div class="card"><h3>Revenue</h3>${area(b.rev,b.lab)}</div>
- <div class="card"><h3>Needs attention</h3><div class="kv"><div><span>New orders to confirm</span><a href="#/orders" class="pill p-new" onclick="F.o.st='new'">${newO.length}</a></div><div><span>Shipped, not delivered</span><b>${os.filter(o=>o.st=="shipped").length}</b></div><div><span>Low or out of stock</span><b>${low.length}</b></div><div><span>Hidden products</span><b>${PRODUCTS.filter(p=>!p.visible).length}</b></div></div>
+ <div class="card"><h3>Needs attention</h3><div class="kv"><div><span>New custom-call requests</span><a href="#/consultations" class="pill p-requested" onclick="F.l.st='requested'">${newLeads.length}</a></div><div><span>Calls not booked yet</span><a href="#/consultations" class="pill p-follow-up" onclick="F.l.st='follow_up'">${unbooked.length}</a></div><div><span>New orders to confirm</span><a href="#/orders" class="pill p-new" onclick="F.o.st='new'">${newO.length}</a></div><div><span>Low or out of stock</span><b>${low.length}</b></div></div>
  ${low.length?`<div style="margin-top:18px" class="lb">Restock</div><div class="hb" style="margin-top:10px">${low.map(p=>`<div style="grid-template-columns:1fr auto"><a href="#/products/${p.id}"><em>${esc(p.name)}</em></a><span>${p.stock} left</span></div>`).join("")}</div>`:""}</div></div>
  <div class="card" style="padding:0"><h3 style="padding:20px 20px 0">Recent orders<a href="#/orders" class="btn o sm">View all</a></h3><div class="lt" style="box-shadow:none;border-radius:0 0 16px 16px">${os.slice(0,6).map(o=>`<a class="rw ro mini" href="#/orders/${o.id}"><b>${o.id}</b><div class="t">${esc(cust(o.cid).name)}</div><div class="num">${fmt(o.total)}</div><div style="text-align:right">${pill(o.st)}</div></a>`).join("")}</div></div>`}
+
+/* ---------- Custom Furniture & calls (sample workflow) ---------- */
+async function vConsultations(){const leads=await API.consultations();
+ $("#main").innerHTML=`<div class="ph"><div><h1>Custom calls</h1><p id="lc"></p></div></div><div class="notice"><b>Sample workspace only.</b> These generated records demonstrate the future lead workflow. A request is not a booked call until staff saves a specific appointment.</div><div class="tb"><div class="sr">${ic("search",16)}<input id="lq" placeholder="Search sample name, phone, piece or request" value="${esc(F.l.q)}"></div></div><div class="ch" id="lch"></div><div class="lt" id="ll"></div>`;
+ const draw=()=>{const q=F.l.q.toLowerCase(),visible=leads.filter(l=>(F.l.st=="all"||l.status==F.l.st)&&(!q||(l.id+" "+l.name+" "+l.mobile+" "+l.productName).toLowerCase().includes(q)));
+  const chips=[["all","All"],["requested","New requests"],["contacting","Contacting"],["follow_up","Follow up"],["booked","Calls booked"],["closed_won","Converted"],["closed_lost","Closed"]];
+  $("#lch").innerHTML=chips.map(([status,label])=>`<button class="${F.l.st==status?"on":""}" data-s="${status}">${label} <b>${status=="all"?leads.length:leads.filter(l=>l.status==status).length}</b></button>`).join("");
+  $$("#lch button").forEach(b=>b.onclick=()=>{F.l.st=b.dataset.s;draw()});$("#lc").textContent=visible.length+" sample request"+(visible.length==1?"":"s");
+  $("#ll").innerHTML=visible.length?`<div class="rw rh rl"><span>Request</span><span>Customer</span><span>Piece / space</span><span class="num">Follow up</span><span style="text-align:right">Call status</span></div>`+visible.map(l=>`<a class="rw rl" href="#/consultations/${l.id}"><b>${esc(l.id)}</b><div class="t">${esc(l.name)}<small>${esc(l.mobile)}</small></div><div>${esc(l.productName)}<small>${l.source=="product-page"?"From product page":"From Custom Furniture & Spaces"}</small></div><div class="num">${l.appointmentAt?dtm(l.appointmentAt):l.followUpAt?dt(l.followUpAt):"—"}</div><div style="text-align:right">${consultationPill(l.status)}</div></a>`).join(""):'<div class="empty">No sample requests match.</div>'};
+ $("#lq").oninput=e=>{F.l.q=e.target.value;draw()};draw()}
+async function vConsultation(id){const l=await API.consultation(id);if(!l){$("#main").innerHTML='<div class="empty">Request not found. <a href="#/consultations" class="back">Back to custom calls</a></div>';return}
+ const needsBooking=!l.appointmentAt&&!["closed_won","closed_lost"].includes(l.status),statusChoices=Object.entries(CONSULTATION_ST).filter(([value])=>value!="booked"||value==l.status),select=`<select id="ls">${statusChoices.map(([value,label])=>`<option value="${value}" ${value==l.status?"selected":""} ${value=="booked"?"disabled":""}>${label}</option>`).join("")}</select>`;
+ $("#main").innerHTML=`<a class="back" href="#/consultations">${ic("back",16)} Custom calls</a><div class="ph"><div><h1>${esc(l.id)}</h1><p>Requested ${dtm(l.createdAt)} · ${l.source=="product-page"?"from product page":"from Custom Furniture & Spaces"}</p></div><div>${consultationPill(l.status)}</div></div><div class="notice"><b>Request ≠ booking.</b> ${l.appointmentAt?`This sample call is booked for ${dtm(l.appointmentAt)}.`:"No call time is booked. Set a date and time below only after staff agrees it with the customer."}</div>
+ <div class="dg"><div class="col"><div class="card"><h3>Request timeline</h3><div class="tl">${l.history.slice().reverse().map(e=>`<div><b>${esc(e.label)}</b><small>${dtm(e.at)}</small></div>`).join("")}</div></div><div class="card"><h3>Internal notes</h3><div id="ln">${l.notes.length?l.notes.map(n=>`<div class="li"><div class="th">N</div><div><b>${esc(n.body)}</b><small>${esc(n.actor)} · ${dtm(n.at)}</small></div></div>`).join(""):'<div style="color:var(--ink3);padding-bottom:14px">No internal notes yet.</div>'}</div><label class="f"><span>Add a sample internal note</span><textarea id="lb" maxlength="1000" placeholder="Visible to staff only in the future system"></textarea></label><div class="sa"><button class="btn o sm" id="lan">Add note</button></div></div></div>
+ <div class="col"><div class="card"><h3>Customer contact</h3><div class="kv"><div><span>Name</span><b>${esc(l.name)}</b></div><div><span>Mobile</span><a class="btn o sm" href="tel:${esc(l.mobile.replace(/\s/g,""))}">${esc(l.mobile)}</a></div><div><span>Piece / space</span><b>${esc(l.productName)}</b></div><div><span>Assigned to</span><b>${esc(l.assignee)}</b></div></div></div><div class="card"><h3>Lead status</h3><label class="f"><span>Workflow status</span>${select}</label><div class="sa">${l.status=="booked"?'<span style="color:var(--ink3);font-size:13px">Reschedule or clear the booking before changing status.</span>':'<button class="btn gold sm" id="lss">Save status</button>'}</div></div><div class="card"><h3>Call scheduling</h3><label class="f"><span>Agreed call time</span><input id="la" type="datetime-local" value="${l.appointmentAt?dtInput(l.appointmentAt):""}"></label><div class="sa">${needsBooking?'<button class="btn gold sm" id="lbs">Save booked call</button>':'<button class="btn o sm" id="lbs">Update booked call</button>'}${l.appointmentAt?'<button class="btn d sm" id="lbc">Clear booking</button>':''}</div></div></div></div>`;
+ const saveStatus=$("#lss");if(saveStatus)saveStatus.onclick=async()=>{const status=$("#ls").value;if(status=="booked")return toast("Use call scheduling to book a call");await API.updateConsultation(l.id,{status});l.history.push({label:"Status changed to "+CONSULTATION_ST[status],at:Date.now()});toast("Sample status updated");drawNav("consultations");vConsultation(id)};
+ $("#lbs").onclick=async()=>{const raw=$("#la").value;if(!raw)return toast("Choose an agreed call time first");const appointmentAt=new Date(raw).getTime();if(Number.isNaN(appointmentAt))return toast("Enter a valid call time");await API.updateConsultation(l.id,{appointmentAt,status:"booked",followUpAt:null});l.history.push({label:"Call booked by staff",at:Date.now()});toast("Sample call marked as booked");drawNav("consultations");vConsultation(id)};
+ const clearBooking=$("#lbc");if(clearBooking)clearBooking.onclick=async()=>{await API.updateConsultation(l.id,{appointmentAt:null,status:"follow_up",followUpAt:Date.now()+DAY});l.history.push({label:"Booked call cleared",at:Date.now()});toast("Sample booking cleared");drawNav("consultations");vConsultation(id)};
+ $("#lan").onclick=async()=>{const body=$("#lb").value.trim();if(!body)return toast("Write a note first");await API.addConsultationNote(l.id,body);toast("Sample note added");vConsultation(id)}}
 
 /* ---------- Orders ---------- */
 async function vOrders(){const os=await API.orders();

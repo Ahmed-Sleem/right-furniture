@@ -272,3 +272,10 @@
 - Recorded the backend-plan blocker: phases/appendices referenced by the checklist are missing, its current-state inventory is stale, and payment/newsletter/custom-consultation scope must be reconciled before any backend phase begins.
 - Full Node suite (36/36), central verifier, local static route smoke, and static markup/reference audit pass. Browser/device visual evidence remains unavailable in this workspace.
 - Published the audit report through PR #52 (merge `2db7709`); Pages run `47413448236` succeeded. The documentation-only change did not alter the published `runtime/` artifact.
+
+## 2026-11-29 — Session 37: portable backend architecture and Custom calls workflow preview
+
+- Replaced the stale/incomplete backend checklist with v2.0: a Cloudflare-first, PostgreSQL-first Hono architecture that keeps API contracts, domain rules, SQL migrations, data model, Cloudflare Access identity mapping, and migration path portable to a future small VPS without falsely equating Workers and Docker.
+- Added explicit owner P0 gates for checkout/payment/InstaPay, newsletter consent, legal/retention, staff identity/MFA, commercial settings, provider/domain/backup ownership, and lead handling; no backend work has started.
+- Reworked the public dashboard mock into an explicit static sample workflow (no password form, fake login, or `localStorage` pseudo-session) and added Custom calls queue/detail/sample scheduling workflows that visibly distinguish a request from an actually booked call.
+- Added focused dashboard regression coverage and central verifier contracts. Validation passed: 38 Node subtests plus syntax/inventory checks. Browser/device rendering is still unverified; no deployment/push has occurred in this session yet.

@@ -66,3 +66,11 @@
 - **Do not start backend implementation yet.** Read `GUI_AND_BACKEND_READINESS_AUDIT.md` first. It records current GUI seams, owner prerequisites, and the required Phase-1-only sequencing.
 - Resolve/decide GAP-028 through GAP-032 before treating the GUI as backend-ready: inactive checkout presentation, newsletter channel/consent, public dashboard mock, accessibility semantics, and completion/reconciliation of the backend plan.
 - The backend checklist must be completed with its missing phases/appendices and current contracts before Phase 1. In particular, do not infer a payment solution for the currently visible InstaPay choice, a phone/newsletter consent model, or a consultation-lead lifecycle.
+
+## Current backend decision and next safe action — 2026-11-29
+
+- The authoritative backend plan is now `archive-extras/documentation/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md` v2.0. It replaces the old stale Hostinger-only checklist; do not revive its undefined phase/appendix references.
+- **Do not start P1 yet.** Complete P0 owner ratification (GAP-033): checkout/payment/InstaPay scope, shipping, newsletter consent, privacy/retention, named staff/Access MFA, Cloudflare/Neon/domain/VPS/backup ownership, and consultation team process.
+- Current free-first target after P0 is Cloudflare static delivery plus a small Hono Worker/Neon PostgreSQL API, with Cloudflare Access protecting `/admin*` and `/api/v1/admin/*`; the eventual VPS keeps the same PostgreSQL migrations/data/API/domain code through a Node adapter. Do not substitute D1 for PostgreSQL or claim runtime parity.
+- The public dashboard is now an intentionally labelled sample workflow with generated Custom calls. It is **not** staff software. Replace its API-shaped sample adapter only in P3/P4 after Access/JWT/roles and persistence are proven; until then never enter real customer/staff data in it.
+- P4 must preserve the current request-versus-booking truth: public `Book a call` creates only `requested`; a booked call requires an actual staff-saved appointment time; notes/follow-up/assignment are staff-only and audited.

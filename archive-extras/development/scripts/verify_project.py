@@ -363,6 +363,40 @@ def main() -> None:
         fail("product overlay (#ov) must not render any brand logo or .rf-crumb bar")
     if dashboard_html.count('src="assets/brand/logo.svg"') < 3 or 'src="assets/brand/logo.svg"' not in checkout_html:
         fail("dashboard.html and checkout.html must wire assets/brand/logo.svg")
+    dashboard_contract = (
+        'const DASHBOARD_PREVIEW_MODE=true;' in dashboard_html
+        and 'Static workflow preview' in dashboard_html
+        and 'not a staff sign-in' in dashboard_html
+        and 'No live operations here.' in dashboard_html
+        and 'id="previewEnter"' in dashboard_html
+        and 'function enterPreview()' in dashboard_html
+        and 'function leavePreview()' in dashboard_html
+        and 'API.login' not in dashboard_html
+        and 'rf-admin' not in dashboard_html
+        and 'localStorage' not in dashboard_html
+        and 'type="password"' not in dashboard_html
+        and 'function logout()' not in dashboard_html
+        and 'const CONSULTATION_ST={requested:"New request",contacting:"Contacting",follow_up:"Follow up",booked:"Call booked",closed_won:"Converted",closed_lost:"Closed"};' in dashboard_html
+        and '["consultations","Custom calls","phone"]' in dashboard_html
+        and 'async consultations(){await wait();return CONSULTATIONS}' in dashboard_html
+        and 'async consultation(id){await wait();return CONSULTATIONS.find' in dashboard_html
+        and 'async updateConsultation(id,patch)' in dashboard_html
+        and 'async addConsultationNote(id,body)' in dashboard_html
+        and 'async function vConsultations()' in dashboard_html
+        and 'async function vConsultation(id)' in dashboard_html
+        and 'id:"CF-1007"' in dashboard_html
+        and 'status:"requested"' in dashboard_html
+        and 'id:"CF-1004"' in dashboard_html
+        and 'status:"booked"' in dashboard_html
+        and 'Request ≠ booking.' in dashboard_html
+        and 'No call time is booked. Set a date and time below only after staff agrees it with the customer.' in dashboard_html
+        and 'statusChoices=Object.entries(CONSULTATION_ST).filter(([value])=>value!="booked"||value==l.status)' in dashboard_html
+        and 'if(status=="booked")return toast("Use call scheduling to book a call")' in dashboard_html
+        and 'appointmentAt,status:"booked",followUpAt:null' in dashboard_html
+        and 'appointmentAt:null,status:"follow_up"' in dashboard_html
+    )
+    if not dashboard_contract:
+        fail("dashboard.html must remain an explicit sample-only workflow while modeling custom-call requests, notes, follow-up, and a staff-only booked appointment transition")
     if gallery_json.get("right-bed", {}).get("hero") != "assets/product-images/right-bed/right-bed-mattress-front.jpeg":
         fail("right-bed hero image must use right-bed-mattress-front.jpeg")
     intro_main = re.search(r'<main id="intro"[^>]*>(.*?)</main>', html, re.S)
@@ -702,6 +736,7 @@ def main() -> None:
         DEVELOPMENT / "tests/hero-slider.test.js",
         DEVELOPMENT / "tests/checkout.test.js",
         DEVELOPMENT / "tests/product-details.test.js",
+        DEVELOPMENT / "tests/dashboard.test.js",
     ]
     subprocess.run(["node", "--test", *(str(path.relative_to(ROOT)) for path in test_files)], cwd=ROOT, check=True)
     print("PASS: runtime, archive, and storefront project checks complete")
