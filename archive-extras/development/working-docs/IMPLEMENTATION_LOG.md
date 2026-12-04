@@ -419,3 +419,8 @@
   - Is the gap fully fixed? The public fake-login representation and old plan incompleteness are fixed. A real dashboard/API/consultation pipeline is deliberately not claimed or partially shipped; it remains gated by P0/P4.
   - Is everything wired and production-ready? No: this is a truthful static workflow preview and architecture plan. No backend, Cloudflare account, Neon project, VPS, payment integration, DNS, secret, or real lead data exists.
   - Does the test really validate the behavior? Yes for the static contract: the test executes its guard against a deliberately broken in-memory dashboard source and the central verifier independently checks the required production seams. Browser-rendered layout/keyboard evidence remains unavailable in this workspace.
+
+### Session 37 publication update
+
+- PR #54 merged at `7386d67480dd4747dd2e46d6dc4cea6055c0be92` after the branch commit `6d60ad971b514383712ab7cd1d58940a519feaca` was pushed and remote equality was verified.
+- GitHub Pages run `47432609477` completed successfully: build 14s, deploy 11s. GitHub emitted its existing non-blocking Node.js 20 action-runtime deprecation annotation. The deployed artifact includes the static dashboard workflow preview; it does **not** create a backend, protected admin, Cloudflare account, provider integration, or real data flow.
