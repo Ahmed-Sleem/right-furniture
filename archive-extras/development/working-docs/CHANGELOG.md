@@ -290,4 +290,4 @@
 
 - Changed the runtime’s warm dark surfaces to neutral black while preserving the gold accent system, including the storefront splash/transition, checkout bridge, static dashboard preview, and light-surface logo.
 - Restored the footer-colored terminal document canvas to remove the white space after the final copyright line. The guarded in-flow `#all` start remains, preventing the root surface from appearing above Shop all.
-- Replaced the 845-line v2.1 backend checklist with a concise v2.2 operating checklist and separate detailed backend contract. Recorded the confirmed EGP 1,000 flat delivery fee once per order and reflected it in the still-disabled static checkout preview; no backend implementation or business infrastructure was started.
+- Replaced the 845-line v2.1 backend checklist with a concise v2.2 operating checklist and separate detailed backend contract. Recorded the confirmed EGP 1,000 flat delivery fee once per order and reflected it in the still-disabled static checkout preview; made checkout email required to match the agreed contact contract; no backend implementation or business infrastructure was started.

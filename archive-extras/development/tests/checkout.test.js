@@ -51,6 +51,7 @@ test('integrated checkout shares storefront tokens, renders payment icons & Egyp
   for (const field of ['name', 'phone', 'email', 'governorate', 'district', 'address', 'notes']) {
     assert.match(indexHtml, new RegExp(`name="${field}"`), `expected checkout field [name="${field}"]`);
   }
+  assert.match(indexHtml, /<input name="email" type="email" autocomplete="email" placeholder="you@example\.com" required>/, 'email must remain a required checkout contact field');
   // Explicit user requirement: remove the PCI payment redirect note completely.
   for (const doc of [indexHtml, checkoutBridgeHtml]) {
     assert.doesNotMatch(doc, /co-sec-note/);
