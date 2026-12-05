@@ -1,4 +1,4 @@
-export type SafeErrorCode = "not_found" | "internal_error" | "service_unavailable";
+export type SafeErrorCode = "not_found" | "unauthorized" | "internal_error" | "service_unavailable";
 
 export interface SafeErrorEnvelope {
   readonly error: {

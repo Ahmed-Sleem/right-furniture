@@ -167,7 +167,7 @@ This section is part of every phase card; a future agent must not omit it.
 | P8 | Real admin workspace and public-flow wiring | P7 | New business scope/roles/settings/inventory |
 | P9 | Staged release, operations, and launch decision | P8 + current P0b | New features or untested “launch fixes” |
 
-**Current implementation state:** P0a, P1, and P2 are complete as repository-local/synthetic work. P3 has not begun. P0b remains an independent hard stop for any real deployment, customer/staff data, public write, provider, storage, database, or payment activation.
+**Current implementation state:** P0a plus P1–P3 are complete as repository-local/synthetic code evidence. P4 is the next code-only phase. P0b remains an independent hard stop for any real deployment, customer/staff data, public write, provider, storage, database, or payment activation.
 
 ---
 
@@ -221,7 +221,7 @@ This section is part of every phase card; a future agent must not omit it.
 
 **Purpose:** Establish one secure staff boundary before staff-visible workflows exist.
 
-**Entry gate:** P2 exit and owner Access evidence. Re-read contract §§5–6, 8–9; plan §§2–5; current Access/Turnstile/Worker source ledger; current `runtime/dashboard.html` and dashboard regression tests.
+**Entry gate:** P2 exit. For code-only P3, P0a authorization and the owner’s explicit direction to continue repository implementation with synthetic identities are sufficient; P0b Access evidence remains mandatory before any handler is mounted, host configured, or staff session exists. Re-read contract §§5–6, 8–9; plan §§2–5; current Access/Turnstile/Worker source ledger; current `runtime/dashboard.html` and dashboard regression tests.
 
 **Applicable rules:** Edge Access is not enough: every admin request requires expected host, verified Access JWT and exact normalized approved email, shared approved-staff capability, and CSRF/origin/Fetch-Metadata protection for cookie-backed mutations. Admin sessions are owner-approved at one month or less and offboarding must revoke access. The public sample is never staff software or an authorization path.
 
@@ -233,7 +233,9 @@ This section is part of every phase card; a future agent must not omit it.
 
 **Manual proof:** use approved synthetic staff emails to test OTP, exact allow-list denial, session expiry setting, and full offboarding/re-login denial; attempt admin paths through public/development host; inspect browser/network headers on the protected test host.
 
-**Exit gate and record:** owner verifies offboarding/revocation runbook; deliberate JWT/CSRF/host mutation fails; public sample remains sample-only; P4 may use the protected API boundary only after evidence is stored.
+**Exit gate and record:** for code-only P3, retain synthetic identity/offboarding/host/CSRF evidence and a deliberate guard mutation; before mounting the shell, the owner verifies the real P0b offboarding/revocation runbook. The public sample remains sample-only; P4 may use the protected API boundary only after code evidence is stored and remains unmounted until its own P0b enablement gate.
+
+**P3 completion record (2026-11-29):** Complete as local/synthetic code evidence only. `archive-extras/backend/src/security/` contains one fail-closed security boundary: exact HTTPS host and Host-header checking; explicit normalized three-person allow-list configuration; remote-JWKS `kid`/RS256 issuer/audience/time/subject/email verification; one shared `staff` capability; a strict JSON/Origin/Fetch-Metadata/double-submit `__Host-rf-csrf` guard for future mutations; security headers/no-store; and safe log projection that omits query values, headers, cookies, assertions, emails, and bodies. The sole protected shell route is `GET /api/v1/admin/bootstrap`, through separate Node/Worker Fetch seams; it is deliberately absent from the current public foundation handler and Worker default export. P3 tests create an in-memory local key pair and signed synthetic assertions—no network request, provider setup, real email, or staff session. They prove allow/deny/expired/not-yet-valid/wrong issuer/audience/signature/email/missing claims, equal capability, simulated server-side offboarding, direct-host/header mismatch denial, CSRF failures, header/redaction behavior, adapter parity, and unmounted-public-worker denial. A temporary expected-host guard mutation changed `&&` to `||`; the focused shell test failed because a direct-origin request incorrectly returned `200` instead of `404`, then the exact source was restored and the focused suite passed. `ACCESS_RUNBOOK.md` records the local trace and deferred P0b Access/offboarding procedure. No Cloudflare account/Application, hostname, secret, browser UI, runtime wiring, public write, real record, provider call, or deployment was created. P4 is the next code-only phase; P0b still blocks every real-world activation.
 
 ---
 

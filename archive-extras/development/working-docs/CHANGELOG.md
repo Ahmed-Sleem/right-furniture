@@ -312,3 +312,9 @@
 - Added checked portable SQL migrations, a Node-only migration runner, minimal portable SQL executor types, PGlite-only synthetic migration/invariant/recovery tests, and a concise persistence runbook under `archive-extras/backend/`.
 - Preserved P0b: the work has no listener, browser API wiring, provider/storage/database account, secret, real record, payment activation, or deployment. PGlite is exact pinned development-only verification support, never runtime persistence.
 - Extended central verification for the P2 files. Full verification passes (45 static/document tests, 15 backend tests, type check, build, and zero high-severity audit findings); the new application-role DELETE guard was deliberately broken, observed failing, and restored.
+
+## 2026-11-29 — P3 protected security shell and synthetic Access verification
+
+- Added the unmounted protected-admin bootstrap shell, portable Node/Worker adapter seams, strict Access-style JWT/JWKS host/claim validation, shared capability, CSRF/origin/Fetch-Metadata guard, admin security headers, and redacted log projection.
+- Added `jose@6.3.0` as the only required P3 runtime dependency; synthetic tests use generated in-memory RS256 keys and make no external request. Added `ACCESS_RUNBOOK.md` for the deferred P0b Access/offboarding procedure.
+- Preserved all activation boundaries: the default Worker and `runtime/` do not mount an admin route; no Cloudflare account, hostname, secret, staff session, public API write, database record, provider, or deployment exists. Focused guard mutation, manual synthetic tracing, full backend verification, and central verification pass.

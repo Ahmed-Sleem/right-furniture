@@ -16,18 +16,23 @@ async function sourceFiles(directory: string): Promise<string[]> {
   return nested.flat();
 }
 
-test("P1/P2 source remains dependency-small, secret-free, and read-only", async () => {
+test("P1/P2/P3 source remains secret-free, public-write-free, and unmounted until P0b", async () => {
   const files = await sourceFiles(sourceRoot);
   const source = (await Promise.all(files.map((file) => readFile(file, "utf8")))).join("\n");
   const appSource = await readFile(path.join(sourceRoot, "app.ts"), "utf8");
+  const workerSource = await readFile(path.join(sourceRoot, "adapters/worker.ts"), "utf8");
+  const accessSource = await readFile(path.join(sourceRoot, "security/admin-security.ts"), "utf8");
 
   assert.equal(files.some((file) => file.endsWith("adapters/node.ts")), true);
   assert.equal(files.some((file) => file.endsWith("adapters/worker.ts")), true);
   assert.equal(files.some((file) => file.endsWith("persistence/migrations.ts")), true);
+  assert.equal(files.some((file) => file.endsWith("security/admin-shell.ts")), true);
   assert.doesNotMatch(appSource, /app\.(?:post|put|patch|delete)\s*\(/i);
   assert.doesNotMatch(source, /(?:DATABASE_URL|PAYMOB_API_KEY|PAYMOB_HMAC|R2_ACCESS_KEY|R2_SECRET_KEY)/);
   assert.doesNotMatch(source, /@electric-sql\/pglite/, "PGlite must remain test-only, never backend runtime source");
-  assert.doesNotMatch(source, /https?:\/\//i, "P1/P2 must not call an external service");
+  assert.match(accessSource, /createRemoteJWKSet/);
+  assert.match(accessSource, /Cf-Access-Jwt-Assertion/);
+  assert.doesNotMatch(workerSource, /admin-shell|admin-worker/i, "P3 must remain unmounted from the current Worker entrypoint");
   assert.match(source, /RF_ENABLE_PUBLIC_WRITES/);
   assert.match(source, /RF_PAYMOB_MODE/);
 });
