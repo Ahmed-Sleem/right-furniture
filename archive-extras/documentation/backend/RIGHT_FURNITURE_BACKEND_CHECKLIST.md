@@ -167,7 +167,7 @@ This section is part of every phase card; a future agent must not omit it.
 | P8 | Real admin workspace and public-flow wiring | P7 | New business scope/roles/settings/inventory |
 | P9 | Staged release, operations, and launch decision | P8 + current P0b | New features or untested “launch fixes” |
 
-**Current implementation state:** P0a and P1 are complete. P2 is the next permitted code-only phase. P0b remains an independent hard stop for any real deployment, customer/staff data, public write, provider, storage, database, or payment activation.
+**Current implementation state:** P0a, P1, and P2 are complete as repository-local/synthetic work. P3 has not begun. P0b remains an independent hard stop for any real deployment, customer/staff data, public write, provider, storage, database, or payment activation.
 
 ---
 
@@ -212,6 +212,8 @@ This section is part of every phase card; a future agent must not omit it.
 **Manual proof:** inspect schema against contract table-by-table; execute synthetic migration/restore into an isolated environment; verify application and migration roles have only their intended privileges; inspect backup artifact handling without exposing credentials.
 
 **Exit gate and record:** data-model/restore evidence and reviewer sign-off; deliberate mutation of an invariant/trigger/constraint fails the focused test; P3 starts only after a clean schema and restore rehearsal.
+
+**P2 completion record (2026-11-29):** Complete as local/synthetic code evidence only. `archive-extras/backend/migrations/0001_core_schema.sql` defines the required domain tables, checks, foreign keys, indexes, and partial uniqueness; `0002_invariants.sql` supplies immutable-snapshot, append-only, transition, accepted-proof, and appointment guards; and `0003_roles.sql` supplies the non-login `rf_app`/`rf_migrator` least-privilege baseline. The checked Node-only runner rejects checksum drift and misnamed SQL migrations. Because this workspace has no PostgreSQL daemon or container runtime, the exact test-only `@electric-sql/pglite` 0.6.1 development dependency executes the migrations and isolated synthetic rollback/encrypted AES-256-GCM dump/restore proof; it is absent from backend runtime source and is not a production/rehearsal substitute. Focused P2 tests, `npm --prefix archive-extras/backend run verify` (15 tests, type check, build, and zero high-severity audit findings), and central verification (45 static/document tests plus the 15 backend tests) passed. A temporary mutation that granted `rf_app` DELETE permission made the focused role test fail with the expected missing permission rejection; the migration was restored exactly and the focused suite passed. No P0b account, database, credential, record, public route, provider, storage, or deployment was created. P3 remains unstarted and may proceed only under its own entry/P0b gates.
 
 ---
 

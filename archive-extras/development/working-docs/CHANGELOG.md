@@ -306,3 +306,9 @@
 
 - Split the backend precondition into completed P0a source/test authorization and P0b live-launch evidence, recorded the owner’s non-secret decisions, and promoted the authoritative plan/contract to v3.2/v1.2.
 - Added `archive-extras/backend/`: strict TypeScript/Hono read-only foundation, Node/Worker adapter seams, fail-closed config, safe HTTP primitives, tests, dependency inventory, lockfile, and a separate verification workflow. Pages still publishes only `runtime/`; no provider/account/database/storage/deployment or real data was created.
+
+## 2026-11-29 — P2 PostgreSQL invariants and synthetic recovery proof
+
+- Added checked portable SQL migrations, a Node-only migration runner, minimal portable SQL executor types, PGlite-only synthetic migration/invariant/recovery tests, and a concise persistence runbook under `archive-extras/backend/`.
+- Preserved P0b: the work has no listener, browser API wiring, provider/storage/database account, secret, real record, payment activation, or deployment. PGlite is exact pinned development-only verification support, never runtime persistence.
+- Extended central verification for the P2 files. Full verification passes (45 static/document tests, 15 backend tests, type check, build, and zero high-severity audit findings); the new application-role DELETE guard was deliberately broken, observed failing, and restored.

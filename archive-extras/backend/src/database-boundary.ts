@@ -1,20 +1,25 @@
 /**
- * These are type-only seams, not a database implementation. P2 owns the
- * PostgreSQL migrations/roles/transaction adapter. Keeping the future choices
- * here prevents a Worker-specific database API from leaking into domain code.
+ * Shared persistence contracts. P2 keeps SQL portable between future
+ * Hyperdrive/pg and Node/pg adapters; PGlite is test-only and never imports
+ * from this production source directory.
  */
 export type FutureDatabaseTransport = "worker-hyperdrive-pg" | "node-pg";
 
-export interface FutureSqlClient {
+export interface SqlQueryResult<Row extends Record<string, unknown>> {
+  readonly rows: readonly Row[];
+}
+
+export interface SqlExecutor {
   query<Row extends Record<string, unknown>>(
     statement: string,
     values?: readonly unknown[],
-  ): Promise<readonly Row[]>;
+  ): Promise<SqlQueryResult<Row>>;
+  exec(script: string): Promise<void>;
 }
 
-export interface FutureDatabaseAdapter {
+export interface FutureDatabaseAdapter extends SqlExecutor {
   readonly transport: FutureDatabaseTransport;
-  withTransaction<Result>(work: (client: FutureSqlClient) => Promise<Result>): Promise<Result>;
+  withTransaction<Result>(work: (client: SqlExecutor) => Promise<Result>): Promise<Result>;
 }
 
 export const P1_DATABASE_ACTIVATION = "disabled" as const;

@@ -4,7 +4,8 @@ export {
   P1_DATABASE_ACTIVATION,
   type FutureDatabaseAdapter,
   type FutureDatabaseTransport,
-  type FutureSqlClient,
+  type SqlExecutor,
+  type SqlQueryResult,
 } from "./database-boundary.js";
 export {
   ConfigurationError,

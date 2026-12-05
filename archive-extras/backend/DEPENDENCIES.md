@@ -9,5 +9,6 @@ Checked from the npm registry on 2026-11-29. Keep this list small; each package 
 | [`typescript`](https://www.npmjs.com/package/typescript) | 5.9.3 | Apache-2.0 | Strict static checking/build | Enforces the foundation contract before runtime. Development-only. |
 | [`tsx`](https://www.npmjs.com/package/tsx) | 4.23.15 | MIT | TypeScript test runner | Runs the Node contract tests without a second compile/test toolchain. Development-only. |
 | [`@types/node`](https://www.npmjs.com/package/@types/node) | 22.15.3 | MIT | Node 22 development types | Types the local/test-only adapter and Node test APIs. Development-only. |
+| [`@electric-sql/pglite`](https://www.npmjs.com/package/@electric-sql/pglite) | 0.6.1 | Apache-2.0 / PostgreSQL License | Embedded PostgreSQL-compatible test engine | The workspace has no PostgreSQL server or container runtime. P2 needs real SQL migration/constraint/restore proof, so PGlite is a development-only test dependency. No production `src/` import uses it; it cannot become the production database. |
 
-No database, payment, cloud SDK, upload, authentication, queue, cache, analytics, or email dependency is permitted in P1. `npm audit` results must be reviewed before any dependency upgrade or later deployment use.
+No payment, cloud SDK, upload, authentication, queue, cache, analytics, or email dependency is permitted in P2. The production database remains PostgreSQL via Hyperdrive/`pg`/Neon only after P0b. `npm audit` results must be reviewed before any dependency upgrade or later deployment use.

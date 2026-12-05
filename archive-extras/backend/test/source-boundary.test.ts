@@ -16,16 +16,18 @@ async function sourceFiles(directory: string): Promise<string[]> {
   return nested.flat();
 }
 
-test("P1 source remains dependency-small, secret-free, and read-only", async () => {
+test("P1/P2 source remains dependency-small, secret-free, and read-only", async () => {
   const files = await sourceFiles(sourceRoot);
   const source = (await Promise.all(files.map((file) => readFile(file, "utf8")))).join("\n");
   const appSource = await readFile(path.join(sourceRoot, "app.ts"), "utf8");
 
   assert.equal(files.some((file) => file.endsWith("adapters/node.ts")), true);
   assert.equal(files.some((file) => file.endsWith("adapters/worker.ts")), true);
+  assert.equal(files.some((file) => file.endsWith("persistence/migrations.ts")), true);
   assert.doesNotMatch(appSource, /app\.(?:post|put|patch|delete)\s*\(/i);
   assert.doesNotMatch(source, /(?:DATABASE_URL|PAYMOB_API_KEY|PAYMOB_HMAC|R2_ACCESS_KEY|R2_SECRET_KEY)/);
-  assert.doesNotMatch(source, /https?:\/\//i, "P1 must not call an external service");
+  assert.doesNotMatch(source, /@electric-sql\/pglite/, "PGlite must remain test-only, never backend runtime source");
+  assert.doesNotMatch(source, /https?:\/\//i, "P1/P2 must not call an external service");
   assert.match(source, /RF_ENABLE_PUBLIC_WRITES/);
   assert.match(source, /RF_PAYMOB_MODE/);
 });

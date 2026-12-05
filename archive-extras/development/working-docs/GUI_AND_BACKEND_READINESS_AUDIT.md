@@ -79,13 +79,13 @@ The v3.2/v1.2 split gate is the current source of truth: P0a permits code-only w
 
 1. P1 may use only local/synthetic code/test fixtures under completed P0a. Resolve/record every P0b evidence row before activation; do not turn a local-only flow into a fake API call or infer missing commercial/legal/provider values.
 2. Re-check the official provider/security sources recorded in the v3.2 ledger, especially Paymob callback/inquiry details, Access/Turnstile behavior, Neon/Hyperdrive limits, and pricing/retention.
-3. P1 is complete as a secret-free, read-only local/test foundation. The next permitted code work is **P2** with isolated/synthetic persistence tests only; no data-bearing endpoint, account, or provisioning work starts earlier.
+3. P1 and P2 are complete as secret-free/local-synthetic code evidence. P2 supplies checked PostgreSQL migrations, invariant guards, role baseline, and an encrypted synthetic restore proof; the test-only PGlite engine is not production persistence. P3 has not begun and needs its own phase/P0b entry evidence; no data-bearing endpoint, account, or provisioning work starts earlier.
 4. Follow v3.2 phases in order with atomic evidence, deliberate guard mutation, review, and stop gates. No later phase begins early; P0b is checked again before activation.
 5. Keep GitHub Pages as the present static preview until an owner-controlled Cloudflare production host proves same-origin public API routing and separate protected admin hosting without breaking static paths. A later VPS remains a rehearsed portability path, not the initial target.
 
 ## Audit conclusion
 
-The static storefront has strong regression and integrity coverage and correctly avoids faking an order or custom-call submission. P1 backend foundation work is now complete under P0a, but no live feature is ready: P0b, the three payment/access/storage launch controls, and the identified GUI gaps still require evidence or later work. The next safe code phase is P2 with isolated synthetic persistence tests only.
+The static storefront has strong regression and integrity coverage and correctly avoids faking an order or custom-call submission. P1 foundation and P2 local/synthetic persistence evidence are complete under P0a, but no live feature is ready: P0b, the three payment/access/storage launch controls, and the identified GUI gaps still require evidence or later work. P3 is not started and must satisfy its own entry gate rather than treating local persistence proof as launch evidence.
 
 ## Architecture and dashboard revision — 2026-11-29
 
@@ -114,13 +114,13 @@ The plan does **not** promise that a Worker and Docker are the same runtime or t
 
 - The earlier checklist-completeness defect is closed as documentation work (GAP-032).
 - The misleading fake-dashboard boundary is closed for the current public preview (GAP-030).
-- P1 backend foundation is complete under P0a. P0b blocks real activation, and the still-open checkout, newsletter, and accessibility decisions/fixes (GAP-028, GAP-029, GAP-031) remain release-relevant.
+- P1 foundation and P2 local/synthetic persistence proof are complete under P0a. P0b blocks real activation, and the still-open checkout, newsletter, and accessibility decisions/fixes (GAP-028, GAP-029, GAP-031) remain release-relevant.
 - The current static Custom Furniture dialog remains correctly disabled/non-persistent until P4 completes; no frontend copy has been changed to imply receipt or booking.
 
 ## Decision-capture update — 2026-11-29, re-audited
 
 `archive-extras/documentation/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md` **v3.2** and `RIGHT_FURNITURE_BACKEND_CONTRACT.md` **v1.2** supersede this audit's older backend-plan wording. They retain the deliberately smaller system: no inventory or dashboard product management, phone-keyed customers with immutable snapshots, contact-confirmed orders, tax-inclusive prices, EGP 1,000 flat per-order delivery, COD/manual InstaPay/Paymob-hosted cards, mobile-list search/CSV only, and exact-email Cloudflare OTP with shared staff capability.
 
-The re-audit closes material execution-design gaps and P1 now supplies the source/test foundation: exact Access JWT/host/CSRF controls; Hyperdrive/direct-migration boundary; one bounded Worker-mediated proof and database/object reconciliation; Paymob canonical SHA-512 callback/correlation plus ambiguous-intention recovery; app-level immutability/transactions; direct-origin/sample-dashboard replacement controls; a source ledger; PUP controls; and launch evidence. No production data/backend/provider/account has been created.
+The re-audit closes material execution-design gaps. P1 supplies the source/test foundation, and P2 supplies checked portable PostgreSQL SQL, database-enforced invariants, role baseline, and isolated encrypted synthetic restore proof. Exact Access JWT/host/CSRF controls, Hyperdrive/direct-migration boundary, one bounded Worker-mediated proof and database/object reconciliation, Paymob canonical SHA-512 callback/correlation plus ambiguous-intention recovery, direct-origin/sample-dashboard replacement controls, a source ledger, PUP controls, and launch evidence remain contract requirements. No production data/backend/provider/account has been created.
 
 P0a is complete for local/test repository work. P0b remains blocked on owner IPA/recipient/QR/reconciliation evidence, Paymob merchant/onboarding/callback-inquiry evidence, privacy/retention/commercial policy, account/recovery/backup evidence, Access session/offboarding choice, proof-risk decision, production domain/route plan, and explicit launch authorization. The real dashboard must not retain the public sample's Products/stock material.
