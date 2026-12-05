@@ -24,6 +24,7 @@ test("P2 applies checked SQL migrations once and rejects an edited migration his
       "0001_core_schema.sql",
       "0002_invariants.sql",
       "0003_roles.sql",
+      "0004_consultation_workflow_invariants.sql",
     ]);
     const tables = await executor.query<{ table_name: string }>(`
       SELECT table_name FROM information_schema.tables

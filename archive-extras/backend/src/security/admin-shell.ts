@@ -20,15 +20,16 @@ import {
   type SafeAdminRequestLogRecord,
 } from "./admin-logging.js";
 
-interface AdminAppVariables {
+export interface AdminAppVariables {
   readonly requestId: string;
   readonly actor: AdminIdentity | undefined;
   readonly errorCategory: AdminLogErrorCategory | undefined;
 }
 
-type AdminAppEnvironment = { Variables: AdminAppVariables };
+export type AdminAppEnvironment = { Variables: AdminAppVariables };
 
 export type AdminShellRequestHandler = (request: Request) => Promise<Response>;
+export type AdminRouteRegistrar = (app: Hono<AdminAppEnvironment>) => void;
 
 export interface AdminShellOptions {
   readonly assertionVerifier?: AccessAssertionVerifier;
@@ -67,19 +68,17 @@ function safeAdminError(
 }
 
 /**
- * Creates an unmounted, Fetch-only P3 admin shell. It is intentionally not
- * composed into the current public foundation handler or Worker default export.
+ * Creates one protected admin middleware pipeline. P3 and later unmounted admin
+ * seams register their routes here so host/Access/CSRF/logging rules never fork.
  */
-export function createAdminShellRequestHandler(
+export function createProtectedAdminRequestHandler(
   configInput: AdminSecurityConfigInput,
-  options: AdminShellOptions = {},
+  options: AdminShellOptions,
+  registerRoutes: AdminRouteRegistrar,
 ): AdminShellRequestHandler {
   const config = validateAdminSecurityConfig(configInput);
   const assertionVerifier = options.assertionVerifier ?? createAccessAssertionVerifier(config);
-  const csrfTokenFactory = options.csrfTokenFactory ?? defaultCsrfToken;
   const now = options.now ?? Date.now;
-  assertP3AdminRouteManifestIsShellOnly();
-
   const app = new Hono<AdminAppEnvironment>();
 
   app.use("*", async (context, next) => {
@@ -124,36 +123,48 @@ export function createAdminShellRequestHandler(
     await next();
   });
 
-  app.get("/api/v1/admin/bootstrap", (context) => {
-    const actor = context.get("actor");
-    if (actor === undefined) {
-      context.set("errorCategory", "internal_error");
-      return safeAdminError(context, "internal_error", "The request could not be completed.", 500);
-    }
+  registerRoutes(app);
 
-    context.header("Set-Cookie", adminCsrfSetCookie(csrfTokenFactory()));
-    return context.json({
-      data: {
-        actor: {
-          id: actor.actorId,
-          capability: actor.capability,
-        },
-        csrf_cookie: "issued",
-      },
-      request_id: context.get("requestId"),
-    });
-  });
-
-  app.notFound((context) => {
-    return safeAdminError(context, "not_found", "The requested route does not exist.", 404);
-  });
-
+  app.notFound((context) => safeAdminError(context, "not_found", "The requested route does not exist.", 404));
   app.onError((_error, context) => {
     context.set("errorCategory", "internal_error");
     return safeAdminError(context, "internal_error", "The request could not be completed.", 500);
   });
 
   return async (request) => await app.fetch(request);
+}
+
+/**
+ * Creates the unmounted, Fetch-only P3 admin shell. It is intentionally not
+ * composed into the current public foundation handler or Worker default export.
+ */
+export function createAdminShellRequestHandler(
+  configInput: AdminSecurityConfigInput,
+  options: AdminShellOptions = {},
+): AdminShellRequestHandler {
+  const csrfTokenFactory = options.csrfTokenFactory ?? defaultCsrfToken;
+  assertP3AdminRouteManifestIsShellOnly();
+  return createProtectedAdminRequestHandler(configInput, options, (app) => {
+    app.get("/api/v1/admin/bootstrap", (context) => {
+      const actor = context.get("actor");
+      if (actor === undefined) {
+        context.set("errorCategory", "internal_error");
+        return safeAdminError(context, "internal_error", "The request could not be completed.", 500);
+      }
+
+      context.header("Set-Cookie", adminCsrfSetCookie(csrfTokenFactory()));
+      return context.json({
+        data: {
+          actor: {
+            id: actor.actorId,
+            capability: actor.capability,
+          },
+          csrf_cookie: "issued",
+        },
+        request_id: context.get("requestId"),
+      });
+    });
+  });
 }
 
 /** Allows tests and future adapters to validate one explicit P3 configuration shape. */

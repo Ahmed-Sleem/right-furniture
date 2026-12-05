@@ -4,7 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { SqlExecutor } from "../database-boundary.js";
+import { withinTransaction, type SqlExecutor } from "../database-boundary.js";
 
 const MIGRATION_FILE_PATTERN = /^\d{4}_[a-z0-9_]+\.sql$/;
 
@@ -54,18 +54,8 @@ export async function readMigrations(directory = defaultMigrationDirectory()): P
   }));
 }
 
-/** Executes one unit of work atomically and rolls back its complete effect on failure. */
-export async function withinTransaction<Result>(executor: SqlExecutor, work: () => Promise<Result>): Promise<Result> {
-  await executor.exec("BEGIN;");
-  try {
-    const result = await work();
-    await executor.exec("COMMIT;");
-    return result;
-  } catch (error) {
-    await executor.exec("ROLLBACK;");
-    throw error;
-  }
-}
+/** Re-exported for the Node migration/restore test harness. */
+export { withinTransaction };
 
 /** Applies each checked migration once and rejects an edited migration history. */
 export async function runMigrations(executor: SqlExecutor, directory = defaultMigrationDirectory()): Promise<void> {

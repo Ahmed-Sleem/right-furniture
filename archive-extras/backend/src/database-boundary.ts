@@ -22,6 +22,19 @@ export interface FutureDatabaseAdapter extends SqlExecutor {
   withTransaction<Result>(work: (client: SqlExecutor) => Promise<Result>): Promise<Result>;
 }
 
+/** Executes one portable unit of work atomically through an injected executor. */
+export async function withinTransaction<Result>(executor: SqlExecutor, work: () => Promise<Result>): Promise<Result> {
+  await executor.exec("BEGIN;");
+  try {
+    const result = await work();
+    await executor.exec("COMMIT;");
+    return result;
+  } catch (error) {
+    await executor.exec("ROLLBACK;");
+    throw error;
+  }
+}
+
 export const P1_DATABASE_ACTIVATION = "disabled" as const;
 
 /** P1 must not instantiate a client or accept a database connection setting. */

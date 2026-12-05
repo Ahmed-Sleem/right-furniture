@@ -130,7 +130,13 @@ test("P2 constraints allow one accepted proof and one active booked appointment 
       () => database.exec(`UPDATE consultation_requests SET lifecycle = 'booked' WHERE id = '${consultationId}';`),
       /booked consultation requires an active appointment/,
     );
+    await assert.rejects(
+      () => database.exec(`UPDATE consultation_requests SET lifecycle = 'follow_up' WHERE id = '${consultationId}';`),
+      /illegal consultation transition/,
+    );
     await database.exec(`
+      UPDATE consultation_requests SET lifecycle = 'contacting', revision = revision + 1 WHERE id = '${consultationId}';
+      UPDATE consultation_requests SET lifecycle = 'follow_up', revision = revision + 1 WHERE id = '${consultationId}';
       INSERT INTO consultation_appointments (id, consultation_request_id, starts_at, state, booked_actor_id)
       VALUES ('80000000-0000-0000-0000-000000000001', '${consultationId}', CURRENT_TIMESTAMP + interval '1 day', 'active', 'synthetic-staff');
       UPDATE consultation_requests SET lifecycle = 'booked', revision = revision + 1 WHERE id = '${consultationId}';

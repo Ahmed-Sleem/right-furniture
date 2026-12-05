@@ -318,3 +318,9 @@
 - Added the unmounted protected-admin bootstrap shell, portable Node/Worker adapter seams, strict Access-style JWT/JWKS host/claim validation, shared capability, CSRF/origin/Fetch-Metadata guard, admin security headers, and redacted log projection.
 - Added `jose@6.3.0` as the only required P3 runtime dependency; synthetic tests use generated in-memory RS256 keys and make no external request. Added `ACCESS_RUNBOOK.md` for the deferred P0b Access/offboarding procedure.
 - Preserved all activation boundaries: the default Worker and `runtime/` do not mount an admin route; no Cloudflare account, hostname, secret, staff session, public API write, database record, provider, or deployment exists. Focused guard mutation, manual synthetic tracing, full backend verification, and central verification pass.
+
+## 2026-11-29 — P4 Custom calls and mobile-list synthetic workflows
+
+- Added unmounted public Custom-call/mobile-list and P3-protected staff-workflow Fetch seams with strict Egyptian mobile, bounded JSON, exact host/origin, action/hostname Turnstile verifier interface, idempotency, source/copy-version, revision/audit, appointment-only Cairo booking, cancellation-to-follow-up, search/CSV/aggregate, and Node/Worker parity protections.
+- Added `0004_consultation_workflow_invariants.sql`, `P4_WORKFLOW_RUNBOOK.md`, synthetic PGlite/Access/Turnstile fixtures, P4 workflow tests, and source-boundary/migration updates. No new dependency, provider request, account, public mount, runtime wiring, real data, or deployment was introduced.
+- Deliberately weakened the requested-to-follow-up lifecycle SQL guard; the focused invariant test failed as expected, then exact restoration and focused tests passed. P0b remains mandatory before P4 policy/contact/Turnstile/Access/database/public enablement; P5 is the next code-only phase.
