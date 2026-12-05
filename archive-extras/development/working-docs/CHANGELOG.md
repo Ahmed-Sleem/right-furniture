@@ -296,3 +296,8 @@
 
 - Re-audited the backend plan before implementation and promoted the authoritative documents to backend checklist v3.0 and contract v1.1. The update preserves the minimal Cloudflare Worker/Hyperdrive/Neon path and VPS portability while explicitly locking scope, P0 evidence, Access/CSRF, Turnstile, data invariants, one-proof storage/reconciliation, Paymob callback/recovery, operational pitfalls, source evidence, and launch gates.
 - Added a focused backend-plan document guard and included it in the central verifier. No production/backend infrastructure, provider setup, secret, database, storage, DNS, endpoint, or real record was created.
+
+## 2026-11-29 — phase-complete backend execution plan and reusable planning playbook
+
+- Re-audited the backend plan for phase-level execution completeness and promoted the checklist to v3.1: P0 plus P1–P9 now state exact rereads, applicable app/business/security rules, component boundary, exclusions, automated/manual proof, permanent records, and exit gates.
+- Added the general `PLAN_CREATION_PLAYBOOK.md` v1.0 and regression coverage for both the phase-card structure and reusable multi-pass audit method. This remains planning/documentation only; no backend infrastructure or data flow was created.

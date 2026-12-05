@@ -9,7 +9,7 @@
 ## Evidence collected
 
 - Read the governing rules, repository/deployment contract, active audit, roadmap, changelog, implementation log, current runtime source, and the complete available backend checklist.
-- The initial static audit ran 36 Node subtests. The final v3.0/v1.1 re-audit runs `node --test archive-extras/development/tests/*.test.js`: **43/43 pass**, including the backend-plan document guard.
+- The initial static audit ran 36 Node subtests. The final v3.1/v1.1 phase-complete re-audit runs `node --test archive-extras/development/tests/*.test.js`: **45/45 pass**, including the backend-plan and reusable-playbook document guards.
 - The final `python3 archive-extras/development/scripts/verify_project.py` run passes inventory/asset integrity, all **43 Node subtests**, and **3 inline plus 7 external JavaScript syntax checks**.
 - Served `runtime/` on `0.0.0.0:4174` and verified `200` responses for the storefront root/index, checkout bridge, dashboard, catalog/detail/gallery/tag/model scripts, and an intro cutout. The served `index.html` byte-matched the workspace copy.
 - Parsed all three static runtime documents. No duplicate static IDs, missing `alt` attributes, broken non-template local `src`/`href` references, unresolved static fragment links, or production `console.log` calls were found.
@@ -37,7 +37,7 @@ The checkout form displays payment choices and a **Complete order** action, but 
 
 ### GAP-029 — Newsletter capture is local-only; server collection remains gated
 
-The current newsletter collects a mobile number in browser-local storage and cannot make it available to staff. The v3.0/v1.1 contract resolves the former channel conflict: the future feature remains mobile-number only, retains the current no-checkbox wording, records source/time/displayed-copy version, and provides staff search/CSV export only—no automated messages or campaigns.
+The current newsletter collects a mobile number in browser-local storage and cannot make it available to staff. The v3.1/v1.1 contract resolves the former channel conflict: the future feature remains mobile-number only, retains the current no-checkbox wording, records source/time/displayed-copy version, and provides staff search/CSV export only—no automated messages or campaigns.
 
 **Required before implementation:** P0 policy/privacy/retention/contact evidence, then the audited server flow. Until then, the current local-only claim must not be treated as a real subscription.
 
@@ -45,7 +45,7 @@ The current newsletter collects a mobile number in browser-local storage and can
 
 `runtime/dashboard.html` is publicly deployable with the rest of `runtime`, but the previous fake login/`rf-admin` local-storage marker was removed. It now declares static sample workflow/generated data/no live operations. It still has no server session, authorization, audit log, API, persistence, or permission to contain real data—and it retains historical Product/stock mock material outside the production scope.
 
-**Required before staff use:** build a separate protected admin host from the v3.0/v1.1 contract with Access/JWT/CSRF/host enforcement and real persistent endpoints. Do not replace the sample’s local adapter in place, add RBAC/user pages, or carry its Products/stock mock into the protected system.
+**Required before staff use:** build a separate protected admin host from the v3.1/v1.1 contract with Access/JWT/CSRF/host enforcement and real persistent endpoints. Do not replace the sample’s local adapter in place, add RBAC/user pages, or carry its Products/stock mock into the protected system.
 
 ### GAP-031 — Keyboard and semantic audit follow-up
 
@@ -55,7 +55,7 @@ Static inspection found a product card primary action rendered as a clickable `<
 
 ### GAP-032 — Backend-plan completeness/reconciliation (resolved as documentation)
 
-The original checklist was incomplete/stale and conflicted with the then-visible payment/newsletter/dashboard assumptions. The v3.0 checklist and v1.1 contract now supersede it, reconcile manual InstaPay/Paymob/phone-list/consultation behavior, define persistence/API/security/operations/portability gates, and add a source ledger plus a regression guard.
+The original checklist was incomplete/stale and conflicted with the then-visible payment/newsletter/dashboard assumptions. The v3.1 checklist and v1.1 contract now supersede it, reconcile manual InstaPay/Paymob/phone-list/consultation behavior, define persistence/API/security/operations/portability gates, and add a source ledger plus a regression guard.
 
 **Current rule:** before Phase 1, complete P0 evidence and record any further owner decision in the future private backend repository. Do not infer missing security, money, retention, legal, provider, or deployment values.
 
@@ -68,19 +68,19 @@ The original checklist was incomplete/stale and conflicted with the then-visible
 | Checkout | Guest fields: name, phone, **required email**, governorate, district, address, notes, payment method; in-memory idempotency helper | Server validates/normalizes and durably owns idempotency; client totals, labels, and payment selection are untrusted. The current static submit sends/saves nothing. |
 | Custom calls | `RF_CUSTOM_CONSULTATION_ENDPOINT=""`; the public UI is an explicitly non-persistent name/mobile request seam with source/product context | Add the contract’s rate-limited endpoint only after P0, storage, Access/admin, retention, and team process exist. Maintain the disabled UI boundary until then. |
 | Newsletter | Phone-only local capture today | Contract now locks mobile-only wording/no checkbox, server-recorded source/time/displayed-copy version, and search/CSV export only; P0 policy evidence remains required. |
-| Dashboard | Labelled public static sample with generated Custom calls and legacy Product/stock mock material; no login/local-storage pseudo-session | Do not adapt the sample adapter. Build a separate protected workspace from the v3.0/v1.1 contract after P0; no Products/inventory/users/settings screens. |
+| Dashboard | Labelled public static sample with generated Custom calls and legacy Product/stock mock material; no login/local-storage pseudo-session | Do not adapt the sample adapter. Build a separate protected workspace from the v3.1/v1.1 contract after P0; no Products/inventory/users/settings screens. |
 | Deployment | GitHub Pages publishes `runtime/` only; no server, database, package manifest, container, environment file, or API source exists in this repository | Keep Pages static until an owner-controlled Cloudflare production host proves same-origin `/api/v1/*` Worker routing without breaking static paths. Backend source is private and separate; it is not improvised into `runtime/`. |
 
 ## Backend prerequisites that remain owner-controlled
 
-The v3.0/v1.1 P0 gate is the current source of truth. It requires owner-controlled domain/DNS/hostnames, exact Access OTP/session/offboarding evidence, business IPA/recipient/QR and manual reconciliation procedure, Paymob merchant/onboarding plus callback/inquiry evidence before cards, privacy/retention/consumer/returns/warranty/delivery/payment-review policy, backup/recovery/billing/MFA ownership, storage/restore/RPO-RTO decisions, public-write abuse controls, and the public-sample decision. Do not add email notifications, staff-role UI, inventory, a VPS, or an alerting platform merely because an older audit listed them.
+The v3.1/v1.1 P0 gate is the current source of truth. It requires owner-controlled domain/DNS/hostnames, exact Access OTP/session/offboarding evidence, business IPA/recipient/QR and manual reconciliation procedure, Paymob merchant/onboarding plus callback/inquiry evidence before cards, privacy/retention/consumer/returns/warranty/delivery/payment-review policy, backup/recovery/billing/MFA ownership, storage/restore/RPO-RTO decisions, public-write abuse controls, and the public-sample decision. Do not add email notifications, staff-role UI, inventory, a VPS, or an alerting platform merely because an older audit listed them.
 
 ## Recommended safe sequence when backend work is explicitly authorized
 
-1. Resolve/record every P0 evidence row in v3.0; do not turn a local-only flow into a fake API call or infer missing commercial/legal/provider values.
-2. Re-check the official provider/security sources recorded in the v3.0 ledger, especially Paymob callback/inquiry details, Access/Turnstile behavior, Neon/Hyperdrive limits, and pricing/retention.
+1. Resolve/record every P0 evidence row in v3.1; do not turn a local-only flow into a fake API call or infer missing commercial/legal/provider values.
+2. Re-check the official provider/security sources recorded in the v3.1 ledger, especially Paymob callback/inquiry details, Access/Turnstile behavior, Neon/Hyperdrive limits, and pricing/retention.
 3. Only after explicit authorization, begin **P1 private foundation only** on the Cloudflare Worker/Neon plan with secret-free configuration and contract tests. No data-bearing endpoint or account/provisioning work starts earlier.
-4. Follow v3.0 phases in order with atomic evidence, deliberate guard mutation, review, and stop gates. No later phase begins early.
+4. Follow v3.1 phases in order with atomic evidence, deliberate guard mutation, review, and stop gates. No later phase begins early.
 5. Keep GitHub Pages as the present static preview until an owner-controlled Cloudflare production host proves same-origin public API routing and separate protected admin hosting without breaking static paths. A later VPS remains a rehearsed portability path, not the initial target.
 
 ## Audit conclusion
@@ -119,7 +119,7 @@ The plan does **not** promise that a Worker and Docker are the same runtime or t
 
 ## Decision-capture update — 2026-11-29, re-audited
 
-`archive-extras/documentation/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md` **v3.0** and `RIGHT_FURNITURE_BACKEND_CONTRACT.md` **v1.1** supersede this audit's older backend-plan wording. They retain the deliberately smaller system: no inventory or dashboard product management, phone-keyed customers with immutable snapshots, contact-confirmed orders, tax-inclusive prices, EGP 1,000 flat per-order delivery, COD/manual InstaPay/Paymob-hosted cards, mobile-list search/CSV only, and exact-email Cloudflare OTP with shared staff capability.
+`archive-extras/documentation/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md` **v3.1** and `RIGHT_FURNITURE_BACKEND_CONTRACT.md` **v1.1** supersede this audit's older backend-plan wording. They retain the deliberately smaller system: no inventory or dashboard product management, phone-keyed customers with immutable snapshots, contact-confirmed orders, tax-inclusive prices, EGP 1,000 flat per-order delivery, COD/manual InstaPay/Paymob-hosted cards, mobile-list search/CSV only, and exact-email Cloudflare OTP with shared staff capability.
 
 The re-audit closes material execution-design gaps without starting an implementation: exact Access JWT/host/CSRF controls; Hyperdrive/direct-migration boundary; one bounded Worker-mediated proof and database/object reconciliation; Paymob canonical SHA-512 callback/correlation plus ambiguous-intention recovery; app-level immutability/transactions; direct-origin/sample-dashboard replacement controls; a source ledger; PUP controls; and launch evidence. No production data/backend/provider/account has been created.
 

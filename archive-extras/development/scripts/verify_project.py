@@ -57,6 +57,7 @@ def main() -> None:
     dashboard = RUNTIME / "dashboard.html"
     backend_plan = EXTRAS / "documentation/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md"
     backend_contract = EXTRAS / "documentation/backend/RIGHT_FURNITURE_BACKEND_CONTRACT.md"
+    plan_creation_playbook = EXTRAS / "documentation/PLAN_CREATION_PLAYBOOK.md"
     layout_readme = EXTRAS / "README.md"
     pages_workflow = ROOT / ".github/workflows/pages.yml"
     assets = RUNTIME / "assets"
@@ -97,7 +98,7 @@ def main() -> None:
     if (ROOT / "new 3d models").exists():
         fail("temporary 'new 3d models' folder at repository root must be cleaned up after integrating into runtime/assets/models/")
     for required in (
-        index, checkout, dashboard, backend_plan, backend_contract, layout_readme, pages_workflow,
+        index, checkout, dashboard, backend_plan, backend_contract, plan_creation_playbook, layout_readme, pages_workflow,
         WORKING_DOCS / "AGENT_RULES.md",
         WORKING_DOCS / "CHUNKING_MECHANISM.md",
         WORKING_DOCS / "CODE_ASSET_REUSE_MECHANISM.md",
