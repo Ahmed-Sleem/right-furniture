@@ -75,3 +75,10 @@
 - The public dashboard is now an intentionally labelled sample workflow with generated Custom calls. It is **not** staff software. Replace its API-shaped sample adapter only in P3/P4 after Access/JWT/roles and persistence are proven; until then never enter real customer/staff data in it.
 - P4 must preserve the current request-versus-booking truth: public `Book a call` creates only `requested`; a booked call requires an actual staff-saved appointment time; notes/follow-up/assignment are staff-only and audited.
 - Session 37 publication is complete: PR #54 merged at `7386d67480dd4747dd2e46d6dc4cea6055c0be92`; Pages run `47432609477` succeeded (build 14s, deploy 11s). It publishes the dashboard sample workflow only, not a backend. Browser/device review remains required.
+
+## Current backend decision and next safe action — v2.1 update
+
+- The authoritative plan is `archive-extras/documentation/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md` **v2.1**. It records the agreed minimal system: orders, Custom calls, phone-based customers, phone-list export, and simple analytics; no stock, no Products dashboard, no customer accounts, and no automated messaging.
+- **Do not start P1/backend code yet.** P0 still requires the owner’s place-by-place delivery-fee table, public IPA/recipient confirmation, Paymob merchant/onboarding decision, privacy/retention and commercial text, business-owned account/backup evidence, and a final session-duration acknowledgement. Cloudflare Access browser sessions are limited to a provider-supported maximum of one month, not forever.
+- Before the real dashboard exists, keep `runtime/dashboard.html` as public labelled sample material only. The real dashboard will be a separate `admin` hostname behind exact-email Cloudflare Access OTP and authenticated server APIs.
+- The reported `index.html#all` dark edge was corrected locally with a static regression guard. Perform the outstanding real desktop/phone visual confirmation, including top-of-`#all` and the post-footer edge, after publication.

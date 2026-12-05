@@ -1,246 +1,403 @@
-# RIGHT FURNITURE — portable backend and operations plan
+# RIGHT FURNITURE — portable commerce backend and operations plan
 
-**Version:** 2.0
+**Version:** 2.1 — owner decisions captured; implementation remains gated
 
 **Reconciled:** 2026-11-29
+**Status:** architecture/operating plan only. **No backend, database, Cloudflare account, Neon project, Paymob account, DNS record, secret, staff identity, payment, upload bucket, or production customer record has been created from this plan.**
 
-**Status:** architecture plan and build gate — **no backend code, account, database, payment, DNS, or staff system has been created from this document.**
+---
 
-## 1. The decision in one page
+## 1. Plain-language product boundary
 
-RIGHT FURNITURE will start with Cloudflare's free static delivery and, when the owner authorizes backend work, use a small **Cloudflare Workers + Neon PostgreSQL** deployment for the first controlled launch. The application is deliberately designed so the same API contract, PostgreSQL schema, SQL migrations, domain rules, and most TypeScript code run later on a small VPS without a rewrite.
+RIGHT FURNITURE needs a deliberately small, solid system.
 
-This is a portable application design, **not** a claim that a Docker/Node server can run unchanged inside a Cloudflare Worker:
+### 1.1 What customers can do
 
-| Layer | Cloudflare-first profile | VPS profile | Kept identical |
-|---|---|---|---|
-| Static storefront and staff UI | Cloudflare Pages now; Workers Static Assets when same-origin API starts | Caddy serves the built static files | Current HTML/assets, relative browser URLs, content/security headers |
-| HTTP adapter | Hono Fetch handler exported by a Worker | Same Hono app served with `@hono/node-server` behind Caddy | Routes, validation, response schemas, authorization calls, domain services |
-| Data | Neon PostgreSQL using the HTTP serverless driver | PostgreSQL using `pg`/a pool on private Docker network | PostgreSQL schema, committed SQL migrations, data, database constraints, repository interface |
-| Admin identity | Cloudflare Access, then application verifies its signed JWT and maps identity to a staff role | Cloudflare Access remains in front of the VPS and the same JWT verifier/mapping runs in Node | Staff identity model, roles, authorization policy, audit events |
-| Public write defence | Turnstile validation, bounded payloads, edge rate-limit binding, database uniqueness/idempotency | Same Turnstile validation and application limit policy; Cloudflare stays as edge proxy | Validation, anti-abuse policy, idempotency, state transitions |
-| Files | None in v1 beyond reviewed static catalog media; object-storage adapter later | S3-compatible object storage or a mounted object-storage service later | Media metadata and storage-port contract |
+1. Browse the existing furniture catalog.
+2. Place a normal furniture order.
+3. Select one payment method: **cash on delivery (COD)**, **manual InstaPay transfer**, or **hosted debit/credit-card payment**.
+4. Submit a Custom Furniture & Spaces **Book a call** request.
+5. Submit a mobile number to the existing newsletter/offers form.
 
-### Non-negotiable product truths
+There are no customer accounts, password resets, wish-list accounts, chat systems, automatic SMS campaigns, stock promises, warehouse workflow, or live availability claims.
 
-1. Current `runtime/` is a public **static preview** published by GitHub Pages. It has no server process, database, secret storage, payment processing, or staff authentication.
-2. The current dashboard is a **sample workflow preview**, not a real admin. It must never contain real customer data or grant staff access until the authenticated API and Cloudflare Access controls are live.
-3. A customer submitting **Book a call** creates a `requested` consultation lead. It does **not** create a booked/scheduled appointment. Only a staff scheduling action that saves a real date/time creates a booked call.
-4. Money is integer Egyptian piastres (`bigint`/integer in PostgreSQL); all timestamps are `timestamptz` in UTC. Display/business scheduling uses `Africa/Cairo`; never hard-code an Egypt offset.
-5. The browser's cart, total, product label, stock indication, staff role, lead status, and payment result are all untrusted input. The server is authoritative.
-6. This is one modular API and one PostgreSQL database. No microservices, Redis, message broker, Kubernetes, or background-worker fleet in v1.
+### 1.2 What staff can do
 
-### The safe interpretation of “start free on Cloudflare now”
+Every approved staff member has the same operational dashboard access:
 
-- **Now:** keep the existing static site as-is while the owner creates/controls the Cloudflare account and domain. It may be migrated from GitHub Pages to Cloudflare Pages without changing runtime behavior, but that is an owner deployment decision, not an implicit backend launch.
-- **First data-bearing launch:** Cloudflare Worker + Neon PostgreSQL is allowed only after the phase gates below, including off-site recovery proof, Access protection, and owner decisions. It is appropriate for an intentionally low-volume, monitored launch.
-- **Not promised:** “forever free” or uninterrupted service. Workers Free has finite dynamic-request/CPU limits, and a Neon Free project can suspend its compute when a usage quota is exhausted. Neither condition deletes the design or data automatically, but either can make dynamic commerce unavailable. Static assets should bypass the Worker; the backend must expose a customer-safe unavailable state and keep a current export.
-- **VPS trigger:** move to the VPS before traffic, payment volume, SLA expectations, storage, integrations, or monitoring indicate that a free quota is a business risk. Moving providers must be an ordinary deployment operation, not an emergency rewrite.
+1. View and manage orders.
+2. Contact a customer, then move an order through a small workflow.
+3. Review InstaPay proof and manually confirm or reject receipt after matching the transfer.
+4. View phone-number-based customer history.
+5. View and manage Custom Furniture call requests, follow-ups, notes, and actual call bookings.
+6. View/search/export the submitted newsletter mobile-number list.
+7. View basic analysis.
 
-## 2. Current facts reconciled from this checkout
+There is **no** dashboard screen to create staff users, change Access policy, change payment destination, edit the delivery-fee map, manage secrets, configure retention, or manage products/catalog/stock. Those are owner-controlled deployment or provider controls, not ordinary staff operations.
 
-### 2.1 Runtime and deployment boundary
+### 1.3 Explicitly out of scope for the first real release
 
-- GitHub Pages publishes **only** `runtime/.`; `archive-extras/` is intentionally not public.
-- `runtime/index.html` is the browser storefront. Catalog, product detail, gallery, tags, model metadata, and image assets are browser-owned migration inputs today.
-- `runtime/checkout.html` only preserves query parameters and redirects to `./#checkout`. `#checkout` validates UI data locally but does not create an order, reserve stock, contact a payment provider, or store personal data.
-- The cart is browser `localStorage["rf-cart"]` with line intent `{productId, variantId, q}`. It is not an order.
-- The checkout UI currently presents `cod`, `instapay`, and `card` choices. No real provider is selected or connected. The visible InstaPay option must not be silently replaced, removed, or represented as supported without an owner decision and provider/merchant proof.
-- The newsletter is phone-only browser-local storage. It is not a subscription service and must not be treated as consent evidence.
-- The Custom Furniture dialog deliberately has an empty endpoint. Its future request seam is `kind:"consultation"`, `status:"new"`, `source`, nullable `productId`, `name`, normalized `mobile`, and generic compatibility values `intent:"general"`, `projectType:null`, `brief:""`.
-- `runtime/dashboard.html` now documents itself as a sample workflow only and includes Custom calls screens. Its records are generated samples and exist only in the browser tab.
+- Inventory counts, stock reservations, low-stock warnings, “out of stock” controls, and inventory analytics.
+- Product/catalog CRUD in the dashboard.
+- Customer-facing order-history login/account.
+- Shipment/carrier, warehouse, procurement, supplier, or fulfillment systems.
+- Automatic SMS/WhatsApp/email sending or marketing campaigns.
+- Public file uploads other than one restricted InstaPay proof image per payment submission.
+- Customer design/reference uploads for Custom Furniture.
+- Microservices, Redis, queues, Kubernetes, event brokers, or a separate analytics stack.
 
-### 2.2 Consequences
+The current public `runtime/dashboard.html` is a labelled static workflow preview. It is not the real staff dashboard and must remain free of real customer data.
 
-- Product/catalog data need a controlled import into PostgreSQL; static JavaScript/JSON does not become an editable source of truth by itself.
-- The public client must keep relative `/api/v1/...` URLs. It must never call `localhost`, a Neon URL, a VPS IP, or a secret-bearing service directly.
-- Existing product and variant IDs should be preserved where valid as stable external slugs/legacy IDs. Database primary keys are server-issued opaque IDs; no browser array position is authoritative.
-- The frontend may show a request as received only after a successful persisted API response. It may show a call as booked only when API data contains an actual `booked` appointment.
+---
 
-## 3. Decisions locked by this plan
+## 2. Decisions recorded from the owner discussion
 
-| ID | Decision | Chosen approach | Reason |
-|---|---|---|---|
-| A-01 | API programming model | Strict TypeScript, Hono, Web Fetch/Request/Response APIs, Zod at boundaries | Hono uses Web standards and has Worker/Node adapters; route/domain code is portable. |
-| A-02 | Database | PostgreSQL from day one; Neon for the first Cloudflare profile; standard PostgreSQL on VPS | Preserves relational transactions, exports, and the requested VPS path. D1 is intentionally not used because it is SQLite, not PostgreSQL. |
-| A-03 | Database access | Drizzle schema/types plus committed, reviewed SQL migrations; a tiny repository port; parameterized SQL for reports and migration-owned atomic routines | Same PostgreSQL data model across Neon and VPS, without making ORM runtime behavior the only business authority. |
-| A-04 | Transaction portability | Use a single SQL statement/CTE or migration-owned PostgreSQL function for multi-step integrity operations reachable from HTTP database drivers; do not depend on a long-lived Worker TCP transaction | Keeps stock reservation, webhook idempotency, and lead creation atomic on both Worker/Neon and VPS. |
-| A-05 | Browser/API origin | One public origin; `/api/v1/public/*` and `/api/v1/admin/*` are relative paths | Avoids public database URLs, CORS ambiguity, and cookie split-brain. |
-| A-06 | Admin identity | Cloudflare Access is the primary identity gate. The API independently verifies the Access JWT then maps the subject to a database staff role. No browser-only login and no custom password flow on Workers Free. | Avoids insecure fake login and avoids forcing slow password hashing into the Worker Free CPU budget. |
-| A-07 | Authorization | `owner`, `manager`, `staff`, with deny-by-default server enforcement and immutable audit events | Small, understandable RBAC that does not leak controls to roles that lack permission. |
-| A-08 | Public form defence | Turnstile server verification, strict input limits, origin checks, Worker rate-limit binding as a coarse edge limit, and durable database idempotency/deduplication | A rate limit alone is approximate/per-location; form validation alone is not anti-abuse. |
-| A-09 | Files | No customer-upload feature in v1. Keep existing catalog media static. Add a storage adapter only when a real upload workflow exists. | Avoids exposing unsafe uploads or adding R2/S3 complexity early. |
-| A-10 | Admin UI | Keep the current dashboard visual language and replace only its sample `API` adapter after the authenticated API contract is tested. The real admin route is protected before it ever receives data. | Reuses useful UI without mistaking it for a secured product. |
-| A-11 | Background work | No queue initially. Payment webhook handling persists work synchronously and uses bounded, retry-safe notification delivery only where required. | The shop does not need a second distributed system on day one. |
-| A-12 | Data recovery | Logical PostgreSQL exports encrypted outside the primary provider before accepting customer data; restore rehearsal is mandatory. | Provider quotas/backups are not the only recovery plan. |
+### 2.1 Locked design decisions
 
-### 3.1 Explicitly not decided on behalf of the owner
-
-| Gate | Owner must decide/provide | Backend behavior before an answer |
+| ID | Decision | Recorded approach |
 |---|---|---|
-| O-01 | Public checkout: keep it unavailable, COD-only launch, or enabled order flow | Do not POST checkout details, create orders, or advertise a payment as live. |
-| O-02 | Card processor and signed webhook contract, merchant account, production/test credentials | No card endpoint or payment confirmation. |
-| O-03 | InstaPay: exact official provider/flow/merchant arrangement and whether it is supported at launch | Do not infer that “InstaPay” is a Paymob card flow or mark it paid from a browser return URL. |
-| O-04 | Shipping regions, price rules, delivery promises, returns/warranty copy, tax/invoice treatment | Server settings are not seeded with guessed commercial rules. |
-| O-05 | Newsletter channel: phone marketing consent, email double opt-in, both, or removal | Do not migrate browser-local values or create a marketing API. |
-| O-06 | Privacy notice, lawful basis/consent language, retention periods, deletion/export contact, legal/tax review | Do not claim compliance or set destructive retention jobs. |
-| O-07 | Staff members, roles, approved identity emails/Cloudflare accounts, MFA policy, escalation owner | No one is provisioned by a guessed email or default admin. |
-| O-08 | Domain/hostnames, Cloudflare account ownership, Neon account ownership, VPS provider/budget, and independent backup destination/key custodian | No account/DNS/secret action. |
-| O-09 | Consultation operating process: business-hour promise, who calls leads, assignee rules, cancellation/reschedule wording, notification channel | Store the request safely only after the team can actually handle it. |
+| D-01 | Initial platform | Cloudflare static delivery + a small TypeScript/Hono Worker API + Neon PostgreSQL, with a clean Node/Caddy/PostgreSQL VPS migration path. |
+| D-02 | Commerce scope | Enable orders, COD, manual InstaPay, card payment, Custom Furniture call requests, customer history, mobile-number collection, dashboard management, and basic analysis. Nothing broader is required. |
+| D-03 | Catalog | Products/prices remain reviewed versioned configuration, not dashboard-managed data. Existing static catalog/media remain the customer-facing source until a controlled server catalog configuration is introduced. |
+| D-04 | Stock | No stock tracking, stock check, reserve/hold, product availability claim, or inventory UI. An order is a request for staff confirmation, not a stock guarantee. |
+| D-05 | Tax | Product prices displayed to customers already include tax. The checkout adds **only** the configured delivery fee. It must not add a tax line or calculate extra tax. |
+| D-06 | Delivery fee | Fees vary by delivery place. The owner will provide the location/fee table later. The table is deployment configuration, not a dashboard setting. Checkout/payments remain disabled until it is supplied and reviewed. |
+| D-07 | Order workflow | `new → contacted → confirmed → completed`, or cancellation from any non-completed state. There is no shipping/warehouse state. |
+| D-08 | Customer identity | The normalized primary mobile number is the only automatic customer key. Name, email, address, and spare phones are historical order snapshots, not matching keys. |
+| D-09 | Customer contact fields | Required: name, primary mobile, email, governorate/city, area/district, full address. Optional: delivery notes and up to two spare mobile numbers. |
+| D-10 | Custom calls | A public request is `requested`, never booked. Only staff saving a concrete agreed Cairo date/time creates a booked call. Matching primary mobile links a call request to the customer history. |
+| D-11 | COD | A COD order is created as `pay_on_delivery`; it remains unpaid until the owner-defined operational collection event is recorded. Staff still contact every order before confirmation. |
+| D-12 | InstaPay | Public IPA and QR code are allowed public configuration. Server calculates exact amount, generates a unique payment reference, requires one optimized proof image, and records a customer claim. Only a staff member manually matching the received transfer/reference can mark it paid after a confirmation dialog. |
+| D-13 | Card payments | Use Paymob Hosted/Unified Checkout if the owner completes merchant onboarding and test/live verification. Card details never enter RIGHT FURNITURE code, database, or Workers. A verified provider webhook—not the browser redirect—sets `paid`. |
+| D-14 | Newsletter | Preserve the current phone-only form and wording; do not add a checkbox or automated messaging. The backend later records an explicit submitted mobile, source, timestamp, and displayed-copy/policy version, deduplicates it, and exposes staff search/CSV export only. |
+| D-15 | Staff access | Cloudflare Access with an exact approved-email allow list and Cloudflare one-time email codes. All approved staff have the same operational app permissions. No custom passwords and no Cloudflare-account requirement for ordinary order staff. |
+| D-16 | Staff/configuration UI | No Users, Roles, Payment settings, Delivery settings, or Secrets page. The business owner changes approved staff at Cloudflare and technical configuration through an audited deployment process. |
+| D-17 | Proof retention | Retain the final restricted InstaPay proof image indefinitely at owner request. It is private evidence, not a public image. This is not a promise of unlimited/free storage and requires the privacy/retention notice before go-live. |
+| D-18 | Ownership | The owner will create and retain recovery/billing control for the business Cloudflare, domain/DNS, Neon/PostgreSQL, Paymob, backup, and future VPS accounts. |
 
-Unanswered O-01 through O-09 items are blocking questions, not permissions for an implementation agent to choose a commercial or legal policy.
+### 2.2 Important limit: staff sessions cannot be permanent
 
-## 4. Target topology
+The owner requested a permanent staff sign-in if available. Cloudflare Access browser application/global sessions are not permanent: current official documentation permits a maximum of **one month** for global, application, and policy sessions. A session can also be revoked. Therefore a “forever login” must not be promised or implemented. At P3 configuration time, the owner must approve the maximum available **one-month** session or choose a shorter duration; the plan defaults to **one month pending that final confirmation**. Re-check the current Access documentation at setup time.
 
-### 4.1 Controlled Cloudflare-first launch
+### 2.3 Still required before real checkout/payment is enabled
+
+| Blocking input | Why it is required |
+|---|---|
+| Delivery table: every supported governorate/city/area/zone and EGP fee | The server must produce exactly one correct final amount for COD, InstaPay, and Paymob. No guessed fee, free-delivery assumption, or staff dashboard override is permitted. |
+| Official business IPA and recipient display name | Required to build the public InstaPay panel and its QR code. The IPA itself is public configuration, not a secret. |
+| Owner-approved Paymob merchant onboarding | Required before card UI becomes live: merchant verification, test/live keys, enabled card integration ID, webhook HMAC secret, notification URL, redirect URL, and successful sandbox/live acceptance evidence. |
+| Business privacy/retention/consumer terms | Required because orders contain contact/address data, newsletter numbers are collected, and proof images are retained indefinitely. This plan does not claim legal compliance or invent legal wording. |
+| Delivery/returns/warranty and customer-contact operating policy | Required so staff can honestly confirm orders and customers see correct commercial terms. |
+| Owner controlled account/recovery/backup details | Required before any provider is created or payment/customer data is accepted. |
+
+---
+
+## 3. Current static site facts and migration boundary
+
+1. GitHub Pages currently publishes only `runtime/`. `archive-extras/` is not public.
+2. `runtime/index.html` is a static storefront. Cart intent is currently browser-only `localStorage["rf-cart"]` with `{productId, variantId, q}`. It is not an order.
+3. The static checkout currently presents COD, InstaPay, and card choices but sends no order, payment, or contact data. That is truthful and remains so until the matching APIs are live.
+4. The current newsletter stores phone values only in the browser. Those values are not business records and must never be bulk-imported as backend subscribers.
+5. The Custom Furniture dialog has a deliberately empty endpoint and does not persist requests.
+6. `runtime/dashboard.html` contains generated sample orders, customers, custom-call records, products, and analytics. It is public preview code, not authentication or staff software.
+7. The public dashboard sample currently has a Products/stock workflow. That conflicts with D-03/D-04. The future real dashboard excludes Products, stock, restock, product visibility, and inventory metrics.
+8. The current published `dashboard.html` must be removed from the public staff path or remain visibly labelled as preview when the real admin is introduced. The production admin is a separate protected hostname, for example `admin.rightfurniture.com`.
+
+No browser is allowed to call a database URL, a Neon URL, a VPS address, `localhost`, or a secret-bearing payment endpoint. Browser-facing code calls same-origin relative paths only.
+
+---
+
+## 4. Simple portable architecture
+
+### 4.1 First controlled data-bearing launch
 
 ```text
 Customer browser
-  └─ Cloudflare custom domain
-       ├─ static storefront/admin assets (Pages now; Worker Static Assets once API begins)
-       ├─ /api/v1/public/* ── Hono Worker adapter ── Neon HTTP driver ── PostgreSQL
-       └─ /admin* and /api/v1/admin/* ── Cloudflare Access ── Hono Worker adapter
-                                                        └─ verifies Access JWT, role lookup
+  └─ rightfurniture.com through Cloudflare
+       ├─ static storefront assets and catalog/media
+       └─ /api/v1/public/* ── Hono Worker ── Neon PostgreSQL
+                                        └─ private proof-object storage adapter
+
+Staff browser
+  └─ admin.rightfurniture.com
+       └─ Cloudflare Access exact-email OTP gate
+            ├─ protected dashboard assets
+            └─ /api/v1/admin/* ── Hono Worker ── Neon PostgreSQL
+                                      └─ verifies Access JWT on every admin call
+
+Paymob (only after onboarding)
+  └─ signed webhook ── /api/v1/webhooks/paymob ── Hono Worker ── PostgreSQL
 ```
 
-1. Static asset requests must be served as assets without invoking the Worker wherever possible. Do **not** enable `run_worker_first` for every path merely to add a header; reserve Worker invocation for `/api/*` and narrowly needed application paths.
-2. Disable unprotected `workers.dev`/preview exposure or protect it with the same Access policy. A protected custom domain is not enough if a direct Worker hostname bypasses the policy.
-3. Protect both the staff HTML route and every `/api/v1/admin/*` path with Cloudflare Access. The API also verifies the signed `Cf-Access-Jwt-Assertion` audience, issuer, signature, expiration, and identity claims. It does not trust an email header alone.
-4. Configure Access as a named-user allow list, not “any valid OTP user.” Prefer Cloudflare account membership with MFA for owner/manager roles. If named-email OTP is used for a staff member, scope it to that exact approved email and require Access MFA where available. Cloudflare documents that OTPs are single-use and expire after ten minutes; that does not replace application authorization.
-5. The authenticated API maps external subject + normalized email to `staff_users`. Deleting or disabling a staff row denies access even if Access authenticates the person.
-6. API responses use JSON. The static dashboard calls relative paths only after the future replacement adapter is live.
+- Static storefront files remain static/cacheable and should not invoke Worker code merely for routine asset requests.
+- Only dynamic API paths invoke the Worker.
+- The admin dashboard and every `/api/v1/admin/*` endpoint are protected by Access **and** independently validate the signed Access JWT. A public static HTML file or hidden URL is never accepted as access control.
+- Direct/unprotected Worker development hostnames must be disabled or protected with the same policy.
+- Public webhooks are intentionally not Access-protected; they accept only the provider’s signed payload verification path and do not enable browser CORS.
 
-### 4.2 VPS migration profile
+### 4.2 VPS target without rewrite
 
 ```text
-Customer browser
-  └─ Cloudflare proxy / Access / Turnstile (kept)
-       └─ Caddy on a small VPS
+Customer/staff browser
+  └─ Cloudflare proxy, Access, Turnstile (retained)
+       └─ Caddy on small VPS
             ├─ static storefront/admin build
-            └─ Node Hono adapter (same application package)
-                 └─ PostgreSQL on private Docker network
+            └─ Node Hono adapter
+                 └─ PostgreSQL on a private Docker network
+                 └─ S3-compatible private proof storage adapter
 ```
 
-- Caddy terminates the origin connection and routes `/api/*` to the Node process. PostgreSQL has no public port.
-- Keep Cloudflare as DNS/proxy, Turnstile, and Access so public URLs, staff identity, and edge protections do not change.
-- Prefer Cloudflare Tunnel or a firewall that permits only Cloudflare origin traffic; select one and document its tested break-glass method before go-live. Never expose PostgreSQL to the Internet.
-- The Node service uses the same Hono `app.fetch`, validation/domain modules, OpenAPI contract, migrations, and PostgreSQL tables. Only `worker-entry.ts`, `node-entry.ts`, environment reading, database driver wiring, static serving, and deploy manifests differ.
+The Worker and VPS are not identical runtimes. These components change: entry point, configuration binding, database driver, static serving, object-store adapter, and deployment files. These remain the same: contracts, validation, domain rules, schema, migrations, data, PostgreSQL constraints, test suite, audit model, and most Hono route/domain code.
 
-### 4.3 Portable code boundary
+### 4.3 Planned private backend layout
 
-The future private backend repository should use this boundary. This is a planned layout, not a directory to create in the current public static repository today.
+This is a future private backend repository layout, not a request to create a backend inside the public static artifact now.
 
 ```text
 apps/
   api/
-    src/app.ts                 # framework routes/middleware; no platform calls in domain
-    src/entries/worker.ts      # Worker bindings and export default
-    src/entries/node.ts        # @hono/node-server start/stop only
+    src/app.ts                    # Hono routes/middleware composition
+    src/entries/worker.ts         # Worker adapter only
+    src/entries/node.ts           # Node adapter only
     src/http/public/
     src/http/admin/
+    src/http/webhooks/
 packages/
-  contracts/                   # OpenAPI/JSON schemas and generated browser client types
-  domain/                      # status transitions, prices, permissions, error types
+  contracts/                      # OpenAPI/Zod schemas + browser types
+  domain/                         # money, order/call/payment transitions, permissions
+  catalog-config/                 # reviewed products/variants/prices, no stock
   db/
-    schema/                    # Drizzle definitions
-    migrations/                # generated/reviewed SQL, committed
-    repositories/              # PostgreSQL ports
-    functions/                 # reviewed SQL function source used by migrations
-  auth/                        # Access JWT verification, actor mapping, CSRF/origin checks
-  config/                      # validated settings; no secrets committed
+    migrations/                   # committed PostgreSQL SQL migrations
+    repositories/                 # small PostgreSQL repository ports
+  auth/                           # Access JWT verification and actor extraction
+  storage/                        # private proof object-store port
   testkit/
 ops/
-  worker/                      # Wrangler configuration templates only
-  vps/                         # Compose, Caddy, backup/restore runbooks
+  worker/                         # Wrangler templates; no committed secrets
+  vps/                            # Caddy/Compose/backup/restore runbooks
+  owner/                          # account setup, recovery, and go-live checklists
 ```
 
-Allowed in portable domain code: Web `Request`, `Response`, `URL`, `crypto`, injected clock/ID/config/logger/database interfaces. Not allowed there: `process`, `fs`, Worker KV/R2/D1 bindings, `window`, direct `fetch` to payment providers, or deployment-specific environment reads.
+Portable domain code may use injected Web-standard interfaces, `Request`, `Response`, `URL`, `crypto`, a clock, ID generator, config, logger, and repository ports. It must not import `process`, `fs`, Workers bindings, `window`, direct payment-provider calls, or platform environment variables.
 
-## 5. Data model and integrity rules
+---
 
-All tables use opaque UUID/UUIDv7 or ULID primary keys, `created_at`, `updated_at`, and a monotonically incremented `revision` where a staff edit can race. Public-facing human references (such as `RF-...` and consultation reference) are separate, non-secret, immutable values. Foreign keys, check constraints, unique indexes, and database transactions are part of the business rules, not optional ORM decoration.
+## 5. Owner-controlled configuration
 
-### 5.1 Staff and audit
+Configuration is not dashboard data. It is validated at deploy/startup, reviewed, versioned in the **private** backend configuration process where appropriate, and never exposed as secret browser JavaScript.
 
-| Table | Purpose and non-negotiable fields |
-|---|---|
-| `staff_users` | `id`, `access_subject` unique, `email` unique normalized, `display_name`, `role` enum, `status` (`active`/`disabled`), `last_authenticated_at`. Never stores an Access token or password. |
-| `audit_events` | append-only `id`, actor/role, action, entity type/id, request ID, UTC timestamp, safe before/after metadata. Never record passwords, access tokens, raw card data, Turnstile tokens, or whole address/phone fields in logs. |
-| `idempotency_keys` | actor/public scope, key/hash, request fingerprint, response status/body digest, expiration. Enforces replay-safe public and staff mutations. |
+| Configuration | Storage/owner approach | Public? |
+|---|---|---:|
+| Published product/variant IDs, labels, price in piastres, visibility | Reviewed private/backend catalog configuration derived from the existing catalog; deployment change required | Selected public fields only |
+| Delivery zones and fees | Reviewed versioned configuration table/file; owner supplies source list; deployment change required | Fee selected for customer location only |
+| Tax policy | Locked to `price includes tax`; no calculated extra tax | Yes, reflected in final total |
+| InstaPay IPA, recipient name, QR payload | Public business configuration; reviewed deployment asset/config | Yes |
+| Cloudflare Access exact approved emails | Cloudflare Zero Trust policy; owner manages in Cloudflare, not in app | No |
+| Staff application permission | One fixed shared `staff` operational permission set; no user/role UI | No |
+| Paymob secret/public/HMAC keys and integration IDs | Provider/Worker secret storage, never repository or browser | No |
+| Turnstile secret/site key | Secret in Worker + public site key only | Site key only |
+| Database URL, backup encryption key, object-store credentials | Secret storage only | No |
 
-Roles:
+A missing, invalid, duplicate, zero/negative, or unrecognized delivery fee must make checkout fail closed with a customer-safe “contact us to confirm delivery” state. It must never default to zero.
 
-| Capability | owner | manager | staff |
-|---|---:|---:|---:|
-| Read products, orders, customers, consultations | yes | yes | assigned/allowed scope |
-| Update product/stock/catalog | yes | yes | no unless explicitly granted later |
-| Change order status / schedule calls / add notes | yes | yes | assigned/allowed scope |
-| View/export customer PII | yes | justified only | only records needed for assigned work |
-| Manage staff roles/settings/payment/retention | yes | no | no |
-| Delete records | no normal hard delete | no | no |
+---
 
-Authority lives in one policy function and query scope. Pagination/filter queries are scoped before `LIMIT`, never filtered in browser or after data retrieval.
+## 6. Data model and business integrity
 
-### 5.2 Catalog, pricing, and stock
+Use PostgreSQL from the first data-bearing release. Store money in integer **Egyptian piastres**; never floats. Store timestamps as `timestamptz` UTC and render business scheduling in `Africa/Cairo`. Use opaque UUIDv7/ULID primary keys; public order/call references are separate immutable non-secret identifiers.
 
-| Table | Purpose |
-|---|---|
-| `products` | stable slug/legacy ID, title, category, descriptions, material/finish fields, visibility, publication state, source import metadata. |
-| `product_variants` | immutable `id`, product FK, label, dimensions/metadata, price in piastres, availability, SKU, display order. Stock belongs here, not only on product. |
-| `product_media` | product/variant FK, media role/order, asset URL/object key, width/height/alt, verified content type/hash. Existing static media is imported/referenced through this table when catalog moves server-side. |
-| `inventory_movements` | append-only reason, variant, quantity delta, source entity, actor, timestamp. A current-stock projection cannot be changed without a movement. |
-| `store_settings` | versioned, audited commercial settings such as shipping rules, only after O-04 is signed off. |
+### 6.1 No inventory data model
 
-- Public catalog responses omit internal costs, exact stock counts, audit metadata, staff controls, and unpublished products.
-- A quote/order endpoint reads current product/variant data and calculates price/shipping server-side. A client total is only a display hint.
-- Reservation uses a migration-owned atomic PostgreSQL routine: lock/validate current inventory, create an order/reservation, write movements, and return the server quote/order in one transaction. It must safely reject duplicate idempotency keys and insufficient stock.
+There are no `stock`, `inventory_movements`, `reservation`, `availability`, supplier, or warehouse tables in the first design. Product/variant records carry identity, display data, price, and publication state only. The order process does not reserve a piece or guarantee availability.
 
-### 5.3 Customer, order, payment, and fulfilment
+### 6.2 Catalog configuration
 
-| Table | Purpose |
-|---|---|
-| `customers` | minimal contact identity; normalized E.164 mobile plus carefully normalized email when supplied. Deduplicate conservatively; do not merge people only because names match. |
-| `customer_addresses` | only accepted address data, linked to customer; immutable order snapshot prevents future edits changing an old order. |
-| `orders` | immutable money snapshots, payment/fulfilment state, customer/address snapshots, idempotency reference, timestamps. |
-| `order_lines` | product/variant ID plus immutable name/option/price/tax/quantity snapshot. |
-| `order_events` | append-only state history. Valid state transitions enforced by domain policy/database routine. |
-| `payment_attempts` | provider, provider reference, status, amount/currency, redirect metadata only. Never PAN/CVV/card token values unless the selected PCI provider expressly permits a token. |
-| `webhook_events` | provider event ID unique, verified signature result, raw-body hash/storage policy, processed timestamp/result. Prevents webhook replay. |
-
-No `paid` browser boolean is authoritative. A hosted provider webhook with a verified signature is authoritative; redirect/return pages are informational only. COD payment state remains unpaid until the owner-defined operational event records collection.
-
-### 5.4 Custom Furniture consultation domain
-
-This replaces the vague “call lead” gap with a complete lifecycle.
-
-| Table | Required behavior |
-|---|---|
-| `consultation_requests` | `id`, safe public reference, `source` enum (`custom_spaces`, `product_page`), nullable validated `product_id`, customer name, canonical mobile, nullable customer FK, `status`, `assigned_staff_id`, `next_action_at`, creation UTC, revision. Server ignores client status/assignee. New public requests always start `requested`. |
-| `consultation_appointments` | `id`, request FK, `starts_at`, optional `ends_at`, `timezone` (stored as `Africa/Cairo` for display semantics plus UTC instant), `state` (`booked`, `cancelled`, `completed`), `booked_by`, timestamps. A partial unique index permits at most one active booked appointment per request. |
-| `consultation_activities` | immutable stream of `request_received`, `assigned`, `contact_attempted`, `follow_up_set`, `status_changed`, `note_added`, `appointment_booked`, `appointment_rescheduled`, `appointment_cancelled`, `closed`. Internal notes are staff-only and do not appear in public responses. |
-
-Canonical status transitions:
+The server must calculate prices from reviewed catalog configuration, not from the browser cart. At minimum the server-side catalog representation has:
 
 ```text
-requested -> contacting -> follow_up -> booked -> completed -> closed_won | closed_lost
-             └-------------------------------> closed_lost
-requested/follow_up/contacting -> booked only when an active appointment is persisted
-booked -> follow_up only after the appointment is cancelled/rescheduled and the active booking is closed
+product_id / slug
+published boolean
+name
+category
+variant_id
+variant label
+price_piastres (tax already included)
+display metadata/version
 ```
 
-- `requested` means contact details were persisted and need triage. It is never a booking.
-- `booked` requires a non-null `consultation_appointments` record in `booked` state. Returning a follow-up date or a general promise is not a booking.
-- `completed` records the call happened; `closed_won`/`closed_lost` closes the lead. The owner can add later commercial conversion rules, but staff must not fabricate an order from a consultation.
-- Each staff status/schedule/assignment/note mutation checks role, scope, allowed transition, entity revision, and writes one activity plus audit event atomically.
-- The first version accepts no design uploads. If photos/documents become necessary, introduce a separately reviewed upload policy, malware scanning decision, object key authorization, type/size limit, deletion schedule, and signed URL workflow.
+An order line records immutable snapshots of the product/variant IDs, name, label, unit price, quantity, and catalog version. A later catalog-price update never changes an old order.
 
-### 5.5 Newsletter data is intentionally excluded
+### 6.3 Customers and order snapshots
 
-Do not create `newsletter_subscriptions` until O-05/O-06 are decided. Once authorized, it needs subject, channel, locale, consent text/version, consent timestamp/IP policy, confirmation state, unsubscribe event, suppression state, and export/deletion workflow. Browser-local entries are not backfilled as consent.
+| Table/model | Required behavior |
+|---|---|
+| `customers` | `id`, unique canonical `primary_mobile_e164`, first/last activity time, latest display name/email/city/area for convenience only. Created/upserted when an order or consultation with a matching primary mobile is successfully persisted. |
+| `orders` | `id`, human `RF-...` reference, customer FK, order status, payment method/state, subtotal/delivery/final total snapshots, delivery-zone key, quote/catalog version, immutable `contact_snapshot`, immutable `delivery_snapshot`, creation/revision timestamps. |
+| `order_lines` | Order FK; immutable product/variant/name/label/unit-price/quantity snapshots. |
+| `order_events` | Append-only event stream: submitted, contacted, confirmed, completed, cancelled, and relevant payment events. Stores actor, time, safe reason/note, and request ID. |
+| `payment_attempts` | One or more payment attempts with provider/manual reference, exact amount, currency, state, safe provider/reference metadata, and timestamps. Never stores raw card data. |
+| `consultation_requests` | Matching customer FK determined by canonical primary mobile; retains its own submitted name/mobile source/product and lifecycle. |
 
-## 6. API contract baseline
+**Primary mobile normalization** accepts expected Egyptian dialing input with Arabic or Western numerals, spaces, hyphens, `01...`, `20...`, or `+20...`, then stores one canonical E.164 `+20...` number. Validation must reject malformed/non-Egyptian inputs rather than silently change them.
 
-All endpoints are versioned under `/api/v1`. Contracts are validated with JSON schema/Zod on input and output, documented in OpenAPI, contract-tested, and generated into the dashboard adapter. Typical error shape:
+A primary phone match links an order/call to a customer. Names and email addresses never cause automatic merge. Up to two optional spare phones are stored in the relevant `contact_snapshot` only; they do not automatically merge customer profiles because they can belong to a family member or delivery contact.
+
+Historical snapshots are immutable. A customer can enter a different name, email, address, city, area, or spare phone on a later order; the old order continues to show exactly what was entered then. Customer pages may display latest values as a convenience, but must show per-order original details in order detail/history.
+
+### 6.4 Order request and status model
+
+A submitted order is a request for staff contact—not a promise of availability or delivery.
+
+```text
+Order status
+new ──> contacted ──> confirmed ──> completed
+  └───────────────> cancelled
+contacted/confirmed ─────────────> cancelled
+```
+
+Rules:
+
+- The public order API always starts at `new`.
+- Staff contact every order before it is `confirmed`, regardless of payment method.
+- `completed` is used only after the business’s real delivery/collection completion event.
+- `cancelled` requires a staff action/reason and has no silent browser cancellation path.
+- There is no `shipped`, `out_for_delivery`, `fulfilled`, stock hold, or stock release workflow in v1.
+- Each state mutation checks current entity revision, uses an allowed transition, creates an `order_events` row, and writes an immutable audit event in the same PostgreSQL transaction.
+
+### 6.5 Payment states and rules
+
+Order status and payment state are deliberately separate.
+
+| Payment method | Initial state | Authority to move to paid | Key restrictions |
+|---|---|---|---|
+| COD | `pay_on_delivery` | Owner-defined real collection completion recorded by staff | Order confirmation is not cash collection. |
+| InstaPay | `awaiting_proof` | Authorised staff manual confirmation after external transfer/reference match | Customer “I paid,” proof image, or browser action never equals paid. |
+| Card / Paymob | `awaiting_gateway` | Valid HMAC-verified Paymob server callback with matching order/amount/currency | Redirect/return screen is UX only and never payment proof. |
+
+#### InstaPay manual-transfer workflow
+
+1. Customer selects InstaPay.
+2. The server creates an order with server-calculated subtotal, place-specific delivery fee, final amount, and an opaque short unique payment reference.
+3. The storefront shows the public business IPA as text, a copy control, an owner-approved QR code, recipient display name, exact amount, and the required reference to place in the InstaPay notes.
+4. Customer transfers money in InstaPay, then uploads one proof screenshot and presses the truthful equivalent of **“I paid — send proof for review.”**
+5. The order becomes `awaiting_manual_check`; the public receipt says the transfer is awaiting verification. It never says “paid” or “confirmed.”
+6. Staff open the protected order detail, compare the actual received transfer’s amount/reference with the order, and select **Confirm InstaPay payment received**.
+7. The dashboard presents a clear confirmation dialog describing that this changes the payment to paid. On confirmation, the server writes the payment event, actor identity, timestamp, order event, and audit record atomically.
+8. Staff may select **Reject proof / payment not found**, with a bounded internal reason. This does not erase the proof/history.
+
+The payment reference must be generated by the server using an unguessable/low-collision alphabet; it is unique among active payment attempts and is not chosen by the customer.
+
+#### Card payment via Paymob Hosted/Unified Checkout
+
+The planned integration is hosted checkout, not card fields embedded in RIGHT FURNITURE:
+
+1. Server validates the same order/fee/catalog total and creates an order/payment attempt idempotently.
+2. Server calls Paymob’s Intention Creation API using server-only credentials and enabled Egyptian card integration ID(s).
+3. The browser receives only the hosted checkout redirect/client reference and completes card/3-D Secure input at Paymob.
+4. The browser return page shows “payment is being confirmed” or the latest known state; it is not an authority.
+5. Paymob calls the public webhook. The API verifies the exact documented HMAC/signature against the raw callback data, deduplicates the provider event, looks up the stored provider/gateway order ID, verifies the exact EGP amount/currency/order binding, and atomically updates the payment state.
+6. Only after that verified callback is `paid` stored and visible to staff/customer receipt.
+
+Paymob merchant onboarding, supported methods, HMAC field order, live/test keys, and integration IDs must be re-read from current official documentation and tested in sandbox before any live card control is enabled. The current documentation describes an Egypt Hosted/Unified Checkout route and says backend callbacks are the source of truth; it also requires merchant onboarding/verification, credentials, integration IDs, notification URL, and redirect URLs.
+
+### 6.6 Private InstaPay proof images
+
+| Requirement | Rule |
+|---|---|
+| Count | One proof image per submitted InstaPay payment attempt. Replacing/retrying produces an immutable attempt/event trail rather than silently deleting prior evidence. |
+| Customer access | A short-lived opaque submission token, returned only by the initial order creation response, is required with the public proof upload. It prevents a guessed order reference from accepting arbitrary files. |
+| Size/types | Browser prepares a maximum 1600px, target ≤1.5 MB image; Worker independently enforces a hard bounded size and detected JPEG/PNG/WebP signature/type. SVG, PDF, executable, archive, video, and arbitrary binary files are rejected. |
+| Original image | Store only the prepared upload, not a second original camera file. Browser re-encoding is used where supported to reduce pixels/metadata. The server must not claim metadata stripping or malware scanning that it does not actually perform. |
+| Storage | Private bucket/object store only. Object key is random and never equals a customer phone/order reference. No public bucket, directory listing, permanent URL, or direct browser bucket credential. |
+| Staff display | Authenticated dashboard requests a short-lived, authorization-checked image response or signed read URL. Responses are `no-store`; unsafe types are never served inline. |
+| Retention | Keep the final proof indefinitely per owner decision. Track object count/bytes and backup/restore it; no claim of free unlimited storage. Privacy/retention/deletion contact must be reviewed before launch. |
+| Audit | Upload, replacement, staff view/access where practical, confirmation, and rejection events are recorded without storing image bytes in PostgreSQL/audit logs. |
+
+Cloudflare R2 is the likely initial private object-store adapter because it keeps the Worker design small; an S3-compatible adapter is required for the VPS target. The owner must approve actual storage pricing/limits before creation.
+
+### 6.7 Custom Furniture consultation model
+
+| Table/model | Required behavior |
+|---|---|
+| `consultation_requests` | Public reference, source (`custom_spaces` or `product_page`), optional validated product ID, submitted name, canonical primary mobile, customer FK if phone matches, status, follow-up timestamp, real appointment summary, revision/timestamps. Public input cannot choose status, assignment, or booked time. |
+| `consultation_appointments` | Request FK, actual agreed `starts_at` UTC, `Africa/Cairo` display semantics, optional end time, state (`booked`, `cancelled`, `completed`), booked actor. At most one active booked appointment/request. |
+| `consultation_activities` | Immutable staff/private stream: received, contacted, follow-up set, note added, appointment booked/rescheduled/cancelled, status changed, closed. |
+
+```text
+requested → contacting → follow_up → booked → completed → closed_won / closed_lost
+requested/contacting/follow_up ───────────────────────────────> closed_lost
+```
+
+- Public request is always `requested` and records no appointment.
+- `booked` is valid only when a concrete appointment row exists with a real agreed start time.
+- A status endpoint cannot set `booked` by text alone.
+- Rescheduling retains appointment activity; clearing/cancelling a booking sends the request back to `follow_up` unless staff closes it.
+- Customer pages show matching consultation history by primary mobile as requested.
+- No public design/reference upload is included in this release.
+
+### 6.8 Newsletter/mobile list
+
+The existing public wording says customers leave a mobile number for new pieces/showroom updates. The owner explicitly requested no checkbox or UI change.
+
+When this form is connected to the backend, it will:
+
+- normalize and validate the mobile;
+- upsert a one-row phone-list record by canonical mobile;
+- store first/last submission time, source/form, displayed copy/policy version, and submission count;
+- return a simple truthful success/failure response;
+- provide protected staff list/search/filter/date range and CSV export;
+- provide **no** automatic SMS, WhatsApp, email, provider account, campaign, segmentation engine, or send button.
+
+This operational direction does not itself determine lawful marketing consent. The owner must approve accurate privacy/marketing wording and deletion/contact process before live collection. Existing browser-local numbers are not migrated as consent evidence.
+
+### 6.9 Staff identity and audit records
+
+There is one operational permission level: `staff`.
+
+- Cloudflare Access exact-email policy is the first gate.
+- The API verifies Access JWT signature, issuer, audience, expiration/not-before, subject, and normalized email on every admin request.
+- A lightweight `staff_identities` table may record first/last authenticated verified subject/email for audit attribution; it is not a dashboard-managed users list and does not store passwords/tokens.
+- All successfully authenticated approved staff share the same dashboard operational capabilities.
+- Application configuration, Access policy, and direct Worker protection prevent bypass. Access alone is not treated as sufficient if a direct origin/worker route is reachable.
+- Audit events append actor subject/email, action, entity, request ID, safe before/after state, and timestamp. They never contain passwords, Access tokens, full raw addresses, raw proof bytes, card values, or secrets.
+
+---
+
+## 7. API contract and expected call frequency
+
+All APIs are versioned under `/api/v1`, use strict schemas, bounded bodies, normalized errors, request IDs, idempotency for public mutations, and opaque cursor pagination. Browser endpoints are same-origin relative URLs.
+
+### 7.1 Public API
+
+| Endpoint | What it does | When called / expected frequency |
+|---|---|---|
+| Static catalog/assets | Existing static catalog/media delivery; no database call on ordinary product browse at initial launch | Cached browser/CDN reads; no dynamic API per product view. |
+| `POST /public/checkout/quote` | Validates cart product/variant IDs, current catalog config, location fee, tax-included item price, and returns final server quote | On explicit checkout review and meaningful cart/location change; never every keystroke. |
+| `POST /public/orders` | Validates required contact/address/payment choice, quote freshness, Turnstile, and idempotency. Creates the `new` order and correct payment attempt. For card it returns hosted Paymob continuation; for InstaPay it returns instructions/reference/short-lived proof token; for COD it returns a truthful submitted-order receipt. | Once per customer submit/retry with the same idempotency key. Duplicate browser taps must return the original safe result, not duplicate an order. |
+| `POST /public/orders/{publicRef}/instapay-proof` | Accepts one bounded proof image using the opaque one-time/short-lived submission token and transitions to `awaiting_manual_check` | One call per proof attempt. |
+| `POST /public/consultations` | Validates Turnstile/name/primary mobile/source/optional product and creates `requested` | Once per Book a call request/retry idempotency key. |
+| `POST /public/newsletter-subscribers` | Validates/deduplicates submitted mobile and records source/copy version | Once per subscribe submission; repeat submission updates safe activity rather than creating duplicate list rows. |
+| `POST /webhooks/paymob` | Verifies raw provider signature/HMAC, amount/currency/provider ID, handles replay safely, persists payment result | Provider initiated; retries are expected and must be idempotent. No browser calls this endpoint. |
+
+### 7.2 Admin API
+
+| Endpoint group | What it does | When called / expected frequency |
+|---|---|---|
+| `GET /admin/bootstrap` | Verified actor, shared capabilities, CSRF/origin bootstrap information | Once when dashboard loads or session renews. |
+| `GET /admin/orders`, `GET /admin/orders/{id}` | Paginated/filterable order queue/detail with order/contact snapshots, payment status/proof metadata, activity | On page open, explicit search/filter/pagination, detail open, or staff refresh. No automatic live polling in v1. |
+| `PATCH /admin/orders/{id}` | Allowed order status change with revision and optional bounded internal note | Only when staff saves an intentional status action. |
+| `POST /admin/orders/{id}/instapay/confirm` | Requires confirmation intent/revision; marks payment paid only after staff’s real transfer match | Once per legitimate manual confirmation; duplicate/replay safely returns current result. |
+| `POST /admin/orders/{id}/instapay/reject` | Records missing/rejected proof/payment result | Only on an intentional staff action. |
+| `GET /admin/customers`, `GET /admin/customers/{id}` | Phone-based customer list/detail, matching order/call history | On page open/search/pagination/detail open. |
+| `GET/PATCH /admin/consultations...` | Queue/detail/status/follow-up/note and appointment actions | On page interactions. A dedicated appointment endpoint is required to book/reschedule. |
+| `GET /admin/subscribers`, `GET /admin/subscribers/export.csv` | Phone-list search/filter and owner-authorised CSV export | On page open/filter or deliberate export; no mass-send endpoint. |
+| `GET /admin/analytics` | Server aggregates selected bounded range; returns counts/totals/series only | On analytics page open or date-range change; never downloads all raw orders to the browser. |
+
+The dashboard does not poll every few seconds. Staff use navigation, explicit refresh, or a normal page reload. This is intentional simplicity and lowers Worker/database usage.
+
+### 7.3 Error and mutation rules
+
+Public error shape is safe and generic:
 
 ```json
 {
@@ -253,233 +410,229 @@ All endpoints are versioned under `/api/v1`. Contracts are validated with JSON s
 }
 ```
 
-- No stack trace, SQL message, provider secret, or staff existence detail is sent to public clients.
-- List endpoints use validated limit + opaque cursor and return `{data, nextCursor}`. No unbounded all-order/all-customer loads.
-- Unsafe mutations require `Idempotency-Key`; staff mutations also require current `If-Match`/revision where relevant.
-- All unsafe admin requests require an allowed `Origin`, a short-lived actor-bound CSRF header token acquired through authenticated bootstrap, and the Access actor. A browser cookie/Access session alone is not enough.
+- Mutations use an `Idempotency-Key`; server binds it to route, safe request fingerprint, and public/staff scope.
+- Staff state-changing requests send a current revision/`If-Match`; stale views receive a conflict response and reload relevant detail rather than overwriting another staff action.
+- Admin mutations require valid Access identity, JWT verification, allowed same-origin `Origin`, CSRF protection, and the shared staff permission.
+- Lists are cursor-paginated and bounded. Customer/order/address data is never dumped in one huge response.
 
-### 6.1 Public APIs — implement only when the matching phase is authorized
+---
 
-| Endpoint | Contract / authority |
-|---|---|
-| `GET /public/catalog` and `GET /public/products/{slug}` | Published catalog/media only, cacheable with ETag. |
-| `POST /public/consultations` | Turnstile token + `{name,mobile,source,productId?}`. Server normalizes Arabic/Western digits, validates source/product, ignores client status/intent/brief compatibility fields, persists `requested`, writes activity, and returns a minimal receipt reference. |
-| `POST /public/checkout/quote` | Later only: validates cart intent and calculates current server quote. It does not create a paid order. |
-| `POST /public/orders` | Later only after O-01/O-04: durable idempotency, quote freshness, stock reservation, trusted payment-mode selection, and no browser price/status trust. |
-| `POST /webhooks/{provider}` | Separate raw-body signature verification, provider event unique constraint, idempotent transition. No Access requirement; no normal CORS; exact provider IP rule only if provider documents a stable trustworthy source. |
+## 8. Security and privacy baseline
 
-### 6.2 Admin APIs — direct dashboard replacement seam
+### 8.1 Cloudflare Access implementation
 
-| Endpoint | Minimum response/guard |
-|---|---|
-| `GET /admin/bootstrap` | authenticated staff identity, allowed capabilities, actor-bound CSRF token; no broad customer dump. |
-| `GET /admin/consultations?status=&assignee=&cursor=` | staff-scoped lead queue with request time, source/product label, status, next action, appointment summary, revision. `appointment: null` is the explicit “not booked” representation. |
-| `GET /admin/consultations/{id}` | request, customer contact only if allowed, safe activity stream/internal notes, current appointment, revision. |
-| `PATCH /admin/consultations/{id}` | allowed status/assignment/follow-up change, `If-Match`; writes activity/audit event. It cannot set `booked` by status text alone. |
-| `PUT /admin/consultations/{id}/appointment` | `{startsAt, endsAt?, timezone}`; creates/reschedules the active appointment, changes status to `booked`, records activity/audit event. |
-| `POST /admin/consultations/{id}/notes` | bounded plain text internal note; role/scoped, audited. |
-| `GET /admin/orders`, `GET /admin/orders/{id}`, `PATCH /admin/orders/{id}` | later, paginated/order policy controlled. |
-| `GET/PATCH /admin/products...` | later, server validates variant/media/inventory changes and records movements/audit. |
-| `GET /admin/analytics` | later server aggregates date ranges; it never asks the browser to download all orders to calculate revenue. |
+1. Owner creates a Cloudflare Zero Trust organization under a business-controlled account.
+2. Configure **One-time PIN** as a login method; Cloudflare’s newer default identity provider is not used for ordinary staff because they should not need Cloudflare account membership.
+3. Create one self-hosted Access application for `admin.rightfurniture.com` and protect matching `/api/v1/admin/*` routes.
+4. Add an **exact approved-email allow list**, not an open “any OTP user” rule and not a broad public-email-domain rule.
+5. Configure app/policy/global session duration to the maximum supported one month only if the owner accepts the non-permanent limit. Re-check current provider limits at deployment.
+6. Staff open admin URL, enter their approved email, receive a single-use time-limited code, and enter it. They require no app password and no Cloudflare account.
+7. Owner adds/removes staff in Cloudflare; no dashboard configuration UI is created.
+8. Worker validates JWT independently and must fail closed if expected issuer/audience/key/claim/config is missing.
+9. Configure immediate Access token/session revocation procedure for lost devices or departed staff; it is part of the offboarding runbook.
 
-The current static dashboard’s `API.consultations()`, `consultation(id)`, `updateConsultation(id, patch)`, and `addConsultationNote(id, body)` are visual replacement seams only. The real adapter must map them to the authenticated endpoints above and remove every sample record before real use.
+### 8.2 Public-write protection
 
-## 7. Security and privacy baseline
+- Server-side Turnstile validation for public order, proof-upload initiation, consultation, and newsletter endpoints.
+- Strict JSON/multipart limits before application parsing.
+- Exact allowed fields/enums; client cannot submit price, delivery fee, order status, staff, customer ID, payment success, appointment status, or role.
+- Conservative Worker edge rate limiting plus database idempotency/unique constraints. Rate limiting is an approximate mitigation, not global truth.
+- Validate/match origin for browser writes; use rate-limit and content checks without giving attackers customer-enumeration clues.
+- Public order and upload receipts use high-entropy opaque continuation tokens; public references alone do not authorize data access.
 
-### 7.1 Authentication and authorization
+### 8.3 Payment safety
 
-1. Cloudflare Access is an outer identity gate, **not** the only authorization decision. Validate its JWT on every admin request, including `aud`, signature from the published key set, issuer, `exp`, `nbf`, subject, and the expected application audience.
-2. Map the verified subject to an active `staff_users` row. Apply domain permission checks once in shared policy code; do not duplicate role checks in each route.
-3. Worker Free is not the place to invent custom username/password/TOTP handling. If a future VPS-only password fallback is required, use Argon2id after target-hardware benchmarking and current OWASP guidance, unique salts, MFA, throttle/lockout, secure HttpOnly `__Host-` session cookies, CSRF defence, and session revocation. Do not store plaintext/reversibly encrypted passwords or use SHA-256 for passwords.
-4. Disable dashboard controls in the real UI only for missing prerequisites; controls permanently forbidden by a role are hidden. Server authorization remains authoritative.
+- Hosted Paymob checkout only; no PAN, CVV, card form, or card token passes through the storefront or database.
+- Webhook raw body/signature verification is mandatory before business parsing/transition.
+- Use constant-time signature comparison where the provider algorithm permits.
+- Verify stored provider gateway ID plus expected order amount/currency before payment transition.
+- Browser redirect, query string, self-reported InstaPay payment, screenshot, and a dashboard refresh do not prove payment.
+- Manual InstaPay confirmation is intentionally allowed but audited and confirmation-dialog-protected; all staff share this power by owner decision.
 
-### 7.2 Public endpoints
+### 8.4 Data minimization, logs, headers, and backups
 
-- Validate content type and JSON body size before parse; public consultation input has explicit min/max name/mobile length, canonical Egyptian mobile validation, allowed source enum, product existence/visibility check, and no free-form rich text in v1.
-- Verify Turnstile server-side with its secret. A browser token/site key proves nothing by itself.
-- Apply a conservative application policy (for example, per identity-derived/risk key + route window) and a separate Worker rate-limit binding. Treat Worker rate limits as approximate and per-edge-location; database dedupe and abuse review remain necessary.
-- Return neutral responses for abuse/duplicate cases where detailed feedback would help enumeration.
-- Use strict `Content-Security-Policy`, `frame-ancestors 'none'` for admin, `nosniff`, `Referrer-Policy`, HTTPS-only, and a narrow `Permissions-Policy`. Review existing third-party font/script use before final CSP; self-host where practical.
+- Store only order/call/newsletter/proof data needed for the defined workflows.
+- Logs record request ID, route, status, latency, safe actor ID, and error category. They redact Authorization/Cookie, Access JWT, Turnstile token, phone, email, address, proof bytes/URL, raw webhook body, database URL, and all payment secrets.
+- Use HTTPS, `nosniff`, `Referrer-Policy`, constrained CSP, `frame-ancestors 'none'` on admin, and narrow `Permissions-Policy`. Confirm all third-party assets before final CSP.
+- Backups include PostgreSQL plus proof-object inventory/data. Encrypt exports before independent owner-controlled storage. Regularly restore to an isolated environment and record evidence.
+- Indefinite proof retention does not remove the need for a deletion/contact/privacy process, legal review, or an owner-approved backup cost plan.
 
-### 7.3 Payments and webhooks
+---
 
-- Hosted payment pages only. No card number, CVV, or raw payment credentials traverse the storefront/API.
-- Verify raw webhook signatures before parsing business meaning; record the provider event ID and atomically reject duplicates.
-- Never mark payment successful from a browser redirect, query parameter, or dashboard button.
-- Payment logs retain provider reference/status and correlation ID, not secrets or full sensitive payloads.
+## 9. Account ownership and operator guide
 
-### 7.4 Secrets, logs, and backups
+The owner controls recovery email, MFA, billing, and administrator rights. Do not create production services under a developer/employee personal account that the business cannot recover.
 
-- Cloudflare Worker secrets use Cloudflare secret storage; VPS secrets use a root-readable deployment secret file/manager outside the repository. `.dev.vars`, `.env`, database URLs, webhook secrets, backups, and encryption keys are ignored and never committed.
-- Validate config at startup; production fails closed if a required secret, Access audience, allowed origin, or payment webhook secret is missing.
-- Structured logs contain request ID, route, status, duration, actor ID (where allowed), and error class. Redact Authorization, cookies, Turnstile tokens, mobile/address/email content, raw webhook bodies, and database URLs.
-- Encrypt logical backups before leaving the database provider. Restore them into an isolated database on a regular schedule; a backup not restored is unproven.
+### 9.1 Create accounts only when P0 says to proceed
 
-## 8. Free-tier controls and exit plan
+1. **Business recovery foundation**
+   - Use a business-controlled recovery email inbox, not a staff member’s disposable/personal inbox.
+   - Turn on MFA for this owner inbox and record recovery codes in owner-controlled secure storage.
+   - Decide at least one emergency backup owner/recovery path without broadly sharing passwords.
 
-The architecture does not depend on artificial traffic generation or quota anxiety. It does reserve capacity deliberately:
+2. **Cloudflare**
+   - Owner creates/controls the Cloudflare account and domain/DNS access.
+   - Turn on Cloudflare account MFA.
+   - Record account recovery process and restrict technical collaborators to least privilege.
+   - Create Zero Trust only when ready; current docs require selecting a plan/payment details during onboarding even for Free. Record actual plan/limits/date checked.
 
-1. Dynamic Worker routes are only `/api/*`; static catalog/photo/model requests remain static assets and do not need a database query.
-2. Keep Worker handlers small: parse a bounded body, validate, perform one/few parameterized database operations, return. Network wait is not CPU time, but expensive synchronous parsing/hashing is unsuitable for the Worker Free CPU budget.
-3. Do not run a database keep-alive. Neon automatically resumes a scaled-to-zero compute; periodic pings waste its compute allowance.
-4. Turnstile and rate limits protect expensive public writes. Published catalog data is cacheable; sensitive/staff responses are `no-store`.
-5. Monitor Worker dynamic requests, CPU-limit errors, 429/1027/1102 rates, Neon compute/storage/network usage, failed webhooks, API p95 latency, and database connection/query errors. Define alert recipients before accepting orders/payments.
-6. Provide an owner-approved static fallback contact method for an API outage. Do not silently cache or queue payment/order submissions in a browser. A customer must know whether a request was accepted.
-7. Migrate to the VPS when an alert is triggered, at a planned monthly threshold below provider hard limits, before adding recurring jobs/uploads, or before a commercial launch requires guaranteed dynamic availability. The exact threshold is a documented operational setting, not a guessed number in source code.
+3. **Neon/PostgreSQL**
+   - Owner creates the organization/project and makes staging/production ownership clear.
+   - Keep database credentials in secret storage only; create least-privilege application/migration roles.
+   - Confirm backup/export controls and cost/quota alerts before data entry.
 
-### 8.1 VPS migration runbook
+4. **Paymob**
+   - Owner creates/controls merchant onboarding, payout/bank/financial contacts, test/live credentials, and webhook HMAC secret.
+   - Do not share merchant credentials in chat, repository, screenshot, or browser.
+   - Use sandbox/test checkout and signed callback verification before requesting live enablement.
 
-1. Freeze public writes with a truthful maintenance response; leave static catalog/read-only pages available where safe.
-2. Verify a fresh logical PostgreSQL export, encrypted off-site copy, schema version, and restore rehearsal result.
-3. Deploy the identical tagged application/migrations to staging on the VPS; restore a sanitized copy and run the API contract suite.
-4. Take a final export, restore into VPS PostgreSQL, compare row counts/checksums/schema migration table, and smoke test protected admin/public endpoints.
-5. Change only the database/runtime routing behind the existing Cloudflare origin. Browser URLs and API contracts remain relative/same-origin.
-6. Validate Access JWT, Turnstile verification, payment test webhook, backup schedule, health/metrics, and rollback plan before reopening writes.
-7. Retain the source database read-only for a bounded owner-approved rollback window. Record final migration IDs, timestamps, and restore evidence.
+5. **Proof object storage and backup destination**
+   - Owner controls account/billing and encryption/recovery keys.
+   - Record object-storage lifecycle (indefinite proofs), capacity/price alert, and restore procedure.
 
-## 9. Build phases and stop gates
+6. **Future VPS**
+   - Owner controls provider, billing, root/recovery access, domain routing, backup destination, and documented Caddy/Firewall/Tunnel access.
+   - PostgreSQL has no public port. Cloudflare remains the public edge/Access/Turnstile layer.
 
-Each checked task needs a focused commit, tests, evidence in the future private backend repository, audit/log update, and a deliberate negative test where feasible. Do not start the next phase early.
+### 9.2 Staff onboarding/offboarding (no dashboard setting)
 
-### P0 — Ratification and service ownership
+1. Owner obtains the staff member’s correct personal/work email.
+2. Owner adds that exact email to the Cloudflare Access allow policy.
+3. Staff visit the admin URL and prove access through their email one-time code.
+4. App records first verified identity for audit only.
+5. On departure/lost device, owner removes/blocks exact email in Access and revokes active tokens; verify API denies the user.
 
-- [ ] Owner answers O-01 through O-09 or explicitly removes the affected feature.
-- [ ] Confirm who owns Cloudflare, Neon, domain, repository, backup destination, and emergency contacts; no personal account is a single point of failure.
-- [ ] Decide current static dashboard exposure: keep the clearly labelled workflow preview or remove it from public publishing before a real admin exists.
-- [ ] Confirm a private backend repository and access model. Do not put secrets or production backend source in a public static artifact by accident.
-- [ ] Record decisions, risks, data-flow diagram, external provider terms/date checked, and go/no-go signature.
+---
 
-**Done when:** all remaining unknowns are tracked with an owner, date, and phase; no commercial/security assumption is hidden.
+## 10. Cloudflare-free-first constraints and VPS exit
 
-### P1 — Contract-first foundation
+- Static content should remain static. Do not route every photo/model/catalog request through a Worker.
+- Cloudflare Workers Free and Neon Free/entry plans have finite dynamic/database/storage/network quotas. The architecture is free-first, not “forever free.”
+- Dynamic outage must fail closed: no browser-local queue claiming an order/payment was accepted. Present truthful contact/fallback copy.
+- Avoid database keep-alive traffic. It wastes limited compute and does not improve the design.
+- Monitor Worker request/CPU errors, API 429/5xx, database compute/storage/network, object bytes/count, failed card webhooks, manual-payment backlog, and backup/restore status.
+- Plan VPS migration before quota/cost/reliability becomes an emergency, before upload volume becomes material, or before commercial requirements exceed provider limits.
 
-- [ ] Pin supported TypeScript/Node/tool versions after reading current official documentation; enable strict TypeScript, lint, formatting, secret scan, dependency audit, tests, and source maps.
-- [ ] Create Hono portable `app` with Worker and Node entries; define typed validated config and structured logger interfaces.
-- [ ] Define OpenAPI/error/pagination/idempotency conventions and generate contract types for the dashboard.
-- [ ] Add no-secret example config with descriptions only; verify it cannot connect to production.
-- [ ] Test Worker and Node adapters against the same route-contract suite.
+### VPS migration runbook
 
-**Done when:** a health/readiness endpoint, controlled error handling, request IDs, CI, and adapter parity tests pass without a database or staff data.
+1. Freeze public writes with a truthful maintenance response; keep safe static browse available.
+2. Verify current encrypted PostgreSQL export, proof-object inventory/export, schema migration version, and recent isolated restore result.
+3. Deploy same tagged Hono app/migrations/config to staging VPS; restore sanitized data and run contract/auth/payment-webhook tests.
+4. Take final export/object sync, restore to private VPS PostgreSQL/object store, compare row counts/checksums/object inventory/migration versions.
+5. Move only origin/runtime routing behind Cloudflare. Browser domains and relative API paths stay unchanged.
+6. Verify Access JWT, Turnstile, Paymob test callback, admin deny/allow, order/call/subscriber/proof read, backup, metrics, alert, and rollback before reopening writes.
+7. Retain source system read-only only for a documented owner-approved rollback window.
 
-### P2 — PostgreSQL foundation and migration discipline
+---
 
-- [ ] Create a local PostgreSQL integration environment and owned Neon development/staging project only after O-08.
-- [ ] Define schema/migration conventions, migration lock, `schema_migrations`, UTC/money/ID rules, and PostgreSQL roles with least privilege.
-- [ ] Implement and test migration application/rollback policy. Production migrations are forward-only unless an owner-approved recovery plan exists.
-- [ ] Create staff/audit/idempotency/catalog/variant tables and atomic routine framework; test constraints in PostgreSQL, not mocks.
-- [ ] Import the static catalog into staging with a manifest, checksum/count report, and owner review. Do not hand-edit production data as the migration method.
+## 11. Build phases and stop gates
 
-**Done when:** fresh database creation, migration, seeded catalog import, constraint failure tests, and `pg_dump`/restore all pass.
+No phase starts because a UI exists. Each phase needs tests, negative tests, documentation, owner evidence, and a focused commit in the future private backend repository.
 
-### P3 — Cloudflare boundary and admin protection
+### P0 — final ratification, account/fee/legal inputs
 
-- [ ] Configure the custom domain/Pages or Worker route with static assets separate from `/api/*`; prevent unprotected preview/worker hostnames.
-- [ ] Configure named-user Cloudflare Access policies for `/admin*` and `/api/v1/admin/*`, MFA requirement, session duration, and explicit deny/allow tests.
-- [ ] Implement Access JWT verification, staff mapping, role policy, origin/CSRF checks, `no-store` admin responses, and audit event middleware.
-- [ ] Add protected bootstrap endpoint and a minimal real dashboard shell only after all protection tests pass.
-- [ ] Test unauthenticated, wrong audience, expired JWT, disabled staff row, wrong role, cross-origin mutation, and stale revision cases.
+- [x] Record small system scope, no stock, no product dashboard, common staff access, phone-based customers, COD/InstaPay/card intention, call semantics, and owner account control.
+- [x] Record tax-included product price rule and no extra checkout tax.
+- [x] Record Cloudflare exact-email OTP approach and non-permanent session constraint.
+- [ ] Owner supplies/reviews delivery-zone/fee table.
+- [ ] Owner provides official IPA/recipient display name/QR approval.
+- [ ] Owner approves Paymob as card processor and completes merchant/onboarding decision.
+- [ ] Owner approves privacy/retention/deletion/contact/returns/warranty language after appropriate business/legal review.
+- [ ] Owner confirms maximum one-month Access session rather than requested permanent session.
+- [ ] Owner creates/records business-controlled account and recovery/backup ownership checklist when ready.
+- [ ] Decide whether public `dashboard.html` stays as clearly labelled preview or is removed before real admin launch.
 
-**Done when:** a public browser cannot see admin HTML/API data and a valid Access identity still cannot exceed its database role.
+**Stop gate:** no real order, payment, subscription, upload, or staff data until every open P0 item has an owner/date/evidence.
 
-### P4 — Consultation intake and Custom calls dashboard
+### P1 — contract-first portable foundation
 
-- [ ] Add Turnstile verification, public payload schema, canonical mobile normalization, body limits, database dedupe/idempotency, and abuse/audit logging policy.
-- [ ] Persist only a `requested` consultation plus `request_received` activity; validate optional `productId` against published product data; ignore client status.
-- [ ] Implement scoped admin queue/detail/status/assignment/follow-up/note endpoints and revision protection.
-- [ ] Implement appointment creation/reschedule/cancel through the dedicated appointment table. Require a real agreed `startsAt` before status can be `booked`.
-- [ ] Replace the storefront’s empty endpoint and its disabled copy only after successful persistence, error/retry state, authorization, dashboard visibility, and staff operating process are proven.
-- [ ] Replace dashboard samples with real endpoint adapters only behind Access; remove sample data path from the real artifact.
+- [ ] Create private backend repository; strict TypeScript, dependency/secret scanning, lint/format, tests, protected CI.
+- [ ] Create portable Hono app with Worker/Node adapters and typed config validation.
+- [ ] Define OpenAPI schemas, errors, cursor/idempotency/revision conventions, request IDs, and no-secret example configuration.
+- [ ] Contract-test both adapters with no database/customer data.
 
-**Done when:** an automated public request is rejected, a valid request is visible only to authorized staff, no booking is implied until an appointment exists, and every staff change has activity/audit proof.
+### P2 — PostgreSQL and configuration foundation
 
-### P5 — Server-authoritative catalog and inventory
+- [ ] Create local integration database and owner-controlled dev/staging Neon only after account readiness.
+- [ ] Commit reviewed PostgreSQL migrations for customers/orders/events/payments/calls/newsletter/audit/idempotency/proof metadata. Do not create inventory tables.
+- [ ] Implement catalog and delivery configuration validation; reject missing/invalid fees.
+- [ ] Test fresh migration, constraints, primary mobile normalization, immutable snapshots, restore/export, and failed config startup.
 
-- [ ] Build public catalog/product endpoints and admin product/variant/media/inventory endpoints with pagination and ETags.
-- [ ] Reconcile all current runtime catalog/gallery/model metadata with database fields and stable identifiers.
-- [ ] Replace static catalog reads gradually behind feature flags; preserve SEO/media URL behavior and the required PDP 480w → 800w → full-quality progression.
-- [ ] Add inventory-movement and concurrent-reservation tests.
+### P3 — protected admin boundary
 
-**Done when:** browser data cannot alter price/stock/visibility and catalog migration parity is reviewed by the owner.
+- [ ] Create protected admin hostname/application and exact-email OTP Access policy.
+- [ ] Set approved one-month-or-shorter session duration; test allow, unapproved email, expired/revoked session, direct-worker bypass, bad JWT, and disabled route.
+- [ ] Implement Access JWT verification, same shared staff capabilities, audit actor, CSRF/origin checks, and `no-store` admin responses.
+- [ ] Build real dashboard shell without Products/stock/users/settings pages.
 
-### P6 — Order/checkout truthfulness
+### P4 — Custom Furniture request/call workflow
 
-- [ ] Resolve O-01/O-04 and revise the static checkout UI before collecting any checkout data.
-- [ ] Implement quote, durable idempotency, server total, address validation, stock reservation/expiry policy, order/line snapshots, and order events.
-- [ ] Replace dashboard order/customer sample adapter with protected paginated endpoints; server computes analytics.
-- [ ] Test price tampering, stale quote, duplicate submission, oversell race, unauthorized order view/update, and crash/retry behavior.
+- [ ] Build public request validation/Turnstile/idempotency and `requested` persistence.
+- [ ] Build staff queue/detail/note/follow-up/appointment APIs and customer-by-phone linking.
+- [ ] Prove mutation cannot create `booked` without a real appointment row/time.
+- [ ] Replace static sample adapters only under protected admin; leave public dialog disabled until persistence/error/operating process passes.
 
-**Done when:** a successful UI message corresponds to a persisted server order and no unavailable payment/order action is shown as available.
+### P5 — order, customers, newsletter, and delivery calculation
 
-### P7 — Payments and fulfilment
+- [ ] Build server quote/order process with tax-inclusive catalog price + configured delivery only, contact/address snapshot, payment selection, and idempotency.
+- [ ] Implement minimal order statuses, payment-state separation, phone-based customer page/history, linked calls, phone list/CSV export, and server analytics.
+- [ ] Replace static browser-local newsletter/order behavior only after consent/privacy wording and error/retry/availability states are approved.
+- [ ] Test manipulated totals, missing/changed delivery zone, duplicate submit, malformed phones, stale quote, cross-customer access, and audit/revision conflicts.
 
-- [ ] Resolve O-02/O-03; read the selected provider’s current official integration/webhook documentation and use test credentials in staging.
-- [ ] Implement hosted-payment initiation and signed webhook processing before enabling any card/InstaPay UI option.
-- [ ] Complete payment/retry/failed/expired/refund/COD state rules, staff permissions, reconciliation view, and provider incident handling.
-- [ ] Perform provider test transactions and signed replay/duplicate webhook tests; obtain owner financial sign-off.
+### P6 — payment and proof storage
 
-**Done when:** no browser redirect can mark an order paid, provider events reconcile exactly once, and staff can explain each payment/order state.
+- [ ] Implement private proof storage port, bounded upload endpoint, token authorization, type/size tests, restricted reads, object backup/inventory, and capacity alert.
+- [ ] Implement manual InstaPay reference/proof/review/confirmation/rejection workflow with confirmation dialog and atomic audit events.
+- [ ] Complete Paymob test account flow, hosted initiation, callback HMAC verification, exact amount binding, replay tests, failure/pending/paid states, and owner financial sign-off.
+- [ ] Do not expose a live card choice until sandbox/live provider evidence is complete.
 
-### P8 — Notifications and newsletter (only approved scope)
+### P7 — reliability, launch, and VPS rehearsal
 
-- [ ] Select notification provider/channel, message templates, consent language, unsubscribe/opt-out, retries, delivery event policy, and failure alerts.
-- [ ] Implement newsletter only if O-05/O-06 are signed off; no migration of local browser values as consent.
-- [ ] Add consultation/order notification policy that does not disclose sensitive data in third-party logs or unauthenticated links.
+- [ ] Configure metrics/alerts, backup encryption and isolated restore rehearsal for PostgreSQL/proofs.
+- [ ] Complete desktop/mobile/accessibility/browser/network manual acceptance, Access offboarding, payment test, delivery/table correctness, and operational handover.
+- [ ] Run timed VPS migration rehearsal before declared trigger.
+- [ ] Obtain owner go-live approval with a dated provider/terms/limits re-check.
 
-**Done when:** test sends, unsubscribe/consent evidence, provider failure behavior, and privacy review pass.
+---
 
-### P9 — Reliability, recovery, and security review
-
-- [ ] Configure health/readiness checks, request/error metrics, quota alerts, webhook failure alerts, audit review, and incident runbook.
-- [ ] Automate encrypted logical backups to an independently controlled destination; rehearse a restore into isolation and record recovery time/objective evidence.
-- [ ] Run dependency, secret, SAST, API authorization, CSP, rate-limit/Turnstile, backup/restore, and load/smoke suites.
-- [ ] Complete real desktop/mobile keyboard, screen-reader, touch, console/network, PDP photo progression, 3D/AR, checkout, custom-call, and admin acceptance matrix.
-
-**Done when:** a release candidate has recovered from backup, passed attack/authorization tests, and has documented alerts/owners/rollback.
-
-### P10 — Controlled launch and VPS readiness
-
-- [ ] Deploy staging then production with separate accounts/secrets/database branches and written change approval.
-- [ ] Verify Cloudflare quota dashboards and Neon limits/costs on the current day; set an owner-approved early warning threshold and fallback contact copy.
-- [ ] Run live smoke tests: static routes, Access deny/allow, staff role boundaries, public lead, booking transition, payment test (if enabled), logs, alert, backup.
-- [ ] Prepare P8.1 VPS migration package and execute a timed staging migration rehearsal before the first trigger.
-
-**Done when:** owner accepts launch evidence and the VPS move can be performed from a rehearsed document rather than memory.
-
-## 10. Verification matrix
+## 12. Required verification matrix
 
 | Area | Required proof |
 |---|---|
-| Domain rules | Unit tests for state transitions, money, mobile canonicalization, permissions, appointment semantics, idempotency key behavior. |
-| Database | PostgreSQL integration tests for constraints, FKs, unique webhook event, appointment uniqueness, migration-owned atomic routines, race/oversell cases, and restore. |
-| HTTP/API | OpenAPI contract tests for Worker and Node adapters; auth/role/CSRF/origin/validation/error/pagination tests. |
-| External providers | Test-provider webhook signature/replay tests, Turnstile verification fake at adapter boundary, never in production code. |
-| Dashboard | Browser-level tests for empty/loading/error/forbidden states, request vs booked text, role-hidden controls, note/schedule flow, no sample data in real artifact. |
-| Deployment | Staging smoke for Access deny/allow, secret absence, public endpoint, static asset route, Worker fail-closed behavior, Node/VPS migration rehearsal. |
-| Recovery | Encrypted backup creation plus restore into isolated PostgreSQL and checksum/schema/version comparison. |
+| Domain rules | Tests for piastres arithmetic, tax-included total, delivery map, Egyptian primary-phone canonicalization, customer linking, snapshots, allowed order/call/payment transitions, idempotency, and revision conflicts. |
+| PostgreSQL | Integration tests for unique canonical mobile, immutable order lines/snapshots, delivery config validity, unique payment reference, webhook dedupe, one active appointment, audit/event atomicity, migration and restore. |
+| Public API | Contract tests for input validation, Turnstile adapter, total tampering, duplicate order, proof token, bad file, unknown delivery area, consultation request versus booked, newsletter dedupe, and safe errors. |
+| Admin/API security | Access deny/allow, JWT issuer/audience/signature/expiry failure, unprotected worker-host rejection, CSRF/origin failure, all-staff common capability, stale revision, proof read authorization, and offboarding/revocation. |
+| Payments | Paymob sandbox hosted redirect plus verified HMAC callback; invalid/duplicate/wrong-amount callback; manual InstaPay proof/reject/confirm and confirmation-dialog/audit tests. |
+| Dashboard | No stock/products/users/settings UI; loading/error/empty states; phone customer order+call history; exact payment labels; booked only after actual time; accessible keyboard/touch review. |
+| Deploy/recovery | Static asset route, API failure behavior, Worker quota alerts, DB/proof backup/encrypted restore/object inventory, and staged VPS cutover rehearsal. |
 
-No test is accepted merely because it ran. For each new guard, deliberately mutate the guarded behavior, observe the targeted test fail, then restore and rerun it.
+For every new regression guard, deliberately mutate the guarded behavior, observe the test fail, restore it, and retain the passing evidence.
 
-## 11. Official references to re-check at implementation time
+---
 
-Provider plans and APIs change. Re-read the current primary sources and record the exact date/version before opening an account or pinning a package:
+## 13. Official sources to re-check on implementation day
 
-- Cloudflare Workers pricing/limits/static assets: <https://developers.cloudflare.com/workers/platform/pricing/> and <https://developers.cloudflare.com/workers/platform/limits/>
-- Cloudflare Workers static-assets migration guidance: <https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/>
-- Cloudflare Access identity and OTP policies: <https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/> and <https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/>
-- Cloudflare Turnstile plans and server validation: <https://developers.cloudflare.com/turnstile/plans/>
-- Cloudflare Worker rate-limit behavior: <https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/>
-- Hono portability/Node adapter: <https://hono.dev/docs/concepts/web-standard> and <https://hono.dev/docs/getting-started/nodejs>
-- Drizzle PostgreSQL/Neon drivers: <https://orm.drizzle.team/docs/connect-neon>
-- Neon Free limits/scale-to-zero/export/migration: <https://neon.com/faqs/free-plan-limits-and-quotas> and <https://neon.com/docs/import/migrate-from-postgres>
-- OWASP password storage guidance if a VPS fallback identity system is approved: <https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html>
+Plans, APIs, availability, prices, and limits change. Record the date/version checked before account creation or live enablement.
 
-## 12. Plan acceptance checklist
+- Cloudflare Workers pricing/limits/static assets: <https://developers.cloudflare.com/workers/platform/pricing/>, <https://developers.cloudflare.com/workers/platform/limits/>, <https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/>
+- Cloudflare Zero Trust onboarding, Identity Providers, OTP, policies, sessions, and MFA: <https://developers.cloudflare.com/cloudflare-one/setup/>, <https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/>, <https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/>, <https://developers.cloudflare.com/cloudflare-one/access-controls/access-settings/session-management/>
+- Cloudflare Turnstile and approximate Worker rate-limit behavior: <https://developers.cloudflare.com/turnstile/plans/>, <https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/>
+- Hono portability and Node adapter: <https://hono.dev/docs/concepts/web-standard>, <https://hono.dev/docs/getting-started/nodejs>
+- Drizzle PostgreSQL/Neon: <https://orm.drizzle.team/docs/connect-neon>
+- Neon limits/migration: <https://neon.com/faqs/free-plan-limits-and-quotas>, <https://neon.com/docs/import/migrate-from-postgres>
+- Paymob Egypt developer documentation/hosted checkout/intention/callback HMAC: <https://developers.paymob.com/paymob-docs>, <https://developers.paymob.com/paymob-docs/integration-paths/apis>, <https://developers.paymob.com/paymob-docs/developers/webhook-callbacks-and-hmac/hmac/hmac-transaction-callback>
+- OWASP password storage (only if a future VPS custom-password fallback is explicitly approved): <https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html>
 
-- [x] Reconciles current `runtime/` layout, checkout bridge, cart seam, catalog/media sources, newsletter boundary, Custom Furniture request seam, and dashboard sample state.
-- [x] Defines Cloudflare-first and VPS target profiles without claiming the runtimes are identical.
-- [x] Keeps PostgreSQL/migrations/data/application rules portable and excludes D1 as the primary database.
-- [x] Defines a complete Custom Furniture consultation/request/appointment lifecycle and dashboard/API contract that distinguishes requested from actually booked.
-- [x] Makes Cloudflare Access + server JWT validation the staff-auth plan; rejects the old public fake login.
-- [x] Includes payment/newsletter/checkout decisions as explicit owner gates instead of inventing them.
-- [x] Defines security, recovery, free-tier limits, monitoring, and a rehearsable VPS migration path.
-- [ ] Owner ratification and Phase P0 completion are still required. **Do not begin P1 until then.**
+---
+
+## 14. Acceptance state
+
+- [x] Defines a Cloudflare-first PostgreSQL architecture with an explicit portable Node/VPS path.
+- [x] Captures the requested minimal scope: orders, calls, customers, phone list, analysis; no stock, product dashboard, customer accounts, messaging automation, or infrastructure sprawl.
+- [x] Captures tax-included prices, delivery fee table requirement, phone-based customer history, all-order confirmation workflow, and simple order status model.
+- [x] Captures COD, manual public-IPA InstaPay proof/review/confirmation, and Paymob hosted-card design without claiming browser redirects/self-report are payment truth.
+- [x] Captures exact-email Cloudflare OTP access, shared staff permissions, no settings UI, session maximum limitation, and owner-controlled account setup.
+- [x] Captures restricted indefinite private proof retention and newsletter list/export boundary without claiming legal consent/compliance.
+- [x] Keeps the call request-versus-booking integrity rule.
+- [ ] P0 still blocks backend implementation until delivery fees, IPA, payment onboarding, privacy/operations, session choice, and account/backup evidence are completed.

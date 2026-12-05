@@ -424,3 +424,9 @@
 
 - PR #54 merged at `7386d67480dd4747dd2e46d6dc4cea6055c0be92` after the branch commit `6d60ad971b514383712ab7cd1d58940a519feaca` was pushed and remote equality was verified.
 - GitHub Pages run `47432609477` completed successfully: build 14s, deploy 11s. GitHub emitted its existing non-blocking Node.js 20 action-runtime deprecation annotation. The deployed artifact includes the static dashboard workflow preview; it does **not** create a backend, protected admin, Cloudflare account, provider integration, or real data flow.
+
+## 2026-11-29 — Session 38: all-products canvas correction and v2.1 backend decision capture
+
+- Fixed the reported `index.html#all` dark empty gaps without changing collection content: the all-products shop view now uses in-flow top padding rather than a collapsing `margin-top`, and the HTML root canvas follows the storefront background while the footer retains its own dark surface.
+- Added a focused static regression contract in `archive-extras/development/tests/navigation.test.js`; `node --test archive-extras/development/tests/navigation.test.js` passes 7/7 and `git diff --check` passes. No browser renderer is installed, so real visual confirmation remains pending.
+- Rewrote the authoritative backend plan as v2.1 before any backend coding. It captures the owner discussion in detail: minimal order/call/customer/phone-list dashboard, no stock or product dashboard, tax-inclusive prices, location fee-map blocker, primary-phone customer aggregation with immutable snapshots, manual InstaPay proof/review, Paymob hosted-card design, Cloudflare exact-email OTP, all-staff shared access, private proof retention, and owner-controlled accounts. P0 remains blocked by concrete commercial/provider/privacy/account inputs.
