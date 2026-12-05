@@ -279,3 +279,9 @@
 - Added explicit owner P0 gates for checkout/payment/InstaPay, newsletter consent, legal/retention, staff identity/MFA, commercial settings, provider/domain/backup ownership, and lead handling; no backend work has started.
 - Reworked the public dashboard mock into an explicit static sample workflow (no password form, fake login, or `localStorage` pseudo-session) and added Custom calls queue/detail/sample scheduling workflows that visibly distinguish a request from an actually booked call.
 - Added focused dashboard regression coverage and central verifier contracts. Validation passed: 38 Node subtests plus syntax/inventory checks. Published through PR #54 (merge `7386d67480dd4747dd2e46d6dc4cea6055c0be92`); Pages run `47432609477` completed build (14s) and deploy (11s) successfully. Browser/device rendering is still unverified.
+
+## 2026-11-29 — all-products layout guard and backend plan v2.1
+
+- Fixed `index.html#all` root-canvas gaps by replacing the collapsible all-products top margin with equivalent internal padding and aligning the root canvas to the storefront while preserving the footer's dark surface.
+- Added a focused navigation regression test for the `#all` canvas/layout rule.
+- Reconciled the authoritative backend plan to v2.1 with the owner-decided minimal commerce/dashboard architecture and its remaining P0 blockers. No backend service, account, payment integration, or customer data flow is introduced.

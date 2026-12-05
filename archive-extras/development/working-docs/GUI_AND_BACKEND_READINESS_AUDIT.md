@@ -122,3 +122,9 @@ The plan does **not** promise that a Worker and Docker are the same runtime or t
 - The misleading fake-dashboard boundary is closed for the current public preview (GAP-030).
 - Actual backend implementation remains blocked by owner P0 ratification (GAP-033), plus the still-open checkout, newsletter, and accessibility decisions/fixes (GAP-028, GAP-029, GAP-031).
 - The current static Custom Furniture dialog remains correctly disabled/non-persistent until P4 completes; no frontend copy has been changed to imply receipt or booking.
+
+## Decision-capture update — 2026-11-29
+
+`archive-extras/documentation/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md` v2.1 supersedes this audit's older stock/product-role/newsletter/payment assumptions. It records owner direction for a deliberately smaller system: no inventory or dashboard product management, phone-keyed customers, contact-confirmed orders, price-includes-tax, delivery fees by supplied place map, COD/manual InstaPay/Paymob-hosted card design, a phone-list export without automatic sending, and exact-email Cloudflare OTP with a shared staff capability set.
+
+The system is still not ready for backend implementation: no production data/backend/provider/account has been created, and P0 remains blocked on delivery-zone fees, IPA/recipient configuration, Paymob merchant choice/onboarding, privacy/retention/commercial terms, account/backup evidence, and the provider-supported one-month maximum Access session decision. The new customer/order/dashboard target also removes the preview's Products/stock area; real dashboard work must not retain those features.

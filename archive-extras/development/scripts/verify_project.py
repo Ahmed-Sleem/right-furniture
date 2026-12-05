@@ -679,7 +679,7 @@ def main() -> None:
         fail("expected light-theme --ink token definition to remain present")
     if (
         "#coView[hidden]{display:none!important}" not in html
-        or "html{min-height:100%;background:var(--ink);scroll-behavior:smooth;scroll-padding-top:90px;overscroll-behavior-y:none}" not in css
+        or "html{min-height:100%;background:var(--bg);scroll-behavior:smooth;scroll-padding-top:90px;overscroll-behavior-y:none}" not in css
         or "body{min-height:100dvh;" not in css
         or "overscroll-behavior-y:none" not in css
         or "body.cop>footer#why{display:none!important}" not in html
