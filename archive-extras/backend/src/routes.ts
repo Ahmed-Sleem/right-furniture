@@ -27,6 +27,32 @@ export const P4_PUBLIC_ROUTE_MANIFEST = [
   },
 ] as const;
 
+export const P5_PUBLIC_ROUTE_MANIFEST = [
+  {
+    method: "POST",
+    path: "/api/v1/public/checkout/quote",
+    purpose: "Unmounted synthetic server-authoritative checkout quote seam.",
+  },
+  {
+    method: "POST",
+    path: "/api/v1/public/orders",
+    purpose: "Unmounted synthetic COD order seam; never public until P0b/P8.",
+  },
+] as const;
+
+export const P5_ADMIN_ROUTE_MANIFEST = [
+  { method: "GET", path: "/api/v1/admin/orders", purpose: "Bounded protected order list/search." },
+  { method: "GET", path: "/api/v1/admin/orders/:id", purpose: "Protected order detail." },
+  { method: "POST", path: "/api/v1/admin/orders/:id/contact", purpose: "Protected order contact action." },
+  { method: "POST", path: "/api/v1/admin/orders/:id/confirm", purpose: "Protected post-contact order confirmation." },
+  { method: "POST", path: "/api/v1/admin/orders/:id/complete", purpose: "Protected business completion action." },
+  { method: "POST", path: "/api/v1/admin/orders/:id/cancel", purpose: "Protected cancellation before completion." },
+  { method: "POST", path: "/api/v1/admin/orders/:id/cod/confirm-collected", purpose: "Only P5 path that may record COD paid." },
+  { method: "GET", path: "/api/v1/admin/customers", purpose: "Bounded protected phone-keyed customer list." },
+  { method: "GET", path: "/api/v1/admin/customers/:id", purpose: "Protected current contact plus bounded history detail." },
+  { method: "GET", path: "/api/v1/admin/analytics", purpose: "Bounded server-side P5 order aggregates only." },
+] as const;
+
 export const P4_ADMIN_ROUTE_MANIFEST = [
   { method: "GET", path: "/api/v1/admin/consultations", purpose: "Bounded protected consultation queue." },
   { method: "GET", path: "/api/v1/admin/consultations/:id", purpose: "Protected consultation detail." },
@@ -61,6 +87,23 @@ export function assertP3AdminRouteManifestIsShellOnly(): void {
     || P3_ADMIN_ROUTE_MANIFEST[0]?.path !== "/api/v1/admin/bootstrap"
   ) {
     throw new Error("P3 may expose only the protected admin bootstrap route.");
+  }
+}
+
+/** P5 is limited to local/synthetic quote, COD order, customer, and order aggregate seams. */
+export function assertP5RouteManifestIsScoped(): void {
+  const expectedPublicPaths = new Set([
+    "POST /api/v1/public/checkout/quote",
+    "POST /api/v1/public/orders",
+  ]);
+  const actualPublicPaths = new Set(P5_PUBLIC_ROUTE_MANIFEST.map((route) => `${route.method} ${route.path}`));
+  const forbidden = /(?:instapay-proof|paymob|card|products|inventory|campaign|send|lookup)/iu;
+  if (
+    actualPublicPaths.size !== expectedPublicPaths.size
+    || [...expectedPublicPaths].some((path) => !actualPublicPaths.has(path))
+    || P5_ADMIN_ROUTE_MANIFEST.some((route) => forbidden.test(route.path))
+  ) {
+    throw new Error("P5 route manifest exceeds quote, COD order, customer, and aggregate scope.");
   }
 }
 

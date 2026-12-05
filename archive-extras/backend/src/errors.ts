@@ -5,7 +5,9 @@ export type SafeErrorCode =
   | "conflict"
   | "unprocessable_entity"
   | "internal_error"
-  | "service_unavailable";
+  | "service_unavailable"
+  | "quote_stale"
+  | "payment_method_unavailable";
 
 export interface SafeErrorEnvelope {
   readonly error: {

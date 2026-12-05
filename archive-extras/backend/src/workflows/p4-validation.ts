@@ -17,7 +17,8 @@ export class P4ValidationError extends Error {
   }
 }
 
-function normalizedPlainText(value: string, minimum: number, maximum: number, label: string): string {
+/** Shared strict text primitive for workflow-owned customer/staff fields. */
+export function normalizeBoundedPlainText(value: string, minimum: number, maximum: number, label: string): string {
   const normalized = value.normalize("NFC").trim();
   if (
     normalized.length < minimum
@@ -83,7 +84,7 @@ const publicConsultationSchema = z.object({
 export function parsePublicConsultationSubmission(input: unknown): P4ConsultationSubmission & { readonly turnstileToken: string } {
   const parsed = validateInput(publicConsultationSchema, input);
   return {
-    name: normalizedPlainText(parsed.name, 2, 120, "consultation name"),
+    name: normalizeBoundedPlainText(parsed.name, 2, 120, "consultation name"),
     primaryMobile: normalizeEgyptianMobile(parsed.primary_mobile),
     source: parsed.source,
     ...(parsed.product_id === undefined ? {} : { productId: parsed.product_id }),
@@ -123,7 +124,7 @@ export function parseExpectedRevisionAndOptionalNote(input: unknown): { readonly
   const parsed = validateInput(expectedRevisionSchema, input);
   return {
     expectedRevision: parsed.expected_revision,
-    ...(parsed.note === undefined ? {} : { note: normalizedPlainText(parsed.note, 1, 1000, "staff note") }),
+    ...(parsed.note === undefined ? {} : { note: normalizeBoundedPlainText(parsed.note, 1, 1000, "staff note") }),
   };
 }
 
@@ -142,7 +143,7 @@ export function parseFollowUp(input: unknown, now: number): {
   return {
     expectedRevision: parsed.expected_revision,
     followUpAt: parseFutureOffsetTimestamp(parsed.follow_up_at, now, "follow-up time"),
-    ...(parsed.note === undefined ? {} : { note: normalizedPlainText(parsed.note, 1, 1000, "staff note") }),
+    ...(parsed.note === undefined ? {} : { note: normalizeBoundedPlainText(parsed.note, 1, 1000, "staff note") }),
   };
 }
 
@@ -183,7 +184,7 @@ export function parseAppointment(input: unknown, now: number): {
     expectedRevision: parsed.expected_revision,
     startsAt,
     ...(endsAt === undefined ? {} : { endsAt }),
-    ...(parsed.note === undefined ? {} : { note: normalizedPlainText(parsed.note, 1, 1000, "staff note") }),
+    ...(parsed.note === undefined ? {} : { note: normalizeBoundedPlainText(parsed.note, 1, 1000, "staff note") }),
   };
 }
 
@@ -202,7 +203,7 @@ export function parseClose(input: unknown): {
   return {
     expectedRevision: parsed.expected_revision,
     outcome: parsed.outcome,
-    ...(parsed.note === undefined ? {} : { note: normalizedPlainText(parsed.note, 1, 1000, "staff note") }),
+    ...(parsed.note === undefined ? {} : { note: normalizeBoundedPlainText(parsed.note, 1, 1000, "staff note") }),
   };
 }
 

@@ -1,0 +1,38 @@
+# P5 authoritative quotes, orders, customers, and COD runbook
+
+## Scope and boundary
+
+P5 is **repository-local, synthetic code evidence only**. Its quote/order and protected order/customer Fetch handlers are exported only through explicit Node/Worker seams in `src/adapters/p5-*.ts`. They are not composed into `src/app.ts`, `src/adapters/worker.ts`, the Worker default export, `runtime/`, Pages, or a listener. This runbook does not authorize a public checkout, a real database/customer record, Cloudflare configuration, payment collection, provider call, storage, deployment, or staff session.
+
+P5 uses the P2 PostgreSQL schema, shared append-only idempotency helper, and P3 protected-admin boundary. It adds no dependency and no real catalog reader: a bounded, reviewed **synthetic** catalog is injected into the test seam. A future production catalog configuration must be separately owner-reviewed under P0b; the browser catalog remains non-authoritative.
+
+## Local synthetic trace
+
+Run:
+
+```bash
+npm --prefix archive-extras/backend run verify
+```
+
+`test/p5-orders.test.ts` creates a fresh in-memory PGlite database, applies the checked migrations, injects local catalog configuration, a synthetic quote-capability service, a local Turnstile-result verifier, and locally signed Access-style assertions. It makes no network request.
+
+The exercised trace is:
+
+1. `POST /api/v1/public/checkout/quote` receives exact-host/origin, bounded strict JSON with 1–30 distinct server-recognized product/variant lines and 1–20 quantities. It calculates tax-inclusive integer piastres from the injected server catalog, adds exactly one `100000` piastre delivery fee, and returns a short-lived opaque quote capability. Browser price, fee, subtotal, total, status, and payment fields are rejected rather than trusted.
+2. `POST /api/v1/public/orders` requires the exact current quote capability, a high-entropy idempotency key, exact host/origin, and an injected `checkout_order` Turnstile result. Only `cod` is enabled in P5. The response is a non-PII submitted-for-contact receipt with `status: new` and `payment_state: pay_on_delivery`; it never says paid, confirmed, or completed. `instapay` and `card` return unavailable before an order exists.
+3. The transaction canonicalizes the primary Egyptian mobile, upserts only that customer, freezes submitted contact/delivery/catalog/line snapshots, creates a COD payment attempt, and appends order-event/audit evidence. Same-key retries return the original safe receipt; changed requests conflict; a different spare mobile does not merge a customer or alter history.
+4. A synthetic P3-protected actor performs `new → contacted → confirmed`, then explicitly records a real COD collection. Collection alone changes only COD payment state to `paid`; it does not complete the order. Completion remains a separate protected action. Cancellation is rejected after completion and every mutation uses expected revision, append-only event/audit records, host/origin/Fetch-Metadata/CSRF checks, no-store, and redacted logs.
+5. Protected order/customer reads use opaque cursors and limits. Customer detail returns only the selected primary-mobile customer’s current convenience values and bounded order/consultation history; analytics returns fixed aggregate counts/money only. Public order-reference lookup does not exist. Node/Worker seam parity is tested and the current public foundation Worker returns `404` for P5 paths.
+
+## Deferred P0b/P8 enablement procedure — not authorized
+
+Before any P5 handler can be mounted or `runtime` checkout wording/form behavior can change, record and obtain owner approval for all applicable P0b evidence:
+
+1. A reviewed production catalog/version input with every allowed product/variant label and tax-inclusive integer piastre price, plus an explicit validation/deploy/recovery owner. It must be server-readable only; it may not scrape or trust browser `product-catalog.js` data. Confirm the exact one-per-order `100000` delivery fee and failure behavior for missing/invalid configuration.
+2. Owner-reviewed privacy, retention/deletion, contact, consumer, delivery, returns/warranty, and COD-collection operating policy. The receipt/UI must remain truthful about a submitted request until staff has actually contacted, confirmed, and separately collected COD.
+3. Owner-controlled public/admin hostnames and same-origin Worker route plan; verify direct-origin rejection, cache/CSP behavior, exact public Turnstile `checkout_order` action/hostname, abuse limits, and static storefront routes together.
+4. Three approved staff emails, Cloudflare Access application/session/offboarding evidence, and live revocation rehearsal before any protected mutation. P5 creates no Access application/session.
+5. Owner-controlled PostgreSQL/migration/backup/restore evidence before any durable customer/order record. Perform a production fresh-migration and isolated encrypted restore rehearsal before collection.
+6. Explicit P8 checkout/dashboard replacement and launch authorization. The public static checkout remains disabled/non-persistent and the public dashboard remains sample-only. No browser-local cart/newsletter/sample data is migrated as business history.
+
+Do not add inventory/reservation/availability, shipping/carrier state, zone/per-item/free delivery, public order-reference lookup, card intention, proof upload, provider request, settings/products/roles UI, or a payment claim before the owning P6/P7/P8 phases and their gates.

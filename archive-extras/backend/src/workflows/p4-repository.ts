@@ -1,4 +1,5 @@
 import { withinTransaction, type SqlExecutor } from "../database-boundary.js";
+import { claimIdempotency, IdempotencyFingerprintConflictError } from "../persistence/idempotency.js";
 import type { P4WorkflowConfig } from "./p4-config.js";
 import { P4ValidationError, type P4ConsultationSubmission, type P4SubscriberSubmission } from "./p4-validation.js";
 
@@ -762,27 +763,23 @@ export class P4WorkflowRepository {
     fingerprint: string,
     safeResponseReference: string,
   ): Promise<string | undefined> {
-    const timestamp = new Date(this.now()).toISOString();
-    const expiry = new Date(this.now() + this.config.idempotencyTtlSeconds * 1000).toISOString();
-    const inserted = await this.database.query<{ id: string }>(`
-      INSERT INTO idempotency_keys (
-        id, scope, route, idempotency_key, request_fingerprint, safe_response_reference, expires_at, created_at
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-      ON CONFLICT (scope, route, idempotency_key) DO NOTHING
-      RETURNING id;
-    `, [this.idFactory(), scope, route, idempotencyKey, fingerprint, safeResponseReference, expiry, timestamp]);
-    if (inserted.rows[0] !== undefined) {
-      return undefined;
+    try {
+      return await claimIdempotency(this.database, {
+        scope,
+        route,
+        key: idempotencyKey,
+        fingerprint,
+        safeResponseReference,
+        now: this.now(),
+        ttlSeconds: this.config.idempotencyTtlSeconds,
+        idFactory: this.idFactory,
+      });
+    } catch (error) {
+      if (error instanceof IdempotencyFingerprintConflictError) {
+        throw new P4DomainError("idempotency_conflict");
+      }
+      throw error;
     }
-    const existing = await this.database.query<{ request_fingerprint: string; safe_response_reference: string | null }>(`
-      SELECT request_fingerprint, safe_response_reference
-      FROM idempotency_keys WHERE scope = $1 AND route = $2 AND idempotency_key = $3;
-    `, [scope, route, idempotencyKey]);
-    const row = existing.rows[0];
-    if (row === undefined || row.request_fingerprint !== fingerprint || row.safe_response_reference === null) {
-      throw new P4DomainError("idempotency_conflict");
-    }
-    return row.safe_response_reference;
   }
 
   private async appendActivity(

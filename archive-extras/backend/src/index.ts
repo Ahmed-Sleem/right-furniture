@@ -20,6 +20,8 @@ export { createNodeAdminShellHandler } from "./adapters/admin-node.js";
 export { handleWorkerAdminShellRequest } from "./adapters/admin-worker.js";
 export { createNodeP4PublicHandler, createNodeP4AdminHandler } from "./adapters/p4-node.js";
 export { handleWorkerP4PublicRequest, handleWorkerP4AdminRequest } from "./adapters/p4-worker.js";
+export { createNodeP5PublicHandler, createNodeP5AdminHandler } from "./adapters/p5-node.js";
+export { handleWorkerP5PublicRequest, handleWorkerP5AdminRequest } from "./adapters/p5-worker.js";
 export {
   createAdminShellRequestHandler,
   validatedAdminSecurityConfig,
@@ -47,6 +49,33 @@ export {
   type P4TurnstileVerifier,
   type P4TurnstileVerification,
 } from "./workflows/p4-repository.js";
+export {
+  createP5PublicRequestHandler,
+  type P5PublicHandlerDependencies,
+  type P5PublicRequestHandler,
+} from "./workflows/p5-public.js";
+export {
+  createP5AdminRequestHandler,
+  type P5AdminHandlerDependencies,
+  type P5AdminHandlerOptions,
+} from "./workflows/p5-admin.js";
+export {
+  validateP5WorkflowConfig,
+  type P5WorkflowConfig,
+  type P5WorkflowConfigInput,
+} from "./workflows/p5-config.js";
+export {
+  validateP5CatalogConfig,
+  type P5CatalogConfig,
+  type P5CatalogConfigInput,
+} from "./workflows/p5-catalog.js";
+export {
+  P5OrderRepository,
+  P5DomainError,
+  type P5OrderQuote,
+  type P5OrderReceipt,
+} from "./workflows/p5-repository.js";
+export { type P5QuoteTokenService, type P5VerifiedQuote } from "./workflows/p5-quote-token.js";
 export {
   ACCESS_ASSERTION_HEADER,
   ADMIN_CSRF_COOKIE,

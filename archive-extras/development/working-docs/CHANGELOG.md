@@ -324,3 +324,9 @@
 - Added unmounted public Custom-call/mobile-list and P3-protected staff-workflow Fetch seams with strict Egyptian mobile, bounded JSON, exact host/origin, action/hostname Turnstile verifier interface, idempotency, source/copy-version, revision/audit, appointment-only Cairo booking, cancellation-to-follow-up, search/CSV/aggregate, and Node/Worker parity protections.
 - Added `0004_consultation_workflow_invariants.sql`, `P4_WORKFLOW_RUNBOOK.md`, synthetic PGlite/Access/Turnstile fixtures, P4 workflow tests, and source-boundary/migration updates. No new dependency, provider request, account, public mount, runtime wiring, real data, or deployment was introduced.
 - Deliberately weakened the requested-to-follow-up lifecycle SQL guard; the focused invariant test failed as expected, then exact restoration and focused tests passed. P0b remains mandatory before P4 policy/contact/Turnstile/Access/database/public enablement; P5 is the next code-only phase.
+
+## 2026-11-29 — P5 authoritative quote, order, customer, and COD seams
+
+- Added unmounted synthetic P5 catalog/version validation, server-only integer quote arithmetic, exact EGP 1,000 delivery enforcement, opaque injected quote capability, COD order/customer snapshot persistence, shared append-only idempotency, protected legal order/COD collection operations, bounded customer/order/aggregate reads, Node/Worker parity seams, P5 tests, and `P5_ORDER_COD_RUNBOOK.md`.
+- Reused/refactored the append-only idempotency insert/replay primitive so P4 and P5 both store their safe reference with the initial key insert rather than attempting an illegal update.
+- Preserved the P0b boundary: no checkout/runtime mount, public write, real catalog/customer/order/payment, database/provider/cloud configuration, secret, deployment, proof/card flow, inventory/shipping surface, or dashboard adaptation was added. The P5 delivery-fee guard was deliberately inverted for a focused failing test, then restored exactly.
