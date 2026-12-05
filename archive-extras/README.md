@@ -1,6 +1,6 @@
 # Right Furniture — archive and development material
 
-`runtime/` is the complete static document root for the storefront, checkout bridge, dashboard, and all browser assets. Deploy **only** that directory to a VPS/static host.
+`runtime/` is the complete static document root for the storefront, checkout bridge, public dashboard sample, and browser assets. GitHub Pages publishes **only** that directory; documentation/planning material below is never runtime code.
 
 Everything in this directory is intentionally excluded from runtime deployment:
 
@@ -10,13 +10,15 @@ Everything in this directory is intentionally excluded from runtime deployment:
 - `development/tests/` — Node regression tests for the runtime site.
 - `development/scripts/verify_project.py` — the central integrity, structure, syntax, snapshot, and test runner.
 - `development/working-docs/` — project governance, audit, changelog, implementation log, and roadmap records.
-- `documentation/` — repository and backend planning documents.
+- `documentation/` — repository/backend planning documents, including the reusable [`PLAN_CREATION_PLAYBOOK.md`](documentation/PLAN_CREATION_PLAYBOOK.md).
+- `backend/` — P1 local/test-only TypeScript/Hono foundation. It remains excluded from runtime deployment and cannot enable public writes, storage, payments, staff access, or providers before P0b launch evidence.
 
 ## Local verification
 
 Run from the repository root:
 
 ```bash
+npm ci --prefix archive-extras/backend
 python3 archive-extras/development/scripts/verify_project.py
 ```
 
@@ -26,4 +28,4 @@ python3 archive-extras/development/scripts/verify_project.py
 python3 -m http.server 4173 --directory runtime
 ```
 
-The dashboard is currently a frontend-only mock. A real VPS must protect `/dashboard.html` with server-side authentication and connect it to a real backend before staff use.
+`runtime/dashboard.html` is a public static sample only. Do not place real staff/customer data in it or protect/adapt it in place. The v3.1 backend plan requires a separate protected admin host, server-side Access/JWT checks, and persistent APIs before staff use.

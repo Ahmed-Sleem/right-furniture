@@ -291,3 +291,18 @@
 - Changed the runtime’s warm dark surfaces to neutral black while preserving the gold accent system, including the storefront splash/transition, checkout bridge, static dashboard preview, and light-surface logo.
 - Restored the footer-colored terminal document canvas to remove the white space after the final copyright line. The guarded in-flow `#all` start remains, preventing the root surface from appearing above Shop all.
 - Replaced the 845-line v2.1 backend checklist with a concise v2.2 operating checklist and separate detailed backend contract. Recorded the confirmed EGP 1,000 flat delivery fee once per order and reflected it in the still-disabled static checkout preview; made checkout email required to match the agreed contact contract; no backend implementation or business infrastructure was started.
+
+## 2026-11-29 — backend re-audit and execution-ready contract
+
+- Re-audited the backend plan before implementation and promoted the authoritative documents to backend checklist v3.0 and contract v1.1. The update preserves the minimal Cloudflare Worker/Hyperdrive/Neon path and VPS portability while explicitly locking scope, P0 evidence, Access/CSRF, Turnstile, data invariants, one-proof storage/reconciliation, Paymob callback/recovery, operational pitfalls, source evidence, and launch gates.
+- Added a focused backend-plan document guard and included it in the central verifier. No production/backend infrastructure, provider setup, secret, database, storage, DNS, endpoint, or real record was created.
+
+## 2026-11-29 — phase-complete backend execution plan and reusable planning playbook
+
+- Re-audited the backend plan for phase-level execution completeness and promoted the checklist to v3.1: P0 plus P1–P9 now state exact rereads, applicable app/business/security rules, component boundary, exclusions, automated/manual proof, permanent records, and exit gates.
+- Added the general `PLAN_CREATION_PLAYBOOK.md` v1.0 and regression coverage for both the phase-card structure and reusable multi-pass audit method. This remains planning/documentation only; no backend infrastructure or data flow was created.
+
+## 2026-11-29 — code-first backend gate and P1 foundation
+
+- Split the backend precondition into completed P0a source/test authorization and P0b live-launch evidence, recorded the owner’s non-secret decisions, and promoted the authoritative plan/contract to v3.2/v1.2.
+- Added `archive-extras/backend/`: strict TypeScript/Hono read-only foundation, Node/Worker adapter seams, fail-closed config, safe HTTP primitives, tests, dependency inventory, lockfile, and a separate verification workflow. Pages still publishes only `runtime/`; no provider/account/database/storage/deployment or real data was created.

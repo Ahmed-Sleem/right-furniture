@@ -21,6 +21,7 @@ DEVELOPMENT = EXTRAS / "development"
 WORKING_DOCS = DEVELOPMENT / "working-docs"
 VERSION_SNAPSHOTS = EXTRAS / "version-snapshots"
 SOURCE_REFERENCE = EXTRAS / "source-reference" / "legacy-site"
+BACKEND = EXTRAS / "backend"
 
 
 class ScriptCollector(HTMLParser):
@@ -56,8 +57,12 @@ def main() -> None:
     checkout = RUNTIME / "checkout.html"
     dashboard = RUNTIME / "dashboard.html"
     backend_plan = EXTRAS / "documentation/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md"
+    backend_contract = EXTRAS / "documentation/backend/RIGHT_FURNITURE_BACKEND_CONTRACT.md"
+    backend_owner_decisions = EXTRAS / "documentation/backend/RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md"
+    plan_creation_playbook = EXTRAS / "documentation/PLAN_CREATION_PLAYBOOK.md"
     layout_readme = EXTRAS / "README.md"
     pages_workflow = ROOT / ".github/workflows/pages.yml"
+    backend_workflow = ROOT / ".github/workflows/backend-foundation.yml"
     assets = RUNTIME / "assets"
     external_scripts = (
         assets / "vendor/three-bundle.js",
@@ -96,7 +101,11 @@ def main() -> None:
     if (ROOT / "new 3d models").exists():
         fail("temporary 'new 3d models' folder at repository root must be cleaned up after integrating into runtime/assets/models/")
     for required in (
-        index, checkout, dashboard, backend_plan, layout_readme, pages_workflow,
+        index, checkout, dashboard, backend_plan, backend_contract, backend_owner_decisions, plan_creation_playbook, layout_readme, pages_workflow, backend_workflow,
+        BACKEND / "package.json", BACKEND / "package-lock.json", BACKEND / "tsconfig.json", BACKEND / "tsconfig.build.json",
+        BACKEND / ".env.example", BACKEND / "README.md", BACKEND / "DEPENDENCIES.md", BACKEND / "src/app.ts",
+        BACKEND / "src/config.ts", BACKEND / "src/database-boundary.ts", BACKEND / "src/adapters/node.ts", BACKEND / "src/adapters/worker.ts",
+        BACKEND / "test/config.test.ts", BACKEND / "test/database-boundary.test.ts", BACKEND / "test/http-contract.test.ts", BACKEND / "test/adapter-parity.test.ts", BACKEND / "test/source-boundary.test.ts",
         WORKING_DOCS / "AGENT_RULES.md",
         WORKING_DOCS / "CHUNKING_MECHANISM.md",
         WORKING_DOCS / "CODE_ASSET_REUSE_MECHANISM.md",
@@ -737,9 +746,11 @@ def main() -> None:
         DEVELOPMENT / "tests/checkout.test.js",
         DEVELOPMENT / "tests/product-details.test.js",
         DEVELOPMENT / "tests/dashboard.test.js",
+        DEVELOPMENT / "tests/backend-plan.test.js",
     ]
     subprocess.run(["node", "--test", *(str(path.relative_to(ROOT)) for path in test_files)], cwd=ROOT, check=True)
-    print("PASS: runtime, archive, and storefront project checks complete")
+    subprocess.run(["npm", "--prefix", str(BACKEND.relative_to(ROOT)), "run", "verify"], cwd=ROOT, check=True)
+    print("PASS: runtime, archive, storefront, and backend-foundation project checks complete")
 
 
 if __name__ == "__main__":

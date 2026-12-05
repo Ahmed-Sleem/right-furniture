@@ -1,0 +1,13 @@
+# Backend foundation dependency inventory
+
+Checked from the npm registry on 2026-11-29. Keep this list small; each package has one named responsibility.
+
+| Package | Pinned version | License | Responsibility | Why it is necessary now |
+|---|---:|---|---|---|
+| [`hono`](https://www.npmjs.com/package/hono) | 4.13.23 | MIT | Portable Fetch-style HTTP application | Lets one read-only foundation app run behind the Node and Worker adapter seams without duplicating routing/error behavior. |
+| [`zod`](https://www.npmjs.com/package/zod) | 4.6.7 | MIT | Runtime input/config schema primitive | Provides one reusable validation boundary and structured validation errors. |
+| [`typescript`](https://www.npmjs.com/package/typescript) | 5.9.3 | Apache-2.0 | Strict static checking/build | Enforces the foundation contract before runtime. Development-only. |
+| [`tsx`](https://www.npmjs.com/package/tsx) | 4.23.15 | MIT | TypeScript test runner | Runs the Node contract tests without a second compile/test toolchain. Development-only. |
+| [`@types/node`](https://www.npmjs.com/package/@types/node) | 22.15.3 | MIT | Node 22 development types | Types the local/test-only adapter and Node test APIs. Development-only. |
+
+No database, payment, cloud SDK, upload, authentication, queue, cache, analytics, or email dependency is permitted in P1. `npm audit` results must be reviewed before any dependency upgrade or later deployment use.

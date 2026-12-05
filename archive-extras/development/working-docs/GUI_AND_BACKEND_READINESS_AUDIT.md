@@ -9,8 +9,8 @@
 ## Evidence collected
 
 - Read the governing rules, repository/deployment contract, active audit, roadmap, changelog, implementation log, current runtime source, and the complete available backend checklist.
-- Ran `node --test archive-extras/development/tests/*.test.js`: **36/36 pass**.
-- Ran `python3 archive-extras/development/scripts/verify_project.py`: inventory and asset integrity checks pass; **36 Node subtests pass**; **3 inline and 7 external JavaScript blocks parse**.
+- The initial static audit ran 36 Node subtests. The final v3.2/v1.2 phase-complete re-audit runs `node --test archive-extras/development/tests/*.test.js`: **45/45 pass**, including the backend-plan and reusable-playbook document guards.
+- The current `python3 archive-extras/development/scripts/verify_project.py` run passes inventory/asset integrity, **45 static Node subtests**, **9 backend foundation tests**, dependency audit, strict TypeScript build, and **3 inline plus 7 external JavaScript syntax checks**.
 - Served `runtime/` on `0.0.0.0:4174` and verified `200` responses for the storefront root/index, checkout bridge, dashboard, catalog/detail/gallery/tag/model scripts, and an intro cutout. The served `index.html` byte-matched the workspace copy.
 - Parsed all three static runtime documents. No duplicate static IDs, missing `alt` attributes, broken non-template local `src`/`href` references, unresolved static fragment links, or production `console.log` calls were found.
 - No Chromium, Chrome, Firefox, Playwright, Puppeteer, or other browser renderer is installed in this workspace. Visual pixels, real keyboard focus traversal, screen-reader output, touch gestures, AR camera behavior, and browser console/network evidence remain **unverified** rather than assumed.
@@ -24,7 +24,7 @@
 | PDP, gallery, 3D, AR | Catalog/gallery/model existence and binary contracts, split controls, keyboard splitter, 480w → 800w → full image progression, JPEG recovery, and demand-only 3D/AR are covered by tests/VM checks. | Static behavior is covered; all real renderer, image-network, drag/zoom, touch, AR, and console tests remain unverified. |
 | Cart and checkout bridge | Cart keeps `productId`, `variantId`, and quantity limits; checkout bridge routes to `/#checkout`; form never creates an order or charges a payment; it produces a truthful not-active status after submit. | Not an operational checkout. See GAP-028: its pre-submit presentation still needs a truthfulness decision before go-live. |
 | Newsletter | Mobile validation works, but data is appended to browser `localStorage["rf-subscribers"]`; no server receives it. | Not an operational subscription system; see GAP-029. |
-| Dashboard | UI/data shapes are useful backend targets, but the static `API.login` accepts any nonempty email/password, demo data is mutable in memory, and `rf-admin` is only a browser key. | Must never be used as a staff system in the current public static deployment; see GAP-030. |
+| Dashboard | Explicit static workflow preview with generated sample data only; the old fake `API.login`/`rf-admin` pseudo-session is removed. Legacy Product/stock mock material remains in the public sample. | Must never be used as staff software. A real admin is a separate protected host and must replace—not adapt—the sample/mock material. |
 | Baseline static accessibility | Static images have alternatives, static IDs are unique, visible input labels/ARIA labels exist, native consultation dialog has labelled/described/live-status semantics, and the global Escape handler closes search/drawer/PDP/checkout states. | See GAP-031 for remaining keyboard/semantic work that static inspection found. |
 
 ## Open GUI/readiness gaps
@@ -35,17 +35,17 @@ The checkout form displays payment choices and a **Complete order** action, but 
 
 **Required before live commerce:** decide whether to hide/replace the unavailable checkout action until the order/payment backend exists, or implement the entire audited order flow. Do not send or persist checkout data in the interim.
 
-### GAP-029 — Newsletter capture is local-only and conflicts with the backend plan
+### GAP-029 — Newsletter capture is local-only; server collection remains gated
 
-The current newsletter collects a mobile number and stores it in browser-local storage while saying the number is “on the list.” It cannot subscribe the customer or make the data available to staff. The available backend plan instead defines an email double-opt-in newsletter flow (`P11.2`).
+The current newsletter collects a mobile number in browser-local storage and cannot make it available to staff. The v3.2/v1.2 contract resolves the former channel conflict: the future feature remains mobile-number only, retains the current no-checkbox wording, records source/time/displayed-copy version, and provides staff search/CSV export only—no automated messages or campaigns.
 
-**Required before implementation:** owner decision on the product requirement: phone-based marketing consent, email double opt-in, or both. Then align UI copy/fields, privacy/legal treatment, database model, consent evidence, confirmation/unsubscribe method, rate limits, and dashboard export. Until then, the current local-only claim must not be treated as a real subscription.
+**Required before implementation:** P0 policy/privacy/retention/contact evidence, then the audited server flow. Until then, the current local-only claim must not be treated as a real subscription.
 
-### GAP-030 — Dashboard is a public frontend-only mock, not an authenticated staff application
+### GAP-030 — Dashboard is a public static sample, not an authenticated staff application
 
-`runtime/dashboard.html` is publicly deployable with the rest of `runtime/`. Its login accepts any nonempty credentials, writes an `rf-admin` local-storage marker, and exposes generated demo order/customer/product screens. It has no server session, authorization, audit log, API, or persistence.
+`runtime/dashboard.html` is publicly deployable with the rest of `runtime`, but the previous fake login/`rf-admin` local-storage marker was removed. It now declares static sample workflow/generated data/no live operations. It still has no server session, authorization, audit log, API, persistence, or permission to contain real data—and it retains historical Product/stock mock material outside the production scope.
 
-**Required before staff use:** protect the dashboard server-side and replace its `API` object with real authenticated endpoints, sessions, RBAC, and data scope. Before that work, either keep the dashboard inaccessible to staff/production users or clearly isolate it as a non-production mock. No real customer data may ever be placed in it.
+**Required before staff use:** build a separate protected admin host from the v3.2/v1.2 contract with Access/JWT/CSRF/host enforcement and real persistent endpoints. Do not replace the sample’s local adapter in place, add RBAC/user pages, or carry its Products/stock mock into the protected system.
 
 ### GAP-031 — Keyboard and semantic audit follow-up
 
@@ -53,45 +53,39 @@ Static inspection found a product card primary action rendered as a clickable `<
 
 **Required before final GUI sign-off:** replace/restructure the product-card primary control as a keyboard-operable semantic control; define and test focus entry, focus return, and modal/drawer semantics; either implement the expected listbox keyboard model or use semantics matching the actual Tab-to-button behavior. Validate with a real keyboard and screen reader in a browser.
 
-### GAP-032 — Available backend checklist is incomplete, stale in places, and has unresolved contract conflicts
+### GAP-032 — Backend-plan completeness/reconciliation (resolved as documentation)
 
-The only backend checklist defines phases 1–11, but it references undefined P13/P13.4, P14, and P17 steps plus Appendices A, B, C, and E that are absent. Its “what already exists” section predates the current runtime layout (it describes `RIGHT_FURNITURE.html`, base64 assets, and an old demo checkout), and it contains no Custom Furniture consultation-lead contract.
+The original checklist was incomplete/stale and conflicted with the then-visible payment/newsletter/dashboard assumptions. The v3.2 checklist and v1.2 contract now supersede it, reconcile manual InstaPay/Paymob/phone-list/consultation behavior, define persistence/API/security/operations/portability gates, and add a source ledger plus a regression guard.
 
-It also conflicts with current UI choices:
-
-- The checkout exposes `cod`, `instapay`, and `card`; locked decision D12 specifies COD plus Paymob card, while O3 mentions an optional wallet integration without deciding whether the visible InstaPay option is supported.
-- The current newsletter captures phone numbers; P11.2 specifies email double opt-in.
-- The current static dashboard model and storefront data use more fields than the old summary describes, including external asset catalogs, gallery/3D metadata, product/variant IDs, and the compact generic consultation request.
-
-**Required before Phase 1 begins:** complete and ratify the backend checklist (missing phases, appendices, endpoint contract, data model, deployment/runbook/backup/go-live steps), reconcile payment/newsletter/custom-consultation scope with the current UI, and record every owner decision in `DECISIONS.md`/`QUESTIONS.md` in the future private backend repository. Do not infer missing security, money, retention, legal, or deployment rules.
+**Current rule:** P0a authorizes local/test-only P1 code and its non-secret decisions are recorded. P0b still blocks activation. Do not infer missing security, money, retention, legal, provider, or deployment values.
 
 ## Backend handoff facts verified from the current GUI
 
 | Concern | Current source of truth / seam | Backend implication |
 |---|---|---|
-| Catalog | `runtime/assets/product-catalog.js`, `product-details.js`, gallery JSON/JS, model catalog/manifest | Treat these as migration inputs, not browser authority. Server must issue immutable product/variant IDs, visibility, prices, stock state, and media URLs. |
-| Cart | `localStorage["rf-cart"]`, line shape includes `{productId, variantId, q}` | Browser data is customer intent only. P7 must quote/reprice/recheck stock and enforce limits transactionally. |
-| Checkout | Guest fields: name, phone, optional email, governorate, district, address, notes, payment method; in-memory idempotency key helper | P7 must validate/normalize server-side; idempotency must be durable in PostgreSQL; client totals, labels, and payment selection are untrusted. |
-| Custom calls | `RF_CUSTOM_CONSULTATION_ENDPOINT=""`; `{kind:"consultation",status:"new",source,productId|null,name,mobile,intent:"general",projectType:null,brief:""}` | Add an authenticated, rate-limited server endpoint only after the lead storage, staff dashboard view, authorization, privacy/legal retention, and team process are designed. Maintain the disabled UI boundary until then. |
-| Newsletter | Phone-only local capture today | Requires owner scope/legal decision before a backend API/schema is designed. |
-| Dashboard | Static `API` adapter currently exposes login/orders/products/customers shapes | Preserve/adapt the UI adapter only after defining canonical API response schemas, staff roles, sessions, CSRF protections, pagination, scoped queries, and audit logging. |
-| Deployment | GitHub Pages publishes `runtime/` only; no server, database, package manifest, container, environment file, or API source exists in this repository | A backend must be deliberately introduced on the planned VPS/private deployment path, not improvised into the Pages runtime. |
+| Catalog | `runtime/assets/product-catalog.js`, `product-details.js`, gallery JSON/JS, model catalog/manifest | Treat these as reviewed deployment-configuration inputs, not browser authority. Server validates product/variant IDs, visibility, prices, and media labels; it must not add stock state/reservations. |
+| Cart | `localStorage["rf-cart"]`, line shape includes `{productId, variantId, q}` | Browser data is customer intent only. Server must quote/reprice/recheck reviewed catalog configuration and bounds transactionally; it must not promise stock. |
+| Checkout | Guest fields: name, phone, **required email**, governorate, district, address, notes, payment method; in-memory idempotency helper | Server validates/normalizes and durably owns idempotency; client totals, labels, and payment selection are untrusted. The current static submit sends/saves nothing. |
+| Custom calls | `RF_CUSTOM_CONSULTATION_ENDPOINT=""`; the public UI is an explicitly non-persistent name/mobile request seam with source/product context | Add the contract’s rate-limited endpoint only after P0, storage, Access/admin, retention, and team process exist. Maintain the disabled UI boundary until then. |
+| Newsletter | Phone-only local capture today | Contract now locks mobile-only wording/no checkbox, server-recorded source/time/displayed-copy version, and search/CSV export only; P0 policy evidence remains required. |
+| Dashboard | Labelled public static sample with generated Custom calls and legacy Product/stock mock material; no login/local-storage pseudo-session | Do not adapt the sample adapter. Build a separate protected workspace from the v3.2/v1.2 contract after P0; no Products/inventory/users/settings screens. |
+| Deployment | GitHub Pages publishes `runtime/` only; `archive-extras/backend/` now holds the local/test-only package and is never published. No server/database/provider account, environment secret, or API deployment exists. | Keep Pages static until an owner-controlled Cloudflare production host proves same-origin `/api/v1/*` Worker routing without breaking static paths. Backend source stays outside `runtime/` and cannot be improvised into the public site. |
 
 ## Backend prerequisites that remain owner-controlled
 
-All are unchecked in the available plan. At minimum: VPS and SSH public-key access (O1), domain/DNS/hostnames (O2), shipping/delivery/warranty/contact decisions (O7), payment merchant/test credentials before payments (O3), email provider before notifications (O4), off-site backup storage and offline encryption key (O5), legal/privacy/consumer/tax review (O6), and real alerts/staff-role list before go-live (O8).
+The v3.2/v1.2 split gate is the current source of truth: P0a permits code-only work; P0b controls launch. It requires owner-controlled domain/DNS/hostnames, exact Access OTP/session/offboarding evidence, business IPA/recipient/QR and manual reconciliation procedure, Paymob merchant/onboarding plus callback/inquiry evidence before cards, privacy/retention/consumer/returns/warranty/delivery/payment-review policy, backup/recovery/billing/MFA ownership, storage/restore/RPO-RTO decisions, public-write abuse controls, and the public-sample decision. Do not add email notifications, staff-role UI, inventory, a VPS, or an alerting platform merely because an older audit listed them.
 
 ## Recommended safe sequence when backend work is explicitly authorized
 
-1. Resolve or explicitly defer all five gating items (GAP-028 through GAP-032); do not convert a misleading local-only flow into a fake API call.
-2. Complete and ratify the backend plan before code: missing phases/appendices, current runtime inventory, payment decision, newsletter scope, consultation lead lifecycle, retention/legal decisions, API schemas, and staging/production runbooks.
-3. Record owner answers and unknowns. If any security, money, legal, data-retention, or infrastructure question remains unanswered, stop that phase rather than guessing.
-4. Only after explicit authorization and prerequisites, begin **Phase 1 only** on the VPS; follow the checklist in order with per-task evidence. No Phase 2+ work starts early.
-5. Keep GitHub Pages as the current static preview until a reviewed deployment plan moves the storefront/admin to the same-origin VPS architecture.
+1. P1 may use only local/synthetic code/test fixtures under completed P0a. Resolve/record every P0b evidence row before activation; do not turn a local-only flow into a fake API call or infer missing commercial/legal/provider values.
+2. Re-check the official provider/security sources recorded in the v3.2 ledger, especially Paymob callback/inquiry details, Access/Turnstile behavior, Neon/Hyperdrive limits, and pricing/retention.
+3. P1 is complete as a secret-free, read-only local/test foundation. The next permitted code work is **P2** with isolated/synthetic persistence tests only; no data-bearing endpoint, account, or provisioning work starts earlier.
+4. Follow v3.2 phases in order with atomic evidence, deliberate guard mutation, review, and stop gates. No later phase begins early; P0b is checked again before activation.
+5. Keep GitHub Pages as the present static preview until an owner-controlled Cloudflare production host proves same-origin public API routing and separate protected admin hosting without breaking static paths. A later VPS remains a rehearsed portability path, not the initial target.
 
 ## Audit conclusion
 
-The static storefront has strong regression and integrity coverage and correctly avoids faking an order or custom-call submission. It is **not ready to begin backend implementation blindly**: the backend plan needs completion/reconciliation, owner prerequisites are all outstanding, and the four UI gaps plus the backend-plan gate require decisions or fixes. No backend work was started by this audit.
+The static storefront has strong regression and integrity coverage and correctly avoids faking an order or custom-call submission. P1 backend foundation work is now complete under P0a, but no live feature is ready: P0b, the three payment/access/storage launch controls, and the identified GUI gaps still require evidence or later work. The next safe code phase is P2 with isolated synthetic persistence tests only.
 
 ## Architecture and dashboard revision — 2026-11-29
 
@@ -120,11 +114,13 @@ The plan does **not** promise that a Worker and Docker are the same runtime or t
 
 - The earlier checklist-completeness defect is closed as documentation work (GAP-032).
 - The misleading fake-dashboard boundary is closed for the current public preview (GAP-030).
-- Actual backend implementation remains blocked by owner P0 ratification (GAP-033), plus the still-open checkout, newsletter, and accessibility decisions/fixes (GAP-028, GAP-029, GAP-031).
+- P1 backend foundation is complete under P0a. P0b blocks real activation, and the still-open checkout, newsletter, and accessibility decisions/fixes (GAP-028, GAP-029, GAP-031) remain release-relevant.
 - The current static Custom Furniture dialog remains correctly disabled/non-persistent until P4 completes; no frontend copy has been changed to imply receipt or booking.
 
-## Decision-capture update — 2026-11-29
+## Decision-capture update — 2026-11-29, re-audited
 
-`archive-extras/documentation/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md` v2.2 and `RIGHT_FURNITURE_BACKEND_CONTRACT.md` supersede this audit's older stock/product-role/newsletter/payment assumptions. They record owner direction for a deliberately smaller system: no inventory or dashboard product management, phone-keyed customers, contact-confirmed orders, price-includes-tax, an EGP 1,000 flat per-order delivery calculation, COD/manual InstaPay/Paymob-hosted card design, a phone-list export without automatic sending, and exact-email Cloudflare OTP with a shared staff capability set.
+`archive-extras/documentation/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md` **v3.2** and `RIGHT_FURNITURE_BACKEND_CONTRACT.md` **v1.2** supersede this audit's older backend-plan wording. They retain the deliberately smaller system: no inventory or dashboard product management, phone-keyed customers with immutable snapshots, contact-confirmed orders, tax-inclusive prices, EGP 1,000 flat per-order delivery, COD/manual InstaPay/Paymob-hosted cards, mobile-list search/CSV only, and exact-email Cloudflare OTP with shared staff capability.
 
-The system is still not ready for backend implementation: no production data/backend/provider/account has been created. The delivery-fee input is resolved, but P0 remains blocked on IPA/recipient/QR configuration, Paymob merchant choice/onboarding, privacy/retention/commercial terms, account/backup evidence, and the provider-supported one-month maximum Access session decision. The new customer/order/dashboard target also removes the preview's Products/stock area; real dashboard work must not retain those features.
+The re-audit closes material execution-design gaps and P1 now supplies the source/test foundation: exact Access JWT/host/CSRF controls; Hyperdrive/direct-migration boundary; one bounded Worker-mediated proof and database/object reconciliation; Paymob canonical SHA-512 callback/correlation plus ambiguous-intention recovery; app-level immutability/transactions; direct-origin/sample-dashboard replacement controls; a source ledger; PUP controls; and launch evidence. No production data/backend/provider/account has been created.
+
+P0a is complete for local/test repository work. P0b remains blocked on owner IPA/recipient/QR/reconciliation evidence, Paymob merchant/onboarding/callback-inquiry evidence, privacy/retention/commercial policy, account/recovery/backup evidence, Access session/offboarding choice, proof-risk decision, production domain/route plan, and explicit launch authorization. The real dashboard must not retain the public sample's Products/stock material.
