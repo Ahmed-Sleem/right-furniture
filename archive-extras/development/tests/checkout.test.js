@@ -33,9 +33,13 @@ function extractFunction(src, name) {
 }
 
 test('integrated checkout shares storefront tokens, renders payment icons & Egypt fields, and omits the removed PCI security note', () => {
-  for (const token of ['--bg:#faf8f4', '--ink:#14120f', '--acc:#B8923A']) {
+  for (const token of ['--bg:#fafafa', '--ink:#0a0a0a', '--acc:#C6A55C']) {
     assert.ok(indexHtml.includes(token), `expected shared design token ${token} in index.html`);
   }
+  assert.match(indexHtml, /#splash\{[^}]*background:#0a0a0a/, 'the launch splash must use the black theme surface');
+  assert.match(indexHtml, /#pt\{[^}]*background:#0a0a0a/, 'the route transition must use the black theme surface');
+  assert.match(dashboardHtml, /--ink:#0a0a0a/, 'the static dashboard preview must share the black brand surface');
+  assert.match(checkoutBridgeHtml, /background:#fafafa;color:#0a0a0a/, 'the checkout bridge must share the neutral storefront surface');
   assert.match(indexHtml, /<section id="coView" hidden aria-label="Checkout">/);
   for (const symbolId of ['ico-visa', 'ico-mastercard', 'ico-instapay', 'ico-cod']) {
     assert.match(indexHtml, new RegExp(`<symbol id="${symbolId}"`), `expected SVG symbol #${symbolId}`);
@@ -66,7 +70,7 @@ test('clean derived brand SVGs preserve logo-original.svg and wire sized light/d
     assert.match(svg, /viewBox="20 14 1524 307"/);
     assert.doesNotMatch(svg, /#ffffff|rgb\(255/i, 'derived brand SVG must have zero white fringe paths');
   }
-  assert.match(logoLight, /fill="#14120f"/);
+  assert.match(logoLight, /fill="#0a0a0a"/);
   assert.match(logoDark, /fill="#f3ead7"/);
   assert.match(logoDark, /fill="#c6a55c"/);
 
@@ -268,8 +272,10 @@ test('single-page checkout shares live cart state, resolves productId/variantId,
   assert.equal(els['#coItemCount'].textContent, '3 pieces');
   assert.match(els['#items'].innerHTML, /data-product-id="right-bed" data-variant-id="queen"/);
   assert.match(els['#items'].innerHTML, /Queen · LE\u00a0/);
+  assert.match(indexHtml, /<span>Delivery<\/span><b>LE 1,000 flat rate<\/b>/, 'the static checkout must show the owner-confirmed flat delivery rate');
   assert.match(els['#subtotalVal'].textContent, /^LE\u00a0/);
-  assert.equal(els['#subtotalVal'].textContent, els['#total'].textContent);
+  const amount = (text) => Number(text.replace(/[^0-9]/g, ''));
+  assert.equal(amount(els['#total'].textContent) - amount(els['#subtotalVal'].textContent), 1000, 'a non-empty static cart previews the flat EGP 1,000 delivery fee');
 
   // Delegated +1 button inside #items updates both cart drawer and checkout summary simultaneously.
   els['#items'].dispatch('click', {

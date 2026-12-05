@@ -675,11 +675,11 @@ def main() -> None:
         fail("mailing-list/footer background declarations are missing")
     if "background:var(--ink)" not in nl_background_rules[-1] or "background:var(--ink)" not in footer_background_rules[-1]:
         fail("mailing-list and final footer backgrounds must use the same --ink token")
-    if not re.search(r"--ink:\s*#14120f\b", root_rule.group(1)):
-        fail("expected light-theme --ink token definition to remain present")
+    if not re.search(r"--ink:\s*#0a0a0a\b", root_rule.group(1)):
+        fail("expected black-and-gold --ink token definition to remain present")
     if (
         "#coView[hidden]{display:none!important}" not in html
-        or "html{min-height:100%;background:var(--bg);scroll-behavior:smooth;scroll-padding-top:90px;overscroll-behavior-y:none}" not in css
+        or "html{min-height:100%;background:var(--ink);scroll-behavior:smooth;scroll-padding-top:90px;overscroll-behavior-y:none}" not in css
         or "body{min-height:100dvh;" not in css
         or "overscroll-behavior-y:none" not in css
         or "body.cop>footer#why{display:none!important}" not in html

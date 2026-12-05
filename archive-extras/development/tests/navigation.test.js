@@ -134,10 +134,11 @@ test('mobile navigation menu, View all products back control, and mobile-number 
   assert.deepEqual(JSON.parse(ctx.localStorage.store['rf-subscribers']), ['01001234567']);
 });
 
-test('#all uses an in-flow padded start and a light root canvas, so it cannot expose dark empty gaps', () => {
-  assert.match(html, /html\{min-height:100%;background:var\(--bg\);scroll-behavior:smooth;/, 'the browser canvas must match the storefront rather than the dark footer');
+test('#all starts on its own in-flow storefront surface while the root canvas continues the footer', () => {
+  assert.match(html, /html\{min-height:100%;background:var\(--ink\);scroll-behavior:smooth;/, 'the browser canvas must continue the terminal footer instead of leaving a white tail');
+  assert.match(html, /body\{min-height:100dvh;[^}]*background:var\(--bg\)/, 'the storefront body must keep its light surface');
   assert.match(html, /body\.allp #shop\{margin-top:0;padding-top:calc\(110px \+ 96px\)\}/, 'all-products mode must preserve navigation clearance with padding, not a collapsing margin');
-  assert.doesNotMatch(html, /body\.allp #shop\{margin-top:96px\}/, 'a collapsing top margin can reveal the root canvas above #all');
+  assert.doesNotMatch(html, /body\.allp #shop\{margin-top:96px\}/, 'a collapsing top margin can reveal the terminal root canvas above #all');
 });
 
 test('Custom Furniture & Spaces is compact, has one Book a call action, and remains honest before backend connection', async () => {
