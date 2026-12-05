@@ -291,3 +291,8 @@
 - Changed the runtime’s warm dark surfaces to neutral black while preserving the gold accent system, including the storefront splash/transition, checkout bridge, static dashboard preview, and light-surface logo.
 - Restored the footer-colored terminal document canvas to remove the white space after the final copyright line. The guarded in-flow `#all` start remains, preventing the root surface from appearing above Shop all.
 - Replaced the 845-line v2.1 backend checklist with a concise v2.2 operating checklist and separate detailed backend contract. Recorded the confirmed EGP 1,000 flat delivery fee once per order and reflected it in the still-disabled static checkout preview; made checkout email required to match the agreed contact contract; no backend implementation or business infrastructure was started.
+
+## 2026-11-29 — backend re-audit and execution-ready contract
+
+- Re-audited the backend plan before implementation and promoted the authoritative documents to backend checklist v3.0 and contract v1.1. The update preserves the minimal Cloudflare Worker/Hyperdrive/Neon path and VPS portability while explicitly locking scope, P0 evidence, Access/CSRF, Turnstile, data invariants, one-proof storage/reconciliation, Paymob callback/recovery, operational pitfalls, source evidence, and launch gates.
+- Added a focused backend-plan document guard and included it in the central verifier. No production/backend infrastructure, provider setup, secret, database, storage, DNS, endpoint, or real record was created.
