@@ -11,12 +11,14 @@ Everything in this directory is intentionally excluded from runtime deployment:
 - `development/scripts/verify_project.py` — the central integrity, structure, syntax, snapshot, and test runner.
 - `development/working-docs/` — project governance, audit, changelog, implementation log, and roadmap records.
 - `documentation/` — repository/backend planning documents, including the reusable [`PLAN_CREATION_PLAYBOOK.md`](documentation/PLAN_CREATION_PLAYBOOK.md).
+- `backend/` — P1 local/test-only TypeScript/Hono foundation. It remains excluded from runtime deployment and cannot enable public writes, storage, payments, staff access, or providers before P0b launch evidence.
 
 ## Local verification
 
 Run from the repository root:
 
 ```bash
+npm ci --prefix archive-extras/backend
 python3 archive-extras/development/scripts/verify_project.py
 ```
 

@@ -301,3 +301,8 @@
 
 - Re-audited the backend plan for phase-level execution completeness and promoted the checklist to v3.1: P0 plus P1–P9 now state exact rereads, applicable app/business/security rules, component boundary, exclusions, automated/manual proof, permanent records, and exit gates.
 - Added the general `PLAN_CREATION_PLAYBOOK.md` v1.0 and regression coverage for both the phase-card structure and reusable multi-pass audit method. This remains planning/documentation only; no backend infrastructure or data flow was created.
+
+## 2026-11-29 — code-first backend gate and P1 foundation
+
+- Split the backend precondition into completed P0a source/test authorization and P0b live-launch evidence, recorded the owner’s non-secret decisions, and promoted the authoritative plan/contract to v3.2/v1.2.
+- Added `archive-extras/backend/`: strict TypeScript/Hono read-only foundation, Node/Worker adapter seams, fail-closed config, safe HTTP primitives, tests, dependency inventory, lockfile, and a separate verification workflow. Pages still publishes only `runtime/`; no provider/account/database/storage/deployment or real data was created.

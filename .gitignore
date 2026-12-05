@@ -1,0 +1,6 @@
+# Local backend development output and secrets
+archive-extras/backend/node_modules/
+archive-extras/backend/dist/
+archive-extras/backend/.env
+archive-extras/backend/.env.*
+!archive-extras/backend/.env.example

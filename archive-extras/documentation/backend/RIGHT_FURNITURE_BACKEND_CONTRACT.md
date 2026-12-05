@@ -1,8 +1,8 @@
 # RIGHT FURNITURE — Backend Contract
 
-**Version:** 1.1 — re-audited implementation contract
+**Version:** 1.2 — code-first, live-launch-gated implementation contract
 
-**Status:** Design contract only. It is not backend code, an OpenAPI file, provider setup, or permission to create infrastructure. Implementation starts only after every P0 stop gate in [`RIGHT_FURNITURE_BACKEND_CHECKLIST.md`](RIGHT_FURNITURE_BACKEND_CHECKLIST.md) has dated owner evidence and the owner expressly authorizes P1.
+**Status:** This is the implementation contract. [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md) records completed P0a authorization for local/test-only repository code. P0b remains a hard stop for infrastructure, deployment, public writes, real records, staff access, providers, payment activation, and launch; no such action is permitted by this contract.
 
 **Design rule:** Build the smallest system that enforces this contract. Reuse the same domain rules, schema migrations, PostgreSQL data model, and HTTP behavior on Cloudflare Worker/Neon first and a later Node/Caddy/PostgreSQL/S3-compatible VPS. Do not add an abstraction, table, endpoint, worker, UI page, or dependency that a rule below does not require.
 
@@ -253,7 +253,7 @@ Private storage uses an application-owned random-key adapter. Cloudflare-first m
 - Cloudflare Worker requests use Hyperdrive with `pg` and a request-scoped transaction/client pattern. Do not combine it with a Neon serverless-driver pool or retain edge WebSocket connections.
 - Schema migrations run through a direct Neon/PostgreSQL migration connection with a least-privilege migration role, checked SQL migrations, and a recorded version. Browser code never reaches PostgreSQL.
 - Before launch, perform a fresh migration and an isolated encrypted restore of PostgreSQL plus a representative private-proof object/mapping. Verify proof checksum/metadata/read authorization and record actual RPO/RTO. “Backup exists” is not evidence.
-- Restore/migration/export access, encryption, owner billing/recovery, cost/retention, and a future VPS rehearsal are owner-controlled P0/launch evidence, not dashboard settings.
+- Restore/migration/export access, encryption, owner billing/recovery, cost/retention, and a future VPS rehearsal are owner-controlled P0b/launch evidence, not dashboard settings.
 
 ---
 
@@ -271,13 +271,17 @@ For every new regression guard, deliberately break the guarded behavior once, ob
 
 ---
 
-## 9. Open P0 inputs before implementation
+## 9. P0a authorization and open P0b launch inputs
 
-- Official business InstaPay IPA, recipient display name, approved QR, and manual reconciliation procedure.
-- Paymob merchant/onboarding decision plus current test/live callback, HMAC, inquiry/recovery, integration, and hosted-checkout evidence before cards are enabled.
-- Approved privacy/retention/deletion/contact and consumer/returns/warranty/delivery/payment-review operating policy.
-- Owner-controlled provider, recovery, MFA, billing, backup, proof-retention cost, and future VPS account evidence.
-- Owner-selected Cloudflare Access session duration of one month or shorter plus tested revocation/offboarding process.
-- Owner decision on public sample-dashboard reachability before protected-admin launch and explicit authorization to begin P1.
+P0a is complete: the business owner authorized local/test-only repository development; the initial future staff model is owner plus two equal-capability staff; COD/manual InstaPay/Paymob cards remain intended; and the public site must add no policy claims until the owner reviews them. The non-secret evidence is in [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md).
 
-The flat EGP 1,000 delivery decision is complete. It removes the fee-table input only; every P0 item above remains a hard stop.
+The following **P0b** items are still mandatory before the associated live feature or deployment is enabled:
+
+- Official business InstaPay IPA, recipient display name, approved QR, and manual reconciliation procedure before manual transfer/payment proof is public.
+- Paymob merchant/onboarding plus current test/live callback, HMAC, inquiry/recovery, integration, and hosted-checkout evidence before cards are enabled or a provider call is made.
+- Owner-reviewed privacy/retention/deletion/contact and consumer/returns/warranty/delivery/payment-review operating policy before public policy claims/customer operations rely on it.
+- Owner-controlled provider, recovery, MFA, billing, backup, proof-retention cost, and future VPS account evidence before a production account/data store is used.
+- Three exact approved staff emails, owner-selected Cloudflare Access session duration of one month or shorter, and tested revocation/offboarding before real staff login.
+- Owner decision on public sample-dashboard reachability before protected-admin launch and separate explicit staging/production launch authorization.
+
+The flat EGP 1,000 delivery decision is complete. P0b blocks real-world activation, not source/test code; local fixtures may never be mistaken for records or launch evidence.

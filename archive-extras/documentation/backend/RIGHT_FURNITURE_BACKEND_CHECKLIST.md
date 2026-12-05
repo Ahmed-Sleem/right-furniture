@@ -1,12 +1,12 @@
 # RIGHT FURNITURE — Self-Contained Backend Delivery Plan
 
-**Version:** 3.1 — phase-complete execution re-audit
+**Version:** 3.2 — code-first, live-launch-gated execution re-audit
 
-**Status:** Planning, audit, and execution guide only. No backend repository/package, provider account, database, payment configuration, DNS record, secret, storage bucket, or real customer/staff record has been created.
+**Status:** P0a authorizes repository-local/test-only implementation; P0b remains the hard stop for all cloud/provider accounts, secrets, DNS, deployment, public writes, real records, payment activation, and launch. No such live infrastructure/data exists yet.
 
-**Companion contract:** [`RIGHT_FURNITURE_BACKEND_CONTRACT.md`](RIGHT_FURNITURE_BACKEND_CONTRACT.md) v1.1 is the precise API/data/security contract. This plan supplies the phased execution runbook. If the plan and contract conflict, stop; reconcile the documents and the owner decision before building. Neither document silently overrides an owner decision.
+**Companion contract:** [`RIGHT_FURNITURE_BACKEND_CONTRACT.md`](RIGHT_FURNITURE_BACKEND_CONTRACT.md) v1.2 is the precise API/data/security contract. This plan supplies the phased execution runbook. If the plan and contract conflict, stop; reconcile the documents and the owner decision before building. Neither document silently overrides an owner decision.
 
-**How to use this document:** Do not skim the phase list and start coding. Complete P0, then perform one numbered phase at a time. Before a phase, re-read the mandatory material named below; after it, collect the automated and manual evidence named below, deliberately break one new guard, update permanent records, and obtain the exit approval. A later phase may not compensate for a skipped earlier phase.
+**How to use this document:** Complete P0a before repository coding and P0b before any real-world activation. Then perform one numbered phase at a time. Before a phase, re-read the mandatory material named below; after it, collect the automated and manual evidence named below, deliberately break one new guard, update permanent records, and obtain the exit approval. A later phase may not compensate for a skipped earlier phase.
 
 ---
 
@@ -15,7 +15,7 @@
 1. `runtime/` is the only published static root. GitHub Pages copies only `runtime/.`; planning material is not public runtime code.
 2. Checkout, Custom Furniture & Spaces, newsletter, local cart, and public dashboard values currently create **no migratable business records**. Checkout's EGP 1,000 display is a local preview only; it creates no order/payment. The Custom endpoint is empty and truthfully does not send data.
 3. `runtime/dashboard.html` is a clearly labelled public static sample. It is neither staff software nor authorization. It contains historical Product/stock mock material that the real system must **replace, never adapt or revive**. It must never contain real customer, staff, order, proof, or payment data.
-4. No backend work starts merely because this plan exists. P0 requires dated owner evidence and a separate explicit authorization to start P1.
+4. The owner has completed the documented P0a code-only authorization in [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md). P0b still prohibits all live infrastructure, deployment, public writes, real records, and payment/provider activation until its evidence and separate launch authorization exist.
 5. The implementation must be simple, direct, secure, tested, and portable—not speculative infrastructure. Search/reuse existing suitable components first; add an abstraction, dependency, table, endpoint, or UI only when this plan/contract requires it.
 
 ### 1.1 Project reference manifest — exact material to re-read
@@ -33,7 +33,7 @@
 | This checklist and `archive-extras/documentation/backend/RIGHT_FURNITURE_BACKEND_CONTRACT.md` | The current phase/contract authority. Read the phase’s named contract sections before work. |
 | Official-source ledger in §9 | Current provider/security facts; re-check implementation-day/provider-phase documentation rather than trusting this summary indefinitely. |
 
-### 1.2 Scope that will be built after P0
+### 1.2 Scope that may be built after P0a (never activated before P0b)
 
 - **Customers:** guest order request; COD, manual InstaPay, or Paymob-hosted card choice; Custom Furniture & Spaces call request; mobile-number newsletter submission.
 - **Staff:** one shared protected workspace for orders, phone-keyed customers, Custom calls, subscriber search/CSV export, and small server-side analytics.
@@ -85,24 +85,40 @@ Paymob (only after P7 gate)
 
 ---
 
-## 4. P0 — owner evidence and explicit authorization (hard stop)
+## 4. P0 — split code and launch gates
 
-P0 is a gate, not an implementation phase. Each row needs an owner, date, evidence reference, and outcome. Until all rows and separate authorization are complete, do not create business infrastructure or persist/order/payment/proof/subscriber/consultation/staff data.
+P0 is a gate, not a feature phase. The owner corrected the delivery order: finish/test the repository first, then configure/deploy it. The split below preserves the former safety rules by moving no live control earlier—**P0a allows code only; P0b remains mandatory before anything touches the real world.** The non-secret source of truth is [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md).
 
-| Required evidence | P0 completion proof |
+### 4.1 P0a — code-only authorization (complete)
+
+| Evidence | Recorded outcome |
 |---|---|
-| Production host ownership | Owner-controlled public/admin hostnames, DNS/recovery, same-origin API route plan, and direct-origin-denial test plan. |
-| Catalog/delivery | Reviewed catalog/price version and `DELIVERY_FEE_PIASTRES=100000`, validated as positive integer/fail-closed configuration. |
-| InstaPay | Official business IPA, recipient display name, owner-approved QR, and staff transfer-reconciliation procedure. |
-| Paymob | Merchant decision/onboarding, matching test/live credentials/integration IDs, current callback HMAC/inquiry details, notification/redirection URLs, and acceptance evidence before card enablement. |
-| Access | Exact email allow-list, OTP policy, session ≤ one month, issuer/team domain/AUD, and named offboarding/revocation procedure. |
-| Public-write defense | Turnstile site/secret keys and expected hostname/action per write, body limits, abuse/rate-limit configuration/cost, failure behavior. |
-| Database/proof storage | Owner billing/recovery, retention, backup/encryption/restoration location, RPO/RTO, private-proof storage cost, and a defined re-encoding/malware-risk decision. Never promise unlimited/free storage. |
-| Business policy | Approved privacy/retention/deletion/contact, consumer, returns, warranty, delivery, payment-review, and customer-contact operating text after appropriate review. |
-| Account/recovery | Owner MFA/recovery/billing, least-privilege deployment/migration access, backup ownership, and future-VPS escape route. |
-| Public sample decision | Owner decides whether public `runtime/dashboard.html` remains reachable or is removed before protected-admin launch; it never becomes live. |
+| Business owner and authorization | The requester is the business owner and expressly authorizes local/test-only repository coding. |
+| Delivery order | Build and verify the repository first; domain, Cloudflare, DNS, provider/database/storage accounts, and deployment happen later with guided launch steps. |
+| Staff model | Owner plus two staff; the future approved staff share one operational capability. Exact emails/Access are deferred to P0b. |
+| Payment intent | COD, manual InstaPay review, and Paymob Hosted/Unified Checkout are intended. No recipient/QR/card route may be enabled without P0b evidence. |
+| Public policy direction | Do not publish returns/warranty/delivery/privacy/payment-policy claims now. Keep copy factual until the owner reviews future policy text. |
 
-**P0 exit:** permanent evidence record is complete; owner explicitly authorizes P1; the implementation repository/location is approved; no secret or owner evidence is copied into public code/docs/logs.
+**P0a exit (met):** the owner has authorized code-only work; the repository/location is approved; code/test configuration contains no secret; no cloud account, provider, DNS, deployment, public write, real business record, or payment activation is authorized. P1 may begin.
+
+### 4.2 P0b — live-launch evidence and authorization (hard stop)
+
+Each row needs an owner, date, evidence reference, and outcome before its matching real-world control is enabled. The full P0b table is retained in the owner-decision ledger so no launch item is lost.
+
+| Required evidence before real-world activation | P0b completion proof |
+|---|---|
+| Production host ownership | Owner-controlled public/admin hostnames, DNS/recovery, same-origin API route plan, and direct-origin-denial test. |
+| Catalog/delivery | Reviewed production catalog/price version and `DELIVERY_FEE_PIASTRES=100000`, validated positive/fail-closed. |
+| InstaPay | Official business IPA, recipient display name, owner-approved QR, and staff transfer-reconciliation procedure. |
+| Paymob | Merchant onboarding, matching environment/integration evidence, callback HMAC/inquiry/recovery details, notification/redirection URLs, and acceptance before cards. |
+| Access | Three exact approved staff emails, OTP/session ≤ one month, issuer/team/AUD, and tested offboarding/revocation. |
+| Public-write defense | Turnstile, expected hostname/action, body/abuse/rate-limit configuration/cost, and failure behavior. |
+| Database/proof storage | Owner billing/recovery, retention, backup/encryption/restore, RPO/RTO, private-proof cost, and image-risk decision. |
+| Business policy | Owner-reviewed privacy/retention/deletion/contact and consumer/returns/warranty/delivery/payment-review operating text. |
+| Account/recovery | Owner MFA/recovery/billing, least-privilege deployment/migration access, backup ownership, and future-VPS route. |
+| Public sample decision | Explicit removal/isolation decision for `runtime/dashboard.html`; it never becomes live admin. |
+
+**P0b exit:** permanent evidence is complete; owner separately authorizes staging/production activation; no secret or private owner evidence appears in source/docs/logs. Until then, no deployment, public form/API, real data, staff login, payment, provider, or production database/storage is enabled.
 
 ---
 
@@ -112,12 +128,12 @@ This section is part of every phase card; a future agent must not omit it.
 
 ### 5.1 Before opening a phase — reread and prove entry
 
-1. Read this plan’s current-reality, locked-rules, architecture, P0, operating-rhythm, and the specific phase card.
+1. Read this plan’s current-reality, locked-rules, architecture, P0a/P0b, operating-rhythm, owner-decision ledger, and the specific phase card.
 2. Read the relevant sections of the companion contract named in the phase card, plus the source ledger before an external provider/security decision.
 3. Re-read the project working rules: the Standard/checklist/temporary-thinking rules, session-start protocol, testing/mutation/security/documentation/Git rules; then the Chunking and Code & Asset Reuse mechanisms.
 4. Read the current `AUDIT_AND_TODO.md`, `IMPLEMENTATION_LOG.md`, `CHANGELOG.md`, and `NEXT_SESSIONS_ROADMAP.md`; inspect actual Git state, latest commits, relevant source/tests, and current deployment boundary. Files/commands win over summaries.
 5. Create a temporary atomic checklist in `archive-extras/development/working-docs/thinking/`. Record phase entry evidence, exact scope, unknowns, required tests/manual checks, and exit evidence.
-6. Stop and resolve/record a gap if P0 evidence, contract detail, provider documentation, source behavior, ownership, or legal/business input is missing. Never invent it or let a later phase hide it.
+6. Stop and resolve/record a gap if the P0a/P0b gate required by the current work, contract detail, provider documentation, source behavior, ownership, or legal/business input is missing. Never invent it or let a later phase hide it.
 
 ### 5.2 While executing a phase
 
@@ -141,7 +157,7 @@ This section is part of every phase card; a future agent must not omit it.
 
 | Phase | One coherent component | May start only after | Never absorb |
 |---|---|---|---|
-| P1 | Private foundation and contract harness | P0 | Data collection, database, public endpoints, provider setup |
+| P1 | Private foundation and contract harness | P0a | Data collection, database, public endpoints, provider setup |
 | P2 | PostgreSQL schema, invariants, and recovery | P1 | Browser UI, Access, live data |
 | P3 | Identity/security envelope and protected shell | P2 | Domain workflows, product/settings/inventory UI |
 | P4 | Custom calls and phone-list workflows | P3 | Orders/payment/public launch |
@@ -149,7 +165,9 @@ This section is part of every phase card; a future agent must not omit it.
 | P6 | Manual InstaPay proof/review | P5 | Card processing, public object URLs |
 | P7 | Paymob Hosted/Unified Checkout | P6 + Paymob gate | Manual card overrides, embedded card fields |
 | P8 | Real admin workspace and public-flow wiring | P7 | New business scope/roles/settings/inventory |
-| P9 | Staged release, operations, and launch decision | P8 | New features or untested “launch fixes” |
+| P9 | Staged release, operations, and launch decision | P8 + current P0b | New features or untested “launch fixes” |
+
+**Current implementation state:** P0a and P1 are complete. P2 is the next permitted code-only phase. P0b remains an independent hard stop for any real deployment, customer/staff data, public write, provider, storage, database, or payment activation.
 
 ---
 
@@ -159,11 +177,11 @@ This section is part of every phase card; a future agent must not omit it.
 
 **Purpose:** Establish a small, secret-free backend codebase that can enforce the contract without exposing a live write surface.
 
-**Entry gate:** P0 exit evidence and explicit P1 authorization. Re-read contract §§1, 4–6, 8–9; current runtime/deployment files; provider source ledger; working rules §0–2, §6–10; Chunking and Reuse mechanisms.
+**Entry gate:** P0a exit evidence and explicit code-only P1 authorization in the owner-decision ledger. Re-read contract §§1, 4–6, 8–9; current runtime/deployment files; provider source ledger; working rules §0–2, §6–10; Chunking and Reuse mechanisms.
 
 **Applicable rules:** Preserve the §2 minimal platform/scope boundary: relative same-origin browser API only, no browser/preview authority, no live write surface, no secrets in code/logs, no migrated static/mock data, and no component that blocks the planned Worker/VPS portability path.
 
-**Build only:** private repository/location; strict TypeScript; Hono route composition; Worker and Node adapter seams; `pg`/Hyperdrive configuration boundary; schema validation/error/request-ID primitives; configuration validator; no-secret example config; test/CI/central verification skeleton; dependency/license/source inventory.
+**Build only:** private source location at `archive-extras/backend/`; strict TypeScript; Hono route composition; Worker and Node adapter seams; `pg`/Hyperdrive configuration boundary; schema validation/error/request-ID primitives; configuration validator; no-secret example config; test/CI/central verification skeleton; dependency/license/source inventory.
 
 **Must not build:** database/account/bucket/DNS/provider configuration, any public write, real auth, dashboard, payment flow, seed of real data, `runtime` API wiring, or a pretend endpoint.
 
@@ -172,6 +190,8 @@ This section is part of every phase card; a future agent must not omit it.
 **Manual proof:** inspect build artifact/config examples for secrets; trace a representative route from request to safe error and verify no browser/database/provider connection exists; review dependency necessity against Reuse mechanism.
 
 **Exit gate and record:** owner/technical reviewer accepts the minimal foundation; focused mutation proves config/route guard fails; audit/log/changelog record exact repository boundary and unimplemented routes. P2 may begin only with clean verification.
+
+**P1 completion record (2026-11-29):** Complete under P0a. `archive-extras/backend/` contains a strict TypeScript/Hono, Fetch-first foundation; one read-only health route; shared safe error/request-ID/schema primitives; local Node and Worker adapter seams; future Hyperdrive/`pg` and Node/`pg` type boundary with database activation disabled; fail-closed non-secret configuration; dependency inventory; GitHub Actions verification; and local tests. It has no listener, database driver/account, provider, storage, auth, public write, or deployment. Completion evidence is recorded in the permanent project records; P0b still blocks real-world activation.
 
 ---
 
@@ -219,7 +239,7 @@ This section is part of every phase card; a future agent must not omit it.
 
 **Purpose:** Deliver the two low-risk public collection workflows with truthful staff follow-up, but no order/payment functionality.
 
-**Entry gate:** P3 exit. Re-read contract §§1–5 and §8 items for consultations/newsletter; plan §2; `runtime/index.html` Custom/newsletter seams; `runtime/dashboard.html` booking sample; navigation/dashboard tests; P0 policy/contact evidence.
+**Entry gate:** P3 code exit. Re-read contract §§1–5 and §8 items for consultations/newsletter; plan §2; `runtime/index.html` Custom/newsletter seams; `runtime/dashboard.html` booking sample; navigation/dashboard tests; P0a ledger and the P0b policy/contact gate. Code may be built/tested locally; P0b policy/contact/Turnstile evidence is required before public enablement.
 
 **Applicable rules:** A Custom public request is only `requested`; it becomes `booked` only after staff save a concrete agreed Cairo appointment. The phone list stays mobile-only with current approved wording, source/time/displayed-copy version, staff search/CSV only, and no automated messaging. Public writes require server validation, Turnstile, idempotency, bounded input, and truthful receipts—not a local/mock success claim.
 
@@ -239,7 +259,7 @@ This section is part of every phase card; a future agent must not omit it.
 
 **Purpose:** Build correct money/order lifecycle and COD without exposing manual proof or card processing.
 
-**Entry gate:** P4 exit. Re-read contract §§1–4, §5 order/COD routes, §8 money/order tests; plan §§2–4; current checkout/cart/catalog source and checkout tests; catalog/delivery P0 evidence.
+**Entry gate:** P4 code exit. Re-read contract §§1–4, §5 order/COD routes, §8 money/order tests; plan §§2–4; current checkout/cart/catalog source and checkout tests; P0a ledger and P0b catalog/delivery gate. Code may use reviewed test fixtures only; P0b is required before public checkout enablement.
 
 **Applicable rules:** Server review is the only catalog/price/total authority. Delivery is exactly `100000` piastres once per order and invalid/missing configuration fails closed. Orders follow `new → contacted → confirmed → completed` with cancellation before completion only; each order is contacted by staff. COD is paid only after a protected staff-recorded real collection—never by creation, confirmation, browser input, or receipt text.
 
@@ -259,7 +279,7 @@ This section is part of every phase card; a future agent must not omit it.
 
 **Purpose:** Add the single-image private evidence flow without granting payment authority to customers or storage URLs.
 
-**Entry gate:** P5 exit plus P0 InstaPay/proof-storage/risk evidence. Re-read contract §§3–4, §5 proof/admin routes, §7.1, §8 proof tests; plan §§2–4 and PUP upload/payment rows; official R2/OWASP/InstaPay ledger entries.
+**Entry gate:** P5 code exit plus P0b InstaPay/proof-storage/risk evidence **before enabling any proof route**. Re-read contract §§3–4, §5 proof/admin routes, §7.1, §8 proof tests; plan §§2–4 and PUP upload/payment rows; official R2/OWASP/InstaPay ledger entries. Local fixtures/adapter contract tests may precede P0b; no bucket, recipient, QR, or public proof path may exist.
 
 **Applicable rules:** Manual InstaPay displays only owner-approved IPA/recipient/QR and a server amount/reference. One bounded decoded image may create awaiting-review, never paid. A staff member independently reconciles and explicitly accepts/rejects it; accepted proof stays private indefinitely. Object names/capabilities are opaque and bounded; no public listing/permanent link, original filename, unverified type, or claimed unimplemented malware/re-encoding protection is permitted.
 
@@ -279,7 +299,7 @@ This section is part of every phase card; a future agent must not omit it.
 
 **Purpose:** Add card payments through the provider while preserving local order/payment integrity.
 
-**Entry gate:** P6 exit plus all Paymob P0/onboarding and current official test/live callback/HMAC/inquiry evidence. Re-read contract §§3–4, §7.2, §8 Paymob tests; plan PUP payment rows; Paymob source ledger on the implementation day.
+**Entry gate:** P6 code exit plus all Paymob P0b/onboarding and current official test/live callback/HMAC/inquiry evidence **before any provider call or card enablement**. Re-read contract §§3–4, §7.2, §8 Paymob tests; plan PUP payment rows; Paymob source ledger on the implementation day. Pure fixture/contract code remains local until this gate is met.
 
 **Applicable rules:** RIGHT FURNITURE never receives card fields/data. The server creates/correlates the provider attempt using integer EGP totals and matching test/live integration. Browser redirect is never payment authority; only a bounded, canonical-SHA-512-HMAC-verified callback with exact reference/provider/integration/amount/currency correlation may update card payment state. Staff cannot manually mark, refund, or void a card payment.
 
@@ -299,7 +319,7 @@ This section is part of every phase card; a future agent must not omit it.
 
 **Purpose:** Replace the public sample with a usable protected workspace and wire completed public flows only after their server authority exists.
 
-**Entry gate:** P7 exit. Re-read contract §§4–6 and all relevant admin endpoint rows; plan §§1–3 and launch evidence; current `runtime/dashboard.html`, dashboard tests, checkout/custom/newsletter source/tests, accessibility gaps, and P0 public-sample decision.
+**Entry gate:** P7 code exit. Re-read contract §§4–6 and all relevant admin endpoint rows; plan §§1–3 and launch evidence; current `runtime/dashboard.html`, dashboard tests, checkout/custom/newsletter source/tests, accessibility gaps, and P0b public-sample/Access evidence. Code may be built locally; real staff/public wiring awaits P0b.
 
 **Applicable rules:** This is a new protected workspace, not an adaptation of the public dashboard sample. It exposes only shared-staff operational views for completed server-authoritative flows; never Products, stock, roles/users, settings, secrets, customer accounts, or browser authority. Public UI can call relative same-origin APIs only after the matching flow is complete, and must use truthful pending/error/payment/booking wording.
 
@@ -319,7 +339,7 @@ This section is part of every phase card; a future agent must not omit it.
 
 **Purpose:** Prove the completed system is operationally safe before any real public data/payment is accepted.
 
-**Entry gate:** P8 exit and all P0 evidence still current. Re-read all contract sections, plan launch evidence/PUP/source ledger, active audit/roadmap, provider current terms/limits, deployment/backup/offboarding/payment/support runbooks, and all unresolved UI/accessibility evidence.
+**Entry gate:** P8 exit and every P0b evidence item current. Re-read all contract sections, plan launch evidence/PUP/source ledger, active audit/roadmap, provider current terms/limits, deployment/backup/offboarding/payment/support runbooks, and all unresolved UI/accessibility evidence.
 
 **Applicable rules:** No real collection is safe merely because features appear complete. Owner control of domains/accounts/billing/recovery, private proof/data restore, offboarding, payment/support reconciliation, direct-origin denial, and honest policy/copy are launch prerequisites. A new feature, bypass, or unverified assumption cannot be accepted as a launch fix; failed proof returns work to its owning phase.
 
@@ -371,7 +391,9 @@ The original source research is retained below. It establishes implementation de
 
 ## 10. Final acceptance state
 
-- [x] This plan is phase-complete: P0 plus P1–P9 state entry prerequisites, exact rereads, coherent scope, exclusions, automated proof, manual proof, mutation proof, records, and exit gates.
+- [x] This plan is phase-complete: P0a/P0b plus P1–P9 state entry prerequisites, exact rereads, applicable rules, coherent scope, exclusions, automated proof, manual proof, mutation proof, records, and exit gates.
+- [x] P0a owner direction authorizes local/test-only repository coding, and its non-secret evidence is permanently recorded.
+- [x] P1 foundation is complete: it is source/test/CI only and fails closed against public writes, providers, storage, payment, and production configuration.
 - [x] It preserves all ratified money, scope, customer, payment, call, access, proof, portability, and owner-control rules.
 - [x] It explains current static runtime limitations and prevents the public sample/mock from becoming a production shortcut.
-- [ ] P0 owner evidence and separate authorization are incomplete. Backend implementation, business provisioning, and real data collection remain blocked.
+- [ ] P0b owner evidence and separate launch authorization are incomplete. Deployment, business provisioning, public writes, real data, staff access, and payment activation remain blocked.
