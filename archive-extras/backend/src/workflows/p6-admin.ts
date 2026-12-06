@@ -1,0 +1,119 @@
+import { safeErrorEnvelope, type SafeErrorCode } from "../errors.js";
+import { assertP6RouteManifestIsScoped } from "../routes.js";
+import {
+  createProtectedAdminRequestHandler,
+  type AdminShellOptions,
+  type AdminShellRequestHandler,
+} from "../security/admin-shell.js";
+import {
+  validateAdminMutationRequest,
+  validateAdminSecurityConfig,
+  type AdminSecurityConfigInput,
+} from "../security/admin-security.js";
+import { InputValidationError } from "../validation.js";
+import { P4ValidationError, readBoundedJsonBody } from "./p4-validation.js";
+import { requireUuid } from "./p5-validation.js";
+import { P6DomainError } from "./p6-repository.js";
+import { parseP6Confirmation, parseP6Rejection } from "./p6-validation.js";
+import type { P6ProofWorkflow } from "./p6-workflow.js";
+
+export interface P6AdminHandlerDependencies {
+  readonly workflow: P6ProofWorkflow;
+}
+
+export interface P6AdminHandlerOptions {
+  readonly admin?: AdminShellOptions;
+  readonly bodyLimitBytes?: number;
+}
+
+interface MappedError {
+  readonly code: SafeErrorCode;
+  readonly status: number;
+  readonly message: string;
+}
+
+function mapError(error: unknown): MappedError {
+  if (error instanceof InputValidationError || error instanceof P4ValidationError) {
+    return { code: "bad_request", status: 400, message: "The request could not be accepted." };
+  }
+  if (error instanceof P6DomainError) {
+    if (error.code === "not_found") return { code: "not_found", status: 404, message: "The requested route does not exist." };
+    if (error.code === "revision_conflict") return { code: "conflict", status: 409, message: "The request conflicts with a newer record." };
+    if (error.code === "invalid_transition") return { code: "unprocessable_entity", status: 422, message: "The requested state change is not permitted." };
+    return { code: "unprocessable_entity", status: 422, message: "The request could not be accepted." };
+  }
+  return { code: "internal_error", status: 500, message: "The request could not be completed." };
+}
+
+/**
+ * Protected P6-only Fetch seam. It has no public upload route, no object URL,
+ * and no mount in the current Worker/default foundation handler.
+ */
+export function createP6AdminRequestHandler(
+  adminConfigInput: AdminSecurityConfigInput,
+  dependencies: P6AdminHandlerDependencies,
+  options: P6AdminHandlerOptions = {},
+): AdminShellRequestHandler {
+  const adminConfig = validateAdminSecurityConfig(adminConfigInput);
+  const bodyLimitBytes = options.bodyLimitBytes ?? 8192;
+  if (!Number.isSafeInteger(bodyLimitBytes) || bodyLimitBytes < 128 || bodyLimitBytes > 16384) throw new Error("P6 admin body limit is invalid.");
+  assertP6RouteManifestIsScoped();
+  return createProtectedAdminRequestHandler(adminConfigInput, options.admin ?? {}, (app) => {
+    const denyMutation = (context: { json: (object: unknown, status: number) => Response; get: (key: "requestId") => string }): Response => context.json(
+      safeErrorEnvelope("unauthorized", "The request is not authorized.", context.get("requestId")), 403,
+    );
+    const operationError = (context: { json: (object: unknown, status: number) => Response; get: (key: "requestId") => string }, error: unknown): Response => {
+      const mapped = mapError(error);
+      return context.json(safeErrorEnvelope(mapped.code, mapped.message, context.get("requestId")), mapped.status);
+    };
+
+    app.get("/api/v1/admin/instapay/attempts/:attemptId/proof", async (context) => {
+      try {
+        const proof = await dependencies.workflow.readPrivateProof(requireUuid(context.req.param("attemptId"), "payment attempt ID"));
+        return new Response(new Blob([proof.bytes.slice().buffer], { type: proof.mediaType }), {
+          status: 200,
+          headers: {
+            "Cache-Control": "no-store",
+            "Content-Disposition": "attachment; filename=private-payment-proof",
+            "Content-Type": proof.mediaType,
+            "X-Content-Type-Options": "nosniff",
+          },
+        });
+      } catch (error) {
+        return operationError(context, error);
+      }
+    });
+
+    app.post("/api/v1/admin/instapay/attempts/:attemptId/confirm", async (context) => {
+      if (!validateAdminMutationRequest(context.req.raw, adminConfig).ok) return denyMutation(context);
+      try {
+        const input = parseP6Confirmation(await readBoundedJsonBody(context.req.raw, bodyLimitBytes));
+        const actor = context.get("actor");
+        if (actor === undefined) return denyMutation(context);
+        const result = await dependencies.workflow.confirmInstapay(
+          requireUuid(context.req.param("attemptId"), "payment attempt ID"), input.expectedRevision,
+          { actorId: actor.actorId, requestId: context.get("requestId") },
+        );
+        return context.json({ data: { payment_state: result.paymentState, revision: result.revision }, request_id: context.get("requestId") });
+      } catch (error) {
+        return operationError(context, error);
+      }
+    });
+
+    app.post("/api/v1/admin/instapay/attempts/:attemptId/reject", async (context) => {
+      if (!validateAdminMutationRequest(context.req.raw, adminConfig).ok) return denyMutation(context);
+      try {
+        const input = parseP6Rejection(await readBoundedJsonBody(context.req.raw, bodyLimitBytes));
+        const actor = context.get("actor");
+        if (actor === undefined) return denyMutation(context);
+        const result = await dependencies.workflow.rejectInstapay(
+          requireUuid(context.req.param("attemptId"), "payment attempt ID"), input.expectedRevision, input.reason,
+          { actorId: actor.actorId, requestId: context.get("requestId") },
+        );
+        return context.json({ data: { payment_state: result.paymentState, revision: result.revision }, request_id: context.get("requestId") });
+      } catch (error) {
+        return operationError(context, error);
+      }
+    });
+  });
+}

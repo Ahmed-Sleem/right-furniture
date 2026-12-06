@@ -122,3 +122,30 @@ export function assertP4RouteManifestIsScoped(): void {
     throw new Error("P4 route manifest exceeds Custom calls and mobile-list scope.");
   }
 }
+
+/** P6 deliberately has no public proof route until the separate P0b/P8 activation decision. */
+export const P6_PUBLIC_ROUTE_MANIFEST = [] as const;
+
+export const P6_ADMIN_ROUTE_MANIFEST = [
+  { method: "GET", path: "/api/v1/admin/instapay/attempts/:attemptId/proof", purpose: "Protected no-store private proof read." },
+  { method: "POST", path: "/api/v1/admin/instapay/attempts/:attemptId/confirm", purpose: "Protected external-reconciliation payment confirmation." },
+  { method: "POST", path: "/api/v1/admin/instapay/attempts/:attemptId/reject", purpose: "Protected reconciliation rejection with reason." },
+] as const;
+
+/** P6 has only finite protected review/read seams; public multipart upload remains unimplemented. */
+export function assertP6RouteManifestIsScoped(): void {
+  const expectedAdmin = new Set([
+    "GET /api/v1/admin/instapay/attempts/:attemptId/proof",
+    "POST /api/v1/admin/instapay/attempts/:attemptId/confirm",
+    "POST /api/v1/admin/instapay/attempts/:attemptId/reject",
+  ]);
+  const actualAdmin = new Set(P6_ADMIN_ROUTE_MANIFEST.map((route) => `${route.method} ${route.path}`));
+  if (
+    P6_PUBLIC_ROUTE_MANIFEST.length !== 0
+    || actualAdmin.size !== expectedAdmin.size
+    || [...expectedAdmin].some((route) => !actualAdmin.has(route))
+    || P6_ADMIN_ROUTE_MANIFEST.some((route) => /(?:url|list|presign|bucket|card|paymob|campaign)/iu.test(route.path))
+  ) {
+    throw new Error("P6 route manifest exceeds protected proof review scope.");
+  }
+}

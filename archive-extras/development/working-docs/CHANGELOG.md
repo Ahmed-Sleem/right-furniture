@@ -330,3 +330,8 @@
 - Added unmounted synthetic P5 catalog/version validation, server-only integer quote arithmetic, exact EGP 1,000 delivery enforcement, opaque injected quote capability, COD order/customer snapshot persistence, shared append-only idempotency, protected legal order/COD collection operations, bounded customer/order/aggregate reads, Node/Worker parity seams, P5 tests, and `P5_ORDER_COD_RUNBOOK.md`.
 - Reused/refactored the append-only idempotency insert/replay primitive so P4 and P5 both store their safe reference with the initial key insert rather than attempting an illegal update.
 - Preserved the P0b boundary: no checkout/runtime mount, public write, real catalog/customer/order/payment, database/provider/cloud configuration, secret, deployment, proof/card flow, inventory/shipping surface, or dashboard adaptation was added. The P5 delivery-fee guard was deliberately inverted for a focused failing test, then restored exactly.
+
+## 2026-11-29 — P6 local/private manual-InstaPay proof review
+
+- Added local-only HMAC attempt-bound 24-hour proof capability, strict JPEG/PNG/WebP image metadata validation, opaque private object-key reservation/reconciliation, proof SQL transition guards, and P3-protected private-read/manual-confirm/manual-reject Fetch seams.
+- Added `P6_INSTAPAY_PROOF_RUNBOOK.md`, P6 fixtures/tests/source-boundary coverage, and central-verifier inventory. The P6 public route manifest is empty and all storage/provider/recipient/runtime/deployment paths remain deferred behind P0b/P8.

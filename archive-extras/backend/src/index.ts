@@ -88,3 +88,20 @@ export {
   type AdminSecurityConfig,
   type AdminSecurityConfigInput,
 } from "./security/admin-security.js";
+export { createNodeP6AdminHandler } from "./adapters/p6-node.js";
+export { handleWorkerP6AdminRequest } from "./adapters/p6-worker.js";
+export {
+  createP6AdminRequestHandler,
+  type P6AdminHandlerDependencies,
+  type P6AdminHandlerOptions,
+} from "./workflows/p6-admin.js";
+export { P6ProofCapabilityService, type P6ProofCapabilityClaims } from "./workflows/p6-capability.js";
+export {
+  validateSingleP6ProofImage,
+  P6ProofValidationError,
+  type P6ProofMediaType,
+  type P6ProofMetadata,
+} from "./workflows/p6-image.js";
+export { P6ProofRepository, P6DomainError, type P6ProofReservation } from "./workflows/p6-repository.js";
+export { P6ProofWorkflow } from "./workflows/p6-workflow.js";
+export { type P6PrivateObjectStore } from "./workflows/p6-store.js";
