@@ -52,6 +52,10 @@ test('integrated checkout shares storefront tokens, renders payment icons & Egyp
     assert.match(indexHtml, new RegExp(`name="${field}"`), `expected checkout field [name="${field}"]`);
   }
   assert.match(indexHtml, /<input name="email" type="email" autocomplete="email" placeholder="you@example\.com" required>/, 'email must remain a required checkout contact field');
+  assert.match(indexHtml, /Checkout is not connected yet\. Your contact and delivery details will not be sent or saved\./, 'the inactive checkout must disclose its status before any form field');
+  assert.match(indexHtml, /<fieldset class="co-inactive" id="checkoutUnavailable" disabled>/, 'all contact/payment controls must live in one disabled fieldset while checkout is inactive');
+  assert.match(indexHtml, /id="checkoutSubmitBtn" disabled>Checkout unavailable<\//, 'the order CTA must not invite an unavailable submission');
+  assert.doesNotMatch(indexHtml, /hosted payment gateway|checkoutIdempotencyKey|checkoutFingerprint|coAttempt/iu, 'inactive checkout must not claim a gateway or manufacture a request key');
   // Explicit user requirement: remove the PCI payment redirect note completely.
   for (const doc of [indexHtml, checkoutBridgeHtml]) {
     assert.doesNotMatch(doc, /co-sec-note/);
@@ -112,7 +116,7 @@ test('cart drawer, Buy now, and checkout.html redirect bridge all route into sin
   assert.equal(replacedUrl, './?payment_status=pending&order=RF-101#checkout');
 });
 
-test('single-page checkout shares live cart state, resolves productId/variantId, rotates Idempotency-Key per attempt, and never fakes order placement', () => {
+test('single-page checkout shares live cart state, resolves productId/variantId, and keeps unavailable checkout non-submittable', () => {
   const indexVisible = indexHtml
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -129,8 +133,7 @@ test('single-page checkout shares live cart state, resolves productId/variantId,
 
   const fnNames = [
     'resolveCartLine',
-    'checkoutFingerprint',
-    'checkoutIdempotencyKey',
+    'restoreFocus',
     'renderCheckoutSummary',
     'add',
     'chg',
@@ -144,8 +147,8 @@ test('single-page checkout shares live cart state, resolves productId/variantId,
   const extracted = fnNames.map((name) => extractFunction(storefrontAppJs, name)).join('\n');
 
   const itemsListenerMatch = storefrontAppJs.match(/\$\("#items"\)\.addEventListener\("click",e=>\{[^\n]+\}\);/);
-  const submitListenerMatch = storefrontAppJs.match(/\$\("#checkoutForm"\)\.addEventListener\("submit",e=>\{[^\n]+\}\);/);
-  assert.ok(itemsListenerMatch && submitListenerMatch, 'expected #items click and #checkoutForm submit listeners in index.html');
+  assert.ok(itemsListenerMatch, 'expected the #items delegated cart listener in index.html');
+  assert.doesNotMatch(storefrontAppJs, /\$\("#checkoutForm"\)\.addEventListener\("submit"/, 'inactive checkout must not install a submit handler');
 
   const makeClassList = () => {
     const set = new Set();
@@ -175,8 +178,7 @@ test('single-page checkout shares live cart state, resolves productId/variantId,
     '#coItemCount': makeEl(),
     '#subtotalVal': makeEl(),
     '#total': makeEl(),
-    '#checkoutNotice': makeEl(),
-    '#checkoutForm': makeEl(),
+    '#checkoutSubmitBtn': makeEl(),
     '#coView': makeEl(),
     '#st': makeEl(),
     '#ci': makeEl(),
@@ -186,7 +188,6 @@ test('single-page checkout shares live cart state, resolves productId/variantId,
   };
   const badges = [makeEl(), makeEl()];
   const storage = new Map();
-  let selectedPayment = 'instapay';
   let pushedHash = '';
   const bodyClasses = makeClassList();
   let introRefreshCount = 0;
@@ -197,9 +198,6 @@ test('single-page checkout shares live cart state, resolves productId/variantId,
     localStorage: {
       getItem: (k) => (storage.has(k) ? storage.get(k) : null),
       setItem: (k, v) => storage.set(k, String(v)),
-    },
-    FormData: class {
-      get(key) { return key === 'paymentMethod' ? selectedPayment : ''; }
     },
     location: { pathname: '/', search: '', hash: '' },
     history: {
@@ -229,7 +227,6 @@ test('single-page checkout shares live cart state, resolves productId/variantId,
     __RF_INTRO: { refresh() { introRefreshCount++; } },
     ALLP: 0,
     COP: 0,
-    coAttempt: { key: '', fp: '' },
     cart: [],
   };
   ctx.window = ctx;
@@ -244,11 +241,11 @@ test('single-page checkout shares live cart state, resolves productId/variantId,
       return x;
     });
     const IX = Object.fromEntries(ITEMS.map((x, i) => [x.id, i]));
+    let cartFocusReturn = null, productFocusReturn = null;
     const save = () => localStorage.setItem('rf-cart', JSON.stringify(cart));
     function productGallery(p){ return window.RF_PRODUCT_GALLERIES[p.id] || { hero: POSTER[p.id] }; }
     ${extracted}
     ${itemsListenerMatch[0]}
-    ${submitListenerMatch[0]}
     globalThis.__co = {
       IX,
       setLegacyCart(lines) { cart = lines; rc(); },
@@ -287,27 +284,9 @@ test('single-page checkout shares live cart state, resolves productId/variantId,
   assert.equal(els['#coItemCount'].textContent, '4 pieces');
   assert.equal(badges[0].textContent, 4);
 
-  // Submitting checkout form prevents navigation, sets an Idempotency-Key, and reports local-only status honestly.
-  let prevented = false;
-  const submitForm = { reportValidity: () => true };
-  els['#checkoutForm'].dispatch('submit', {
-    preventDefault() { prevented = true; },
-    currentTarget: submitForm,
-  });
-  assert.equal(prevented, true);
-  assert.equal(els['#checkoutNotice'].classList.contains('show'), true);
-  assert.match(els['#checkoutNotice'].textContent, /Online checkout is not yet active/i);
-  assert.match(els['#checkoutNotice'].textContent, /InstaPay/);
-  assert.match(els['#checkoutNotice'].textContent, /no order has been placed and no payment was charged/i);
-  const firstKey = els['#checkoutNotice'].dataset.idempotencyKey;
-  assert.ok(firstKey && firstKey.length >= 16, 'expected non-empty Idempotency-Key on checkout attempt');
-
-  // Re-submitting identical cart + paymentMethod reuses the same Idempotency-Key; changing paymentMethod rotates it (P7.2).
-  els['#checkoutForm'].dispatch('submit', { preventDefault() {}, currentTarget: submitForm });
-  assert.equal(els['#checkoutNotice'].dataset.idempotencyKey, firstKey);
-  selectedPayment = 'card';
-  els['#checkoutForm'].dispatch('submit', { preventDefault() {}, currentTarget: submitForm });
-  assert.notEqual(els['#checkoutNotice'].dataset.idempotencyKey, firstKey);
+  // Even with cart lines, the inactive checkout keeps the action disabled and emits no order/request key.
+  assert.equal(els['#checkoutSubmitBtn'].disabled, true);
+  assert.doesNotMatch(storefrontAppJs, /checkout(?:Fingerprint|IdempotencyKey|Notice)/u);
 
   const persisted = JSON.parse(storage.get('rf-cart'));
   assert.equal(persisted.length, 2, 'cart must remain intact rather than faking an order clear');

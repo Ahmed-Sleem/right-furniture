@@ -1,5 +1,5 @@
 import { withinTransaction, type SqlExecutor } from "../database-boundary.js";
-import { claimIdempotency, IdempotencyFingerprintConflictError } from "../persistence/idempotency.js";
+import { claimIdempotency, IdempotencyFingerprintConflictError, IdempotencyReplayExpiredError } from "../persistence/idempotency.js";
 import type { P4WorkflowConfig } from "./p4-config.js";
 import { P4ValidationError, type P4ConsultationSubmission, type P4SubscriberSubmission } from "./p4-validation.js";
 
@@ -775,7 +775,7 @@ export class P4WorkflowRepository {
         idFactory: this.idFactory,
       });
     } catch (error) {
-      if (error instanceof IdempotencyFingerprintConflictError) {
+      if (error instanceof IdempotencyFingerprintConflictError || error instanceof IdempotencyReplayExpiredError) {
         throw new P4DomainError("idempotency_conflict");
       }
       throw error;

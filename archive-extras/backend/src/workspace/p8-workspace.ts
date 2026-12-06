@@ -42,12 +42,17 @@ export function renderP8ReadOnlyPaymentStatus(paymentState: P8ReadOnlyPaymentSta
   const labels: Readonly<Record<P8ReadOnlyPaymentState, string>> = {
     pay_on_delivery: "Payment due on delivery",
     awaiting_proof: "Awaiting payment proof",
+    proof_reserved: "Payment proof is being securely reserved",
     awaiting_manual_check: "Awaiting manual payment review",
     paid: "Payment recorded by an authorized server workflow",
     rejected: "Payment review rejected",
+    gateway_initializing: "Secure card checkout is being initialized",
     awaiting_gateway: "Awaiting gateway confirmation",
     gateway_unknown: "Gateway status requires reconciliation",
     failed: "Payment attempt failed",
+    expired: "Card checkout expired",
+    voided: "Card payment voided",
+    refunded: "Card payment refunded",
   };
   return `<p data-rf-payment-status="read-only" role="status">${labels[paymentState]}</p>`;
 }

@@ -1,3 +1,5 @@
+import { parseStrictExplicitOffsetTimestamp } from "../timestamp.js";
+
 /** P8 is an unmounted local UI contract; it does not own authorization or money. */
 export const P8_WORKSPACE_VIEWS = ["orders", "customers", "consultations", "subscribers", "analytics"] as const;
 export type P8WorkspaceView = typeof P8_WORKSPACE_VIEWS[number];
@@ -7,12 +9,17 @@ export type P8LoadState = "loading" | "ready" | "empty" | "error" | "conflict" |
 export const P8_READ_ONLY_PAYMENT_STATES = [
   "pay_on_delivery",
   "awaiting_proof",
+  "proof_reserved",
   "awaiting_manual_check",
   "paid",
   "rejected",
+  "gateway_initializing",
   "awaiting_gateway",
   "gateway_unknown",
   "failed",
+  "expired",
+  "voided",
+  "refunded",
 ] as const;
 export type P8ReadOnlyPaymentState = typeof P8_READ_ONLY_PAYMENT_STATES[number];
 
@@ -113,8 +120,8 @@ export function assertP8Source(value: string): void {
 }
 
 export function assertP8OffsetTimestamp(value: string, label: string): void {
-  if (value.length < 20 || value.length > 64 || !/(?:Z|[+-][0-9]{2}:[0-9]{2})$/u.test(value) || Number.isNaN(new Date(value).getTime())) {
-    throw new Error(`P8 ${label} must be a bounded timestamp with an explicit offset.`);
+  if (value.length < 20 || value.length > 64 || parseStrictExplicitOffsetTimestamp(value) === undefined) {
+    throw new Error(`P8 ${label} must be a bounded calendar-valid timestamp with an explicit offset.`);
   }
 }
 

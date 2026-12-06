@@ -6,7 +6,7 @@
 
 P8 adds four framework-free TypeScript contracts below `src/workspace/`:
 
-- `p8-contract.ts` limits workspace views, safe problem shapes, opaque IDs, bounded reads, relative API paths, and display-only payment states.
+- `p8-contract.ts` limits workspace views, safe problem shapes, opaque IDs, bounded reads, relative API paths, and display-only payment states. Its finite state set mirrors every current P2/P6/P7 order state, including transient proof/gateway states and terminal failed/expired/voided/refunded states; display never creates payment authority.
 - `p8-admin-client.ts` maps only current P4–P6 protected reads and commands to same-origin request objects. It uses the P3 CSRF header convention, expected revisions, `Cache-Control: no-store`, bounded current synthetic date ranges, and the exact `Africa/Cairo` appointment field. It has no `fetch` implementation.
 - `p8-public-flow.ts` maps only the existing P4/P5 public quote, COD order, Custom-call, and mobile-list paths. It represents quote-stale, conflict/idempotency, unavailable/config, payment-unavailable, and generic input-or-Turnstile rejection without claiming an unverified cause. Its only manual-transfer display state says **awaiting review**, never paid.
 - `p8-workspace.ts` renders a pure accessible protected-workspace representation for Orders, Customers, Custom calls, Subscribers, and Analytics. It contains no data source, samples, browser state, products/inventory/people/settings screen, or payment command.
@@ -17,7 +17,7 @@ P8 intentionally adds no route, adapter, listener, Worker/default export import,
 
 1. Render each allowed view with `loading`, `empty`, `error`, `conflict`, and `denied` feedback. Confirm the navigation, skip link, focus target, live status, escaped message, and read-only payment-state wording in `test/p8-workspace.test.ts`.
 2. Create a protected read object. It can only target the P4/P5/P6 list/detail/analytics/subscriber-export/proof paths; all reads are `Cache-Control: no-store`. Subscriber CSV is a deliberate bounded GET with `Accept: text/csv`.
-3. Create a permitted command object. Its exact body includes P5’s COD `collection_confirmed: true`, P6’s `external_match_confirmed: true` or bounded `rejection_reason`, and P4’s strict notes/follow-up/appointment/appointment-cancel/close shapes. The appointment body always includes `time_zone: "Africa/Cairo"`.
+3. Create a permitted command object. Its exact body includes P5’s COD `collection_confirmed: true`, P6’s `external_match_confirmed: true` or bounded `rejection_reason`, and P4’s strict notes/follow-up/appointment/appointment-cancel/close shapes. Follow-up and appointment timestamps must be explicit-offset, bounded, and civil-calendar-valid; the appointment body always includes `time_zone: "Africa/Cairo"`.
 4. Send objects only to an injected fake transport. The contract has no network implementation. A private-proof request only asks the protected P6 read path with `no-store`; it neither decodes, caches, nor persists proof bytes.
 5. Create a public quote or idempotent P4/P5 submission object. The body remains in the one call; no idempotency key, Turnstile token, quote capability, raw proof, PII, or payment state is stored by P8. Convert only server-unwrapped safe data to an honest receipt. A browser-visible `paid` state has no success receipt.
 6. Confirm the foundation Worker still answers `404` for the P8 protected route, proving no P8 seam is mounted.

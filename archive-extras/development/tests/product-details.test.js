@@ -61,6 +61,22 @@ test('product gallery and model catalogs resolve to real local assets', () => {
   }
 });
 
+test('product cards expose one semantic detail button without nesting their wishlist/cart controls', () => {
+  assert.match(html, /const card=p=>`<article class="pc rv"><div class="pa"><button class="pa-main" type="button" onclick="openP\(\$\{IX\[p\.id\]\},this\)" aria-label="View details for \$\{p\.n\}">/);
+  assert.doesNotMatch(html, /<div class="pa" onclick="openP\(/);
+  assert.match(html, /<button class="hr gl \$\{wish\.has\(p\.id\)\?"on":""\}" onclick="wl\('/);
+  assert.match(html, /<button class="qa gl" onclick="add\(\$\{IX\[p\.id\]\},0\)">Add to cart<\/button>/);
+});
+
+test('cart and product overlays declare modal semantics and restore their opening focus', () => {
+  assert.match(html, /<aside id="dr"[^>]*role="dialog"[^>]*aria-modal="true"[^>]*aria-hidden="true"/);
+  assert.match(html, /<div id="ov" role="dialog" aria-modal="true"[^>]*aria-hidden="true"/);
+  assert.match(html, /function openD\(\)\{[\s\S]*?cartFocusReturn=document\.activeElement/);
+  assert.match(html, /function closeD\(\)\{[\s\S]*?restoreFocus\(returnFocus\)/);
+  assert.match(html, /function openP\(i,el\)\{productFocusReturn=el\|\|document\.activeElement/);
+  assert.match(html, /function closeO\(instant,suppressFocus\)\{[\s\S]*?restoreFocus\(returnFocus\)/);
+});
+
 test('AR controls have their DOM elements, navigation has no guessed hamburger glyph, and qty clamps 1..20', () => {
   for (const id of ['rfArCanvas', 'rfXrHud', 'rfArToast', 'rfArExit']) assert.match(html, new RegExp(`id="${id}"`));
   assert.doesNotMatch(html, /rf-menu__icon/);
@@ -214,7 +230,8 @@ test('Right Bed uses styled mattress-front photo as hero/thumbnail and cards cro
     assert.notEqual(gallery.closeup, gallery.hero, `${id} closeup must be a detail shot rather than the wide hero image`);
     assert.ok(gallery.thumbPos && gallery.thumbOrigin && Number(gallery.thumbScale) >= 1, `missing thumbnail crop metadata for ${id}`);
   }
-  assert.match(currentHtml, /\.pa\{[^}]*padding:0;overflow:hidden/);
+  assert.match(currentHtml, /\.pa\{[^}]*overflow:hidden/);
+  assert.match(currentHtml, /\.pa-main\{[^}]*width:100%;height:100%;padding:0/);
   assert.match(currentHtml, /\.pa img,\.rt img\{[^}]*object-fit:cover;object-position:var\(--fp/);
   assert.doesNotMatch(currentHtml, /\.pa\{[^}]*padding:26px/);
   assert.doesNotMatch(currentHtml, /\.pa img,\.rt img\{[^}]*object-fit:contain/);

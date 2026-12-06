@@ -72,6 +72,11 @@ export async function runMigrations(executor: SqlExecutor, directory = defaultMi
     "SELECT name, checksum FROM schema_migrations ORDER BY name;",
   );
   const applied = new Map(existing.rows.map((row) => [row.name, row.checksum]));
+  const checkedNames = new Set(migrations.map((migration) => migration.name));
+  const unexpected = existing.rows.find((row) => !checkedNames.has(row.name));
+  if (unexpected !== undefined) {
+    throw new Error(`Unexpected applied migration: ${unexpected.name}.`);
+  }
 
   for (const migration of migrations) {
     const recordedChecksum = applied.get(migration.name);

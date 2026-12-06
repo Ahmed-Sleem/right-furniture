@@ -64,6 +64,12 @@ test('both navigation bars render the same shared dropdown and accessible contro
   assert.match(html, /closeCategoryMenus\(!!menuOpen\)/, 'Escape closes the dropdown and returns focus');
 });
 
+test('product search uses ordinary focusable buttons rather than an incomplete listbox pattern', () => {
+  assert.doesNotMatch(html, /role="(?:combobox|listbox|option)"/);
+  assert.match(html, /function searchResultMarkup\(m\)\{[\s\S]*?<button type="button" onclick="openP\(\$\{IX\[p\.id\]\}\)">/);
+  assert.doesNotMatch(html, /aria-activedescendant|aria-autocomplete="list"/);
+});
+
 test('collection filtering uses product data and empty categories return no unrelated products', () => {
   const ITEMS = collectionMemberships.map(([id, collection]) => ({ id, collections: [collection] }));
   const context = { ITEMS };
@@ -93,27 +99,22 @@ test('the storefront has only the seven selected products and maps their source 
   assert.equal(collectionMemberships.length, 7);
 });
 
-test('mobile navigation menu, View all products back control, and mobile-number subscribe form are wired cleanly', () => {
+test('mobile navigation menu, View all products back control, and disabled mobile-list form are wired honestly', () => {
   assert.equal((html.match(/<button[^>]+class="rf-mob-btn"[^>]+data-rf-mob-toggle/g) || []).length, 2, 'both floating nav and hero nav render mobile menu toggles');
   assert.match(html, /id="allBackBtn"[^>]*onclick="closeC\('#shop'\)"/);
   assert.match(html, /id="moreWrap"[\s\S]*?id="more"[^>]*onclick="openC\(\)"/);
   assert.match(html, /id="subscribeForm"[^>]*onsubmit="submitSubscribe\(event,this\)"/);
   assert.match(html, /id="nlPhone"[^>]*name="phone"[^>]*type="tel"[^>]*inputmode="tel"/);
+  assert.match(html, /Mobile-list sign-ups are not connected yet\. Your number will not be sent or saved\./);
   assert.doesNotMatch(html, /placeholder="Your email"/);
 
   const subMatch = html.match(/function submitSubscribe\(e,form\)\{[^\n]+\}/);
   assert.ok(subMatch, 'expected submitSubscribe handler');
+  assert.doesNotMatch(subMatch[0], /localStorage|rf-subscribers/);
   const toasts = [];
   let resetCalled = 0;
   let phoneValue = '';
-  const ctx = {
-    localStorage: {
-      store: {},
-      getItem(k) { return this.store[k] || null; },
-      setItem(k, v) { this.store[k] = v; },
-    },
-    toast: (msg) => toasts.push(msg),
-  };
+  const ctx = { toast: (msg) => toasts.push(msg) };
   vm.createContext(ctx);
   vm.runInContext(subMatch[0], ctx);
 
@@ -126,12 +127,11 @@ test('mobile navigation menu, View all products back control, and mobile-number 
   assert.equal(toasts.at(-1), 'Please enter a valid mobile number');
   assert.equal(resetCalled, 0);
 
-  // Supports both Western and Eastern Arabic mobile digits:
+  // Supports both Western and Eastern Arabic mobile digits without retaining either form:
   phoneValue = '٠١٠٠١٢٣٤٥٦٧';
   ctx.submitSubscribe({ preventDefault() {} }, formMock);
-  assert.equal(toasts.at(-1), 'Thank you — your mobile number is on the list');
+  assert.equal(toasts.at(-1), 'Mobile-list subscriptions are not available yet. Your number was not sent or saved.');
   assert.equal(resetCalled, 1);
-  assert.deepEqual(JSON.parse(ctx.localStorage.store['rf-subscribers']), ['01001234567']);
 });
 
 test('#all starts on its own in-flow storefront surface while the root canvas continues the footer', () => {

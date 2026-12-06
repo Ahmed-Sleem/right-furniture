@@ -399,3 +399,31 @@ test("P5 order quote rejects a stale capability before any order persists", asyn
     await store.database.close();
   }
 });
+
+test("P5 rejects a malformed verified-quote expiry before any order persists", async () => {
+  const store = await createP5SyntheticStore();
+  try {
+    const handler = createP5PublicRequestHandler(TEST_P5_WORKFLOW_INPUT, {
+      repository: store.repository,
+      turnstileVerifier: acceptingTurnstileVerifier,
+      quoteTokens: {
+        async issue() { return "synthetic_quote_0000000000000000000000000000000000000001"; },
+        async verify() {
+          return {
+            catalogVersion: TEST_P5_WORKFLOW_INPUT.catalog.version,
+            items: [{ productId: "right-sofa", variantId: "standard", quantity: 1 }],
+            expiresAt: "not-a-timestamp",
+          };
+        },
+      },
+    });
+    const response = await handler(p5PublicRequest(ORDERS_PATH, p5OrderBody("synthetic_quote_0000000000000000000000000000000000000001"), {
+      headers: { "Idempotency-Key": p5Key("malformed-quote-expiry") },
+    }));
+    assert.equal(response.status, 409);
+    assert.equal((await response.json() as { error: { code: string } }).error.code, "quote_stale");
+    assert.equal((await store.repository.listOrders(10, undefined, undefined, undefined)).items.length, 0);
+  } finally {
+    await store.database.close();
+  }
+});
