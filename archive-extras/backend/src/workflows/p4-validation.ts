@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { parseStrictExplicitOffsetTimestamp } from "../timestamp.js";
 import { validateInput } from "../validation.js";
 
 const CONTROL_CHARACTER_PATTERN = /[\u0000-\u001F\u007F]/u;
@@ -156,12 +157,9 @@ const appointmentSchema = z.object({
 }).strict();
 
 function parseFutureOffsetTimestamp(value: string, now: number, label: string): Date {
-  if (!/(?:Z|[+-][0-9]{2}:[0-9]{2})$/u.test(value)) {
-    throw new P4ValidationError(`P4 ${label} must include an explicit UTC offset.`);
-  }
-  const timestamp = new Date(value);
-  if (Number.isNaN(timestamp.getTime()) || timestamp.getTime() <= now) {
-    throw new P4ValidationError(`P4 ${label} must be a valid future instant.`);
+  const timestamp = parseStrictExplicitOffsetTimestamp(value);
+  if (timestamp === undefined || timestamp.getTime() <= now) {
+    throw new P4ValidationError(`P4 ${label} must be a valid future instant with an explicit UTC offset.`);
   }
   return timestamp;
 }

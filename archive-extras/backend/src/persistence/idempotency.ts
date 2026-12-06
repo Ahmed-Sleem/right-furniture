@@ -7,6 +7,17 @@ export class IdempotencyFingerprintConflictError extends Error {
   }
 }
 
+/**
+ * The key record remains append-only, so expiry ends only safe-response replay:
+ * it does not permit a key to be recycled into a second write.
+ */
+export class IdempotencyReplayExpiredError extends Error {
+  public constructor() {
+    super("The idempotency key replay window has expired.");
+    this.name = "IdempotencyReplayExpiredError";
+  }
+}
+
 export interface IdempotencyClaimInput {
   readonly scope: string;
   readonly route: string;
@@ -42,13 +53,16 @@ export async function claimIdempotency(
   if (inserted.rows[0] !== undefined) {
     return undefined;
   }
-  const existing = await database.query<{ request_fingerprint: string; safe_response_reference: string | null }>(`
-    SELECT request_fingerprint, safe_response_reference
+  const existing = await database.query<{ request_fingerprint: string; safe_response_reference: string | null; expires_at: string | Date }>(`
+    SELECT request_fingerprint, safe_response_reference, expires_at
     FROM idempotency_keys WHERE scope = $1 AND route = $2 AND idempotency_key = $3;
   `, [input.scope, input.route, input.key]);
   const row = existing.rows[0];
   if (row === undefined || row.request_fingerprint !== input.fingerprint || row.safe_response_reference === null) {
     throw new IdempotencyFingerprintConflictError();
+  }
+  if (new Date(row.expires_at).getTime() <= input.now) {
+    throw new IdempotencyReplayExpiredError();
   }
   return row.safe_response_reference;
 }

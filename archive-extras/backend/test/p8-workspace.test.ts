@@ -7,7 +7,7 @@ import { assertP8RouteManifestIsUnactivated } from "../src/routes.js";
 import { p8AdminCommandRequest, p8AdminReadRequest, P8AdminClient } from "../src/workspace/p8-admin-client.js";
 import { p8PublicReceiptMessage, P8PublicFlowClient, p8PublicReceipt, p8PublicRequest } from "../src/workspace/p8-public-flow.js";
 import { renderP8ReadOnlyPaymentStatus, renderP8WorkspaceScreen, type P8WorkspaceScreen } from "../src/workspace/p8-workspace.js";
-import type { P8HttpRequest, P8HttpResponse, P8SameOriginTransport } from "../src/workspace/p8-contract.js";
+import { assertP8OffsetTimestamp, P8_READ_ONLY_PAYMENT_STATES, type P8HttpRequest, type P8HttpResponse, type P8SameOriginTransport } from "../src/workspace/p8-contract.js";
 
 const ID = "20000000-0000-7000-8000-000000000001";
 const OTHER_ID = "20000000-0000-7000-8000-000000000002";
@@ -43,8 +43,18 @@ test("P8 protected workspace renders only allowed operational views, safe text, 
   const escaped = renderP8WorkspaceScreen({ view: "orders", state: "ready", message: "<unsafe>" });
   assert.match(escaped, /&lt;unsafe&gt;/);
   assert.doesNotMatch(escaped, /(?<!&lt;)<unsafe>/u);
-  assert.match(renderP8ReadOnlyPaymentStatus("awaiting_manual_check"), /data-rf-payment-status="read-only"/);
+  assert.deepEqual(P8_READ_ONLY_PAYMENT_STATES, [
+    "pay_on_delivery", "awaiting_proof", "proof_reserved", "awaiting_manual_check", "paid", "rejected",
+    "gateway_initializing", "awaiting_gateway", "gateway_unknown", "failed", "expired", "voided", "refunded",
+  ]);
+  for (const state of P8_READ_ONLY_PAYMENT_STATES) {
+    const payment = renderP8ReadOnlyPaymentStatus(state);
+    assert.match(payment, /data-rf-payment-status="read-only"/);
+    assert.doesNotMatch(payment, /<button|<form|onclick=/iu, `P8 must only display ${state}; it cannot expose a payment control`);
+  }
+  assert.match(renderP8ReadOnlyPaymentStatus("awaiting_manual_check"), /manual payment review/);
   assert.match(renderP8ReadOnlyPaymentStatus("paid"), /authorized server workflow/);
+  assert.match(renderP8ReadOnlyPaymentStatus("refunded"), /refunded/);
 });
 
 test("P8 maps only current P4–P6 protected reads and commands to bounded same-origin CSRF/revision contracts", async () => {
@@ -67,6 +77,7 @@ test("P8 maps only current P4–P6 protected reads and commands to bounded same-
   assert.equal(p8AdminReadRequest({ kind: "analytics", from: "2027-03-01", to: "2027-03-15" }).path, "/api/v1/admin/analytics?from=2027-03-01&to=2027-03-15");
   assert.throws(() => p8AdminReadRequest({ kind: "orders", query: "x" }), /protected search/);
   assert.throws(() => p8AdminReadRequest({ kind: "subscriber_csv", from: "2027-03-15", to: "2027-03-01" }), /span one through 31/);
+  assert.throws(() => assertP8OffsetTimestamp("2027-02-30T10:00:00+02:00", "appointment start"), /timestamp/);
 
   const order = p8AdminCommandRequest({ kind: "cod_confirm_collected", orderId: ID, expectedRevision: 2, note: "Collected" }, { csrfToken: CSRF });
   assert.equal(order.path, `/api/v1/admin/orders/${ID}/cod/confirm-collected`);

@@ -61,6 +61,20 @@ test("P2 applies checked SQL migrations once and rejects an edited migration his
   }
 });
 
+test("P2 rejects an unexpected applied migration instead of silently accepting a divergent database history", async () => {
+  const database = await createMigratedSyntheticDatabase();
+  const executor = pgliteExecutor(database);
+  try {
+    await executor.exec(`
+      INSERT INTO schema_migrations (name, checksum)
+      VALUES ('9999_unexpected_history.sql', 'synthetic-unexpected-checksum');
+    `);
+    await assert.rejects(() => runMigrations(executor), /Unexpected applied migration: 9999_unexpected_history\.sql/);
+  } finally {
+    await database.close();
+  }
+});
+
 test("P2 rejects a misnamed SQL migration instead of silently skipping it", async () => {
   const directory = await mkdtemp(join(tmpdir(), "right-furniture-p2-migrations-"));
   try {

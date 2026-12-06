@@ -7,7 +7,7 @@ import { handleWorkerFoundationRequest } from "../src/adapters/worker.js";
 import { TEST_FOUNDATION_CONFIG } from "../src/config.js";
 import { validateP4WorkflowConfig } from "../src/workflows/p4-config.js";
 import { createP4PublicRequestHandler } from "../src/workflows/p4-public.js";
-import { normalizeEgyptianMobile } from "../src/workflows/p4-validation.js";
+import { normalizeEgyptianMobile, parseAppointment, parseFollowUp } from "../src/workflows/p4-validation.js";
 import { ADMIN_CSRF_COOKIE, ADMIN_CSRF_HEADER } from "../src/security/admin-security.js";
 import { TEST_ADMIN_SECURITY_INPUT, createSyntheticAccessFixture } from "./support/access-fixtures.js";
 import {
@@ -72,6 +72,19 @@ test("P4 validates local-only workflow config and canonical Egyptian mobiles", (
     () => validateP4WorkflowConfig({ ...TEST_P4_WORKFLOW_INPUT, consultationTurnstileAction: "same_action", newsletterTurnstileAction: "same_action" }),
     /distinct Turnstile actions/,
   );
+});
+
+test("P4 rejects calendar-normalized timestamps rather than silently scheduling a different instant", () => {
+  for (const invalid of ["2027-02-30T10:00:00+02:00", "2027-04-31T10:00:00+02:00", "2027-01-01T24:00:00+02:00"]) {
+    assert.throws(
+      () => parseFollowUp({ expected_revision: 0, follow_up_at: invalid }, P4_NOW),
+      /valid future instant/,
+    );
+    assert.throws(
+      () => parseAppointment({ expected_revision: 0, starts_at: invalid, time_zone: "Africa/Cairo" }, P4_NOW),
+      /valid future instant/,
+    );
+  }
 });
 
 test("P4 public Custom request is bounded, exact-origin, Turnstile-gated, idempotent, and never books", async () => {

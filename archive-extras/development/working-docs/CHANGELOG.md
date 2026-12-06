@@ -349,3 +349,43 @@
 - Added `src/workspace/` P8 contracts for the five permitted protected views, accessible local rendering, exact P4–P6 no-store/CSRF/revision/CSV/proof request mapping, display-only payment states, and same-origin P4/P5 quote/COD/Custom/mobile-list receipt mapping.
 - Added `P8_WORKSPACE_PUBLIC_FLOW_RUNBOOK.md`, P8 required-file inventory, focused P8/source/runtime boundary checks, and static-sample isolation checks. No route, Worker/default export, runtime API wiring, provider call, browser persistence, account, secret, payment authority, or real record was added.
 - A deliberate synthetic P8 route-manifest mutation failed the focused P8 suite at the unmounted assertion; the route file was restored byte-for-byte. Full backend verification and the central project verifier passed afterward.
+
+## 2026-11-29 — Full-audit correction: static newsletter truthfulness
+
+- Removed the misleading browser-local `rf-subscribers` list from the static newsletter and added an explicit disclosure that mobile-list sign-ups are disconnected and neither sent nor saved.
+- Updated the focused navigation contract to prove no newsletter storage, Arabic-digit handling, form clearing, and the truthful unavailable result. The test first failed against the old runtime, then passed after restoration.
+- No public form, provider, database, staff operation, deployment, or P0b activation was added. Newsletter consent/policy/abuse/export decisions remain tracked as GAP-029.
+
+## 2026-11-29 — Full-audit correction: P8 payment-state display completeness
+
+- Completed P8's read-only payment display inventory with the existing P6 proof-reservation and P7 card-gateway/reversal states; each remains text-only, never a staff payment control.
+- Added an exact finite-state/render contract. It deliberately failed against the prior incomplete list and passes after correction.
+- This remains unmounted code-only work: no payment route, card command, provider integration, or P0b activation was added.
+
+## 2026-11-29 — Full-audit correction: migration history must be complete
+
+- Hardened the Node-only migration runner to reject an applied migration name absent from the checked repository set, complementing its existing checksum guard.
+- Added PGlite coverage for a divergent synthetic history; the test was observed failing before the guard and passes after correction.
+- This is repository-local safety evidence only; real PostgreSQL migration/restore and P0b ownership proof remain required.
+
+## 2026-11-29 — Full-audit correction: fail closed on quote expiry parsing
+
+- P5 COD creation now rejects a malformed or non-future verified quote expiry as `quote_stale` before any order persistence.
+- Added an end-to-end synthetic public-handler regression; it first demonstrated the prior `201` order creation and now passes safely.
+- The P5 seam remains unmounted and provider-free; this does not activate checkout or payment.
+
+## 2026-11-29 — Full-audit correction: strict calendar-valid workflow timestamps
+
+- Added one dependency-free timestamp parser shared by P4 and P8 that rejects calendar rollovers such as February 30 instead of accepting a different normalized instant.
+- Focused P4/P8 tests deliberately failed before the strict parser and pass after correction.
+- This strengthens only local contract validation; P4/P8 remain unmounted and P0b-gated.
+
+## 2026-11-29 — Full-audit corrections: honest static checkout and idempotency replay expiry
+
+- Disabled the static checkout’s contact/payment controls and action until a separately authorized P0b/P8 integration exists; it now clearly says submitted data will not be sent or saved.
+- Removed inert checkout submit/request-key logic and gateway claims while retaining cart browsing/summary convenience.
+- Enforced configured P4/P5 idempotency replay expiry without allowing append-only idempotency keys to be recycled into second writes; added exact-boundary PGlite coverage.
+
+## 2026-11-29 — Full-audit correction: storefront interaction semantics
+
+- Replaced click-only/nested product-card controls with native sibling buttons, added modal focus semantics for cart/product overlays, and removed an incomplete search combobox/listbox ARIA pattern in favor of standard focusable result buttons.

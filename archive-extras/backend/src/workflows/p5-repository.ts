@@ -1,5 +1,5 @@
 import { withinTransaction, type SqlExecutor } from "../database-boundary.js";
-import { claimIdempotency, IdempotencyFingerprintConflictError } from "../persistence/idempotency.js";
+import { claimIdempotency, IdempotencyFingerprintConflictError, IdempotencyReplayExpiredError } from "../persistence/idempotency.js";
 import type { P5CatalogLine } from "./p5-catalog.js";
 import type { P5WorkflowConfig } from "./p5-config.js";
 import { sameP5CartLines, type P5VerifiedQuote } from "./p5-quote-token.js";
@@ -331,9 +331,11 @@ export class P5OrderRepository {
     if (submission.paymentMethod !== "cod") {
       throw new P5DomainError("payment_method_unavailable");
     }
+    const quoteExpiresAt = new Date(verifiedQuote.expiresAt).getTime();
     if (
       verifiedQuote.catalogVersion !== this.config.catalog.version
-      || new Date(verifiedQuote.expiresAt).getTime() < this.now()
+      || !Number.isFinite(quoteExpiresAt)
+      || quoteExpiresAt <= this.now()
       || !sameP5CartLines(verifiedQuote.items, submission.items)
       || submission.catalogVersion !== this.config.catalog.version
     ) {
@@ -748,7 +750,7 @@ export class P5OrderRepository {
         idFactory: this.idFactory,
       });
     } catch (error) {
-      if (error instanceof IdempotencyFingerprintConflictError) {
+      if (error instanceof IdempotencyFingerprintConflictError || error instanceof IdempotencyReplayExpiredError) {
         throw new P5DomainError("idempotency_conflict");
       }
       throw error;

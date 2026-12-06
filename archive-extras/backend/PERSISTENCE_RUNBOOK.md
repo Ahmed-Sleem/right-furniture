@@ -7,7 +7,7 @@ P2 adds checked PostgreSQL SQL and synthetic local verification only. `@electric
 ## Migration policy
 
 - Migrations are forward-only files in `migrations/`, named `NNNN_lowercase_name.sql`.
-- Never edit an applied migration. Add a new file for every change; `schema_migrations` stores a SHA-256 checksum and rejects edited history.
+- Never edit, delete, or rename an applied migration. Add a new file for every change; `schema_migrations` stores a SHA-256 checksum and the runner rejects both edited checksums and database history that contains an applied migration absent from the checked file set.
 - The migration runner is Node-only (`src/persistence/migrations.ts`); Worker request code must not import it.
 - P0b production migration uses a direct Neon/PostgreSQL migration connection and `rf_migrator`, never a browser or Worker request connection.
 - There is no unreviewed destructive down migration. Recover a bad release by rolling application code back when compatible or by restoring a verified backup under an approved incident/runbook decision.
@@ -19,7 +19,7 @@ npm ci --prefix archive-extras/backend
 npm --prefix archive-extras/backend run verify
 ```
 
-The test suite creates an isolated PGlite instance, applies every migration twice, proves immutable/append-only/unique/revision/role constraints, intentionally forces a rollback, encrypts a synthetic dump with a one-time in-memory AES-256-GCM key, restores it into a separate instance, and verifies synthetic customer and proof-object metadata/checksum mapping. It creates no account, secret file, external database, or real record.
+The test suite creates an isolated PGlite instance, applies every migration twice, proves immutable/append-only/unique/revision/role constraints, proves idempotency replay is available only before its configured expiry while the append-only key cannot be recycled, intentionally forces a rollback, encrypts a synthetic dump with a one-time in-memory AES-256-GCM key, restores it into a separate instance, and verifies synthetic customer and proof-object metadata/checksum mapping. It creates no account, secret file, external database, or real record.
 
 ## P0b production/launch procedure — not yet authorized
 
