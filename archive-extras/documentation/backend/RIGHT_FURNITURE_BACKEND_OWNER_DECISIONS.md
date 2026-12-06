@@ -1,6 +1,6 @@
 # RIGHT FURNITURE — Backend Owner Decisions and Launch-Evidence Ledger
 
-**Version:** 1.0
+**Version:** 1.1
 **Recorded:** 2026-11-29
 **Status:** P0a code-only authorization complete; P0b live-launch evidence remains deliberately open.
 
@@ -14,7 +14,8 @@ This is a non-secret decision record. It deliberately contains no password, API 
 |---|---|---|
 | Responsible business owner | The requester has declared that they are the business owner. Personal identity is intentionally not stored in this repository. | The owner is the source of future launch approvals and account/policy evidence. |
 | Code-only authorization | The owner expressly authorizes building and testing the backend repository now, before purchasing a domain or creating Cloudflare/payment/database accounts. | P1 and later code-only work may use local/synthetic/test fixtures only. It may not deploy, provision an account, accept public input, persist business records, or enable a payment path. |
-| Deployment timing | Domain, Cloudflare, database, storage, provider, DNS, billing, recovery, and production configuration will be completed as a later deployment/launch activity with guided steps. | P0b remains a hard gate before any real hostname, staff access, customer data, payment, public write, or launch. |
+| Repository-first delivery order | Finish, test, GitHub-merge, and manually review every P1–P8 code-only phase before any owner Cloudflare, Paymob/EasyKash, database, storage, DNS/domain, billing, recovery, or deployment action. | P0b evidence/account setup is deliberately deferred to final P9 launch work; no credential/account request is an earlier code-phase prerequisite. |
+| Deployment timing | Domain, Cloudflare, database, storage, provider, DNS, billing, recovery, and production configuration will be completed as the final guided P9 deployment/launch activity after P8 is merged. | P0b remains a hard gate before any real hostname, staff access, customer data, payment, public write, or launch. |
 | Initial staff model | One owner plus two staff members; all approved staff have the same operational capability. | No staff email addresses, role hierarchy, password login, users page, or role-management UI is created now. Exact allow-list emails and offboarding evidence are a P0b/launch item. |
 | Intended payment scope | COD, manual InstaPay review, and Paymob hosted card payment are all intended. | Code may model these contract paths, but manual transfer/public recipient details remain disabled until owner-approved, and card payment remains absent/disabled until Paymob onboarding/configuration proof is complete. |
 | Public policy/copy | Do not add returns, warranty, delivery, privacy, or payment-review policy promises to the public website now. The owner will decide/review them later in clear language. | Current public copy stays factual and must not claim a policy, booking, payment, or guarantee that is not implemented/approved. |
@@ -45,7 +46,7 @@ P0a does **not** permit:
 
 ## 3. P0b — live-launch gate: still required later
 
-Before staging or production deployment, real staff access, public submissions, or payment enablement, record an owner/date/evidence reference/outcome for every item below. Do not put secrets in this repository; store them only in the selected provider’s secret facility.
+Only after P8 code is complete and merged, and before staging or production deployment, real staff access, public submissions, or payment enablement, record an owner/date/evidence reference/outcome for every item below. Do not put secrets in this repository; store them only in the selected provider’s secret facility.
 
 | Required later evidence | Why it is needed before activation |
 |---|---|

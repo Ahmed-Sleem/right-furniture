@@ -103,15 +103,16 @@ def main() -> None:
     for required in (
         index, checkout, dashboard, backend_plan, backend_contract, backend_owner_decisions, plan_creation_playbook, layout_readme, pages_workflow, backend_workflow,
         BACKEND / "package.json", BACKEND / "package-lock.json", BACKEND / "tsconfig.json", BACKEND / "tsconfig.build.json",
-        BACKEND / ".env.example", BACKEND / "README.md", BACKEND / "DEPENDENCIES.md", BACKEND / "PERSISTENCE_RUNBOOK.md", BACKEND / "ACCESS_RUNBOOK.md", BACKEND / "P4_WORKFLOW_RUNBOOK.md", BACKEND / "P5_ORDER_COD_RUNBOOK.md", BACKEND / "P6_INSTAPAY_PROOF_RUNBOOK.md", BACKEND / "P7_PAYMOB_HOSTED_CHECKOUT_RUNBOOK.md",
+        BACKEND / ".env.example", BACKEND / "README.md", BACKEND / "DEPENDENCIES.md", BACKEND / "PERSISTENCE_RUNBOOK.md", BACKEND / "ACCESS_RUNBOOK.md", BACKEND / "P4_WORKFLOW_RUNBOOK.md", BACKEND / "P5_ORDER_COD_RUNBOOK.md", BACKEND / "P6_INSTAPAY_PROOF_RUNBOOK.md", BACKEND / "P7_PAYMOB_HOSTED_CHECKOUT_RUNBOOK.md", BACKEND / "P8_WORKSPACE_PUBLIC_FLOW_RUNBOOK.md",
         BACKEND / "migrations/0001_core_schema.sql", BACKEND / "migrations/0002_invariants.sql", BACKEND / "migrations/0003_roles.sql", BACKEND / "migrations/0004_consultation_workflow_invariants.sql", BACKEND / "migrations/0005_p6_proof_invariants.sql", BACKEND / "migrations/0006_p7_card_gateway_invariants.sql",
         BACKEND / "src/app.ts", BACKEND / "src/config.ts", BACKEND / "src/database-boundary.ts", BACKEND / "src/http-host.ts", BACKEND / "src/persistence/migrations.ts", BACKEND / "src/persistence/idempotency.ts",
         BACKEND / "src/security/admin-security.ts", BACKEND / "src/security/admin-logging.ts", BACKEND / "src/security/admin-shell.ts",
         BACKEND / "src/workflows/p4-config.ts", BACKEND / "src/workflows/p4-validation.ts", BACKEND / "src/workflows/p4-repository.ts", BACKEND / "src/workflows/p4-public.ts", BACKEND / "src/workflows/p4-admin.ts",
         BACKEND / "src/workflows/p5-catalog.ts", BACKEND / "src/workflows/p5-config.ts", BACKEND / "src/workflows/p5-validation.ts", BACKEND / "src/workflows/p5-quote-token.ts", BACKEND / "src/workflows/p5-repository.ts", BACKEND / "src/workflows/p5-public.ts", BACKEND / "src/workflows/p5-admin.ts", BACKEND / "src/workflows/p6-capability.ts", BACKEND / "src/workflows/p6-image.ts", BACKEND / "src/workflows/p6-store.ts", BACKEND / "src/workflows/p6-repository.ts", BACKEND / "src/workflows/p6-workflow.ts", BACKEND / "src/workflows/p6-validation.ts", BACKEND / "src/workflows/p6-admin.ts",
         BACKEND / "src/workflows/p7-config.ts", BACKEND / "src/workflows/p7-paymob.ts", BACKEND / "src/workflows/p7-repository.ts", BACKEND / "src/workflows/p7-workflow.ts", BACKEND / "src/workflows/p7-webhook.ts",
+        BACKEND / "src/workspace/p8-contract.ts", BACKEND / "src/workspace/p8-admin-client.ts", BACKEND / "src/workspace/p8-public-flow.ts", BACKEND / "src/workspace/p8-workspace.ts",
         BACKEND / "src/adapters/node.ts", BACKEND / "src/adapters/worker.ts", BACKEND / "src/adapters/admin-node.ts", BACKEND / "src/adapters/admin-worker.ts", BACKEND / "src/adapters/p4-node.ts", BACKEND / "src/adapters/p4-worker.ts", BACKEND / "src/adapters/p5-node.ts", BACKEND / "src/adapters/p5-worker.ts", BACKEND / "src/adapters/p6-node.ts", BACKEND / "src/adapters/p6-worker.ts",
-        BACKEND / "test/config.test.ts", BACKEND / "test/database-boundary.test.ts", BACKEND / "test/http-contract.test.ts", BACKEND / "test/adapter-parity.test.ts", BACKEND / "test/source-boundary.test.ts", BACKEND / "test/p4-workflows.test.ts", BACKEND / "test/p5-orders.test.ts", BACKEND / "test/p6-proofs.test.ts", BACKEND / "test/p7-paymob.test.ts",
+        BACKEND / "test/config.test.ts", BACKEND / "test/database-boundary.test.ts", BACKEND / "test/http-contract.test.ts", BACKEND / "test/adapter-parity.test.ts", BACKEND / "test/source-boundary.test.ts", BACKEND / "test/p4-workflows.test.ts", BACKEND / "test/p5-orders.test.ts", BACKEND / "test/p6-proofs.test.ts", BACKEND / "test/p7-paymob.test.ts", BACKEND / "test/p8-workspace.test.ts",
         BACKEND / "test/admin-security.test.ts", BACKEND / "test/admin-adapter-parity.test.ts", BACKEND / "test/migration-and-recovery.test.ts", BACKEND / "test/invariants.test.ts",
         BACKEND / "test/support/access-fixtures.ts", BACKEND / "test/support/p4-fixtures.ts", BACKEND / "test/support/p5-fixtures.ts", BACKEND / "test/support/p6-fixtures.ts", BACKEND / "test/support/pglite.ts", BACKEND / "test/support/synthetic-backup.ts",
         WORKING_DOCS / "AGENT_RULES.md",
@@ -414,6 +415,13 @@ def main() -> None:
     )
     if not dashboard_contract:
         fail("dashboard.html must remain an explicit sample-only workflow while modeling custom-call requests, notes, follow-up, and a staff-only booked appointment transition")
+    p8_source = "\n".join((BACKEND / "src" / "workspace" / name).read_text(encoding="utf-8") for name in (
+        "p8-contract.ts", "p8-admin-client.ts", "p8-public-flow.ts", "p8-workspace.ts",
+    ))
+    if re.search(r"(?:fetch\(|XMLHttpRequest|WebSocket|EventSource|localStorage|sessionStorage|indexedDB|process\.env|Deno\.env)", p8_source, re.I):
+        fail("P8 workspace/public-flow contracts must remain injected, unmounted, and free of browser persistence or environment reads")
+    if "/api/v1/" in html or "/api/v1/" in checkout_html or "/api/v1/" in dashboard_html:
+        fail("static runtime documents must not be wired to P8 or any backend API route before P9/P0b activation")
     if gallery_json.get("right-bed", {}).get("hero") != "assets/product-images/right-bed/right-bed-mattress-front.jpeg":
         fail("right-bed hero image must use right-bed-mattress-front.jpeg")
     intro_main = re.search(r'<main id="intro"[^>]*>(.*?)</main>', html, re.S)

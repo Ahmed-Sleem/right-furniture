@@ -1,10 +1,10 @@
 # RIGHT FURNITURE — Self-Contained Backend Delivery Plan
 
-**Version:** 3.2 — code-first, live-launch-gated execution re-audit
+**Version:** 3.3 — repository-first, final-launch-account execution plan
 
-**Status:** P0a authorizes repository-local/test-only implementation; P0b remains the hard stop for all cloud/provider accounts, secrets, DNS, deployment, public writes, real records, payment activation, and launch. No such live infrastructure/data exists yet.
+**Status:** P0a authorizes repository-local/test-only implementation. At the owner's direction, complete and merge all P1–P8 code-only phases before beginning any P0b account, credential, Cloudflare, payment-provider, database, DNS, storage, or deployment task. P0b remains the hard stop for all real-world activation; no such infrastructure/data exists yet.
 
-**Companion contract:** [`RIGHT_FURNITURE_BACKEND_CONTRACT.md`](RIGHT_FURNITURE_BACKEND_CONTRACT.md) v1.2 is the precise API/data/security contract. This plan supplies the phased execution runbook. If the plan and contract conflict, stop; reconcile the documents and the owner decision before building. Neither document silently overrides an owner decision.
+**Companion contract:** [`RIGHT_FURNITURE_BACKEND_CONTRACT.md`](RIGHT_FURNITURE_BACKEND_CONTRACT.md) v1.3 is the precise API/data/security contract. This plan supplies the phased execution runbook. If the plan and contract conflict, stop; reconcile the documents and the owner decision before building. Neither document silently overrides an owner decision.
 
 **How to use this document:** Complete P0a before repository coding and P0b before any real-world activation. Then perform one numbered phase at a time. Before a phase, re-read the mandatory material named below; after it, collect the automated and manual evidence named below, deliberately break one new guard, update permanent records, and obtain the exit approval. A later phase may not compensate for a skipped earlier phase.
 
@@ -89,6 +89,13 @@ Paymob (only after P7 gate)
 
 P0 is a gate, not a feature phase. The owner corrected the delivery order: finish/test the repository first, then configure/deploy it. The split below preserves the former safety rules by moving no live control earlier—**P0a allows code only; P0b remains mandatory before anything touches the real world.** The non-secret source of truth is [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md).
 
+### 4.0 Owner-directed repository-first sequencing (binding)
+
+1. Complete P1 through P8 as secret-free, local/synthetic, unmounted repository work, validating and merging each phase to GitHub in sequence.
+2. Do **not** ask the owner to create/configure Cloudflare, DNS/domain, Access, Turnstile, Paymob/EasyKash, database, storage, billing, recovery, or deployment resources while P1–P8 code work remains. Research/documentation review is allowed, but no account action, secret, provider call, or live credential is.
+3. Keep every future integration fail-closed and injected until P9. P0b evidence collection, owner account setup, sandbox/provider exercises, deployment, staging, and controlled activation form the final P9/launch sequence after P8 is merged.
+4. This postponement does not weaken any safety rule: a missing P0b item blocks only the corresponding real-world action, never the local/synthetic implementation evidence. Re-check all provider/security documentation and configuration at P9 because implementation-day facts can change.
+
 ### 4.1 P0a — code-only authorization (complete)
 
 | Evidence | Recorded outcome |
@@ -133,7 +140,7 @@ This section is part of every phase card; a future agent must not omit it.
 3. Re-read the project working rules: the Standard/checklist/temporary-thinking rules, session-start protocol, testing/mutation/security/documentation/Git rules; then the Chunking and Code & Asset Reuse mechanisms.
 4. Read the current `AUDIT_AND_TODO.md`, `IMPLEMENTATION_LOG.md`, `CHANGELOG.md`, and `NEXT_SESSIONS_ROADMAP.md`; inspect actual Git state, latest commits, relevant source/tests, and current deployment boundary. Files/commands win over summaries.
 5. Create a temporary atomic checklist in `archive-extras/development/working-docs/thinking/`. Record phase entry evidence, exact scope, unknowns, required tests/manual checks, and exit evidence.
-6. Stop and resolve/record a gap if the P0a/P0b gate required by the current work, contract detail, provider documentation, source behavior, ownership, or legal/business input is missing. Never invent it or let a later phase hide it.
+6. Stop and resolve/record a gap if P0a, a code-contract detail, source behavior, or a local safety boundary is missing. For an unresolved P0b item during P1–P8, record it as deferred final-launch evidence; do not invent it, solicit an account/credential early, or let it activate a local seam.
 
 ### 5.2 While executing a phase
 
@@ -163,11 +170,11 @@ This section is part of every phase card; a future agent must not omit it.
 | P4 | Custom calls and phone-list workflows | P3 | Orders/payment/public launch |
 | P5 | Quotes, orders, customers, and COD | P4 | InstaPay proofs, card provider, production launch |
 | P6 | Manual InstaPay proof/review | P5 | Card processing, public object URLs |
-| P7 | Paymob Hosted/Unified Checkout | P6 + Paymob gate | Manual card overrides, embedded card fields |
-| P8 | Real admin workspace and public-flow wiring | P7 | New business scope/roles/settings/inventory |
-| P9 | Staged release, operations, and launch decision | P8 + current P0b | New features or untested “launch fixes” |
+| P7 | Paymob Hosted/Unified Checkout contract | P6; fixture-only until P9/P0b | Manual card overrides, embedded card fields |
+| P8 | Real admin workspace and public-flow wiring contracts | P7; local/synthetic only | New business scope/roles/settings/inventory |
+| P9 | Final owner-account setup, staged release, operations, and launch decision | P8 + current P0b | New features or untested “launch fixes” |
 
-**Current implementation state:** P0a plus P1–P4 are complete as repository-local/synthetic code evidence. P5 is the next code-only phase. P0b remains an independent hard stop for any real deployment, customer/staff data, public write, provider, storage, database, or payment activation.
+**Current implementation state:** P0a plus P1–P8 are complete as repository-local/synthetic code evidence. P8 awaits this branch’s final GitHub merge; P9 is then the only remaining phase and begins with owner-controlled P0b account/evidence work. P0b remains an independent hard stop for any real deployment, customer/staff data, public write, provider, storage, database, or payment activation.
 
 ---
 
@@ -331,7 +338,7 @@ This section is part of every phase card; a future agent must not omit it.
 
 **Purpose:** Replace the public sample with a usable protected workspace and wire completed public flows only after their server authority exists.
 
-**Entry gate:** P7 code exit. Re-read contract §§4–6 and all relevant admin endpoint rows; plan §§1–3 and launch evidence; current `runtime/dashboard.html`, dashboard tests, checkout/custom/newsletter source/tests, accessibility gaps, and P0b public-sample/Access evidence. Code may be built locally; real staff/public wiring awaits P0b.
+**Entry gate:** P7 code exit. Re-read contract §§4–6 and all relevant admin endpoint rows; plan §§1–3 and final-launch evidence; current `runtime/dashboard.html`, dashboard tests, checkout/custom/newsletter source/tests, and accessibility gaps. P8 is local/synthetic only: P0b public-sample/Access/host/provider evidence is deferred to P9, and no runtime wiring may occur now.
 
 **Applicable rules:** This is a new protected workspace, not an adaptation of the public dashboard sample. It exposes only shared-staff operational views for completed server-authoritative flows; never Products, stock, roles/users, settings, secrets, customer accounts, or browser authority. Public UI can call relative same-origin APIs only after the matching flow is complete, and must use truthful pending/error/payment/booking wording.
 
@@ -343,7 +350,9 @@ This section is part of every phase card; a future agent must not omit it.
 
 **Manual proof:** with synthetic staging data and approved staff test identities, walk every staff task and public receipt path; test keyboard, focus, touch/phone, error/retry, revision conflict, denied proof access, logout/offboarding, and public sample separation. Record browser/device/URL/action/expected/actual evidence; do not claim unavailable renderer checks passed.
 
-**Exit gate and record:** owner signs off on real workflows and public copy; deliberate forbidden page/authorization/receipt mutation fails; no real customer data is loaded until P9 release decision.
+**Exit gate and record:** P8’s repository contracts, static/sample separation, focused tests, source/central guards, runbook, deliberate unmounted-route mutation, and full local verification are complete. Real workflow/public-copy sign-off, browser/device evidence, staff identities, and all host/Access/Turnstile/provider evidence are explicitly deferred to P9; no real customer data is loaded before that release decision.
+
+**P8 local code completion record (2026-11-29):** Complete as secret-free/local-synthetic/unmounted repository evidence only. `src/workspace/p8-contract.ts`, `p8-admin-client.ts`, `p8-public-flow.ts`, and `p8-workspace.ts` define a distinct accessible workspace representation limited to Orders, Customers, Custom calls, Subscribers, and Analytics; exact P4–P6 bounded same-origin reads and CSRF/revision command objects; no-store private-proof/CSV request contracts; display-only payment states; and P4/P5 public quote, COD, Custom-request, and subscriber receipt mapping. The public model represents stale quote, idempotency conflict, service/config unavailable, payment-method unavailable, and generic input-or-Turnstile rejection without falsely identifying or accepting a payment/booking. It does not expose a manual proof-upload route, card return/override/refund/void action, browser persistence, provider host/secret, `fetch` implementation, listener, Worker/default-export mount, runtime import, or dashboard adaptation. Both P8 route manifests are empty and the foundation Worker returns `404` for P8 paths. `test/p8-workspace.test.ts`, the extended source boundary, and `verify_project.py` inventory/scan prove the accessible/safe rendering, exact route/body headers (including `Africa/Cairo`), static-sample isolation, and unmounted boundary. Deliberately adding one synthetic P8 route made the focused P8 suite fail at `assertP8RouteManifestIsUnactivated`; the route file was restored byte-for-byte and passing verification resumed. `P8_WORKSPACE_PUBLIC_FLOW_RUNBOOK.md` records the synthetic trace and every deferred P9/P0b condition. No external account, credential, provider call, database/storage, DNS, Cloudflare action, deployment, live data, or live UI wiring occurred.
 
 ---
 
@@ -351,7 +360,7 @@ This section is part of every phase card; a future agent must not omit it.
 
 **Purpose:** Prove the completed system is operationally safe before any real public data/payment is accepted.
 
-**Entry gate:** P8 exit and every P0b evidence item current. Re-read all contract sections, plan launch evidence/PUP/source ledger, active audit/roadmap, provider current terms/limits, deployment/backup/offboarding/payment/support runbooks, and all unresolved UI/accessibility evidence.
+**Entry gate:** P8 code exit, then the owner completes every P0b evidence/account task in this final phase; no external setup is requested earlier. Re-read all contract sections, plan launch evidence/PUP/source ledger, active audit/roadmap, provider current terms/limits, deployment/backup/offboarding/payment/support runbooks, and all unresolved UI/accessibility evidence.
 
 **Applicable rules:** No real collection is safe merely because features appear complete. Owner control of domains/accounts/billing/recovery, private proof/data restore, offboarding, payment/support reconciliation, direct-origin denial, and honest policy/copy are launch prerequisites. A new feature, bypass, or unverified assumption cannot be accepted as a launch fix; failed proof returns work to its owning phase.
 

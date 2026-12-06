@@ -1,8 +1,8 @@
 # RIGHT FURNITURE — Backend Contract
 
-**Version:** 1.2 — code-first, live-launch-gated implementation contract
+**Version:** 1.3 — repository-first, final-launch-account implementation contract
 
-**Status:** This is the implementation contract. [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md) records completed P0a authorization for local/test-only repository code. P0b remains a hard stop for infrastructure, deployment, public writes, real records, staff access, providers, payment activation, and launch; no such action is permitted by this contract.
+**Status:** This is the implementation contract. [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md) records completed P0a authorization for local/test-only repository code. P0b remains a hard stop for infrastructure, deployment, public writes, real records, staff access, providers, payment activation, and launch; no such action is permitted by this contract. At the owner's direction, all P1–P8 code-only phases are completed and merged before any P0b account/credential/provider/cloud task begins in P9.
 
 **Design rule:** Build the smallest system that enforces this contract. Reuse the same domain rules, schema migrations, PostgreSQL data model, and HTTP behavior on Cloudflare Worker/Neon first and a later Node/Caddy/PostgreSQL/S3-compatible VPS. Do not add an abstraction, table, endpoint, worker, UI page, or dependency that a rule below does not require.
 
@@ -275,7 +275,7 @@ For every new regression guard, deliberately break the guarded behavior once, ob
 
 P0a is complete: the business owner authorized local/test-only repository development; the initial future staff model is owner plus two equal-capability staff; COD/manual InstaPay/Paymob cards remain intended; and the public site must add no policy claims until the owner reviews them. The non-secret evidence is in [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md).
 
-The following **P0b** items are still mandatory before the associated live feature or deployment is enabled:
+The following **P0b** items are deliberately deferred until the final P9 owner-account/setup and launch sequence. They are mandatory before the associated live feature or deployment is enabled; they do not block unmounted P1–P8 local/synthetic implementation. Do not collect credentials or create/configure an external account early merely to satisfy a code phase.
 
 - Official business InstaPay IPA, recipient display name, approved QR, and manual reconciliation procedure before manual transfer/payment proof is public.
 - Paymob merchant/onboarding plus current test/live callback, HMAC, inquiry/recovery, integration, and hosted-checkout evidence before cards are enabled or a provider call is made.
