@@ -1,0 +1,41 @@
+# P6 private InstaPay proof/review runbook
+
+## Scope and hard boundary
+
+P6 is **local, synthetic code evidence only**. It introduces no business IPA, recipient name, QR, bucket, provider account, storage credential, public upload endpoint, public object URL, database account, real transfer/proof/customer/order, listener, deployment, or `runtime/` wiring.
+
+`src/workflows/p6-workflow.ts` is a library-only contract. It is deliberately **not** a Hono public multipart handler and is not imported by `src/app.ts` or the current Worker default entrypoint. The only P6 Fetch seams are protected review/read seams in `src/adapters/p6-*.ts`; they reuse the P3 host, Access assertion, exact mutation Origin/CSRF/Fetch-Metadata, redacted logging, no-store, and security-header boundary. P0b and the later P8 route-wiring decision remain mandatory before any proof submission can be publicly reachable.
+
+## Local synthetic proof flow
+
+Run:
+
+```bash
+npm --prefix archive-extras/backend run verify
+```
+
+`test/p6-proofs.test.ts` creates a fresh PGlite database, a synthetically seeded InstaPay attempt/reference, a local HMAC key, locally signed Access-style assertions, and an in-memory private-object adapter. It makes no network request and stores no real image/transfer information.
+
+The tested flow is:
+
+1. `P6ProofCapabilityService` issues a compact HMAC-authenticated claim bound to the pre-existing attempt UUID, opaque order reference, incremented capability version, and an exact 24-hour expiry. The raw capability is never persisted. Guessed, altered, wrong-attempt, expired, stale-version, and used claims fail closed.
+2. `P6ProofWorkflow.submitProof` accepts exactly one byte array and detects JPEG, PNG, or WebP from binary structure instead of a supplied filename or declared MIME type. It rejects multiple inputs, unknown signatures, sizes above 2 MiB, dimensions above 4096 on either axis, and more than 12 million pixels. This is strict type/dimension control, **not** malware scanning or re-encoding.
+3. The repository atomically changes only `awaiting_proof → proof_reserved`, consumes the matching capability version, creates one opaque application-owned random object key, and saves metadata/checksum only. It records no original filename, proof bytes, raw capability, object URL, or customer claim of payment in PostgreSQL/logs.
+4. The injected private store offers only `put`, keyed `get`, and keyed `delete`: no listing, URL, presigning, browser credential, or provider implementation. A matching object finalizes `proof_reserved → awaiting_manual_check`; a missing/corrupt/mismatched known reservation is purged/abandoned and returns to `awaiting_proof` for a future newer capability. The bounded reconciler never lists objects and never replaces an accepted proof.
+5. Protected staff can read an accepted proof only through the unmounted admin seam. The response uses `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, the inherited restrictive sandbox CSP, and a generated fixed attachment name. There is no public read route.
+6. A protected staff member must explicitly supply external reconciliation confirmation to transition an accepted `awaiting_manual_check` attempt to `paid`, or supply a bounded reason to transition it to `rejected`. Neither operation changes order status. Both append order/audit events; rejection retains the accepted private proof metadata/object mapping.
+
+The checked `0005_p6_proof_invariants.sql` migration requires accepted timestamps and legal `reserved → accepted|abandoned` proof transitions while freezing proof metadata. Existing P2 partial uniqueness and accepted-proof immutability remain in force.
+
+## Deferred P0b/P8 activation procedure — not authorized
+
+Before creating a storage account/bucket, issuing a real capability, exposing recipient information, mounting a public proof route, or collecting a real proof, obtain and record all of the following:
+
+1. Owner-approved official business InstaPay IPA, recipient display name, approved QR, exact current public amount/reference presentation, and a rehearsed independent transfer/reference reconciliation procedure. A browser "I paid" signal remains awaiting review only.
+2. Owner-approved image-risk decision, privacy/retention/deletion/payment-review policy, indefinite accepted-proof retention decision, and support/escalation procedure. If malware scanning/re-encoding becomes a policy requirement, select and test an approved mechanism before launch; do not claim the P6 structural checks provide it.
+3. Owner-controlled private object storage, billing/recovery/MFA, least-privilege application access, non-public/no-list policy, encrypted backup retention/cost, and failure/recovery ownership. The production adapter must retain P6's narrow keyed `put/get/delete` contract and must not expose browser credentials, public URLs, broad/permanent presigns, or listing.
+4. Owner-controlled PostgreSQL/migration/backup evidence, a fresh production migration, and an isolated encrypted restore rehearsal containing a representative private object plus its database checksum/key mapping. Verify authorized read, checksum/metadata match, retention handling, RPO, and RTO; PGlite and the in-memory test adapter are not production evidence.
+5. Separate approved public/admin hosts, P3 Access exact emails/session/offboarding rehearsal, public body/rate/Turnstile rules, a reviewed Worker multipart streaming/body-limit implementation, and P8 UI wording/accessibility/error-state review. The public route must call the existing bounded workflow rather than add direct storage access.
+6. Explicit owner staging/production launch authorization after a staff reconciliation rehearsal. Keep the static checkout/dashboard and Pages site disabled/non-persistent until that decision.
+
+Do not add a second-proof/replacement UI, arbitrary uploads, proof-byte/original-filename persistence, direct bucket browser access, a public object listing/link, recipient settings UI, inventory/shipping features, or any implication that proof upload marks an order paid.

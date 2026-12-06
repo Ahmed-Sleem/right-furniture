@@ -1,0 +1,27 @@
+name: Backend foundation checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify backend foundation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: archive-extras/backend/package-lock.json
+      - name: Install locked backend dependencies
+        run: npm ci --prefix archive-extras/backend
+      - name: Run central verification
+        run: python3 archive-extras/development/scripts/verify_project.py

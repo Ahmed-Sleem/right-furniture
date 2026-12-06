@@ -1,0 +1,135 @@
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+
+import { readMigrations, runMigrations, withinTransaction } from "../src/persistence/migrations.js";
+import { createMigratedSyntheticDatabase, pgliteExecutor } from "./support/pglite.js";
+import {
+  createEncryptedSyntheticBackup,
+  restoreEncryptedSyntheticBackup,
+} from "./support/synthetic-backup.js";
+
+test("P2 applies checked SQL migrations once and rejects an edited migration history", async () => {
+  const database = await createMigratedSyntheticDatabase();
+  const executor = pgliteExecutor(database);
+
+  try {
+    const migrations = await executor.query<{ name: string }>(
+      "SELECT name FROM schema_migrations ORDER BY name;",
+    );
+    assert.deepEqual(migrations.rows.map((row) => row.name), [
+      "0001_core_schema.sql",
+      "0002_invariants.sql",
+      "0003_roles.sql",
+      "0004_consultation_workflow_invariants.sql",
+      "0005_p6_proof_invariants.sql",
+    ]);
+    const tables = await executor.query<{ table_name: string }>(`
+      SELECT table_name FROM information_schema.tables
+      WHERE table_schema = 'public' ORDER BY table_name;
+    `);
+    assert.deepEqual(tables.rows.map((row) => row.table_name), [
+      "audit_events",
+      "consultation_activities",
+      "consultation_appointments",
+      "consultation_requests",
+      "customers",
+      "idempotency_keys",
+      "order_events",
+      "order_lines",
+      "orders",
+      "payment_attempts",
+      "payment_provider_callbacks",
+      "phone_list_subscribers",
+      "proof_objects",
+      "schema_migrations",
+    ]);
+    const roles = await executor.query<{ rolname: string }>(`
+      SELECT rolname FROM pg_roles WHERE rolname IN ('rf_app', 'rf_migrator') ORDER BY rolname;
+    `);
+    assert.deepEqual(roles.rows.map((row) => row.rolname), ["rf_app", "rf_migrator"]);
+
+    await runMigrations(executor);
+    await executor.exec("UPDATE schema_migrations SET checksum = 'edited' WHERE name = '0001_core_schema.sql';");
+    await assert.rejects(() => runMigrations(executor), /Migration checksum mismatch: 0001_core_schema.sql/);
+  } finally {
+    await database.close();
+  }
+});
+
+test("P2 rejects a misnamed SQL migration instead of silently skipping it", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "right-furniture-p2-migrations-"));
+  try {
+    await writeFile(join(directory, "not-a-migration.sql"), "SELECT 1;\n", "utf8");
+    await assert.rejects(() => readMigrations(directory), /Invalid migration filename: not-a-migration\.sql/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("P2 rolls back a failed synthetic transaction and restores an encrypted isolated backup", async () => {
+  const database = await createMigratedSyntheticDatabase();
+  const executor = pgliteExecutor(database);
+
+  try {
+    await assert.rejects(
+      () => withinTransaction(executor, async () => {
+        await executor.exec(`
+          INSERT INTO customers (id, primary_mobile_e164, latest_name)
+          VALUES ('00000000-0000-0000-0000-000000000001', '+201012345678', 'Synthetic rollback');
+        `);
+        throw new Error("force rollback");
+      }),
+      /force rollback/,
+    );
+    const rolledBack = await executor.query<{ count: string }>("SELECT count(*)::text AS count FROM customers;");
+    assert.equal(rolledBack.rows[0]?.count, "0");
+
+    await executor.exec(`
+      INSERT INTO customers (id, primary_mobile_e164, latest_name)
+      VALUES ('00000000-0000-0000-0000-000000000002', '+201112345678', 'Synthetic restore');
+      INSERT INTO orders (
+        id, public_reference, customer_id, payment_method, payment_state,
+        catalog_version, subtotal_piastres, delivery_fee_piastres, total_piastres,
+        contact_snapshot, delivery_snapshot
+      ) VALUES (
+        '00000000-0000-0000-0000-000000000003', 'RF-RESTORE-ORDER',
+        '00000000-0000-0000-0000-000000000002', 'instapay', 'awaiting_manual_check',
+        'synthetic-v1', 100000, 100000, 200000, '{"name":"Synthetic restore"}'::jsonb, '{"city":"Cairo"}'::jsonb
+      );
+      INSERT INTO payment_attempts (id, order_id, method, amount_piastres, state, manual_reference)
+      VALUES ('00000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000003', 'instapay', 200000, 'awaiting_manual_check', 'RF-RESTORE-PROOF');
+      INSERT INTO proof_objects (
+        id, payment_attempt_id, object_key, media_type, byte_size, width, height, checksum_sha256, state, accepted_at
+      ) VALUES (
+        '00000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000000004', 'proof/restore-mapping',
+        'image/png', 32, 2, 2, 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', 'accepted', CURRENT_TIMESTAMP
+      );
+    `);
+    const key = randomBytes(32);
+    const backup = await createEncryptedSyntheticBackup(database, key);
+    assert.equal(backup.ciphertext.includes(Buffer.from("Synthetic restore")), false);
+
+    const restored = await restoreEncryptedSyntheticBackup(backup, key);
+    try {
+      const restoredRows = await restored.query<{ latest_name: string }>(
+        "SELECT latest_name FROM customers WHERE primary_mobile_e164 = '+201112345678';",
+      );
+      assert.deepEqual(restoredRows.rows, [{ latest_name: "Synthetic restore" }]);
+      const restoredProof = await restored.query<{ object_key: string; checksum_sha256: string }>(
+        "SELECT object_key, checksum_sha256 FROM proof_objects WHERE object_key = 'proof/restore-mapping';",
+      );
+      assert.deepEqual(restoredProof.rows, [{
+        object_key: "proof/restore-mapping",
+        checksum_sha256: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      }]);
+    } finally {
+      await restored.close();
+    }
+  } finally {
+    await database.close();
+  }
+});

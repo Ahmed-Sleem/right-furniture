@@ -1,0 +1,33 @@
+# P2 persistence, migration, and recovery runbook
+
+## Scope and boundary
+
+P2 adds checked PostgreSQL SQL and synthetic local verification only. `@electric-sql/pglite` is a **development test engine**, selected because this workspace has no PostgreSQL server or container runtime. It executes the real migrations and constraints locally, but it is not bundled into backend source, not a production database, and not evidence that P0b production recovery is complete.
+
+## Migration policy
+
+- Migrations are forward-only files in `migrations/`, named `NNNN_lowercase_name.sql`.
+- Never edit an applied migration. Add a new file for every change; `schema_migrations` stores a SHA-256 checksum and rejects edited history.
+- The migration runner is Node-only (`src/persistence/migrations.ts`); Worker request code must not import it.
+- P0b production migration uses a direct Neon/PostgreSQL migration connection and `rf_migrator`, never a browser or Worker request connection.
+- There is no unreviewed destructive down migration. Recover a bad release by rolling application code back when compatible or by restoring a verified backup under an approved incident/runbook decision.
+
+## Local synthetic proof
+
+```bash
+npm ci --prefix archive-extras/backend
+npm --prefix archive-extras/backend run verify
+```
+
+The test suite creates an isolated PGlite instance, applies every migration twice, proves immutable/append-only/unique/revision/role constraints, intentionally forces a rollback, encrypts a synthetic dump with a one-time in-memory AES-256-GCM key, restores it into a separate instance, and verifies synthetic customer and proof-object metadata/checksum mapping. It creates no account, secret file, external database, or real record.
+
+## P0b production/launch procedure — not yet authorized
+
+Before any real database is used:
+
+1. Record owner-controlled database/billing/recovery/backup location, encryption, retention, RPO/RTO, and migration access evidence in the P0b ledger.
+2. Create separate direct migration and application roles. Confirm `rf_app` has no delete permission and relies on the migration-owned immutable/append-only guards.
+3. Apply migrations to an empty staging PostgreSQL/Neon database using the direct migration connection; retain the migration version and safe command output.
+4. Use only synthetic staging records. Take an encrypted database backup and a representative private-object metadata/checksum mapping backup.
+5. Restore into an isolated database, verify constraints, application access, proof metadata/checksum/read authorization, and record observed RPO/RTO.
+6. Repeat after any destructive migration or before launch. No customer/staff/order/payment/proof data, public route, or provider may be enabled until this procedure and all other P0b evidence are accepted.

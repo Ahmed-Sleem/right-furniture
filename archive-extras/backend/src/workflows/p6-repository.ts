@@ -1,0 +1,380 @@
+import { withinTransaction, type SqlExecutor } from "../database-boundary.js";
+import type { P6ProofCapabilityClaims } from "./p6-capability.js";
+import type { P6ProofMetadata } from "./p6-image.js";
+
+export class P6DomainError extends Error {
+  public constructor(
+    public readonly code:
+      | "not_found"
+      | "capability_invalid"
+      | "capability_expired"
+      | "capability_used"
+      | "invalid_transition"
+      | "revision_conflict"
+      | "object_mismatch"
+      | "invalid_proof"
+      | "service_unavailable",
+  ) {
+    super(`P6 domain rule rejected the operation: ${code}.`);
+    this.name = "P6DomainError";
+  }
+}
+
+export interface P6RepositoryOptions {
+  readonly now?: () => number;
+  readonly idFactory?: () => string;
+  readonly objectKeyFactory?: () => string;
+}
+
+export interface P6MutationContext {
+  readonly actorId: string;
+  readonly requestId: string;
+}
+
+export interface P6ProofReservation extends P6ProofMetadata {
+  readonly proofId: string;
+  readonly attemptId: string;
+  readonly orderId: string;
+  readonly objectKey: string;
+}
+
+export interface P6ReservedProof extends P6ProofReservation {}
+
+export interface P6PrivateProofRecord extends P6ProofMetadata {
+  readonly attemptId: string;
+  readonly objectKey: string;
+}
+
+interface AttemptRow extends Record<string, unknown> {
+  readonly id: string;
+  readonly order_id: string;
+  readonly state: string;
+  readonly capability_version: number | string;
+  readonly capability_expires_at: string | Date | null;
+  readonly capability_consumed_at: string | Date | null;
+  readonly manual_reference: string | null;
+  readonly public_reference: string;
+  readonly payment_method: string;
+  readonly payment_state: string;
+  readonly revision: number | string;
+}
+
+interface ProofRow extends Record<string, unknown> {
+  readonly id: string;
+  readonly payment_attempt_id: string;
+  readonly object_key: string;
+  readonly media_type: "image/jpeg" | "image/png" | "image/webp";
+  readonly byte_size: number | string;
+  readonly width: number | string;
+  readonly height: number | string;
+  readonly checksum_sha256: string;
+  readonly state: "reserved" | "accepted" | "abandoned";
+  readonly order_id: string;
+  readonly payment_state: string;
+}
+
+function iso(value: string | Date): string {
+  return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
+}
+
+function safeUuidV7(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  let timestamp = BigInt(Date.now());
+  for (let index = 5; index >= 0; index -= 1) {
+    bytes[index] = Number(timestamp & 0xffn);
+    timestamp >>= 8n;
+  }
+  bytes[6] = (bytes[6]! & 0x0f) | 0x70;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+  const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+function safeObjectKey(): string {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return `proof/${[...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function metadataFrom(row: ProofRow): P6ProofMetadata {
+  return {
+    mediaType: row.media_type,
+    byteSize: Number(row.byte_size),
+    width: Number(row.width),
+    height: Number(row.height),
+    checksumSha256: row.checksum_sha256,
+  };
+}
+
+function sameMetadata(left: P6ProofMetadata, right: P6ProofMetadata): boolean {
+  return left.mediaType === right.mediaType
+    && left.byteSize === right.byteSize
+    && left.width === right.width
+    && left.height === right.height
+    && left.checksumSha256 === right.checksumSha256;
+}
+
+function assertProofMetadata(metadata: P6ProofMetadata): void {
+  if (
+    !["image/jpeg", "image/png", "image/webp"].includes(metadata.mediaType)
+    || !Number.isSafeInteger(metadata.byteSize) || metadata.byteSize < 1 || metadata.byteSize > 2 * 1024 * 1024
+    || !Number.isSafeInteger(metadata.width) || metadata.width < 1 || metadata.width > 4096
+    || !Number.isSafeInteger(metadata.height) || metadata.height < 1 || metadata.height > 4096
+    || metadata.width * metadata.height > 12_000_000
+    || !/^[a-f0-9]{64}$/u.test(metadata.checksumSha256)
+  ) throw new P6DomainError("invalid_proof");
+}
+
+/** SQL-only P6 state machine. It never creates a storage client, URL, or route. */
+export class P6ProofRepository {
+  private readonly now: () => number;
+  private readonly idFactory: () => string;
+  private readonly objectKeyFactory: () => string;
+
+  public constructor(private readonly database: SqlExecutor, options: P6RepositoryOptions = {}) {
+    this.now = options.now ?? Date.now;
+    this.idFactory = options.idFactory ?? safeUuidV7;
+    this.objectKeyFactory = options.objectKeyFactory ?? safeObjectKey;
+  }
+
+  /** Issues only capability claims for a pre-existing synthetic/manual InstaPay attempt. */
+  public async prepareCapability(attemptId: string, orderReference: string, expiresAt: string): Promise<P6ProofCapabilityClaims> {
+    const timestamp = new Date(this.now()).toISOString();
+    if (Number.isNaN(new Date(expiresAt).getTime()) || new Date(expiresAt).getTime() <= this.now()) throw new P6DomainError("capability_expired");
+    return await withinTransaction(this.database, async () => {
+      const current = await this.requireAttempt(attemptId);
+      if (current.public_reference !== orderReference || current.payment_method !== "instapay" || current.payment_state !== "awaiting_proof" || current.state !== "awaiting_proof") {
+        throw new P6DomainError("invalid_transition");
+      }
+      const updated = await this.database.query<AttemptRow>(`
+        UPDATE payment_attempts
+        SET capability_version = capability_version + 1, capability_expires_at = $1,
+          capability_consumed_at = NULL, updated_at = $2
+        WHERE id = $3 AND state = 'awaiting_proof' AND capability_version = $4
+        RETURNING id, order_id, state, capability_version, capability_expires_at, capability_consumed_at,
+          manual_reference, (SELECT public_reference FROM orders WHERE id = payment_attempts.order_id) AS public_reference,
+          (SELECT payment_method FROM orders WHERE id = payment_attempts.order_id) AS payment_method,
+          (SELECT payment_state FROM orders WHERE id = payment_attempts.order_id) AS payment_state,
+          (SELECT revision FROM orders WHERE id = payment_attempts.order_id) AS revision;
+      `, [expiresAt, timestamp, attemptId, Number(current.capability_version)]);
+      const row = updated.rows[0];
+      if (row === undefined) throw new P6DomainError("revision_conflict");
+      return {
+        attemptId: row.id,
+        orderReference: row.public_reference,
+        capabilityVersion: Number(row.capability_version),
+        expiresAt: iso(row.capability_expires_at ?? expiresAt),
+      };
+    });
+  }
+
+  /** Reserves one random object key and consumes a verified capability atomically. */
+  public async reserveProof(claims: P6ProofCapabilityClaims, metadata: P6ProofMetadata): Promise<P6ProofReservation> {
+    assertProofMetadata(metadata);
+    const timestamp = new Date(this.now()).toISOString();
+    return await withinTransaction(this.database, async () => {
+      const claimed = await this.database.query<AttemptRow>(`
+        UPDATE payment_attempts
+        SET state = 'proof_reserved', capability_consumed_at = $1,
+          capability_version = capability_version + 1, updated_at = $1
+        WHERE id = $2 AND method = 'instapay' AND state = 'awaiting_proof'
+          AND capability_version = $3 AND capability_expires_at = $4
+          AND capability_expires_at > $1 AND capability_consumed_at IS NULL
+        RETURNING id, order_id, state, capability_version, capability_expires_at, capability_consumed_at, manual_reference,
+          (SELECT public_reference FROM orders WHERE id = payment_attempts.order_id) AS public_reference,
+          (SELECT payment_method FROM orders WHERE id = payment_attempts.order_id) AS payment_method,
+          (SELECT payment_state FROM orders WHERE id = payment_attempts.order_id) AS payment_state,
+          (SELECT revision FROM orders WHERE id = payment_attempts.order_id) AS revision;
+      `, [timestamp, claims.attemptId, claims.capabilityVersion, claims.expiresAt]);
+      const attempt = claimed.rows[0];
+      if (attempt === undefined) {
+        const current = await this.requireAttempt(claims.attemptId);
+        if (current.capability_expires_at !== null && new Date(iso(current.capability_expires_at)).getTime() <= this.now()) throw new P6DomainError("capability_expired");
+        if (current.state !== "awaiting_proof" || current.capability_consumed_at !== null) throw new P6DomainError("capability_used");
+        throw new P6DomainError("capability_invalid");
+      }
+      if (attempt.public_reference !== claims.orderReference || attempt.payment_state !== "awaiting_proof") throw new P6DomainError("capability_invalid");
+      const order = await this.database.query<{ id: string }>(`
+        UPDATE orders SET payment_state = 'proof_reserved', revision = revision + 1, updated_at = $1
+        WHERE id = $2 AND payment_method = 'instapay' AND payment_state = 'awaiting_proof'
+        RETURNING id;
+      `, [timestamp, attempt.order_id]);
+      if (order.rows[0] === undefined) throw new P6DomainError("revision_conflict");
+      const proofId = this.idFactory();
+      const objectKey = this.objectKeyFactory();
+      await this.database.query(`
+        INSERT INTO proof_objects (
+          id, payment_attempt_id, object_key, media_type, byte_size, width, height, checksum_sha256, state, created_at, accepted_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'reserved', $9, NULL);
+      `, [proofId, attempt.id, objectKey, metadata.mediaType, metadata.byteSize, metadata.width, metadata.height, metadata.checksumSha256, timestamp]);
+      await this.appendEvent(attempt.order_id, "instapay_proof_reserved", null, "system-proof-reservation", null, timestamp);
+      await this.appendAudit(null, "instapay_proof_reserved", "payment_attempt", attempt.id, "system-proof-reservation", { proof_state: "reserved" }, timestamp);
+      return { proofId, attemptId: attempt.id, orderId: attempt.order_id, objectKey, ...metadata };
+    });
+  }
+
+  /** Finalizes only a reservation whose observed private object still matches all saved metadata. */
+  public async finalizeProof(proofId: string, observed: P6ProofMetadata): Promise<void> {
+    assertProofMetadata(observed);
+    const timestamp = new Date(this.now()).toISOString();
+    await withinTransaction(this.database, async () => {
+      const proof = await this.requireProof(proofId);
+      if (proof.state === "accepted") {
+        if (!sameMetadata(metadataFrom(proof), observed)) throw new P6DomainError("object_mismatch");
+        return;
+      }
+      if (proof.state !== "reserved" || proof.payment_state !== "proof_reserved" || !sameMetadata(metadataFrom(proof), observed)) throw new P6DomainError("object_mismatch");
+      const proofUpdate = await this.database.query<{ id: string }>(`
+        UPDATE proof_objects SET state = 'accepted', accepted_at = $1 WHERE id = $2 AND state = 'reserved' RETURNING id;
+      `, [timestamp, proofId]);
+      if (proofUpdate.rows[0] === undefined) throw new P6DomainError("revision_conflict");
+      const payment = await this.database.query<{ id: string }>(`
+        UPDATE payment_attempts SET state = 'awaiting_manual_check', updated_at = $1
+        WHERE id = $2 AND method = 'instapay' AND state = 'proof_reserved' RETURNING id;
+      `, [timestamp, proof.payment_attempt_id]);
+      if (payment.rows[0] === undefined) throw new P6DomainError("revision_conflict");
+      const order = await this.database.query<{ id: string }>(`
+        UPDATE orders SET payment_state = 'awaiting_manual_check', revision = revision + 1, updated_at = $1
+        WHERE id = $2 AND payment_method = 'instapay' AND payment_state = 'proof_reserved' RETURNING id;
+      `, [timestamp, proof.order_id]);
+      if (order.rows[0] === undefined) throw new P6DomainError("revision_conflict");
+      await this.appendEvent(proof.order_id, "instapay_proof_awaiting_manual_check", null, "system-proof-finalization", null, timestamp);
+      await this.appendAudit(null, "instapay_proof_accepted", "payment_attempt", proof.payment_attempt_id, "system-proof-finalization", { proof_state: "accepted", payment_state: "awaiting_manual_check" }, timestamp);
+    });
+  }
+
+  /** Abandons only a known failed reservation; a future capability issuance uses a newer version. */
+  public async abandonProof(proofId: string): Promise<void> {
+    const timestamp = new Date(this.now()).toISOString();
+    await withinTransaction(this.database, async () => {
+      const proof = await this.requireProof(proofId);
+      if (proof.state === "accepted") throw new P6DomainError("invalid_transition");
+      if (proof.state === "abandoned") return;
+      const proofUpdate = await this.database.query<{ id: string }>(`
+        UPDATE proof_objects SET state = 'abandoned' WHERE id = $1 AND state = 'reserved' RETURNING id;
+      `, [proofId]);
+      if (proofUpdate.rows[0] === undefined) throw new P6DomainError("revision_conflict");
+      const payment = await this.database.query<{ id: string }>(`
+        UPDATE payment_attempts SET state = 'awaiting_proof', capability_expires_at = NULL, updated_at = $1
+        WHERE id = $2 AND method = 'instapay' AND state = 'proof_reserved' RETURNING id;
+      `, [timestamp, proof.payment_attempt_id]);
+      if (payment.rows[0] === undefined) throw new P6DomainError("revision_conflict");
+      const order = await this.database.query<{ id: string }>(`
+        UPDATE orders SET payment_state = 'awaiting_proof', revision = revision + 1, updated_at = $1
+        WHERE id = $2 AND payment_method = 'instapay' AND payment_state = 'proof_reserved' RETURNING id;
+      `, [timestamp, proof.order_id]);
+      if (order.rows[0] === undefined) throw new P6DomainError("revision_conflict");
+      await this.appendEvent(proof.order_id, "instapay_proof_abandoned", null, "system-proof-reconciler", null, timestamp);
+      await this.appendAudit(null, "instapay_proof_abandoned", "payment_attempt", proof.payment_attempt_id, "system-proof-reconciler", { proof_state: "abandoned" }, timestamp);
+    });
+  }
+
+  public async listReservedProofs(limit: number): Promise<readonly P6ReservedProof[]> {
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new P6DomainError("service_unavailable");
+    const result = await this.database.query<ProofRow>(`
+      SELECT p.id, p.payment_attempt_id, p.object_key, p.media_type, p.byte_size, p.width, p.height, p.checksum_sha256, p.state,
+        a.order_id, o.payment_state
+      FROM proof_objects p JOIN payment_attempts a ON a.id = p.payment_attempt_id JOIN orders o ON o.id = a.order_id
+      WHERE p.state = 'reserved' AND a.state = 'proof_reserved'
+      ORDER BY p.created_at ASC LIMIT $1;
+    `, [limit]);
+    return result.rows.map((row) => ({ proofId: row.id, attemptId: row.payment_attempt_id, orderId: row.order_id, objectKey: row.object_key, ...metadataFrom(row) }));
+  }
+
+  public async getPrivateProof(attemptId: string): Promise<P6PrivateProofRecord> {
+    const result = await this.database.query<ProofRow>(`
+      SELECT p.id, p.payment_attempt_id, p.object_key, p.media_type, p.byte_size, p.width, p.height, p.checksum_sha256, p.state,
+        a.order_id, o.payment_state
+      FROM proof_objects p JOIN payment_attempts a ON a.id = p.payment_attempt_id JOIN orders o ON o.id = a.order_id
+      WHERE p.payment_attempt_id = $1 AND p.state = 'accepted' AND a.method = 'instapay'
+        AND a.state IN ('awaiting_manual_check', 'paid', 'rejected')
+      LIMIT 1;
+    `, [attemptId]);
+    const row = result.rows[0];
+    if (row === undefined) throw new P6DomainError("not_found");
+    return { attemptId: row.payment_attempt_id, objectKey: row.object_key, ...metadataFrom(row) };
+  }
+
+  public async confirmInstapay(attemptId: string, expectedRevision: number, context: P6MutationContext): Promise<{ readonly paymentState: "paid"; readonly revision: number }> {
+    return await this.reviewInstapay(attemptId, expectedRevision, "paid", context, undefined);
+  }
+
+  public async rejectInstapay(attemptId: string, expectedRevision: number, reason: string, context: P6MutationContext): Promise<{ readonly paymentState: "rejected"; readonly revision: number }> {
+    return await this.reviewInstapay(attemptId, expectedRevision, "rejected", context, reason);
+  }
+
+  private async reviewInstapay<State extends "paid" | "rejected">(
+    attemptId: string,
+    expectedRevision: number,
+    nextState: State,
+    context: P6MutationContext,
+    reason: string | undefined,
+  ): Promise<{ readonly paymentState: State; readonly revision: number }> {
+    const timestamp = new Date(this.now()).toISOString();
+    return await withinTransaction(this.database, async () => {
+      const attempt = await this.requireAttempt(attemptId);
+      if (attempt.payment_method !== "instapay" || attempt.state !== "awaiting_manual_check" || attempt.payment_state !== "awaiting_manual_check") throw new P6DomainError("invalid_transition");
+      if (Number(attempt.revision) !== expectedRevision) throw new P6DomainError("revision_conflict");
+      const proof = await this.database.query<{ id: string }>(`
+        SELECT id FROM proof_objects WHERE payment_attempt_id = $1 AND state = 'accepted' LIMIT 1;
+      `, [attemptId]);
+      if (proof.rows[0] === undefined) throw new P6DomainError("invalid_transition");
+      const payment = await this.database.query<{ id: string }>(`
+        UPDATE payment_attempts SET state = $1, updated_at = $2
+        WHERE id = $3 AND method = 'instapay' AND state = 'awaiting_manual_check' RETURNING id;
+      `, [nextState, timestamp, attemptId]);
+      if (payment.rows[0] === undefined) throw new P6DomainError("revision_conflict");
+      const order = await this.database.query<{ revision: number | string }>(`
+        UPDATE orders SET payment_state = $1, revision = revision + 1, updated_at = $2
+        WHERE id = $3 AND payment_method = 'instapay' AND payment_state = 'awaiting_manual_check' AND revision = $4
+        RETURNING revision;
+      `, [nextState, timestamp, attempt.order_id, expectedRevision]);
+      const row = order.rows[0];
+      if (row === undefined) throw new P6DomainError("revision_conflict");
+      const event = nextState === "paid" ? "instapay_manually_confirmed" : "instapay_manually_rejected";
+      await this.appendEvent(attempt.order_id, event, context.actorId, context.requestId, reason ?? null, timestamp);
+      await this.appendAudit(context.actorId, event, "payment_attempt", attemptId, context.requestId, {
+        payment_state: nextState,
+        reconciliation: nextState === "paid" ? "externally_confirmed" : "rejected",
+      }, timestamp);
+      return { paymentState: nextState, revision: Number(row.revision) } as { readonly paymentState: State; readonly revision: number };
+    });
+  }
+
+  private async requireAttempt(attemptId: string): Promise<AttemptRow> {
+    const result = await this.database.query<AttemptRow>(`
+      SELECT a.id, a.order_id, a.state, a.capability_version, a.capability_expires_at, a.capability_consumed_at, a.manual_reference,
+        o.public_reference, o.payment_method, o.payment_state, o.revision
+      FROM payment_attempts a JOIN orders o ON o.id = a.order_id WHERE a.id = $1;
+    `, [attemptId]);
+    const row = result.rows[0];
+    if (row === undefined) throw new P6DomainError("not_found");
+    return row;
+  }
+
+  private async requireProof(proofId: string): Promise<ProofRow> {
+    const result = await this.database.query<ProofRow>(`
+      SELECT p.id, p.payment_attempt_id, p.object_key, p.media_type, p.byte_size, p.width, p.height, p.checksum_sha256, p.state,
+        a.order_id, o.payment_state
+      FROM proof_objects p JOIN payment_attempts a ON a.id = p.payment_attempt_id JOIN orders o ON o.id = a.order_id WHERE p.id = $1;
+    `, [proofId]);
+    const row = result.rows[0];
+    if (row === undefined) throw new P6DomainError("not_found");
+    return row;
+  }
+
+  private async appendEvent(orderId: string, type: string, actorId: string | null, requestId: string, note: string | null, timestamp: string): Promise<void> {
+    await this.database.query(`
+      INSERT INTO order_events (id, order_id, event_type, actor_id, request_id, safe_note, created_at)
+      VALUES ($1, $2, $3, $4, $5, $6, $7);
+    `, [this.idFactory(), orderId, type, actorId, requestId, note, timestamp]);
+  }
+
+  private async appendAudit(actorId: string | null, action: string, entityType: string, entityId: string, requestId: string, metadata: Record<string, string>, timestamp: string): Promise<void> {
+    await this.database.query(`
+      INSERT INTO audit_events (id, actor_id, action, entity_type, entity_id, request_id, safe_metadata, created_at)
+      VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8);
+    `, [this.idFactory(), actorId, action, entityType, entityId, requestId, JSON.stringify(metadata), timestamp]);
+  }
+}

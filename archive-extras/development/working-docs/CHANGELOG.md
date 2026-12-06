@@ -291,3 +291,47 @@
 - Changed the runtime’s warm dark surfaces to neutral black while preserving the gold accent system, including the storefront splash/transition, checkout bridge, static dashboard preview, and light-surface logo.
 - Restored the footer-colored terminal document canvas to remove the white space after the final copyright line. The guarded in-flow `#all` start remains, preventing the root surface from appearing above Shop all.
 - Replaced the 845-line v2.1 backend checklist with a concise v2.2 operating checklist and separate detailed backend contract. Recorded the confirmed EGP 1,000 flat delivery fee once per order and reflected it in the still-disabled static checkout preview; made checkout email required to match the agreed contact contract; no backend implementation or business infrastructure was started.
+
+## 2026-11-29 — backend re-audit and execution-ready contract
+
+- Re-audited the backend plan before implementation and promoted the authoritative documents to backend checklist v3.0 and contract v1.1. The update preserves the minimal Cloudflare Worker/Hyperdrive/Neon path and VPS portability while explicitly locking scope, P0 evidence, Access/CSRF, Turnstile, data invariants, one-proof storage/reconciliation, Paymob callback/recovery, operational pitfalls, source evidence, and launch gates.
+- Added a focused backend-plan document guard and included it in the central verifier. No production/backend infrastructure, provider setup, secret, database, storage, DNS, endpoint, or real record was created.
+
+## 2026-11-29 — phase-complete backend execution plan and reusable planning playbook
+
+- Re-audited the backend plan for phase-level execution completeness and promoted the checklist to v3.1: P0 plus P1–P9 now state exact rereads, applicable app/business/security rules, component boundary, exclusions, automated/manual proof, permanent records, and exit gates.
+- Added the general `PLAN_CREATION_PLAYBOOK.md` v1.0 and regression coverage for both the phase-card structure and reusable multi-pass audit method. This remains planning/documentation only; no backend infrastructure or data flow was created.
+
+## 2026-11-29 — code-first backend gate and P1 foundation
+
+- Split the backend precondition into completed P0a source/test authorization and P0b live-launch evidence, recorded the owner’s non-secret decisions, and promoted the authoritative plan/contract to v3.2/v1.2.
+- Added `archive-extras/backend/`: strict TypeScript/Hono read-only foundation, Node/Worker adapter seams, fail-closed config, safe HTTP primitives, tests, dependency inventory, lockfile, and a separate verification workflow. Pages still publishes only `runtime/`; no provider/account/database/storage/deployment or real data was created.
+
+## 2026-11-29 — P2 PostgreSQL invariants and synthetic recovery proof
+
+- Added checked portable SQL migrations, a Node-only migration runner, minimal portable SQL executor types, PGlite-only synthetic migration/invariant/recovery tests, and a concise persistence runbook under `archive-extras/backend/`.
+- Preserved P0b: the work has no listener, browser API wiring, provider/storage/database account, secret, real record, payment activation, or deployment. PGlite is exact pinned development-only verification support, never runtime persistence.
+- Extended central verification for the P2 files. Full verification passes (45 static/document tests, 15 backend tests, type check, build, and zero high-severity audit findings); the new application-role DELETE guard was deliberately broken, observed failing, and restored.
+
+## 2026-11-29 — P3 protected security shell and synthetic Access verification
+
+- Added the unmounted protected-admin bootstrap shell, portable Node/Worker adapter seams, strict Access-style JWT/JWKS host/claim validation, shared capability, CSRF/origin/Fetch-Metadata guard, admin security headers, and redacted log projection.
+- Added `jose@6.3.0` as the only required P3 runtime dependency; synthetic tests use generated in-memory RS256 keys and make no external request. Added `ACCESS_RUNBOOK.md` for the deferred P0b Access/offboarding procedure.
+- Preserved all activation boundaries: the default Worker and `runtime/` do not mount an admin route; no Cloudflare account, hostname, secret, staff session, public API write, database record, provider, or deployment exists. Focused guard mutation, manual synthetic tracing, full backend verification, and central verification pass.
+
+## 2026-11-29 — P4 Custom calls and mobile-list synthetic workflows
+
+- Added unmounted public Custom-call/mobile-list and P3-protected staff-workflow Fetch seams with strict Egyptian mobile, bounded JSON, exact host/origin, action/hostname Turnstile verifier interface, idempotency, source/copy-version, revision/audit, appointment-only Cairo booking, cancellation-to-follow-up, search/CSV/aggregate, and Node/Worker parity protections.
+- Added `0004_consultation_workflow_invariants.sql`, `P4_WORKFLOW_RUNBOOK.md`, synthetic PGlite/Access/Turnstile fixtures, P4 workflow tests, and source-boundary/migration updates. No new dependency, provider request, account, public mount, runtime wiring, real data, or deployment was introduced.
+- Deliberately weakened the requested-to-follow-up lifecycle SQL guard; the focused invariant test failed as expected, then exact restoration and focused tests passed. P0b remains mandatory before P4 policy/contact/Turnstile/Access/database/public enablement; P5 is the next code-only phase.
+
+## 2026-11-29 — P5 authoritative quote, order, customer, and COD seams
+
+- Added unmounted synthetic P5 catalog/version validation, server-only integer quote arithmetic, exact EGP 1,000 delivery enforcement, opaque injected quote capability, COD order/customer snapshot persistence, shared append-only idempotency, protected legal order/COD collection operations, bounded customer/order/aggregate reads, Node/Worker parity seams, P5 tests, and `P5_ORDER_COD_RUNBOOK.md`.
+- Reused/refactored the append-only idempotency insert/replay primitive so P4 and P5 both store their safe reference with the initial key insert rather than attempting an illegal update.
+- Preserved the P0b boundary: no checkout/runtime mount, public write, real catalog/customer/order/payment, database/provider/cloud configuration, secret, deployment, proof/card flow, inventory/shipping surface, or dashboard adaptation was added. The P5 delivery-fee guard was deliberately inverted for a focused failing test, then restored exactly.
+
+## 2026-11-29 — P6 local/private manual-InstaPay proof review
+
+- Added local-only HMAC attempt-bound 24-hour proof capability, strict JPEG/PNG/WebP image metadata validation, opaque private object-key reservation/reconciliation, proof SQL transition guards, and P3-protected private-read/manual-confirm/manual-reject Fetch seams.
+- Added `P6_INSTAPAY_PROOF_RUNBOOK.md`, P6 fixtures/tests/source-boundary coverage, and central-verifier inventory. The P6 public route manifest is empty and all storage/provider/recipient/runtime/deployment paths remain deferred behind P0b/P8.
