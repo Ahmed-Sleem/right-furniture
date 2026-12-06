@@ -335,3 +335,10 @@
 
 - Added local-only HMAC attempt-bound 24-hour proof capability, strict JPEG/PNG/WebP image metadata validation, opaque private object-key reservation/reconciliation, proof SQL transition guards, and P3-protected private-read/manual-confirm/manual-reject Fetch seams.
 - Added `P6_INSTAPAY_PROOF_RUNBOOK.md`, P6 fixtures/tests/source-boundary coverage, and central-verifier inventory. The P6 public route manifest is empty and all storage/provider/recipient/runtime/deployment paths remain deferred behind P0b/P8.
+
+
+## 2026-11-29 — Backend P7: local Paymob hosted-checkout contract
+
+- Added only local/synthetic P7 contracts: injected create/inquiry client, closed test/live pairing validator, transaction-first card attempt/reference persistence, coherent hosted continuation binding, ambiguity recovery without blind retries, strict canonical SHA-512 HMAC fixture verifier, exact callback correlation/replay handling, and `0006` card-recovery SQL guard.
+- Added `P7_PAYMOB_HOSTED_CHECKOUT_RUNBOOK.md`, P7 required-file checks, source boundaries, and focused P7 tests. The foundation Worker/default export still mounts neither card, return, nor Paymob callback paths.
+- No Paymob/EasyKash account, provider request, credential, integration, card handling, real record, public route, runtime change, or deployment was created. Current official merchant-specific Paymob evidence remains a P0b prerequisite; EasyKash remains deferred evaluation.
