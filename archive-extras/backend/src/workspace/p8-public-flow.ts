@@ -1,0 +1,126 @@
+import { assertP8RelativeApiPath, type P8HttpRequest, type P8HttpResponse, type P8SameOriginTransport } from "./p8-contract.js";
+
+export type P8PublicSubmission =
+  | { readonly kind: "quote"; readonly body: Readonly<Record<string, unknown>> }
+  | { readonly kind: "order"; readonly body: Readonly<Record<string, unknown>> & { readonly payment_method: "cod" }; readonly idempotencyKey: string }
+  | { readonly kind: "consultation"; readonly body: Readonly<Record<string, unknown>>; readonly idempotencyKey: string }
+  | { readonly kind: "subscriber"; readonly body: Readonly<Record<string, unknown>>; readonly idempotencyKey: string };
+
+export type P8PublicReceipt =
+  | { readonly kind: "quote_ready"; readonly catalogVersion: string; readonly quoteToken: string; readonly quoteExpiresAt: string; readonly totalPiastres: number; readonly currency: "EGP" }
+  | { readonly kind: "order_submitted"; readonly reference: string; readonly paymentState: "pay_on_delivery" }
+  | { readonly kind: "manual_transfer_pending_review"; readonly reference: string; readonly paymentState: "awaiting_proof" | "awaiting_manual_check" }
+  | { readonly kind: "consultation_requested"; readonly reference: string }
+  | { readonly kind: "subscriber_submitted" }
+  | { readonly kind: "unavailable" | "conflict" | "quote_stale" | "payment_method_unavailable" | "rejected" | "error" };
+
+const PUBLIC_ENDPOINTS: Readonly<Record<P8PublicSubmission["kind"], string>> = {
+  quote: "/api/v1/public/checkout/quote",
+  order: "/api/v1/public/orders",
+  consultation: "/api/v1/public/consultations",
+  subscriber: "/api/v1/public/newsletter-subscribers",
+};
+
+function assertIdempotencyKey(value: string): void {
+  if (!/^[A-Za-z0-9_-]{16,128}$/u.test(value)) throw new Error("P8 idempotency key has an invalid shape.");
+}
+
+/**
+ * Creates only an established same-origin P4/P5 request. The Turnstile token
+ * remains in the one in-flight body only; this module has no storage, retry,
+ * provider URL, proof-upload, or browser payment authority.
+ */
+export function p8PublicRequest(submission: P8PublicSubmission): P8HttpRequest {
+  const path = PUBLIC_ENDPOINTS[submission.kind];
+  assertP8RelativeApiPath(path);
+  const headers: Record<string, string> = { "Content-Type": "application/json", "Cache-Control": "no-store" };
+  if (submission.kind !== "quote") {
+    assertIdempotencyKey(submission.idempotencyKey);
+    headers["Idempotency-Key"] = submission.idempotencyKey;
+  }
+  return { method: "POST", path, headers, body: submission.body };
+}
+
+function safeString(value: unknown, pattern: RegExp): string | undefined {
+  return typeof value === "string" && pattern.test(value) ? value : undefined;
+}
+
+function safeInteger(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
+}
+
+/** Converts only safe, server-derived P4/P5 receipt payloads to truthful user-visible states. */
+export function p8PublicReceipt(response: P8HttpResponse): P8PublicReceipt {
+  if (response.status === 503 || response.problem?.code === "service_unavailable") return { kind: "unavailable" };
+  if (response.status === 409 && response.problem?.code === "quote_stale") return { kind: "quote_stale" };
+  if (response.status === 409) return { kind: "conflict" };
+  if (response.status === 422 && response.problem?.code === "payment_method_unavailable") return { kind: "payment_method_unavailable" };
+  // P4/P5 deliberately use one non-enumerating 422 response for malformed input or failed/expired Turnstile verification.
+  if (response.status === 422 || response.problem?.code === "unprocessable_entity") return { kind: "rejected" };
+
+  const raw = response.data as {
+    readonly reference?: unknown;
+    readonly status?: unknown;
+    readonly payment_state?: unknown;
+    readonly catalog_version?: unknown;
+    readonly quote_token?: unknown;
+    readonly quote_expires_at?: unknown;
+    readonly total_piastres?: unknown;
+    readonly currency?: unknown;
+  } | undefined;
+  const reference = safeString(raw?.reference, /^[A-Za-z0-9_-]{3,256}$/u);
+  if (
+    response.status >= 200 && response.status < 300
+    && safeString(raw?.catalog_version, /^[a-z0-9][a-z0-9._-]{0,63}$/u) !== undefined
+    && safeString(raw?.quote_token, /^[A-Za-z0-9_-]{32,2048}$/u) !== undefined
+    && safeString(raw?.quote_expires_at, /^.{20,64}$/u) !== undefined
+    && safeInteger(raw?.total_piastres) !== undefined
+    && raw?.currency === "EGP"
+  ) {
+    return {
+      kind: "quote_ready",
+      catalogVersion: raw.catalog_version as string,
+      quoteToken: raw.quote_token as string,
+      quoteExpiresAt: raw.quote_expires_at as string,
+      totalPiastres: raw.total_piastres as number,
+      currency: "EGP",
+    };
+  }
+  if (response.status >= 200 && response.status < 300 && raw?.status === "new" && raw.payment_state === "pay_on_delivery" && reference !== undefined) {
+    return { kind: "order_submitted", reference, paymentState: "pay_on_delivery" };
+  }
+  // No P6 public upload route exists in P8. This is only a server-issued display state for a future P0b-approved flow, never a payment-success claim.
+  if (response.status >= 200 && response.status < 300 && raw?.status === "new" && reference !== undefined && (raw.payment_state === "awaiting_proof" || raw.payment_state === "awaiting_manual_check")) {
+    return { kind: "manual_transfer_pending_review", reference, paymentState: raw.payment_state };
+  }
+  if (response.status >= 200 && response.status < 300 && raw?.status === "requested" && reference !== undefined) {
+    return { kind: "consultation_requested", reference };
+  }
+  if (response.status >= 200 && response.status < 300 && (raw?.status === "submitted" || raw?.status === "updated")) return { kind: "subscriber_submitted" };
+  return { kind: "error" };
+}
+
+/** Safe, non-enumerating UI copy. It never says that a payment, booking, or card return succeeded. */
+export function p8PublicReceiptMessage(receipt: P8PublicReceipt): string {
+  switch (receipt.kind) {
+    case "quote_ready": return "Your current quote is ready. Review it before submitting an order.";
+    case "order_submitted": return `Order request ${receipt.reference} was received. Payment is due on delivery.`;
+    case "manual_transfer_pending_review": return `Reference ${receipt.reference} is awaiting payment review. This is not payment confirmation.`;
+    case "consultation_requested": return `Call request ${receipt.reference} was received. A call is not booked until staff agrees a time.`;
+    case "subscriber_submitted": return "Your mobile number was submitted to the list.";
+    case "unavailable": return "This service is not available right now. Please try again later.";
+    case "conflict": return "This submission conflicts with an earlier request. Do not submit it again until you review it.";
+    case "quote_stale": return "This quote is no longer current. Request a new quote before ordering.";
+    case "payment_method_unavailable": return "That payment method is not available. No order was created.";
+    case "rejected": return "The request could not be accepted. Check the details and complete verification again.";
+    case "error": return "The request could not be completed. Please try again later.";
+  }
+}
+
+/** No card hosted return, browser payment state, proof upload, or persistence exists in this unmounted client. */
+export class P8PublicFlowClient {
+  public constructor(private readonly transport: P8SameOriginTransport) {}
+  public async submit(submission: P8PublicSubmission): Promise<P8PublicReceipt> {
+    return p8PublicReceipt(await this.transport.send(p8PublicRequest(submission)));
+  }
+}

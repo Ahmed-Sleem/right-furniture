@@ -342,3 +342,10 @@
 - Added only local/synthetic P7 contracts: injected create/inquiry client, closed test/live pairing validator, transaction-first card attempt/reference persistence, coherent hosted continuation binding, ambiguity recovery without blind retries, strict canonical SHA-512 HMAC fixture verifier, exact callback correlation/replay handling, and `0006` card-recovery SQL guard.
 - Added `P7_PAYMOB_HOSTED_CHECKOUT_RUNBOOK.md`, P7 required-file checks, source boundaries, and focused P7 tests. The foundation Worker/default export still mounts neither card, return, nor Paymob callback paths.
 - No Paymob/EasyKash account, provider request, credential, integration, card handling, real record, public route, runtime change, or deployment was created. Current official merchant-specific Paymob evidence remains a P0b prerequisite; EasyKash remains deferred evaluation.
+
+
+## 2026-11-29 — Backend P8: unmounted protected-workspace and public-flow contracts
+
+- Added `src/workspace/` P8 contracts for the five permitted protected views, accessible local rendering, exact P4–P6 no-store/CSRF/revision/CSV/proof request mapping, display-only payment states, and same-origin P4/P5 quote/COD/Custom/mobile-list receipt mapping.
+- Added `P8_WORKSPACE_PUBLIC_FLOW_RUNBOOK.md`, P8 required-file inventory, focused P8/source/runtime boundary checks, and static-sample isolation checks. No route, Worker/default export, runtime API wiring, provider call, browser persistence, account, secret, payment authority, or real record was added.
+- A deliberate synthetic P8 route-manifest mutation failed the focused P8 suite at the unmounted assertion; the route file was restored byte-for-byte. Full backend verification and the central project verifier passed afterward.

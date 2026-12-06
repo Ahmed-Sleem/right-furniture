@@ -163,3 +163,12 @@ export function assertP7RouteManifestIsUnactivated(): void {
     throw new Error("P7 Paymob routes must remain unmounted until the P0b activation decision.");
   }
 }
+
+/** P8 workspace/public-client contracts have no mounted route, listener, or runtime asset. */
+export const P8_WORKSPACE_ROUTE_MANIFEST = [] as const;
+export const P8_PUBLIC_ROUTE_MANIFEST = [] as const;
+export function assertP8RouteManifestIsUnactivated(): void {
+  if (P8_WORKSPACE_ROUTE_MANIFEST.length !== 0 || P8_PUBLIC_ROUTE_MANIFEST.length !== 0) {
+    throw new Error("P8 workspace and public-flow routes must remain unmounted until P9/P0b activation.");
+  }
+}
