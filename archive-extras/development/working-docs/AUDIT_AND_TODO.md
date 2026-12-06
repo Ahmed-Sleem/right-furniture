@@ -350,3 +350,10 @@
 
 - [x] P6 manual InstaPay proof/review is complete as local/synthetic code evidence: no public upload/read route exists, and the injected private-store interface cannot list objects or create public/presigned/browser access. Capability, type/size/dimension, SQL reservation/reconciliation, immutable accepted-proof, protected no-store read, independent confirm/reject, audit, mount, and source-boundary rules have focused coverage.
 - [ ] P0b remains a hard activation stop: owner-approved IPA/recipient/QR/reconciliation, proof-image risk/policy/retention decision, private storage/account/recovery/backup/restore evidence, real Access/host/write controls, and P8 wiring approval are required before any public proof capability/upload or real record. P7 may add only isolated local fixture contracts until its separate Paymob evidence is complete.
+
+
+## Backend P7 local-contract completion — 2026-11-29
+
+- [x] P7 is complete strictly as secret-free/local-synthetic evidence: injected Paymob hosted-create/inquiry contracts, pre-provider persistence of card attempt/reference, no-blind-retry ambiguity recovery, strict bounded canonical SHA-512 HMAC fixture verification, exact callback correlation/replay records, legal gateway-state guard, and unmounted callback seam.
+- [x] Boundary proof: no provider network host/SDK/account/key/secret/integration, PAN/CVV/token handling, public card/return/webhook route, staff card override, runtime/UI wiring, real payment/record, or deployment exists. The foundation Worker returns `404` for spoofed return and webhook paths.
+- [ ] P0b remains blocked: owner-held merchant onboarding, current official merchant-specific test/live HMAC/callback/event/inquiry/recovery samples, environment/integration/host evidence, sandbox/reversal rehearsal, finance/support policy, and explicit activation authorization. EasyKash remains an evaluation-only alternative until owner selection plus equivalent current official evidence.

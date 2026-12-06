@@ -149,3 +149,17 @@ export function assertP6RouteManifestIsScoped(): void {
     throw new Error("P6 route manifest exceeds protected proof review scope.");
   }
 }
+
+/**
+ * P7 exposes only library/adapter seams for synthetic provider fixtures. Even
+ * the eventual provider endpoint is deliberately absent from the foundation
+ * manifest until P0b proves the current Paymob contract and deployment setup.
+ */
+export const P7_PUBLIC_ROUTE_MANIFEST = [] as const;
+export const P7_PROVIDER_ROUTE_MANIFEST = [] as const;
+
+export function assertP7RouteManifestIsUnactivated(): void {
+  if (P7_PUBLIC_ROUTE_MANIFEST.length !== 0 || P7_PROVIDER_ROUTE_MANIFEST.length !== 0) {
+    throw new Error("P7 Paymob routes must remain unmounted until the P0b activation decision.");
+  }
+}
