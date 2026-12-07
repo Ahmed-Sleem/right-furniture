@@ -33,7 +33,11 @@ window.RF_PRODUCT_TAGS = {
           "gray",
           "neutral",
           "modern",
-          "kanaba"
+          "kanaba",
+          "premium solid natural wood",
+          "natural wood",
+          "zero tools",
+          "tool-free"
         ],
         "ar": [
           "رايت صوفا",
@@ -60,7 +64,10 @@ window.RF_PRODUCT_TAGS = {
           "خشب زان",
           "جريج",
           "بيج",
-          "رمادي"
+          "رمادي",
+          "خشب طبيعي صلب",
+          "خشب طبيعي",
+          "بدون أدوات"
         ]
       }
     },
@@ -89,7 +96,11 @@ window.RF_PRODUCT_TAGS = {
           "solid wood",
           "wooden arms",
           "brown",
-          "kursi"
+          "kursi",
+          "premium solid natural wood",
+          "natural wood",
+          "zero tools",
+          "tool-free"
         ],
         "ar": [
           "فليك",
@@ -110,7 +121,10 @@ window.RF_PRODUCT_TAGS = {
           "جوز",
           "بني",
           "كتان",
-          "خشب زان"
+          "خشب زان",
+          "خشب طبيعي صلب",
+          "خشب طبيعي",
+          "بدون أدوات"
         ]
       }
     },
@@ -136,7 +150,6 @@ window.RF_PRODUCT_TAGS = {
           "sleeping",
           "beechwood",
           "solid wood",
-          "plywood slats",
           "pillow board",
           "headboard",
           "full",
@@ -144,7 +157,8 @@ window.RF_PRODUCT_TAGS = {
           "king",
           "off-white",
           "natural wood",
-          "sarir"
+          "sarir",
+          "premium solid natural wood"
         ],
         "ar": [
           "رايت بد",
@@ -170,7 +184,9 @@ window.RF_PRODUCT_TAGS = {
           "فول",
           "كوين",
           "كينج",
-          "أوف وايت"
+          "أوف وايت",
+          "خشب طبيعي صلب",
+          "خشب طبيعي"
         ]
       }
     },
@@ -200,7 +216,11 @@ window.RF_PRODUCT_TAGS = {
           "navy",
           "180 cm",
           "200 cm",
-          "kanaba"
+          "kanaba",
+          "premium solid natural wood",
+          "natural wood",
+          "zero tools",
+          "tool-free"
         ],
         "ar": [
           "كاوتشي",
@@ -226,7 +246,10 @@ window.RF_PRODUCT_TAGS = {
           "كحلي",
           "لبني",
           "180 سم",
-          "200 سم"
+          "200 سم",
+          "خشب طبيعي صلب",
+          "خشب طبيعي",
+          "بدون أدوات"
         ]
       }
     },
@@ -253,7 +276,11 @@ window.RF_PRODUCT_TAGS = {
           "solid wood",
           "natural brown",
           "sofra",
-          "tarabeza"
+          "tarabeza",
+          "premium solid natural wood",
+          "natural wood",
+          "zero tools",
+          "tool-free"
         ],
         "ar": [
           "إيتي",
@@ -274,7 +301,9 @@ window.RF_PRODUCT_TAGS = {
           "خشب زان",
           "خشب طبيعي",
           "اسكندنافي",
-          "بني طبيعي"
+          "بني طبيعي",
+          "خشب طبيعي صلب",
+          "بدون أدوات"
         ]
       }
     },
@@ -298,14 +327,17 @@ window.RF_PRODUCT_TAGS = {
           "four door",
           "4 door",
           "drawers",
-          "wood veneer",
-          "mdf",
           "walnut",
           "walnut brown",
           "brown",
           "160 cm",
           "180 cm",
-          "doulab"
+          "doulab",
+          "premium solid natural wood",
+          "solid wood",
+          "natural wood",
+          "zero tools",
+          "tool-free"
         ],
         "ar": [
           "دروب 3",
@@ -327,7 +359,10 @@ window.RF_PRODUCT_TAGS = {
           "جوز",
           "بني",
           "160 سم",
-          "180 سم"
+          "180 سم",
+          "خشب طبيعي صلب",
+          "خشب طبيعي",
+          "بدون أدوات"
         ]
       }
     },
@@ -360,7 +395,11 @@ window.RF_PRODUCT_TAGS = {
           "gray",
           "maroon",
           "burgundy",
-          "kursi"
+          "kursi",
+          "premium solid natural wood",
+          "natural wood",
+          "zero tools",
+          "tool-free"
         ],
         "ar": [
           "تراي",
@@ -389,7 +428,10 @@ window.RF_PRODUCT_TAGS = {
           "رصاصي",
           "نبيتي",
           "عنابي",
-          "مارون"
+          "مارون",
+          "خشب طبيعي صلب",
+          "خشب طبيعي",
+          "بدون أدوات"
         ]
       }
     }

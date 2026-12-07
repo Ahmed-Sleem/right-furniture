@@ -18,7 +18,7 @@ This is a non-secret decision record. It deliberately contains no password, API 
 | Deployment timing | Domain, Cloudflare, database, storage, provider, DNS, billing, recovery, and production configuration will be completed as the final guided P9 deployment/launch activity after P8 is merged. | P0b remains a hard gate before any real hostname, staff access, customer data, payment, public write, or launch. |
 | Initial staff model | One owner plus two staff members; all approved staff have the same operational capability. | No staff email addresses, role hierarchy, password login, users page, or role-management UI is created now. Exact allow-list emails and offboarding evidence are a P0b/launch item. |
 | Intended payment scope | COD, manual InstaPay review, and Paymob hosted card payment are all intended. | Code may model these contract paths, but manual transfer/public recipient details remain disabled until owner-approved, and card payment remains absent/disabled until Paymob onboarding/configuration proof is complete. |
-| Public policy/copy | Do not add returns, warranty, delivery, privacy, or payment-review policy promises to the public website now. The owner will decide/review them later in clear language. | Current public copy stays factual and must not claim a policy, booking, payment, or guarantee that is not implemented/approved. |
+| Public policy/copy | The owner approves only these public claims: fixed shipping of EGP 1,000; a 3-year warranty; refund, repair, or replacement if a piece has an issue; premium solid natural wood; and zero-tools assembly. | Publish this clear wording consistently. Do not add eligibility conditions, time limits, privacy, payment-review, or other policy promises; this approval does not activate a customer-support, payment, or backend workflow. |
 | Existing business contract | Retain the reviewed minimal scope and locked rules in the checklist/contract unless the owner explicitly changes them. | In particular: no inventory/products/settings/roles expansion; integer server authority; EGP 1,000 delivery once per order; truthful states; manual staff contact; no automatic campaigns. |
 
 ---
@@ -58,7 +58,7 @@ Only after P8 code is complete and merged, and before staging or production depl
 | Turnstile, rate/body-limit, and public-write abuse controls | Required before public forms are reachable. |
 | Database/storage ownership, cost/retention, backup/restore/RPO/RTO, private-proof risk decision, and future VPS account path | Required before durable customer/payment/proof records exist. |
 | Owner-reviewed operating text for privacy, retention/deletion, contact, and payment review, plus customer-support procedures for the approved shipping, warranty, and issue-resolution policy | Required before operating live customer support. |
-| Public static-dashboard removal/isolation decision | The sample must never become the production admin surface. |
+| Public staff-workspace isolation decision | The zero-record public staff-workspace shell must never become the production admin surface; a protected P8 workspace remains required before staff use. |
 | Separate explicit launch authorization | Confirms that the owner accepts the tested launch configuration and operational responsibility. |
 
 P0b does not block local/test code. It blocks real-world activation.

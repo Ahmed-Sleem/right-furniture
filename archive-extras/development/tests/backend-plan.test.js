@@ -35,7 +35,7 @@ test('backend plan preserves money, order, customer, and public-dashboard truth'
   assert.match(contract, /new → contacted → confirmed → completed/);
   assert.match(contract, /normalizes them to a valid E\.164 Egyptian mobile/);
   assert.match(contract, /Old snapshots remain historical truth/);
-  assert.match(checklist, /replace, never adapt or revive/);
+  assert.match(checklist, /never be adapted or revived/);
   assert.match(contract, /There are intentionally no endpoints or views for Products, stock\/inventory, availability, delivery settings, payment settings, secrets, users, roles, or account management\./);
 });
 

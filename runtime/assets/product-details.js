@@ -5,7 +5,7 @@ window.RF_PRODUCT_DETAILS = {
     warranty: "3-year warranty.",
     dims: { Standard: [120, 80, 80] },
     profile: [
-      { label: "Frame structure", value: "Solid timber", pct: 90, note: "Engineered around kiln-dried structural framing for daily residential use." },
+      { label: "Frame structure", value: "Premium solid natural wood", pct: 90, note: "Premium solid natural wood provides a durable structural foundation for daily residential use." },
       { label: "Surface finish", value: "Hand-finished", pct: 86, note: "Tactile natural surfaces selected to pair quietly with warm architectural interiors." },
       { label: "Spatial balance", value: "Proportioned", pct: 84, note: "Balanced footprint scaled for contemporary apartments and open living rooms." }
     ],
@@ -49,7 +49,7 @@ window.RF_PRODUCT_DETAILS = {
     profile: [
       { label: "Joinery system", value: "Zero-tools Japanese", pct: 98, note: "Precision interlocking timber joints assemble cleanly without metal hardware or tools." },
       { label: "Timber frame", value: "Premium beechwood", pct: 93, note: "Natural solid beechwood rails and tapered legs keep the platform calm and grounded." },
-      { label: "Mattress support", value: "Curved plywood slats", pct: 90, note: "Flexible arched slats distribute weight evenly while promoting airflow beneath the mattress." },
+      { label: "Mattress support", value: "Natural solid wood slats", pct: 90, note: "Natural solid wood slats distribute weight evenly while promoting airflow beneath the mattress." },
       { label: "Headboard comfort", value: "Removable pillow board", pct: 88, note: "Soft upholstered off-white pillow board offers cushioned upright support." }
     ]
   },
@@ -87,7 +87,7 @@ window.RF_PRODUCT_DETAILS = {
     extraMetric: "4 doors · 4 external drawers",
     profile: [
       { label: "Storage architecture", value: "Multi-zone interior", pct: 96, note: "Combines full-height hanging space, structured shelving cubbies, and four lower drawers." },
-      { label: "Exterior surface", value: "Natural walnut veneer", pct: 91, note: "Continuous vertical wood-grain veneer over engineered MDF panels for warp-resistant stability." },
+      { label: "Exterior surface", value: "Premium solid natural wood", pct: 91, note: "Continuous natural wood grain gives the four-door facade a premium, timeless presence." },
       { label: "Hardware detail", value: "Recessed sculpted pulls", pct: 90, note: "Smooth integrated finger pulls keep the four-door facade flush and snag-free." },
       { label: "Vertical efficiency", value: "200 cm full height", pct: 93, note: "Generous vertical capacity within a clean 60 cm bedroom depth." }
     ]

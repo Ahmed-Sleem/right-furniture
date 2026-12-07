@@ -33,6 +33,6 @@ Before any P5 handler can be mounted or `runtime` checkout wording/form behavior
 3. Owner-controlled public/admin hostnames and same-origin Worker route plan; verify direct-origin rejection, cache/CSP behavior, exact public Turnstile `checkout_order` action/hostname, abuse limits, and static storefront routes together.
 4. Three approved staff emails, Cloudflare Access application/session/offboarding evidence, and live revocation rehearsal before any protected mutation. P5 creates no Access application/session.
 5. Owner-controlled PostgreSQL/migration/backup/restore evidence before any durable customer/order record. Perform a production fresh-migration and isolated encrypted restore rehearsal before collection.
-6. Explicit P8 checkout/dashboard replacement and launch authorization. The public static checkout remains disabled/non-persistent and the public dashboard remains sample-only. No browser-local cart/newsletter/sample data is migrated as business history.
+6. Explicit P8 checkout/dashboard replacement and launch authorization. The public static checkout remains disabled/non-persistent and the public dashboard remains a zero-record disconnected shell. No browser-local cart/newsletter/shell data is migrated as business history.
 
 Do not add inventory/reservation/availability, shipping/carrier state, zone/per-item/free delivery, public order-reference lookup, card intention, proof upload, provider request, settings/products/roles UI, or a payment claim before the owning P6/P7/P8 phases and their gates.

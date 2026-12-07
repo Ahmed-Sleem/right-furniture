@@ -33,6 +33,6 @@ Before any P4 handler can be mounted or browser UI can call it, record and obtai
 3. Cloudflare Turnstile site/secret configuration, separate `consultation_request` and `newsletter_subscribe` actions, expected hostname, bounded body/abuse/rate controls, and observed failure behavior. Implement the provider verifier only after this evidence; P4 currently has an injected interface and no Siteverify request.
 4. Three exact approved staff emails, Access application/session/offboarding evidence, and a live revocation rehearsal. P4 routes reuse P3 verification but create no Access application/session.
 5. Owner-controlled PostgreSQL/backup/recovery evidence and a direct migration/restore rehearsal before any durable customer/subscriber record.
-6. Explicit public-sample/dashboard isolation decision and separate launch authorization. The static dashboard remains sample-only; P4 does not adapt or mount it.
+6. Explicit public dashboard-shell isolation decision and separate launch authorization. The static dashboard remains a zero-record disconnected shell; P4 does not adapt or mount it.
 
 Do not add a campaign, sender, message route, public booking, generic status-to-booked action, payment/order workflow, product/inventory/settings/role surface, or browser-local-data migration as part of P4 activation.

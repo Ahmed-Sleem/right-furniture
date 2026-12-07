@@ -149,6 +149,8 @@ test('hidden English and Arabic tags power storefront search behind the scenes w
   assert.deepEqual(matchIds('blue chair'), ['tri']);
   assert.deepEqual(matchIds('dining table'), ['ety']);
   assert.deepEqual(matchIds('closet'), ['drobe-3']);
+  assert.deepEqual(matchIds('zero tools'), ['right-sofa', 'flick', 'right-bed', 'couchy', 'ety', 'drobe-3', 'tri']);
+  assert.deepEqual(matchIds('premium solid natural wood'), ['right-sofa', 'flick', 'right-bed', 'couchy', 'ety', 'drobe-3', 'tri']);
 
   // Arabic hidden tags + orthographic normalization (أ/إ/آ -> ا, ة -> ه, ى -> ي, Eastern digits ٠-٩ -> 0-9):
   assert.deepEqual(matchIds('كرسي'), ['flick', 'tri']);
