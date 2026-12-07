@@ -389,3 +389,19 @@
 ## 2026-11-29 — Full-audit correction: storefront interaction semantics
 
 - Replaced click-only/nested product-card controls with native sibling buttons, added modal focus semantics for cart/product overlays, and removed an incomplete search combobox/listbox ARIA pattern in favor of standard focusable result buttons.
+
+## 2026-11-29 — Full-audit correction: proof-image container framing
+
+- P6 now rejects truncated PNG/JPEG/WebP containers, malformed internal WebP chunks, and unexpected WebP trailing bytes before reserving private proof storage; full decoding/malware scanning remains an explicit P0b pipeline decision.
+
+## 2026-11-29 — Owner-approved shipping, warranty, material, and assembly copy
+
+- Published fixed EGP 1,000 shipping, a 3-year warranty, refund/repair/replacement for an issue, premium solid natural wood, and zero-tools assembly consistently across the storefront.
+- Replaced the four home marketing cards with warranty/material/assembly/issue-support messages, kept shipping at purchase surfaces, removed stale MDF/veneer/plywood claims, and extended product search tags/regressions across all seven products.
+- This is public copy only: checkout remains disconnected, and no customer-support, payment, or backend workflow is activated.
+
+## 2026-11-29 — Public dashboard prepared for protected staff-workspace launch
+
+- Replaced the public generated-record dashboard with a responsive, branded, zero-record staff-workspace shell. It says exactly that a secure connection and authorised staff access are required; it does not impersonate a protected workspace.
+- Removed generated orders/customers/consultations/products, sample shipping, fake login, client-side state, and dashboard JavaScript. The shell carries `noindex,nofollow` and does not render, retain, or request any record.
+- The protected P8 workspace remains the separate, unmounted implementation basis. Plan/runbook/source-boundary/verification guards now require the public shell to stay isolated until owner-controlled P0b/P9 host, Access, persistence, and launch evidence exists.

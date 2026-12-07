@@ -379,42 +379,21 @@ def main() -> None:
         fail("index.html must wire assets/brand/logo.svg on light surfaces and assets/brand/logo-dark.svg on dark surfaces")
     if "rf-crumb" in html or "rf-crumb-brand" in html:
         fail("product overlay (#ov) must not render any brand logo or .rf-crumb bar")
-    if dashboard_html.count('src="assets/brand/logo.svg"') < 3 or 'src="assets/brand/logo.svg"' not in checkout_html:
+    if dashboard_html.count('src="assets/brand/logo.svg"') < 1 or 'src="assets/brand/logo.svg"' not in checkout_html:
         fail("dashboard.html and checkout.html must wire assets/brand/logo.svg")
     dashboard_contract = (
-        'const DASHBOARD_PREVIEW_MODE=true;' in dashboard_html
-        and 'Static workflow preview' in dashboard_html
-        and 'not a staff sign-in' in dashboard_html
-        and 'No live operations here.' in dashboard_html
-        and 'id="previewEnter"' in dashboard_html
-        and 'function enterPreview()' in dashboard_html
-        and 'function leavePreview()' in dashboard_html
-        and 'API.login' not in dashboard_html
-        and 'rf-admin' not in dashboard_html
-        and 'localStorage' not in dashboard_html
-        and 'type="password"' not in dashboard_html
-        and 'function logout()' not in dashboard_html
-        and 'const CONSULTATION_ST={requested:"New request",contacting:"Contacting",follow_up:"Follow up",booked:"Call booked",closed_won:"Converted",closed_lost:"Closed"};' in dashboard_html
-        and '["consultations","Custom calls","phone"]' in dashboard_html
-        and 'async consultations(){await wait();return CONSULTATIONS}' in dashboard_html
-        and 'async consultation(id){await wait();return CONSULTATIONS.find' in dashboard_html
-        and 'async updateConsultation(id,patch)' in dashboard_html
-        and 'async addConsultationNote(id,body)' in dashboard_html
-        and 'async function vConsultations()' in dashboard_html
-        and 'async function vConsultation(id)' in dashboard_html
-        and 'id:"CF-1007"' in dashboard_html
-        and 'status:"requested"' in dashboard_html
-        and 'id:"CF-1004"' in dashboard_html
-        and 'status:"booked"' in dashboard_html
-        and 'Request ≠ booking.' in dashboard_html
-        and 'No call time is booked. Set a date and time below only after staff agrees it with the customer.' in dashboard_html
-        and 'statusChoices=Object.entries(CONSULTATION_ST).filter(([value])=>value!="booked"||value==l.status)' in dashboard_html
-        and 'if(status=="booked")return toast("Use call scheduling to book a call")' in dashboard_html
-        and 'appointmentAt,status:"booked",followUpAt:null' in dashboard_html
-        and 'appointmentAt:null,status:"follow_up"' in dashboard_html
+        '<title>RIGHT FURNITURE · Staff workspace</title>' in dashboard_html
+        and '<meta name="robots" content="noindex,nofollow">' in dashboard_html
+        and '<h1 id="workspace-title">Staff workspace</h1>' in dashboard_html
+        and 'Secure connection required' in dashboard_html
+        and 'authorised staff access and the secure backend connection are configured' in dashboard_html
+        and all(f'<h2>{area}</h2>' in dashboard_html for area in ("Orders", "Customers", "Custom calls", "Analytics"))
+        and 'No records are displayed or stored in this page.' in dashboard_html
+        and not re.search(r"(?:demo|preview|sample)", dashboard_html, re.I)
+        and not re.search(r"(?:const PRODUCTS|const ORDERS|const CUSTOMERS|const CONSULTATIONS|API\.|fetch\(|localStorage|sessionStorage|type=\"password\"|<input|<button|DASHBOARD_PREVIEW_MODE)", dashboard_html, re.I)
     )
     if not dashboard_contract:
-        fail("dashboard.html must remain an explicit sample-only workflow while modeling custom-call requests, notes, follow-up, and a staff-only booked appointment transition")
+        fail("dashboard.html must remain a zero-record staff-workspace shell with no public mock data, fake login, or backend wiring")
     p8_source = "\n".join((BACKEND / "src" / "workspace" / name).read_text(encoding="utf-8") for name in (
         "p8-contract.ts", "p8-admin-client.ts", "p8-public-flow.ts", "p8-workspace.ts",
     ))
@@ -737,7 +716,10 @@ def main() -> None:
             (page.name, code) for attrs, code in collector.scripts
             if not attrs.get("src") and attrs.get("type", "").lower() in ("", "text/javascript", "application/javascript", "module")
         ]
-        if not page_scripts:
+        # dashboard.html is deliberately a zero-record, no-client-state workspace
+        # shell until an authorised server-hosted workspace exists. The storefront
+        # and checkout bridge remain the only static documents with executable JS.
+        if not page_scripts and page is not dashboard:
             fail(f"no inline executable scripts found in {page.name}")
         executable.extend(page_scripts)
     with tempfile.TemporaryDirectory(prefix="rf-js-check-") as temp_dir:

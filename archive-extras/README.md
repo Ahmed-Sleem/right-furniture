@@ -1,6 +1,6 @@
 # Right Furniture — archive and development material
 
-`runtime/` is the complete static document root for the storefront, checkout bridge, public dashboard sample, and browser assets. GitHub Pages publishes **only** that directory; documentation/planning material below is never runtime code.
+`runtime/` is the complete static document root for the storefront, checkout bridge, zero-record public staff-workspace shell, and browser assets. GitHub Pages publishes **only** that directory; documentation/planning material below is never runtime code.
 
 Everything in this directory is intentionally excluded from runtime deployment:
 
@@ -28,4 +28,4 @@ python3 archive-extras/development/scripts/verify_project.py
 python3 -m http.server 4173 --directory runtime
 ```
 
-`runtime/dashboard.html` is a public static sample only. Do not place real staff/customer data in it or protect/adapt it in place. The v3.1 backend plan requires a separate protected admin host, server-side Access/JWT checks, and persistent APIs before staff use.
+`runtime/dashboard.html` is a public zero-record staff-workspace shell only. Do not place real staff/customer data in it or adapt it in place into a protected workspace. The backend plan requires a separate protected admin host, server-side Access/JWT checks, and persistent APIs before staff use.

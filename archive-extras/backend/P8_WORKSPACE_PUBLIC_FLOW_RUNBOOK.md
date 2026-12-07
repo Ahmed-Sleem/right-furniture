@@ -11,7 +11,7 @@ P8 adds four framework-free TypeScript contracts below `src/workspace/`:
 - `p8-public-flow.ts` maps only the existing P4/P5 public quote, COD order, Custom-call, and mobile-list paths. It represents quote-stale, conflict/idempotency, unavailable/config, payment-unavailable, and generic input-or-Turnstile rejection without claiming an unverified cause. Its only manual-transfer display state says **awaiting review**, never paid.
 - `p8-workspace.ts` renders a pure accessible protected-workspace representation for Orders, Customers, Custom calls, Subscribers, and Analytics. It contains no data source, samples, browser state, products/inventory/people/settings screen, or payment command.
 
-P8 intentionally adds no route, adapter, listener, Worker/default export import, static `runtime/` import, dashboard adaptation, provider URL, browser storage, external request, secret, credential, raw proof data, card field, payment-status override, refund/void control, or EasyKash integration. `P8_WORKSPACE_ROUTE_MANIFEST` and `P8_PUBLIC_ROUTE_MANIFEST` are both empty and their assertion must continue to pass. `runtime/dashboard.html` stays a separately published **Static workflow preview** with generated samples; `runtime/index.html` keeps the Custom-call endpoint empty. P8 does not make either runtime document an API client.
+P8 intentionally adds no route, adapter, listener, Worker/default export import, static `runtime/` import, dashboard adaptation, provider URL, browser storage, external request, secret, credential, raw proof data, card field, payment-status override, refund/void control, or EasyKash integration. `P8_WORKSPACE_ROUTE_MANIFEST` and `P8_PUBLIC_ROUTE_MANIFEST` are both empty and their assertion must continue to pass. `runtime/dashboard.html` is a separately published zero-record staff-workspace shell; `runtime/index.html` keeps the Custom-call endpoint empty. P8 does not make either runtime document an API client.
 
 ## Local synthetic contract trace
 
@@ -30,7 +30,7 @@ For the P8 exit record, deliberately change the `P8_WORKSPACE_ROUTE_MANIFEST` fr
 
 Do **not** perform any of these actions while P8 is code-only. They are final P9 owner-account and controlled-launch work after P8 has been merged:
 
-1. Owner-controlled domain/DNS, Cloudflare account, billing/recovery/MFA, exact public/admin hostnames, Pages/Worker routing, and a decision to remove or permanently isolate the public sample dashboard.
+1. Owner-controlled domain/DNS, Cloudflare account, billing/recovery/MFA, exact public/admin hostnames, Pages/Worker routing, and a decision to remove or permanently isolate the public zero-record dashboard shell.
 2. Current Cloudflare Access issuer/AUD/JWKS, three approved staff emails, session duration, direct-origin denial, revocation/offboarding rehearsal, CSRF/origin/Fetch-Metadata browser evidence, CSP review, and approved staff/device accessibility walkthroughs.
 3. Current Turnstile site/server-side configuration, action/hostname checks, public-origin/body/rate-limit evidence, idempotency/retry trace, and approved public receipt copy. A real renderer must show P8 errors, refresh/retry, focus, touch, and screen-reader behavior without exposing PII.
 4. Owner-approved catalog, policy/copy, database/storage/account/backup/restore evidence, synthetic staging records, and a reviewed composition of the currently separate P4/P5 analytics routes before any protected workspace is served.

@@ -265,7 +265,7 @@ Private storage uses an application-owned random-key adapter. Cloudflare-first m
 4. **Proofs:** guessed reference without capability denied; expired/used/wrong capability denied; multiple/oversized/wrong-signature/excessive-dimension files rejected; one accepted proof only; object/database interruption/reconciliation path; no public read; authorized versus denied admin read; manual reject/confirm audit.
 5. **Paymob:** server-only intention; create timeout/ambiguous recovery; valid callback; failed HMAC; duplicate/replay; wrong order/reference/amount/currency/integration; pending/failed/expired/void/refund outcomes; redirect cannot mark paid; no staff card override.
 6. **Admin:** Access allow/deny/expiry/offboarding; direct-host/origin bypass denial; bad JWT issuer/AUD/signature/email; all staff same capability; CSRF/origin/Fetch Metadata failures; stale revision; `no-store`; secret/log redaction.
-7. **UI/operations:** no forbidden production dashboard pages; public sample contains no real data; loading/error/empty states; keyboard/touch/screen-reader/device review; backup restore; owner offboarding; payment/support rehearsal; VPS migration rehearsal.
+7. **UI/operations:** no forbidden production dashboard pages; public zero-record staff-workspace shell contains no real data; loading/error/empty states; keyboard/touch/screen-reader/device review; backup restore; owner offboarding; payment/support rehearsal; VPS migration rehearsal.
 
 For every new regression guard, deliberately break the guarded behavior once, observe failure, restore byte-for-byte, and retain the passing result. Static/source tests are not a substitute for launch-day browser/device/provider evidence.
 
@@ -279,9 +279,9 @@ The following **P0b** items are deliberately deferred until the final P9 owner-a
 
 - Official business InstaPay IPA, recipient display name, approved QR, and manual reconciliation procedure before manual transfer/payment proof is public.
 - Paymob merchant/onboarding plus current test/live callback, HMAC, inquiry/recovery, integration, and hosted-checkout evidence before cards are enabled or a provider call is made.
-- Owner-reviewed privacy/retention/deletion/contact and consumer/returns/warranty/delivery/payment-review operating policy before public policy claims/customer operations rely on it.
+- Owner-reviewed privacy/retention/deletion/contact and payment-review operating policy, plus customer-support procedures for the approved fixed-shipping, 3-year-warranty, and issue-resolution policy, before customer operations rely on it.
 - Owner-controlled provider, recovery, MFA, billing, backup, proof-retention cost, and future VPS account evidence before a production account/data store is used.
 - Three exact approved staff emails, owner-selected Cloudflare Access session duration of one month or shorter, and tested revocation/offboarding before real staff login.
-- Owner decision on public sample-dashboard reachability before protected-admin launch and separate explicit staging/production launch authorization.
+- Owner decision on public zero-record dashboard-shell reachability before protected-admin launch and separate explicit staging/production launch authorization.
 
 The flat EGP 1,000 delivery decision is complete. P0b blocks real-world activation, not source/test code; local fixtures may never be mistaken for records or launch evidence.

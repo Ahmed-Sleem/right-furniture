@@ -65,6 +65,19 @@ test("P6 issues an attempt-bound 24-hour HMAC capability and accepts exactly one
     assert.equal((await validateSingleP6ProofImage([p6Jpeg()])).mediaType, "image/jpeg");
     assert.equal((await validateSingleP6ProofImage([p6Webp()])).mediaType, "image/webp");
     await assert.rejects(() => validateSingleP6ProofImage([new Uint8Array([37, 80, 68, 70, 45, 1, 2, 3, 4, 5, 6, 7])]), P6ProofValidationError);
+    const truncatedPng = new Uint8Array(24);
+    truncatedPng.set([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82], 0);
+    truncatedPng.set([0, 0, 0, 2, 0, 0, 0, 2], 16);
+    await assert.rejects(() => validateSingleP6ProofImage([truncatedPng]), P6ProofValidationError);
+    await assert.rejects(() => validateSingleP6ProofImage([p6Jpeg().slice(0, -2)]), P6ProofValidationError);
+    const webpWithTrailingData = new Uint8Array(p6Webp().byteLength + 1);
+    webpWithTrailingData.set(p6Webp());
+    await assert.rejects(() => validateSingleP6ProofImage([webpWithTrailingData]), P6ProofValidationError);
+    const webpWithTruncatedInternalChunk = new Uint8Array(p6Webp().byteLength + 8);
+    webpWithTruncatedInternalChunk.set(p6Webp());
+    webpWithTruncatedInternalChunk[4] = 30; // RIFF length for the 38-byte synthetic container.
+    webpWithTruncatedInternalChunk.set([74, 85, 78, 75, 1, 0, 0, 0], p6Webp().byteLength);
+    await assert.rejects(() => validateSingleP6ProofImage([webpWithTruncatedInternalChunk]), P6ProofValidationError);
 
     const receipt = await store.workflow.submitProof(issue.capability, [p6Png()]);
     assert.deepEqual(receipt, { paymentState: "awaiting_manual_check" });

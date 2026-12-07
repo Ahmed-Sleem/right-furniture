@@ -1,11 +1,11 @@
-/* Warranty, delivery lead time, textile composition, and service-life figures require owner-confirmed values. */
+/* The 3-year warranty is owner-confirmed. Delivery lead time, textile composition, and service-life figures still require owner-confirmed values. */
 window.RF_PRODUCT_DETAILS = {
   "default": {
     swatch: "#C8BBA8",
-    warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
+    warranty: "3-year warranty.",
     dims: { Standard: [120, 80, 80] },
     profile: [
-      { label: "Frame structure", value: "Solid timber", pct: 90, note: "Engineered around kiln-dried structural framing for daily residential use." },
+      { label: "Frame structure", value: "Premium solid natural wood", pct: 90, note: "Premium solid natural wood provides a durable structural foundation for daily residential use." },
       { label: "Surface finish", value: "Hand-finished", pct: 86, note: "Tactile natural surfaces selected to pair quietly with warm architectural interiors." },
       { label: "Spatial balance", value: "Proportioned", pct: 84, note: "Balanced footprint scaled for contemporary apartments and open living rooms." }
     ],
@@ -16,7 +16,7 @@ window.RF_PRODUCT_DETAILS = {
   },
   "right-sofa": {
     swatch: "#CEC7BA",
-    warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
+    warranty: "3-year warranty.",
     dims: { Standard: [280, 95, 80] },
     dimLabels: ["Width", "Depth", "Height"],
     extraMetric: "Seat height · 42 cm",
@@ -29,7 +29,7 @@ window.RF_PRODUCT_DETAILS = {
   },
   "flick": {
     swatch: "linear-gradient(135deg,#6B4A31 50%,#DDD5C5 50%)",
-    warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
+    warranty: "3-year warranty.",
     dims: { Standard: [80, 85, 75] },
     dimLabels: ["Width", "Depth", "Height"],
     extraMetric: "Seat height · 42 cm",
@@ -42,20 +42,20 @@ window.RF_PRODUCT_DETAILS = {
   },
   "right-bed": {
     swatch: "linear-gradient(135deg,#D9BE96 50%,#F2EFE9 50%)",
-    warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
+    warranty: "3-year warranty.",
     dims: { Full: [151, 216, 86], Queen: [171, 216, 86], King: [191, 216, 86] },
     dimLabels: ["Width", "Length", "Headboard"],
     extraMetric: "Frame height · 33 cm",
     profile: [
       { label: "Joinery system", value: "Zero-tools Japanese", pct: 98, note: "Precision interlocking timber joints assemble cleanly without metal hardware or tools." },
       { label: "Timber frame", value: "Premium beechwood", pct: 93, note: "Natural solid beechwood rails and tapered legs keep the platform calm and grounded." },
-      { label: "Mattress support", value: "Curved plywood slats", pct: 90, note: "Flexible arched slats distribute weight evenly while promoting airflow beneath the mattress." },
+      { label: "Mattress support", value: "Natural solid wood slats", pct: 90, note: "Natural solid wood slats distribute weight evenly while promoting airflow beneath the mattress." },
       { label: "Headboard comfort", value: "Removable pillow board", pct: 88, note: "Soft upholstered off-white pillow board offers cushioned upright support." }
     ]
   },
   "couchy": {
     swatch: "#6E7F8D",
-    warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
+    warranty: "3-year warranty.",
     dims: { "180 cm": [180, 95, 95], "200 cm": [200, 95, 95] },
     dimLabels: ["Width", "Depth", "Height"],
     extraMetric: "Arm height · 70 cm",
@@ -68,7 +68,7 @@ window.RF_PRODUCT_DETAILS = {
   },
   "ety": {
     swatch: "#C59F72",
-    warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
+    warranty: "3-year warranty.",
     dims: { Standard: [140, 90, 75] },
     dimLabels: ["Length", "Width", "Height"],
     extraMetric: "Dining table + chair set",
@@ -81,20 +81,20 @@ window.RF_PRODUCT_DETAILS = {
   },
   "drobe-3": {
     swatch: "#5E402B",
-    warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
+    warranty: "3-year warranty.",
     dims: { "160 cm": [160, 60, 200], "180 cm": [180, 60, 200] },
     dimLabels: ["Width", "Depth", "Height"],
     extraMetric: "4 doors · 4 external drawers",
     profile: [
       { label: "Storage architecture", value: "Multi-zone interior", pct: 96, note: "Combines full-height hanging space, structured shelving cubbies, and four lower drawers." },
-      { label: "Exterior surface", value: "Natural walnut veneer", pct: 91, note: "Continuous vertical wood-grain veneer over engineered MDF panels for warp-resistant stability." },
+      { label: "Exterior surface", value: "Premium solid natural wood", pct: 91, note: "Continuous natural wood grain gives the four-door facade a premium, timeless presence." },
       { label: "Hardware detail", value: "Recessed sculpted pulls", pct: 90, note: "Smooth integrated finger pulls keep the four-door facade flush and snag-free." },
       { label: "Vertical efficiency", value: "200 cm full height", pct: 93, note: "Generous vertical capacity within a clean 60 cm bedroom depth." }
     ]
   },
   "tri": {
     swatch: "linear-gradient(135deg,#4F6375 34%,#8C8C8A 34%,#8C8C8A 67%,#6B353B 67%)",
-    warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
+    warranty: "3-year warranty.",
     dims: { Standard: [79, 84, 74] },
     dimLabels: ["Width", "Depth", "Height"],
     extraMetric: "Jumbo low-slung lounge seat",

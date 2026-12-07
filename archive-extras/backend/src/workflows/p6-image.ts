@@ -53,7 +53,7 @@ function has(bytes: Uint8Array, offset: number, values: readonly number[]): bool
 }
 
 function jpegDimensions(bytes: Uint8Array): { readonly width: number; readonly height: number } | undefined {
-  if (!has(bytes, 0, [0xff, 0xd8])) return undefined;
+  if (!has(bytes, 0, [0xff, 0xd8]) || !has(bytes, bytes.byteLength - 2, [0xff, 0xd9])) return undefined;
   let offset = 2;
   while (offset + 4 <= bytes.byteLength) {
     while (bytes[offset] === 0xff) offset += 1;
@@ -77,35 +77,62 @@ function pngDimensions(bytes: Uint8Array): { readonly width: number; readonly he
   if (!has(bytes, 0, [137, 80, 78, 71, 13, 10, 26, 10]) || readU32BE(bytes, 8) !== 13 || !has(bytes, 12, [73, 72, 68, 82])) return undefined;
   const width = readU32BE(bytes, 16);
   const height = readU32BE(bytes, 20);
-  return width === undefined || height === undefined ? undefined : { width, height };
+  if (width === undefined || height === undefined) return undefined;
+
+  // Require a complete bounded chunk sequence rather than trusting an IHDR
+  // prefix alone. Full decoding/re-encoding and malware scanning remain a P0b
+  // storage pipeline concern; this parser only establishes structural evidence.
+  let offset = 8;
+  let sawImageData = false;
+  while (offset + 12 <= bytes.byteLength) {
+    const length = readU32BE(bytes, offset);
+    if (length === undefined || offset + 12 + length > bytes.byteLength) return undefined;
+    const nextOffset = offset + 12 + length;
+    if (offset === 8 && (!has(bytes, offset + 4, [73, 72, 68, 82]) || length !== 13)) return undefined;
+    if (has(bytes, offset + 4, [73, 68, 65, 84])) {
+      if (length < 1) return undefined;
+      sawImageData = true;
+    }
+    if (has(bytes, offset + 4, [73, 69, 78, 68])) {
+      return sawImageData && length === 0 && nextOffset === bytes.byteLength ? { width, height } : undefined;
+    }
+    offset = nextOffset;
+  }
+  return undefined;
 }
 
 function webpDimensions(bytes: Uint8Array): { readonly width: number; readonly height: number } | undefined {
   if (!has(bytes, 0, [82, 73, 70, 70]) || !has(bytes, 8, [87, 69, 66, 80])) return undefined;
   const riffLength = readU32LE(bytes, 4);
-  if (riffLength === undefined || riffLength + 8 > bytes.byteLength) return undefined;
+  if (riffLength === undefined || riffLength + 8 !== bytes.byteLength) return undefined;
   let offset = 12;
-  while (offset + 8 <= bytes.byteLength) {
+  let detected: { readonly width: number; readonly height: number } | undefined;
+  while (offset < bytes.byteLength) {
+    if (offset + 8 > bytes.byteLength) return undefined;
     const length = readU32LE(bytes, offset + 4);
-    if (length === undefined || offset + 8 + length > bytes.byteLength) return undefined;
-    if (has(bytes, offset, [86, 80, 56, 88]) && length >= 10) {
+    if (length === undefined) return undefined;
+    const nextOffset = offset + 8 + length + (length % 2);
+    if (nextOffset > bytes.byteLength) return undefined;
+    if (detected === undefined && has(bytes, offset, [86, 80, 56, 88]) && length >= 10) {
       const width = readU24LE(bytes, offset + 12);
       const height = readU24LE(bytes, offset + 15);
-      return width === undefined || height === undefined ? undefined : { width: width + 1, height: height + 1 };
+      if (width === undefined || height === undefined) return undefined;
+      detected = { width: width + 1, height: height + 1 };
     }
-    if (has(bytes, offset, [86, 80, 56, 32]) && length >= 10 && has(bytes, offset + 8 + 3, [0x9d, 0x01, 0x2a])) {
+    if (detected === undefined && has(bytes, offset, [86, 80, 56, 32]) && length >= 10 && has(bytes, offset + 8 + 3, [0x9d, 0x01, 0x2a])) {
       const width = readU16LE(bytes, offset + 8 + 6);
       const height = readU16LE(bytes, offset + 8 + 8);
-      return width === undefined || height === undefined ? undefined : { width: width & 0x3fff, height: height & 0x3fff };
+      if (width === undefined || height === undefined) return undefined;
+      detected = { width: width & 0x3fff, height: height & 0x3fff };
     }
-    if (has(bytes, offset, [86, 80, 56, 76]) && length >= 5 && bytes[offset + 8] === 0x2f) {
+    if (detected === undefined && has(bytes, offset, [86, 80, 56, 76]) && length >= 5 && bytes[offset + 8] === 0x2f) {
       const packed = readU32LE(bytes, offset + 9);
       if (packed === undefined) return undefined;
-      return { width: (packed & 0x3fff) + 1, height: ((packed >> 14) & 0x3fff) + 1 };
+      detected = { width: (packed & 0x3fff) + 1, height: ((packed >> 14) & 0x3fff) + 1 };
     }
-    offset += 8 + length + (length % 2);
+    offset = nextOffset;
   }
-  return undefined;
+  return detected;
 }
 
 function asArrayBuffer(bytes: Uint8Array): ArrayBuffer {

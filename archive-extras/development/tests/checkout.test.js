@@ -38,7 +38,7 @@ test('integrated checkout shares storefront tokens, renders payment icons & Egyp
   }
   assert.match(indexHtml, /#splash\{[^}]*background:#0a0a0a/, 'the launch splash must use the black theme surface');
   assert.match(indexHtml, /#pt\{[^}]*background:#0a0a0a/, 'the route transition must use the black theme surface');
-  assert.match(dashboardHtml, /--ink:#0a0a0a/, 'the static dashboard preview must share the black brand surface');
+  assert.match(dashboardHtml, /--ink:#0a0a0a/, 'the static dashboard shell must share the black brand surface');
   assert.match(checkoutBridgeHtml, /background:#fafafa;color:#0a0a0a/, 'the checkout bridge must share the neutral storefront surface');
   assert.match(indexHtml, /<section id="coView" hidden aria-label="Checkout">/);
   for (const symbolId of ['ico-visa', 'ico-mastercard', 'ico-instapay', 'ico-cod']) {
@@ -93,8 +93,8 @@ test('clean derived brand SVGs preserve logo-original.svg and wire sized light/d
   assert.match(indexHtml, /class="co-foot__brand"[^>]*><img class="rf-brand-img" src="assets\/brand\/logo-dark\.svg"/);
   assert.match(indexHtml, /<div id="top" class="intro-shell">[\s\S]*?<main id="intro"/);
 
-  // Dashboard login + desktop sidebar + mobile top bar wire logo.svg.
-  assert.equal((dashboardHtml.match(/src="assets\/brand\/logo\.svg"/g) || []).length, 3);
+  // The zero-record staff-workspace shell retains one light-surface brand mark.
+  assert.equal((dashboardHtml.match(/src="assets\/brand\/logo\.svg"/g) || []).length, 1);
   assert.match(checkoutBridgeHtml, /src="assets\/brand\/logo\.svg"/);
 });
 
@@ -270,7 +270,7 @@ test('single-page checkout shares live cart state, resolves productId/variantId,
   assert.equal(els['#coItemCount'].textContent, '3 pieces');
   assert.match(els['#items'].innerHTML, /data-product-id="right-bed" data-variant-id="queen"/);
   assert.match(els['#items'].innerHTML, /Queen · LE\u00a0/);
-  assert.match(indexHtml, /<span>Delivery<\/span><b>LE 1,000 flat rate<\/b>/, 'the static checkout must show the owner-confirmed flat delivery rate');
+  assert.match(indexHtml, /<span>Fixed shipping<\/span><b>EGP 1,000<\/b>/, 'the static checkout must show the owner-confirmed fixed shipping rate');
   assert.match(els['#subtotalVal'].textContent, /^LE\u00a0/);
   const amount = (text) => Number(text.replace(/[^0-9]/g, ''));
   assert.equal(amount(els['#total'].textContent) - amount(els['#subtotalVal'].textContent), 1000, 'a non-empty static cart previews the flat EGP 1,000 delivery fee');

@@ -24,7 +24,7 @@
 | PDP, gallery, 3D, AR | Catalog/gallery/model existence and binary contracts, split controls, keyboard splitter, 480w → 800w → full image progression, JPEG recovery, and demand-only 3D/AR are covered by tests/VM checks. | Static behavior is covered; all real renderer, image-network, drag/zoom, touch, AR, and console tests remain unverified. |
 | Cart and checkout bridge | Cart keeps `productId`, `variantId`, and quantity limits; checkout bridge routes to `/#checkout`; form never creates an order or charges a payment; it produces a truthful not-active status after submit. | Not an operational checkout. See GAP-028: its pre-submit presentation still needs a truthfulness decision before go-live. |
 | Newsletter | Mobile validation works, but data is appended to browser `localStorage["rf-subscribers"]`; no server receives it. | Not an operational subscription system; see GAP-029. |
-| Dashboard | Explicit static workflow preview with generated sample data only; the old fake `API.login`/`rf-admin` pseudo-session is removed. Legacy Product/stock mock material remains in the public sample. | Must never be used as staff software. A real admin is a separate protected host and must replace—not adapt—the sample/mock material. |
+| Dashboard | Zero-record public staff-workspace shell with `noindex,nofollow`, no executable code, form, browser storage, API request, or generated data. | It is deliberately not staff software. A real admin is a separate protected host, backed by server-side access control and persistence, and must replace—not adapt—the former mock workflow. |
 | Baseline static accessibility | Static images have alternatives, static IDs are unique, visible input labels/ARIA labels exist, native consultation dialog has labelled/described/live-status semantics, and the global Escape handler closes search/drawer/PDP/checkout states. | See GAP-031 for remaining keyboard/semantic work that static inspection found. |
 
 ## Open GUI/readiness gaps
@@ -41,11 +41,11 @@ The current newsletter collects a mobile number in browser-local storage and can
 
 **Required before implementation:** P0 policy/privacy/retention/contact evidence, then the audited server flow. Until then, the current local-only claim must not be treated as a real subscription.
 
-### GAP-030 — Dashboard is a public static sample, not an authenticated staff application
+### GAP-030 — Dashboard has a public zero-record shell, not an authenticated staff application
 
-`runtime/dashboard.html` is publicly deployable with the rest of `runtime`, but the previous fake login/`rf-admin` local-storage marker was removed. It now declares static sample workflow/generated data/no live operations. It still has no server session, authorization, audit log, API, persistence, or permission to contain real data—and it retains historical Product/stock mock material outside the production scope.
+`runtime/dashboard.html` is publicly deployable with the rest of `runtime`, but it is now only a branded zero-record staff-workspace shell. It requires a secure connection and authorised staff access, carries `noindex,nofollow`, and has no session, authorization, audit log, API, persistence, form, generated record, or permission to contain real data.
 
-**Required before staff use:** build a separate protected admin host from the v3.2/v1.2 contract with Access/JWT/CSRF/host enforcement and real persistent endpoints. Do not replace the sample’s local adapter in place, add RBAC/user pages, or carry its Products/stock mock into the protected system.
+**Required before staff use:** build and mount a separate protected admin host from the current contract with Access/JWT/CSRF/host enforcement and real persistent endpoints. Do not wire or adapt the public shell in place, add RBAC/user pages, or carry the removed Product/stock mock into the protected system.
 
 ### GAP-031 — Keyboard and semantic audit follow-up
 
@@ -68,12 +68,12 @@ The original checklist was incomplete/stale and conflicted with the then-visible
 | Checkout | Guest fields: name, phone, **required email**, governorate, district, address, notes, payment method; in-memory idempotency helper | Server validates/normalizes and durably owns idempotency; client totals, labels, and payment selection are untrusted. The current static submit sends/saves nothing. |
 | Custom calls | `RF_CUSTOM_CONSULTATION_ENDPOINT=""`; the public UI is an explicitly non-persistent name/mobile request seam with source/product context | Add the contract’s rate-limited endpoint only after P0, storage, Access/admin, retention, and team process exist. Maintain the disabled UI boundary until then. |
 | Newsletter | Phone-only local capture today | Contract now locks mobile-only wording/no checkbox, server-recorded source/time/displayed-copy version, and search/CSV export only; P0 policy evidence remains required. |
-| Dashboard | Labelled public static sample with generated Custom calls and legacy Product/stock mock material; no login/local-storage pseudo-session | Do not adapt the sample adapter. Build a separate protected workspace from the v3.2/v1.2 contract after P0; no Products/inventory/users/settings screens. |
+| Dashboard | Public zero-record staff-workspace shell; no form, login, generated record, browser persistence, or API integration | Do not adapt the public shell. Build a separate protected workspace from the current contract after P0; no Products/inventory/users/settings screens. |
 | Deployment | GitHub Pages publishes `runtime/` only; `archive-extras/backend/` now holds the local/test-only package and is never published. No server/database/provider account, environment secret, or API deployment exists. | Keep Pages static until an owner-controlled Cloudflare production host proves same-origin `/api/v1/*` Worker routing without breaking static paths. Backend source stays outside `runtime/` and cannot be improvised into the public site. |
 
 ## Backend prerequisites that remain owner-controlled
 
-The v3.2/v1.2 split gate is the current source of truth: P0a permits code-only work; P0b controls launch. It requires owner-controlled domain/DNS/hostnames, exact Access OTP/session/offboarding evidence, business IPA/recipient/QR and manual reconciliation procedure, Paymob merchant/onboarding plus callback/inquiry evidence before cards, privacy/retention/consumer/returns/warranty/delivery/payment-review policy, backup/recovery/billing/MFA ownership, storage/restore/RPO-RTO decisions, public-write abuse controls, and the public-sample decision. Do not add email notifications, staff-role UI, inventory, a VPS, or an alerting platform merely because an older audit listed them.
+The v3.2/v1.2 split gate is the current source of truth: P0a permits code-only work; P0b controls launch. It requires owner-controlled domain/DNS/hostnames, exact Access OTP/session/offboarding evidence, business IPA/recipient/QR and manual reconciliation procedure, Paymob merchant/onboarding plus callback/inquiry evidence before cards, privacy/retention/contact/payment-review policy plus customer-support procedures for the owner-approved shipping/warranty/issue-resolution copy, backup/recovery/billing/MFA ownership, storage/restore/RPO-RTO decisions, public-write abuse controls, and the public dashboard-shell isolation decision. Do not add email notifications, staff-role UI, inventory, a VPS, or an alerting platform merely because an older audit listed them.
 
 ## Recommended safe sequence when backend work is explicitly authorized
 
@@ -89,20 +89,13 @@ The static storefront has strong regression and integrity coverage and correctly
 
 ## Architecture and dashboard revision — 2026-11-29
 
-This revision supersedes the audit's dashboard and backend-plan observations where they described the earlier files.
+This revision supersedes the audit's earlier dashboard observations.
 
 ### Dashboard boundary corrected
 
-`runtime/dashboard.html` no longer accepts arbitrary email/password input, exposes `API.login`, writes `rf-admin`, or reads a browser pseudo-session. It now opens with a clear **Static workflow preview** disclosure: generated sample records only; no authenticated API, live customer data, payment access, request storage, or staff sign-in. The source and central verifier reject a return to the fake-auth pattern.
+`runtime/dashboard.html` no longer accepts arbitrary credentials, exposes `API.login`, writes `rf-admin`, reads browser pseudo-session state, or renders records. It is now a responsive, branded zero-record staff-workspace shell with an explicit secure-connection disclosure and `noindex,nofollow`. It has no executable JavaScript, generated Products/orders/customers/Custom calls, form, action, local storage, API request, or payment/customer data.
 
-The preview adds a **Custom calls** destination and overview attention counts. Its sample workflow has a searchable/filterable queue, request/source/product context, internal notes, assignee/follow-up information, and a lead detail screen. It makes the distinction required for the eventual backend visible and executable in sample state:
-
-- a new request has `appointmentAt: null` and says **No call time is booked**;
-- a staff-only **Save booked call** action requires a concrete date/time and is the only preview action that sets `status:"booked"`;
-- status controls cannot turn a request into `booked` without that scheduling action;
-- an existing booking can be rescheduled or cleared back to follow-up.
-
-This is a truthful visual/API-adapter target, not proof of real access control. Cloudflare Access, server JWT validation, database staff roles, CSRF/origin checks, scoped queries, audit events, and persistent endpoints remain mandatory before real use.
+This prepares the public-facing boundary without pretending to be real staff software. A production workspace still requires the separately hosted protected P8 application, Cloudflare Access, server JWT validation, database access control, CSRF/origin checks, scoped queries, audit events, persistent endpoints, and owner-controlled P0b/P9 launch evidence. The source and central verifier reject a return to a mock workflow or fake-auth pattern.
 
 ### Backend-plan blocker corrected
 
@@ -113,7 +106,7 @@ The plan does **not** promise that a Worker and Docker are the same runtime or t
 ### Current readiness status
 
 - The earlier checklist-completeness defect is closed as documentation work (GAP-032).
-- The misleading fake-dashboard boundary is closed for the current public preview (GAP-030).
+- The public generated-dashboard boundary is closed: the Pages page is now a zero-record isolated shell, not a preview or staff workflow (GAP-030).
 - P1 foundation, P2 local/synthetic persistence proof, P3 unmounted local/synthetic protected-shell proof, P4 unmounted local/synthetic Custom-call/mobile-list workflow proof, and P5 unmounted local/synthetic authoritative quote/COD order/customer proof are complete under P0a. P0b blocks real activation, and the still-open checkout, newsletter, and accessibility decisions/fixes (GAP-028, GAP-029, GAP-031) remain release-relevant.
 - The current static Custom Furniture dialog and newsletter capture remain correctly disabled/non-persistent despite P4 source completion; no frontend copy has been changed to imply receipt or booking. They cannot be wired until P0b and later P8.
 
@@ -121,9 +114,9 @@ The plan does **not** promise that a Worker and Docker are the same runtime or t
 
 `archive-extras/documentation/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md` **v3.2** and `RIGHT_FURNITURE_BACKEND_CONTRACT.md` **v1.2** supersede this audit's older backend-plan wording. They retain the deliberately smaller system: no inventory or dashboard product management, phone-keyed customers with immutable snapshots, contact-confirmed orders, tax-inclusive prices, EGP 1,000 flat per-order delivery, COD/manual InstaPay/Paymob-hosted cards, mobile-list search/CSV only, and exact-email Cloudflare OTP with shared staff capability.
 
-The re-audit closes material execution-design gaps. P1 supplies the source/test foundation; P2 supplies checked portable PostgreSQL SQL, database-enforced invariants, role baseline, and isolated encrypted synthetic restore proof; P3 supplies an unmounted Access JWT/host/CSRF/header/redaction boundary with local signed assertions; and P4 supplies unmounted strict Custom-call/mobile-list workflow seams with synthetic Turnstile/Access inputs, appointment-only booking, safe audit/export/aggregate behavior, and a lifecycle SQL guard. Hyperdrive/direct-migration boundary, one bounded Worker-mediated proof and database/object reconciliation, Paymob canonical SHA-512 callback/correlation plus ambiguous-intention recovery, direct-origin/sample-dashboard replacement controls, a source ledger, PUP controls, and launch evidence remain contract requirements. No production data/backend/provider/account has been created.
+The re-audit closes material execution-design gaps. P1 supplies the source/test foundation; P2 supplies checked portable PostgreSQL SQL, database-enforced invariants, role baseline, and isolated encrypted synthetic restore proof; P3 supplies an unmounted Access JWT/host/CSRF/header/redaction boundary with local signed assertions; and P4 supplies unmounted strict Custom-call/mobile-list workflow seams with synthetic Turnstile/Access inputs, appointment-only booking, safe audit/export/aggregate behavior, and a lifecycle SQL guard. Hyperdrive/direct-migration boundary, one bounded Worker-mediated proof and database/object reconciliation, Paymob canonical SHA-512 callback/correlation plus ambiguous-intention recovery, direct-origin/public-dashboard-shell isolation controls, a source ledger, PUP controls, and launch evidence remain contract requirements. No production data/backend/provider/account has been created.
 
-P0a is complete for local/test repository work. P0b remains blocked on owner IPA/recipient/QR/reconciliation evidence, Paymob merchant/onboarding/callback-inquiry evidence, privacy/retention/commercial policy, account/recovery/backup evidence, Access session/offboarding choice, proof-risk decision, production domain/route plan, and explicit launch authorization. The real dashboard must not retain the public sample's Products/stock material.
+P0a is complete for local/test repository work. P0b remains blocked on owner IPA/recipient/QR/reconciliation evidence, Paymob merchant/onboarding/callback-inquiry evidence, privacy/retention/commercial policy, account/recovery/backup evidence, Access session/offboarding choice, proof-risk decision, production domain/route plan, and explicit launch authorization. The real dashboard must not revive the removed public Product/stock mock material.
 
 ## Backend P6 update — 2026-11-29
 
@@ -132,4 +125,4 @@ P1–P7 are now complete only as secret-free/local-synthetic code evidence. P6 a
 
 ## Backend P8 update — 2026-11-29
 
-P8 is complete as unmounted local/synthetic repository evidence: `src/workspace/` holds injected same-origin contracts for the five permitted protected views, P4–P6 CSRF/revision actions and no-store reads, bounded subscriber CSV intent, read-only payment labels, and truthful P4/P5 public receipts. It does not mount a Worker route, import/adapt `runtime/dashboard.html`, use `fetch` or browser persistence, contact a provider, expose a payment override/proof upload/card flow, or create live data. The static dashboard remains an explicitly labelled public sample; the default foundation Worker still returns `404` for P8 paths. Focused P8/source-boundary tests, central inventory/runtime scans, and the P8 runbook record the contracts and deferred P9 browser/host/Access/Turnstile/provider evidence. Deliberately adding a P8 manifest route made the focused test fail; the file was restored byte-for-byte. P9 is now the final owner-account, staging, recovery, and controlled-launch phase after this branch merges.
+P8 is complete as unmounted local/synthetic repository evidence: `src/workspace/` holds injected same-origin contracts for the five permitted protected views, P4–P6 CSRF/revision actions and no-store reads, bounded subscriber CSV intent, read-only payment labels, and truthful P4/P5 public receipts. It does not mount a Worker route, import/adapt `runtime/dashboard.html`, use `fetch` or browser persistence, contact a provider, expose a payment override/proof upload/card flow, or create live data. The static dashboard is a zero-record public staff-workspace shell; the default foundation Worker still returns `404` for P8 paths. Focused P8/source-boundary tests, central inventory/runtime scans, and the P8 runbook record the contracts and deferred P9 browser/host/Access/Turnstile/provider evidence. Deliberately adding a P8 manifest route made the focused test fail; the file was restored byte-for-byte. P9 is now the final owner-account, staging, recovery, and controlled-launch phase after this branch merges.
