@@ -389,3 +389,7 @@
 ## 2026-11-29 — Full-audit correction: storefront interaction semantics
 
 - Replaced click-only/nested product-card controls with native sibling buttons, added modal focus semantics for cart/product overlays, and removed an incomplete search combobox/listbox ARIA pattern in favor of standard focusable result buttons.
+
+## 2026-11-29 — Full-audit correction: proof-image container framing
+
+- P6 now rejects truncated PNG/JPEG/WebP containers, malformed internal WebP chunks, and unexpected WebP trailing bytes before reserving private proof storage; full decoding/malware scanning remains an explicit P0b pipeline decision.

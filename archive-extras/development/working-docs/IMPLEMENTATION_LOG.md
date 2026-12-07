@@ -568,3 +568,9 @@
 - **Gap and root cause:** Product cards used a click-only `<div>` around nested wishlist/cart buttons. The cart/product overlays lacked modal semantics/focus restoration, and the product search advertised combobox/listbox/option roles without implementing that keyboard interaction model.
 - **Resolution:** Card detail opening is now one labelled native button with sibling action buttons; cart and product overlays use dialog semantics, focus their close controls, and return focus to the opener; search uses ordinary native focusable result buttons instead of an incomplete ARIA composite widget.
 - **Guard proof:** The new card test first failed because the semantic detail button was absent. Focused product, checkout, and navigation suites pass 26/26 after the source correction. Browser/screen-reader/device execution remains required before a launch claim.
+
+## 2026-11-29 — GAP-042: Require complete proof-image container framing
+
+- **Gap and root cause:** The P6 binary detector trusted a PNG IHDR prefix, returned JPEG dimensions before establishing a terminal EOI marker, and permitted bytes after the declared WebP RIFF length. Truncated/over-appended containers could pass the bounded-image gate.
+- **Resolution:** PNG now requires complete `IHDR`, non-empty `IDAT`, and terminal `IEND` framing; JPEG requires terminal EOI; WebP requires an exact RIFF length and safely framed declared chunks. The synthetic PNG fixture now represents a structurally complete safe test container.
+- **Proof and boundary:** Regressions for a PNG IHDR-only prefix, JPEG missing EOI, WebP trailing byte, and truncated internal WebP chunk are covered; the first three failed initially with `Missing expected rejection`. Typecheck and focused P6 tests pass after restoration. This is intentionally not a full codec/malware scanner; the P6/P0b runbook makes that future production-pipeline responsibility explicit.

@@ -47,7 +47,9 @@ export class SyntheticPrivateObjectStore implements P6PrivateObjectStore {
 
 /** A synthetically shaped PNG only; it contains no real customer/payment information. */
 export function p6Png(width = 2, height = 2): Uint8Array {
-  const bytes = new Uint8Array(45);
+  // Structurally complete synthetic PNG: IHDR, non-empty IDAT, then IEND.
+  // The arbitrary payload carries no real customer/payment information.
+  const bytes = new Uint8Array(58);
   bytes.set([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82], 0);
   bytes[16] = (width >>> 24) & 0xff;
   bytes[17] = (width >>> 16) & 0xff;
@@ -57,7 +59,11 @@ export function p6Png(width = 2, height = 2): Uint8Array {
   bytes[21] = (height >>> 16) & 0xff;
   bytes[22] = (height >>> 8) & 0xff;
   bytes[23] = height & 0xff;
-  bytes.set([8, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130], 24);
+  bytes.set([8, 6, 0, 0, 0], 24);
+  // The IHDR checksum is deliberately not meaningful because the local parser
+  // validates safe framing rather than acting as a full PNG codec.
+  bytes.set([0, 0, 0, 1, 73, 68, 65, 84, 0, 0, 0, 0, 0], 33);
+  bytes.set([0, 0, 0, 0, 73, 69, 78, 68, 0, 0, 0, 0], 46);
   return bytes;
 }
 
