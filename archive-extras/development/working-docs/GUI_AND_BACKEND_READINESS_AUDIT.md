@@ -73,7 +73,7 @@ The original checklist was incomplete/stale and conflicted with the then-visible
 
 ## Backend prerequisites that remain owner-controlled
 
-The v3.2/v1.2 split gate is the current source of truth: P0a permits code-only work; P0b controls launch. It requires owner-controlled domain/DNS/hostnames, exact Access OTP/session/offboarding evidence, business IPA/recipient/QR and manual reconciliation procedure, Paymob merchant/onboarding plus callback/inquiry evidence before cards, privacy/retention/consumer/returns/warranty/delivery/payment-review policy, backup/recovery/billing/MFA ownership, storage/restore/RPO-RTO decisions, public-write abuse controls, and the public-sample decision. Do not add email notifications, staff-role UI, inventory, a VPS, or an alerting platform merely because an older audit listed them.
+The v3.2/v1.2 split gate is the current source of truth: P0a permits code-only work; P0b controls launch. It requires owner-controlled domain/DNS/hostnames, exact Access OTP/session/offboarding evidence, business IPA/recipient/QR and manual reconciliation procedure, Paymob merchant/onboarding plus callback/inquiry evidence before cards, privacy/retention/contact/payment-review policy plus customer-support procedures for the owner-approved shipping/warranty/issue-resolution copy, backup/recovery/billing/MFA ownership, storage/restore/RPO-RTO decisions, public-write abuse controls, and the public-sample decision. Do not add email notifications, staff-role UI, inventory, a VPS, or an alerting platform merely because an older audit listed them.
 
 ## Recommended safe sequence when backend work is explicitly authorized
 

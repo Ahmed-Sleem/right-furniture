@@ -393,3 +393,9 @@
 ## 2026-11-29 — Full-audit correction: proof-image container framing
 
 - P6 now rejects truncated PNG/JPEG/WebP containers, malformed internal WebP chunks, and unexpected WebP trailing bytes before reserving private proof storage; full decoding/malware scanning remains an explicit P0b pipeline decision.
+
+## 2026-11-29 — Owner-approved shipping, warranty, and issue-resolution copy
+
+- Published a fixed EGP 1,000 shipping fee, 3-year warranty, and refund/repair/replacement-for-an-issue policy consistently across home, PDP, cart, checkout, and the clearly labelled sample dashboard.
+- Replaced stale vague warranty/delivery wording and the sample dashboard’s conflicting free/EGP 450 shipping generator; added regressions to keep every listed surface aligned.
+- This is public copy only: checkout remains disconnected, and no customer-support, payment, or backend workflow is activated.

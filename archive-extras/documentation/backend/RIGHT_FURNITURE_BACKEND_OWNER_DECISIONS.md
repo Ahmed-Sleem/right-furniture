@@ -57,7 +57,7 @@ Only after P8 code is complete and merged, and before staging or production depl
 | Three exact approved staff emails, Cloudflare Access OTP/session policy, and tested offboarding/revocation procedure | Required before real admin access. |
 | Turnstile, rate/body-limit, and public-write abuse controls | Required before public forms are reachable. |
 | Database/storage ownership, cost/retention, backup/restore/RPO/RTO, private-proof risk decision, and future VPS account path | Required before durable customer/payment/proof records exist. |
-| Owner-reviewed public policy/operating text for privacy, retention/deletion, contact, returns, warranty, delivery, and payment review | Required before making those claims or operating live customer support. |
+| Owner-reviewed operating text for privacy, retention/deletion, contact, and payment review, plus customer-support procedures for the approved shipping, warranty, and issue-resolution policy | Required before operating live customer support. |
 | Public static-dashboard removal/isolation decision | The sample must never become the production admin surface. |
 | Separate explicit launch authorization | Confirms that the owner accepts the tested launch configuration and operational responsibility. |
 

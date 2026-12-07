@@ -45,6 +45,12 @@ test('dashboard is visibly a sample workflow, not a browser-only staff login', (
   assertPreviewConsultationContract(dashboard);
 });
 
+test('dashboard sample records do not contradict the fixed shipping policy', () => {
+  assert.match(dashboard, /ship=1000/);
+  assert.doesNotMatch(dashboard, /ship=sub>=30000\?0:450/);
+  assert.match(dashboard, /<span>Fixed shipping<\/span><span>EGP 1,000<\/span>/);
+});
+
 test('Custom calls contract cannot describe a request as booked without the scheduling path', () => {
   const broken = dashboard
     .replace('Request ≠ booking.', 'Request confirmed.')

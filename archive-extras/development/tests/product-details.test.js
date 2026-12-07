@@ -33,11 +33,15 @@ test('brand favicon renders crisp black Inter R inside a white circle while pres
   }
 });
 
-test('product details avoid unsupplied warranty, lifespan, and delivery claims', () => {
-  assert.doesNotMatch(details, /\b\d+\s*(?:years?|months?)\b|\d+\s*[-–+]\s*\d+\s*years?/i);
-  assert.doesNotMatch(html, /\b\d+\s*[-–]\s*\d+\s*days\b|\b\d+[- ]year warranty\b/i);
-  assert.match(details, /confirm warranty coverage and terms/i);
-  assert.match(html, /Timing and availability are confirmed with our team/);
+test('approved shipping, warranty, and issue-resolution policies stay consistent across home, PDP, cart, and checkout', () => {
+  const productWarrantyEntries = details.match(/warranty: "3-year warranty\."/g) || [];
+  assert.equal(productWarrantyEntries.length, 8, 'the default plus every product detail entry must publish the same owner-confirmed warranty');
+  assert.match(html, /<b>Fixed shipping — EGP 1,000<\/b><span>Shipping is always EGP 1,000\.<\/span>/);
+  assert.match(html, /<b>3-year warranty<\/b><span>Warranty coverage is 3 years\.<\/span>/);
+  assert.match(html, /<b>Issue support<\/b><span>Refund, repair, or replacement if a piece has an issue\.<\/span>/);
+  assert.match(html, /<dt>Fixed shipping<\/dt><dd>EGP 1,000\.<\/dd><dt>Warranty<\/dt><dd>\$\{d\.warranty\|\|"3-year warranty\."\}<\/dd><dt>Issue support<\/dt><dd>Refund, repair, or replacement if a piece has an issue\.<\/dd>/);
+  assert.match(html, /<div class="dt cart-shipping"><span>Fixed shipping<\/span><span>EGP 1,000<\/span><\/div><p class="cart-policy">3-year warranty · Refund, repair, or replacement if a piece has an issue\.<\/p>/);
+  assert.match(html, /<div class="co-policies" aria-label="Store policies"><b>3-year warranty<\/b><span>Refund, repair, or replacement if a piece has an issue\.<\/span><\/div>/);
 });
 
 test('product gallery and model catalogs resolve to real local assets', () => {

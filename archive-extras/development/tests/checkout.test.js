@@ -270,7 +270,7 @@ test('single-page checkout shares live cart state, resolves productId/variantId,
   assert.equal(els['#coItemCount'].textContent, '3 pieces');
   assert.match(els['#items'].innerHTML, /data-product-id="right-bed" data-variant-id="queen"/);
   assert.match(els['#items'].innerHTML, /Queen · LE\u00a0/);
-  assert.match(indexHtml, /<span>Delivery<\/span><b>LE 1,000 flat rate<\/b>/, 'the static checkout must show the owner-confirmed flat delivery rate');
+  assert.match(indexHtml, /<span>Fixed shipping<\/span><b>EGP 1,000<\/b>/, 'the static checkout must show the owner-confirmed fixed shipping rate');
   assert.match(els['#subtotalVal'].textContent, /^LE\u00a0/);
   const amount = (text) => Number(text.replace(/[^0-9]/g, ''));
   assert.equal(amount(els['#total'].textContent) - amount(els['#subtotalVal'].textContent), 1000, 'a non-empty static cart previews the flat EGP 1,000 delivery fee');

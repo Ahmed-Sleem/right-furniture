@@ -161,7 +161,7 @@ const CUSTOMERS=FN.map((f,i)=>{const l=pick(LN),c=pick(CITY);return{id:"C"+(100+
 const ORDERS=[];
 for(let i=0;i<70;i++){const age=Math.floor(Math.pow(R(),1.5)*90),at=NOW-age*DAY-Math.floor(R()*20)*36e5,c=pick(CUSTOMERS),n=1+Math.floor(R()*2.2),items=[];
  for(let k=0;k<n;k++){const p=pick(PRODUCTS),o=pick(p.opts);items.push({pid:p.id,name:p.name,opt:o.l,price:o.p,qty:R()<.2?2:1})}
- const sub=items.reduce((a,x)=>a+x.price*x.qty,0),ship=sub>=30000?0:450,r=R();
+ const sub=items.reduce((a,x)=>a+x.price*x.qty,0),ship=1000,r=R();
  let st=age>14?(r<.9?"delivered":"cancelled"):age>6?(r<.5?"delivered":r<.95?"shipped":"cancelled"):age>2?(r<.5?"confirmed":"shipped"):(r<.6?"new":"confirmed");
  const card=R()<.45,tl=[{s:"new",t:at}];if(st!="new"){const ord=["confirmed","shipped","delivered"];if(st=="cancelled")tl.push({s:"cancelled",t:at+36e5*5});else for(const s of ord){tl.push({s,t:at+36e5*(8+ord.indexOf(s)*40)});if(s==st)break}}
  ORDERS.push({id:"RF-"+(1001+i),cid:c.id,at,items,sub,ship,total:sub+ship,st,pay:card?"Card":"Cash on delivery",paid:card?st!="cancelled":st=="delivered",addr:`${Math.floor(R()*90+3)} ${pick(["Nile St","Tahrir St","Gameyet El Dowal","Road 9","El Nasr Rd"])}, ${c.area}, ${c.city}`,note:R()<.2?"Please call before delivery.":""})}
@@ -277,7 +277,7 @@ async function vOrders(){const os=await API.orders();
 async function vOrder(id){const o=await API.order(id);if(!o){$("#main").innerHTML='<div class="empty">Order not found. <a href="#/orders" class="back">Back to orders</a></div>';return}const c=cust(o.cid),nx=NEXT[o.st];
  $("#main").innerHTML=`<a class="back" href="#/orders">${ic("back",16)} Orders</a><div class="ph"><div><h1>${o.id}</h1><p>Placed ${dtm(o.at)}</p></div><div>${pill(o.st)}</div></div>
  <div class="dg"><div class="col"><div class="card"><h3>Items</h3>${o.items.map(x=>`<div class="li"><div class="th">${esc(x.name.slice(0,2))}</div><div><b>${esc(x.name)}</b><small>${esc(x.opt)} · Qty ${x.qty}</small></div><b>${fmt(x.price*x.qty)}</b></div>`).join("")}
-  <div style="margin-top:12px"><div class="tr"><span>Subtotal</span><span>${fmt(o.sub)}</span></div><div class="tr"><span>Delivery</span><span>${o.ship?fmt(o.ship):"Free"}</span></div><div class="tr big"><span>Total</span><span>${fmt(o.total)}</span></div></div></div>
+  <div style="margin-top:12px"><div class="tr"><span>Subtotal</span><span>${fmt(o.sub)}</span></div><div class="tr"><span>Fixed shipping</span><span>EGP 1,000</span></div><div class="tr big"><span>Total</span><span>${fmt(o.total)}</span></div></div></div>
   <div class="card"><h3>Timeline</h3><div class="tl">${tlOf(o).map(e=>`<div><b>${ST[e.s]}</b><small>${dtm(e.t)}</small></div>`).join("")}</div></div></div>
  <div class="col"><div class="card"><h3>Status</h3><div style="display:grid;gap:10px">${nx?`<button class="btn gold" id="nx">${NEXTL[o.st]}</button>`:`<div style="color:var(--ink2)">${o.st=="delivered"?"This order is complete.":"This order was cancelled."}</div>`}${o.st=="new"||o.st=="confirmed"||o.st=="shipped"?'<button class="btn d" id="cn">Cancel order</button>':""}</div></div>
  <div class="card"><h3>Customer</h3><a href="#/customers/${c.id}" class="cu"><span class="av">${ini(c.name)}</span><div><b>${esc(c.name)}</b><small style="display:block;color:var(--ink3)">View profile</small></div></a><div class="kv" style="margin-top:16px"><div><span>Email</span><b>${esc(c.email)}</b></div><div><span>Phone</span><b>${esc(c.phone)}</b></div></div></div>

@@ -1,8 +1,8 @@
-/* Warranty, delivery lead time, textile composition, and service-life figures require owner-confirmed values. */
+/* The 3-year warranty is owner-confirmed. Delivery lead time, textile composition, and service-life figures still require owner-confirmed values. */
 window.RF_PRODUCT_DETAILS = {
   "default": {
     swatch: "#C8BBA8",
-    warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
+    warranty: "3-year warranty.",
     dims: { Standard: [120, 80, 80] },
     profile: [
       { label: "Frame structure", value: "Solid timber", pct: 90, note: "Engineered around kiln-dried structural framing for daily residential use." },
@@ -16,7 +16,7 @@ window.RF_PRODUCT_DETAILS = {
   },
   "right-sofa": {
     swatch: "#CEC7BA",
-    warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
+    warranty: "3-year warranty.",
     dims: { Standard: [280, 95, 80] },
     dimLabels: ["Width", "Depth", "Height"],
     extraMetric: "Seat height · 42 cm",
@@ -29,7 +29,7 @@ window.RF_PRODUCT_DETAILS = {
   },
   "flick": {
     swatch: "linear-gradient(135deg,#6B4A31 50%,#DDD5C5 50%)",
-    warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
+    warranty: "3-year warranty.",
     dims: { Standard: [80, 85, 75] },
     dimLabels: ["Width", "Depth", "Height"],
     extraMetric: "Seat height · 42 cm",
@@ -42,7 +42,7 @@ window.RF_PRODUCT_DETAILS = {
   },
   "right-bed": {
     swatch: "linear-gradient(135deg,#D9BE96 50%,#F2EFE9 50%)",
-    warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
+    warranty: "3-year warranty.",
     dims: { Full: [151, 216, 86], Queen: [171, 216, 86], King: [191, 216, 86] },
     dimLabels: ["Width", "Length", "Headboard"],
     extraMetric: "Frame height · 33 cm",
@@ -55,7 +55,7 @@ window.RF_PRODUCT_DETAILS = {
   },
   "couchy": {
     swatch: "#6E7F8D",
-    warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
+    warranty: "3-year warranty.",
     dims: { "180 cm": [180, 95, 95], "200 cm": [200, 95, 95] },
     dimLabels: ["Width", "Depth", "Height"],
     extraMetric: "Arm height · 70 cm",
@@ -68,7 +68,7 @@ window.RF_PRODUCT_DETAILS = {
   },
   "ety": {
     swatch: "#C59F72",
-    warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
+    warranty: "3-year warranty.",
     dims: { Standard: [140, 90, 75] },
     dimLabels: ["Length", "Width", "Height"],
     extraMetric: "Dining table + chair set",
@@ -81,7 +81,7 @@ window.RF_PRODUCT_DETAILS = {
   },
   "drobe-3": {
     swatch: "#5E402B",
-    warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
+    warranty: "3-year warranty.",
     dims: { "160 cm": [160, 60, 200], "180 cm": [180, 60, 200] },
     dimLabels: ["Width", "Depth", "Height"],
     extraMetric: "4 doors · 4 external drawers",
@@ -94,7 +94,7 @@ window.RF_PRODUCT_DETAILS = {
   },
   "tri": {
     swatch: "linear-gradient(135deg,#4F6375 34%,#8C8C8A 34%,#8C8C8A 67%,#6B353B 67%)",
-    warranty: "Please contact RIGHT FURNITURE to confirm warranty coverage and terms.",
+    warranty: "3-year warranty.",
     dims: { Standard: [79, 84, 74] },
     dimLabels: ["Width", "Depth", "Height"],
     extraMetric: "Jumbo low-slung lounge seat",

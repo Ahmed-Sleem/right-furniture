@@ -104,7 +104,7 @@ P0 is a gate, not a feature phase. The owner corrected the delivery order: finis
 | Delivery order | Build and verify the repository first; domain, Cloudflare, DNS, provider/database/storage accounts, and deployment happen later with guided launch steps. |
 | Staff model | Owner plus two staff; the future approved staff share one operational capability. Exact emails/Access are deferred to P0b. |
 | Payment intent | COD, manual InstaPay review, and Paymob Hosted/Unified Checkout are intended. No recipient/QR/card route may be enabled without P0b evidence. |
-| Public policy direction | Do not publish returns/warranty/delivery/privacy/payment-policy claims now. Keep copy factual until the owner reviews future policy text. |
+| Public policy direction | The owner approves only: fixed shipping of EGP 1,000; a 3-year warranty; and refund, repair, or replacement if a piece has an issue. Do not add eligibility conditions, time limits, privacy, payment-review, or other policy promises. |
 
 **P0a exit (met):** the owner has authorized code-only work; the repository/location is approved; code/test configuration contains no secret; no cloud account, provider, DNS, deployment, public write, real business record, or payment activation is authorized. P1 may begin.
 

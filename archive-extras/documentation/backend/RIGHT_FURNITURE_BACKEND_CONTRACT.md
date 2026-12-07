@@ -279,7 +279,7 @@ The following **P0b** items are deliberately deferred until the final P9 owner-a
 
 - Official business InstaPay IPA, recipient display name, approved QR, and manual reconciliation procedure before manual transfer/payment proof is public.
 - Paymob merchant/onboarding plus current test/live callback, HMAC, inquiry/recovery, integration, and hosted-checkout evidence before cards are enabled or a provider call is made.
-- Owner-reviewed privacy/retention/deletion/contact and consumer/returns/warranty/delivery/payment-review operating policy before public policy claims/customer operations rely on it.
+- Owner-reviewed privacy/retention/deletion/contact and payment-review operating policy, plus customer-support procedures for the approved fixed-shipping, 3-year-warranty, and issue-resolution policy, before customer operations rely on it.
 - Owner-controlled provider, recovery, MFA, billing, backup, proof-retention cost, and future VPS account evidence before a production account/data store is used.
 - Three exact approved staff emails, owner-selected Cloudflare Access session duration of one month or shorter, and tested revocation/offboarding before real staff login.
 - Owner decision on public sample-dashboard reachability before protected-admin launch and separate explicit staging/production launch authorization.
