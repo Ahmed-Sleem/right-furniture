@@ -367,9 +367,11 @@ def main() -> None:
     checkout_html = checkout.read_text(encoding="utf-8")
     dashboard_html = dashboard.read_text(encoding="utf-8")
     robots_text = robots.read_text(encoding="utf-8")
-    policy_hub = re.search(r'<section id="policies"[^>]*>(.*?)</section>', html, re.S)
+    policy_dialog = re.search(r'<dialog class="rf-policy-dialog" id="rfPolicyDialog".*?</dialog>', html, re.S)
+    policy_ids = ("delivery-policy", "returns-policy", "warranty-policy", "privacy-policy", "terms-policy")
     policy_contract = (
-        policy_hub
+        policy_dialog
+        and '<section id="policies"' not in html
         and '<meta name="description" content="Explore RIGHT FURNITURE premium solid natural wood furniture, with a 3-year warranty and zero-tools assembly.">' in html
         and '<meta name="robots" content="noindex,nofollow,noarchive">' in html
         and '<meta name="robots" content="noindex,nofollow,noarchive">' in checkout_html
@@ -378,27 +380,26 @@ def main() -> None:
         and 'User-agent: *' in robots_text
         and 'Allow: /' in robots_text
         and 'Disallow: /' not in robots_text
-        and all(f'id="{policy_id}"' in policy_hub.group(0) for policy_id in (
-            "delivery-policy", "returns-policy", "warranty-policy", "privacy-policy", "terms-policy",
-        ))
-        and all(f'href="#{policy_id}"' in html for policy_id in (
-            "delivery-policy", "returns-policy", "warranty-policy", "privacy-policy", "terms-policy",
-        ))
-        and all(text in policy_hub.group(0) for text in (
+        and all(f'id="{policy_id}"' in policy_dialog.group(0) for policy_id in policy_ids)
+        and all(
+            f"href=\"#{policy_id}\" onclick=\"openPolicyDialog('{policy_id}',this);return false;\"" in html
+            for policy_id in policy_ids
+        )
+        and all(text in policy_dialog.group(0) for text in (
             "The fixed shipping fee is EGP 1,000.",
             "Customers may inspect the item before accepting shipment.",
-            "no change-of-mind or free-reason return",
-            "14 days for repair, replacement, or refund",
+            "support is available for 14 days, with repair, replacement, or refund",
             "3-year warranty",
             "+20 1222290290",
         ))
-        and "mailto:" not in policy_hub.group(0)
-        and "@" not in policy_hub.group(0)
+        and not re.search(r"(?:currently in staging|No connected customer-data flow|change-of-mind|free-reason)", policy_dialog.group(0), re.I)
+        and "mailto:" not in policy_dialog.group(0)
+        and "@" not in policy_dialog.group(0)
         and "Furniture delivered across Egypt" not in html
         and "Across Egypt" not in html
     )
     if not policy_contract:
-        fail("the static staging site must publish the approved linked policy hub, phone-only policy contact, and noindex SEO posture without a production canonical")
+        fail("the static staging site must keep public policy content in the footer-opened dialog, use phone-only support, and preserve the noindex SEO posture without a production canonical")
     if re.search(r"(?<!\.)\b(?:demo|preview|prototype)\b", checkout_html, re.I):
         fail("checkout.html must not contain demo, preview, or prototype copy")
     if re.search(r"(?<!\.)\b(?:demo|preview|prototype)\b", html, re.I):
@@ -406,13 +407,17 @@ def main() -> None:
     for doc_name, doc_text in (("index.html", html), ("checkout.html", checkout_html)):
         if "co-sec-note" in doc_text or re.search(r"PCI-compliant payment provider|For security,\s*card payments redirect", doc_text, re.I):
             fail(f"{doc_name} must not contain the removed PCI redirect security note")
-    if '<section id="coView" hidden aria-label="Checkout">' not in html or "function openCheckout(" not in html or "function closeCheckout(" not in html:
-        fail("index.html must embed single-page #coView checkout with openCheckout/closeCheckout")
+    if '<section id="coView" hidden aria-label="Your cart">' not in html or "function openCheckout(" not in html or "function closeCheckout(" not in html:
+        fail("index.html must embed the single-page cart review with openCheckout/closeCheckout")
     if 'location.replace("./"+(location.search||"")+"#checkout")' not in checkout_html:
         fail("checkout.html must act as an instant query-preserving redirect bridge to ./#checkout")
-    for sym in ("ico-visa", "ico-mastercard", "ico-instapay", "ico-cod"):
-        if f'id="{sym}"' not in html or html.count(f'href="#{sym}"') < 2:
-            fail(f"index.html integrated checkout must define and display payment icon symbol {sym}")
+    if (
+        'id="sec-order-help">Order assistance' not in html
+        or 'href="tel:+201222290290">Call +20 1222290290' not in html
+        or re.search(r'(?:checkoutForm|checkoutSubmitBtn|checkoutUnavailable|name="paymentMethod")', html)
+        or re.search(r'(?:Online orders are not connected|Checkout is not connected|not sent or saved|Checkout unavailable)', html)
+    ):
+        fail("the cart review must direct customers to phone assistance without collecting checkout, payment, or request data")
     if html.count('src="assets/brand/logo.svg"') < 3 or html.count('src="assets/brand/logo-dark.svg"') < 4:
         fail("index.html must wire assets/brand/logo.svg on light surfaces and assets/brand/logo-dark.svg on dark surfaces")
     if "rf-crumb" in html or "rf-crumb-brand" in html:
@@ -525,14 +530,19 @@ def main() -> None:
         not tag_products[pid].get("en") or not tag_products[pid].get("ar") for pid in tag_products
     ):
         fail("assets/product-tags.json must provide non-empty English and Arabic hidden tags for all 7 products")
-    if 'id="nlPhone"' not in html or 'type="tel"' not in html or 'name="phone"' not in html or "function submitSubscribe(" not in html or 'placeholder="Your email"' in html:
-        fail("newsletter subscribe section (.nl) must collect mobile phone numbers instead of email")
+    if (
+        '<section id="subscribe" aria-labelledby="subscribeTitle">' not in html
+        or 'For questions about the collection, delivery, or a tailored piece, speak with RIGHT FURNITURE.' not in html
+        or '<a class="btn acc" href="tel:+201222290290">Call +20 1222290290</a>' not in html
+        or re.search(r'(?:id="nlPhone"|submitSubscribe\(|subscribeForm|rf-subscribers)', html)
+    ):
+        fail("the collection-help panel must use a direct phone link rather than a disconnected subscription form")
     rooms_at = html.find('<section id="rooms"')
     shop_at = html.find('<section id="shop"')
     custom_at = html.find('<section id="custom"')
     newsletter_at = html.find('<section id="subscribe" aria-labelledby="subscribeTitle"><div class="nl rv"><div class="nl-copy"><h2 id="subscribeTitle">Rooms worth coming home to.</h2>')
     custom_dialog = re.search(r'<dialog class="rf-consultation" id="rfCustomDialog".*?</dialog>', html, re.S)
-    custom_runtime_start = html.find('const RF_CUSTOM_CONSULTATION_ENDPOINT="";')
+    custom_runtime_start = html.find('let customFocusReturn=null;function openCustomConsultation()')
     custom_runtime_end = html.find('/* all products: same site, shop section only, curtain transition */', custom_runtime_start)
     custom_runtime = html[custom_runtime_start:custom_runtime_end] if custom_runtime_start >= 0 and custom_runtime_end > custom_runtime_start else ""
     custom_markup_match = re.search(r'<section id="custom".*?</section>', html, re.S)
@@ -542,7 +552,6 @@ def main() -> None:
         or '<section id="custom"' not in html[shop_at:newsletter_at]
         or html.count('<section id="custom"') != 1
         or 'section{padding:110px var(--pad) 0;max-width:1440px;margin:auto}' not in html
-        or '<section id="subscribe" aria-labelledby="subscribeTitle">' not in html
         or '.rf-custom{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(184,146,58,.34);border-radius:22px;background:var(--tint);color:var(--ink);padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:minmax(0,1fr) auto' not in html
         or '.rf-custom::before{content:"";position:absolute;inset:12px;border:1px solid rgba(184,146,58,.22)' not in html
         or '.rf-custom-actions{display:flex;flex-wrap:wrap;gap:10px}.rf-custom-actions .btn{height:50px;min-height:50px;flex:0 0 auto;background:var(--ink)}' not in html
@@ -552,28 +561,19 @@ def main() -> None:
         or 'body.allp #top,body.allp #rooms,body.allp #custom,body.allp #subscribe,body.allp .more{display:none}' not in html
         or html.count('href="#custom"') != 3
         or custom_markup.count('<button') != 1
-        or 'onclick="openCustomConsultation()">Book a call' not in custom_markup
+        or 'onclick="openCustomConsultation()">Talk to our team' not in custom_markup
         or any(token in custom_markup for token in ('rf-custom-path', 'Request a design call'))
         or not custom_dialog
         or 'aria-describedby="rfConsultationDescription"' not in custom_dialog.group(0)
-        or 'name="name"' not in custom_dialog.group(0)
-        or 'autocomplete="name"' not in custom_dialog.group(0)
-        or 'name="phone"' not in custom_dialog.group(0)
-        or 'type="tel"' not in custom_dialog.group(0)
-        or 'inputmode="tel"' not in custom_dialog.group(0)
-        or 'Call requests are not connected yet. Your details will not be sent.' not in custom_dialog.group(0)
-        or custom_dialog.group(0).count('type="submit"') != 1
-        or any(token in custom_dialog.group(0) for token in ('This call-request form is not live yet', '<select', '<textarea', 'What can we help with', 'Project type'))
+        or 'id="rfConsultationCall" href="tel:+201222290290">Call +20 1222290290' not in custom_dialog.group(0)
+        or re.search(r'(?:<form|<input|type="submit"|fetch\(|localStorage|not connected|not sent|not saved)', custom_dialog.group(0), re.I)
         or not custom_runtime
-        or 'kind:"consultation",status:"new"' not in custom_runtime
-        or 'intent:"general",projectType:null,brief:""' not in custom_runtime
-        or 'JSON.stringify(payload.request)' not in custom_runtime
-        or 'localStorage' in custom_runtime
+        or re.search(r'(?:fetch\(|localStorage|JSON\.stringify|RF_CUSTOM_CONSULTATION_ENDPOINT)', custom_runtime)
         or "openCustomConsultation({productId:'${p.id}'})" not in html
     ):
-        fail("Custom Furniture & Spaces must sit above the Rooms worth coming home to newsletter, expose a compact single Book a call action, collect only name and mobile in a backend-ready generic request shape, and stay explicitly non-persistent before backend connection")
+        fail("Custom Furniture & Spaces must sit above the collection-help panel, expose one direct phone conversation action, and avoid collecting a disconnected request")
     if re.search(r'(?:call|appointment).{0,40}(?:confirmed|scheduled)|(?:confirmed|scheduled).{0,40}(?:call|appointment)', custom_dialog.group(0), re.I):
-        fail("the pre-backend custom consultation dialog must not claim a confirmed or scheduled call")
+        fail("the custom conversation dialog must not claim a confirmed or scheduled call")
     if 'class="d3"' in html or ".d3{" in html or '<span class="d3">' in html:
         fail("shop product cards must not render the .d3 '3D' badge")
     if "const ROOM_COVERS=" not in html or "ROOM_COVERS.map(" not in html:
