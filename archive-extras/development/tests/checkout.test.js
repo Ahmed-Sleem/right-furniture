@@ -52,6 +52,8 @@ test('integrated checkout shares storefront tokens, renders payment icons & Egyp
     assert.match(indexHtml, new RegExp(`name="${field}"`), `expected checkout field [name="${field}"]`);
   }
   assert.match(indexHtml, /<input name="email" type="email" autocomplete="email" placeholder="you@example\.com" required>/, 'email must remain a required checkout contact field');
+  assert.match(indexHtml, /Review your selected pieces and fixed shipping fee\. Online orders are not connected yet\./, 'the inactive checkout must not imply an unapproved delivery estimate');
+  assert.doesNotMatch(indexHtml, /Review your selected pieces and delivery estimate\./, 'only the approved fixed shipping fee may be described before ordering exists');
   assert.match(indexHtml, /Checkout is not connected yet\. Your contact and delivery details will not be sent or saved\./, 'the inactive checkout must disclose its status before any form field');
   assert.match(indexHtml, /<fieldset class="co-inactive" id="checkoutUnavailable" disabled>/, 'all contact/payment controls must live in one disabled fieldset while checkout is inactive');
   assert.match(indexHtml, /id="checkoutSubmitBtn" disabled>Checkout unavailable<\//, 'the order CTA must not invite an unavailable submission');

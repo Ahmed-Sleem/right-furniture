@@ -147,6 +147,7 @@ test('Custom Furniture & Spaces is compact, has one Book a call action, and rema
   const customAt = html.indexOf('<section id="custom"');
   const newsletterAt = html.indexOf('<div class="nl rv"><div class="nl-copy"><h2>Rooms worth coming home to.</h2>');
   assert.ok(roomsAt >= 0 && shopAt > roomsAt && customAt > shopAt && newsletterAt > customAt, 'custom service must sit above the Rooms worth coming home to newsletter');
+  assert.match(html.slice(shopAt, customAt), /<\/section>\s*$/, 'the shop section must close before the separate custom-service landmark opens');
   const customMarkup = html.match(/<section id="custom"[\s\S]*?<\/section>/)?.[0] || '';
   assert.equal((html.match(/<section id="custom"/g) || []).length, 1, 'the custom service must have one home-flow instance');
   assert.equal((customMarkup.match(/<button\b/g) || []).length, 1, 'the home surface must expose one call action for every custom reason');
