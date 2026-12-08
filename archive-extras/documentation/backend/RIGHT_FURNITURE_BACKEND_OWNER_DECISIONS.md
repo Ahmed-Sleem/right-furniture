@@ -1,6 +1,6 @@
 # RIGHT FURNITURE — Backend Owner Decisions and Launch-Evidence Ledger
 
-**Version:** 1.1
+**Version:** 1.3
 **Recorded:** 2026-11-29
 **Status:** P0a code-only authorization complete; P0b live-launch evidence remains deliberately open.
 
@@ -15,10 +15,11 @@ This is a non-secret decision record. It deliberately contains no password, API 
 | Responsible business owner | The requester has declared that they are the business owner. Personal identity is intentionally not stored in this repository. | The owner is the source of future launch approvals and account/policy evidence. |
 | Code-only authorization | The owner expressly authorizes building and testing the backend repository now, before purchasing a domain or creating Cloudflare/payment/database accounts. | P1 and later code-only work may use local/synthetic/test fixtures only. It may not deploy, provision an account, accept public input, persist business records, or enable a payment path. |
 | Repository-first delivery order | Finish, test, GitHub-merge, and manually review every P1–P8 code-only phase before any owner Cloudflare, Paymob/EasyKash, database, storage, DNS/domain, billing, recovery, or deployment action. | P0b evidence/account setup is deliberately deferred to final P9 launch work; no credential/account request is an earlier code-phase prerequisite. |
-| Deployment timing | Domain, Cloudflare, database, storage, provider, DNS, billing, recovery, and production configuration will be completed as the final guided P9 deployment/launch activity after P8 is merged. | P0b remains a hard gate before any real hostname, staff access, customer data, payment, public write, or launch. |
+| Deployment timing | After P8, the owner may specifically authorize one temporary Cloudflare Pages static review host before buying a custom domain; domain, operational backend, database, storage, provider, DNS, billing, recovery, and production configuration remain final P9/launch work. | The temporary Pages release may serve only the noindex static runtime and cannot enable a staff surface, customer data, payment, public write, provider, database, or production launch. P0b remains a hard gate for those operational actions. |
+| Static review staging | A temporary `*.pages.dev` static staging review may proceed after P8 only when the owner specifically authorizes that P9 review step, before purchasing a custom domain. | Use the repository’s runtime-only artifact, staging `noindex`, no production canonical/sitemap, and owner-controlled Access for private review. This is not a production hostname or a P0b completion; it may not mount a backend, form, database, staff workspace, provider, or payment path. |
 | Initial staff model | One owner plus two staff members; all approved staff have the same operational capability. | No staff email addresses, role hierarchy, password login, users page, or role-management UI is created now. Exact allow-list emails and offboarding evidence are a P0b/launch item. |
 | Intended payment scope | COD, manual InstaPay review, and Paymob hosted card payment are all intended. | Code may model these contract paths, but manual transfer/public recipient details remain disabled until owner-approved, and card payment remains absent/disabled until Paymob onboarding/configuration proof is complete. |
-| Public policy/copy | The owner approves only these public claims: fixed shipping of EGP 1,000; a 3-year warranty; refund, repair, or replacement if a piece has an issue; premium solid natural wood; and zero-tools assembly. | Publish this clear wording consistently. Do not add eligibility conditions, time limits, privacy, payment-review, or other policy promises; this approval does not activate a customer-support, payment, or backend workflow. |
+| Public policy/copy | The owner approves these public claims: fixed shipping of EGP 1,000; inspection before accepting shipment; no change-of-mind/free-reason return; 14 days for repair, replacement, or refund when there is damage or another issue; a 3-year warranty; premium solid natural wood; and zero-tools assembly. The approved policy contact is +20 1222290290 only; no public email is approved. Terms/Privacy may identify only the RIGHT FURNITURE brand until legal details are confirmed. | Publish this wording consistently and do not add eligibility conditions, exclusions, delivery windows/coverage, procedures, privacy/retention terms, payment-review claims, legal identity/address/jurisdiction, or other unapproved promises. This approval does not activate a customer-support, payment, or backend workflow. |
 | Existing business contract | Retain the reviewed minimal scope and locked rules in the checklist/contract unless the owner explicitly changes them. | In particular: no inventory/products/settings/roles expansion; integer server authority; EGP 1,000 delivery once per order; truthful states; manual staff contact; no automatic campaigns. |
 
 ---
@@ -46,7 +47,7 @@ P0a does **not** permit:
 
 ## 3. P0b — live-launch gate: still required later
 
-Only after P8 code is complete and merged, and before staging or production deployment, real staff access, public submissions, or payment enablement, record an owner/date/evidence reference/outcome for every item below. Do not put secrets in this repository; store them only in the selected provider’s secret facility.
+After P8 code is complete and merged, and before **operational** staging or production activation—real staff access, public submissions, customer records, payment enablement, or a connected backend—record an owner/date/evidence reference/outcome for every item below. The narrowly scoped static noindex Pages review release in §1 may occur only after the owner specifically authorizes that review step, and it never substitutes for any row below. Do not put secrets in this repository; store them only in the selected provider’s secret facility.
 
 | Required later evidence | Why it is needed before activation |
 |---|---|

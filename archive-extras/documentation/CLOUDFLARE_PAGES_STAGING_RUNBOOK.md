@@ -1,0 +1,123 @@
+# RIGHT FURNITURE — Cloudflare Pages Staging Runbook
+
+**Status:** Guided owner action. No Cloudflare resource has been created by this repository.
+**Checked:** 2026-11-29.
+**Purpose:** Publish the current static storefront to a temporary `*.pages.dev` hostname for private staging review, without treating it as the production identity or activating any backend/payment/data flow.
+
+## Safety boundary
+
+After the owner specifically authorizes this P9 review step and performs the dashboard steps, this runbook governs only a static staging deployment. It does **not** authorize public writes, a database, storage, staff workspace, payment collection, Paymob/EasyKash/Kashier credentials, InstaPay recipient information, customer records, or card processing. Those remain blocked by the P0b evidence ledger and explicit launch authorization in [`backend/RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](backend/RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md).
+
+Do not share passwords, one-time codes, recovery codes, payment account credentials, API keys, webhook/HMAC secrets, identification documents, bank information, or billing details in chat or repository files.
+
+## 1. Secure the Cloudflare owner account first
+
+1. Confirm the Cloudflare account email address is verified.
+2. In **My Profile → Authentication**, add a phishing-resistant security key and/or authenticator-app authentication. Cloudflare supports both and recommends 2FA.
+3. Save Cloudflare’s one-time backup codes in a password manager or another owner-controlled secure location; do not store them only on the phone used for the authenticator.
+4. Confirm the owner can sign out and regain access with a planned recovery method before relying on the account for a domain or production service.
+5. Keep the account owner separate from future staff access. Do not add the future staff members to the Cloudflare account merely to review this staging site.
+
+Cloudflare’s official 2FA guidance notes that the email must be verified before enabling 2FA and documents backup-code handling: [Two-factor authentication](https://developers.cloudflare.com/fundamentals/user-profiles/2fa/).
+
+## 2. Create a Git-integrated Pages project
+
+Use **Git integration**, not Direct Upload. This repository already has a GitHub history and should retain an auditable, reviewable deploy path. Cloudflare documents that a Git-integrated project cannot later be converted into a Direct Upload project; starting with Git avoids that dead end.
+
+1. In the Cloudflare dashboard, open **Workers & Pages**.
+2. Select **Create application → Pages → Connect to Git**.
+3. Select GitHub and authorize the **Cloudflare Workers and Pages** GitHub App.
+   - Grant access to **only** `Ahmed-Sleem/right-furniture` where GitHub presents a repository-permission choice.
+   - Do not grant a broader repository scope when a narrow selection is available.
+4. Select `Ahmed-Sleem/right-furniture`, then select **Begin setup**.
+5. Choose a deliberate project name such as `right-furniture-staging`.
+   - Cloudflare derives the temporary public hostname from this name, for example `right-furniture-staging.pages.dev`.
+   - Treat that address as temporary. Cloudflare’s Pages documentation says the provided `pages.dev` subdomain cannot be renamed; choosing a different name later generally means creating a new project.
+6. Use the following build configuration. It mirrors the repository’s existing runtime-only publishing contract:
+
+   | Field | Value |
+   |---|---|
+   | Production branch | `main` |
+   | Framework preset | None / no framework |
+   | Build command | `rm -rf _site && mkdir -p _site && cp -R runtime/. _site/` |
+   | Build output directory | `_site` |
+   | Root directory | repository root (leave blank unless the dashboard requires it) |
+   | Environment variables | none |
+
+   The command copies only `runtime/` to the Pages artifact. `archive-extras/` remains source/documentation material and must never be public.
+7. Under **Builds / Branch control**, initially disable automatic preview deployments or restrict them to a deliberately selected review branch. The `main` deployment alone is enough for the temporary staging host. This reduces the number of public transient URLs.
+8. Select **Save and Deploy**. Wait for the deployment to report success, then open the generated `*.pages.dev` URL.
+
+Cloudflare’s official Git-integration setup is here: [Pages Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/).
+
+## 3. Keep the staging host out of public search and casual access
+
+The repository already supplies the application-level staging controls:
+
+- `runtime/index.html` and the `runtime/checkout.html` bridge have `noindex,nofollow,noarchive`;
+- `runtime/robots.txt` permits crawling so compliant crawlers can see the page-level `noindex`; and
+- `runtime/dashboard.html` remains `noindex,nofollow` and contains no records or connection.
+
+These are not enough for a private review link. After the first Pages deploy:
+
+1. Open the Pages project’s **Settings** and find its **Access** option (the exact label can vary with the Cloudflare dashboard).
+2. Enable an Access policy for the project’s `*.pages.dev` production and preview hostnames.
+3. Use an email one-time-passcode policy restricted to the owner’s own approved address for this temporary review period.
+4. Test in a private/incognito browser: the staging URL should require the Access challenge before rendering the storefront.
+5. Do not publish the temporary Pages link in social profiles, ads, Search Console, a sitemap, or customer communications.
+
+If the Pages dashboard offers only a link to Zero Trust, create the Access application there and attach it to the exact Pages hostnames shown by the project. This is staging protection only; it is not the future staff workspace design.
+
+## 4. Owner acceptance checks for the static staging release
+
+Run these manually after a successful deploy. Record the result outside source code; never paste secrets or private account details into the repository.
+
+| Check | Expected result |
+|---|---|
+| `/` | The collection, new policy hub, and footer policy links load. |
+| Footer → Delivery / Returns / Warranty / Privacy / Terms | Each link lands on the matching policy article. |
+| Returns policy | Inspection before acceptance; no change-of-mind/free-reason return; 14 days for repair/replacement/refund when there is damage or another issue. |
+| Contact | Only the approved phone number `+20 1222290290` is published in the policy/support content; no policy email is shown. |
+| `/robots.txt` | It returns the staging file; it does not contain a production sitemap. |
+| `/` and `/checkout.html` page source | Each has the staging `noindex,nofollow,noarchive` meta tag and no production canonical URL. |
+| `/#checkout` | It says checkout is unavailable; inputs are disabled; nothing is transmitted or saved. |
+| `/dashboard.html` | It is a noindex zero-record shell; it does not expose staff/customer/order/payment data. |
+| Browser network activity | No payment-provider, backend API, customer-data, or secret-bearing browser requests are present. |
+| Mobile view | Footer/policy cards remain readable and policy anchors are reachable. |
+
+## 5. What to do when a custom domain is purchased
+
+Do **not** add the domain directly in DNS first. Add it in the Pages project first:
+
+1. In **Workers & Pages → project → Custom domains**, choose **Set up a domain** and enter the intended hostname.
+2. Follow the on-screen DNS instructions.
+3. For an apex hostname such as `example.com`, Cloudflare requires the domain to be a zone in the same Cloudflare account and its nameservers to point to Cloudflare.
+4. For a subdomain such as `www.example.com`, Cloudflare can ask for a CNAME to the Pages hostname; follow the generated target exactly.
+5. Wait until the custom-domain row is active and HTTPS is working.
+6. Only then complete the SEO production-domain checklist in [`SEO_READINESS_AND_LAUNCH_GUIDE.md`](SEO_READINESS_AND_LAUNCH_GUIDE.md): canonicals, sitemap, removal of staging `noindex`, Search Console, and redirect checks must all name the final host.
+7. Decide how to handle the `pages.dev` host after production launch. Cloudflare documents using Access over Pages hosts or a redirect to the custom domain; do not leave competing indexable identities.
+
+Official reference: [Cloudflare Pages custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/).
+
+## 6. Stop conditions
+
+Stop and resolve the issue before proceeding if any of these occurs:
+
+- Cloudflare asks for credentials or a code that someone wants to share through chat/source control.
+- The generated site serves `archive-extras/` or any non-runtime material.
+- The checkout, newsletter, custom-call dialog, or dashboard begins creating/saving/transmitting real information.
+- A production canonical, sitemap, Open Graph URL, payment recipient, card option, or unreviewed policy claim appears on the staging host.
+- The Access policy does not reliably challenge unauthenticated visitors.
+- The branch/build configuration deploys a different source tree than the runtime-only artifact.
+
+At that point, keep the staging release static and return to the repository/P0b checklist. Do not compensate by adding a secret, turning off safeguards, or enabling a real customer flow.
+
+## 7. Research ledger
+
+| Source, checked 2026-11-29 | Fact used in this runbook |
+|---|---|
+| [Cloudflare 2FA documentation](https://developers.cloudflare.com/fundamentals/user-profiles/2fa/) | Verified email precedes 2FA; Cloudflare offers app/security-key methods and backup codes. |
+| [Cloudflare Pages Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/) | Pages connects GitHub repositories, uses a production branch/build output, and generates a project hostname. |
+| [Cloudflare GitHub integration](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/) | Cloudflare authorization and repository installation are separate; repository access can be narrowed. |
+| [Cloudflare Pages custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/) | Add the hostname through Pages before DNS; apex-zone and subdomain-CNAME paths differ. |
+| [Cloudflare Pages known issues](https://developers.cloudflare.com/pages/platform/known-issues/) | A Pages `*.pages.dev` subdomain is not renamed in place; Git integration and Direct Upload are separate project types. |

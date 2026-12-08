@@ -2,7 +2,7 @@
 
 **Version:** 3.3 — repository-first, final-launch-account execution plan
 
-**Status:** P0a authorizes repository-local/test-only implementation. At the owner's direction, complete and merge all P1–P8 code-only phases before beginning any P0b account, credential, Cloudflare, payment-provider, database, DNS, storage, or deployment task. P0b remains the hard stop for all real-world activation; no such infrastructure/data exists yet.
+**Status:** P0a authorizes repository-local/test-only implementation. At the owner's direction, all P1–P8 code-only phases were completed and merged before beginning any P0b account, credential, Cloudflare, payment-provider, database, DNS, storage, or deployment task. A narrow P9 path permits a temporary noindex Cloudflare Pages **static** review host only after separate owner authorization; P0b remains the hard stop for operational activation, public writes, customer/staff data, payment, database/storage, provider wiring, and production launch.
 
 **Companion contract:** [`RIGHT_FURNITURE_BACKEND_CONTRACT.md`](RIGHT_FURNITURE_BACKEND_CONTRACT.md) v1.3 is the precise API/data/security contract. This plan supplies the phased execution runbook. If the plan and contract conflict, stop; reconcile the documents and the owner decision before building. Neither document silently overrides an owner decision.
 
@@ -15,7 +15,7 @@
 1. `runtime/` is the only published static root. GitHub Pages copies only `runtime/.`; planning material is not public runtime code.
 2. Checkout, Custom Furniture & Spaces, newsletter, local cart, and public dashboard values currently create **no migratable business records**. Checkout's EGP 1,000 display is a local preview only; it creates no order/payment. The Custom endpoint is empty and truthfully does not send data.
 3. `runtime/dashboard.html` is a zero-record public staff-workspace shell. It is neither staff software nor authorization. The former Product/stock mock material is removed and must **never be adapted or revived**. The shell must never contain real customer, staff, order, proof, or payment data.
-4. The owner has completed the documented P0a code-only authorization in [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md). P0b still prohibits all live infrastructure, deployment, public writes, real records, and payment/provider activation until its evidence and separate launch authorization exist.
+4. The owner has completed the documented P0a code-only authorization in [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md). P0b still prohibits operational infrastructure, public writes, real records, and payment/provider activation until its evidence and separate launch authorization exist. The only permitted exception, after the owner specifically authorizes it, is a noindex Cloudflare Pages static review host that serves the unconnected runtime artifact; it cannot activate any P0b-controlled flow.
 5. The implementation must be simple, direct, secure, tested, and portable—not speculative infrastructure. Search/reuse existing suitable components first; add an abstraction, dependency, table, endpoint, or UI only when this plan/contract requires it.
 
 ### 1.1 Project reference manifest — exact material to re-read
@@ -104,7 +104,7 @@ P0 is a gate, not a feature phase. The owner corrected the delivery order: finis
 | Delivery order | Build and verify the repository first; domain, Cloudflare, DNS, provider/database/storage accounts, and deployment happen later with guided launch steps. |
 | Staff model | Owner plus two staff; the future approved staff share one operational capability. Exact emails/Access are deferred to P0b. |
 | Payment intent | COD, manual InstaPay review, and Paymob Hosted/Unified Checkout are intended. No recipient/QR/card route may be enabled without P0b evidence. |
-| Public policy direction | The owner approves only: fixed shipping of EGP 1,000; a 3-year warranty; refund, repair, or replacement if a piece has an issue; premium solid natural wood; and zero-tools assembly. Do not add eligibility conditions, time limits, privacy, payment-review, or other policy promises. |
+| Public policy direction | The owner approves: fixed shipping of EGP 1,000; inspection before accepting shipment; no change-of-mind/free-reason return; 14 days for repair, replacement, or refund when there is damage or another issue; a 3-year warranty; premium solid natural wood; and zero-tools assembly. The approved policy contact is +20 1222290290 only; Terms/Privacy use the RIGHT FURNITURE brand only until legal details are confirmed. Do not add eligibility conditions, exclusions, delivery windows/coverage, procedures, privacy/retention terms, payment-review claims, legal identity/address/jurisdiction, or other policy promises. |
 
 **P0a exit (met):** the owner has authorized code-only work; the repository/location is approved; code/test configuration contains no secret; no cloud account, provider, DNS, deployment, public write, real business record, or payment activation is authorized. P1 may begin.
 
@@ -125,7 +125,7 @@ Each row needs an owner, date, evidence reference, and outcome before its matchi
 | Account/recovery | Owner MFA/recovery/billing, least-privilege deployment/migration access, backup ownership, and future-VPS route. |
 | Public workspace-shell decision | Explicit isolation decision for `runtime/dashboard.html`; its zero-record shell never becomes live admin. |
 
-**P0b exit:** permanent evidence is complete; owner separately authorizes staging/production activation; no secret or private owner evidence appears in source/docs/logs. Until then, no deployment, public form/API, real data, staff login, payment, provider, or production database/storage is enabled.
+**P0b exit:** permanent evidence is complete; owner separately authorizes operational staging/production activation; no secret or private owner evidence appears in source/docs/logs. Until then, no connected public form/API, real data, staff login, payment, provider, or production database/storage is enabled. A noindex static Pages review release may occur only within the owner-recorded boundary and after separate owner authorization; it does not satisfy any P0b evidence item.
 
 ---
 
@@ -174,7 +174,7 @@ This section is part of every phase card; a future agent must not omit it.
 | P8 | Real admin workspace and public-flow wiring contracts | P7; local/synthetic only | New business scope/roles/settings/inventory |
 | P9 | Final owner-account setup, staged release, operations, and launch decision | P8 + current P0b | New features or untested “launch fixes” |
 
-**Current implementation state:** P0a plus P1–P8 are complete as repository-local/synthetic code evidence. P8 awaits this branch’s final GitHub merge; P9 is then the only remaining phase and begins with owner-controlled P0b account/evidence work. P0b remains an independent hard stop for any real deployment, customer/staff data, public write, provider, storage, database, or payment activation.
+**Current implementation state:** P0a plus P1–P8 are complete and merged as repository-local/synthetic code evidence. P9 is the remaining phase and begins with owner-controlled P0b account/evidence work plus the potential narrow static Pages review path documented in the owner ledger. P0b remains an independent hard stop for any connected operational deployment, customer/staff data, public write, provider, storage, database, or payment activation.
 
 ---
 
