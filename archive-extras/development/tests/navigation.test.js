@@ -95,39 +95,15 @@ test('the storefront has only the seven selected products and maps their source 
   assert.equal(collectionMemberships.length, 7);
 });
 
-test('mobile navigation menu, View all products back control, and disabled mobile-list form are wired honestly', () => {
+test('mobile navigation menu, View all products back control, and phone-only collection help stay honest', () => {
   assert.equal((html.match(/<button[^>]+class="rf-mob-btn"[^>]+data-rf-mob-toggle/g) || []).length, 2, 'both floating nav and hero nav render mobile menu toggles');
   assert.match(html, /id="allBackBtn"[^>]*onclick="closeC\('#shop'\)"/);
   assert.match(html, /id="moreWrap"[\s\S]*?id="more"[^>]*onclick="openC\(\)"/);
-  assert.match(html, /id="subscribeForm"[^>]*onsubmit="submitSubscribe\(event,this\)"/);
-  assert.match(html, /id="nlPhone"[^>]*name="phone"[^>]*type="tel"[^>]*inputmode="tel"/);
-  assert.match(html, /Mobile-list sign-ups are not connected yet\. Your number will not be sent or saved\./);
-  assert.doesNotMatch(html, /placeholder="Your email"/);
-
-  const subMatch = html.match(/function submitSubscribe\(e,form\)\{[^\n]+\}/);
-  assert.ok(subMatch, 'expected submitSubscribe handler');
-  assert.doesNotMatch(subMatch[0], /localStorage|rf-subscribers/);
-  const toasts = [];
-  let resetCalled = 0;
-  let phoneValue = '';
-  const ctx = { toast: (msg) => toasts.push(msg) };
-  vm.createContext(ctx);
-  vm.runInContext(subMatch[0], ctx);
-
-  const formMock = {
-    querySelector: () => ({ value: phoneValue, focus() { this.focused = true; } }),
-    reset: () => { resetCalled += 1; },
-  };
-  phoneValue = '123';
-  ctx.submitSubscribe({ preventDefault() {} }, formMock);
-  assert.equal(toasts.at(-1), 'Please enter a valid mobile number');
-  assert.equal(resetCalled, 0);
-
-  // Supports both Western and Eastern Arabic mobile digits without retaining either form:
-  phoneValue = '٠١٠٠١٢٣٤٥٦٧';
-  ctx.submitSubscribe({ preventDefault() {} }, formMock);
-  assert.equal(toasts.at(-1), 'Mobile-list subscriptions are not available yet. Your number was not sent or saved.');
-  assert.equal(resetCalled, 1);
+  const contactPanel = html.match(/<section id="subscribe"[\s\S]*?<\/section>/)?.[0] || '';
+  assert.match(contactPanel, /For questions about the collection, delivery, or a tailored piece, speak with RIGHT FURNITURE\./);
+  assert.match(contactPanel, /<a class="btn acc" href="tel:\+201222290290">Call \+20 1222290290<\/a>/);
+  assert.doesNotMatch(contactPanel, /<form|<input|>Subscribe<|not connected|not sent|not saved/i);
+  assert.doesNotMatch(html, /function submitSubscribe\(|rf-subscribers|placeholder="Your email"/);
 });
 
 test('#all starts on its own in-flow storefront surface while the root canvas continues the footer', () => {
@@ -137,100 +113,57 @@ test('#all starts on its own in-flow storefront surface while the root canvas co
   assert.doesNotMatch(html, /body\.allp #shop\{margin-top:96px\}/, 'a collapsing top margin can reveal the terminal root canvas above #all');
 });
 
-test('Custom Furniture & Spaces is compact, has one Book a call action, and remains honest before backend connection', async () => {
+test('Custom Furniture & Spaces is compact and directs customers to a direct phone conversation without collecting a request', () => {
   const roomsAt = html.indexOf('<section id="rooms"');
   const shopAt = html.indexOf('<section id="shop"');
   const customAt = html.indexOf('<section id="custom"');
   const newsletterAt = html.indexOf('<section id="subscribe" aria-labelledby="subscribeTitle"><div class="nl rv"><div class="nl-copy"><h2 id="subscribeTitle">Rooms worth coming home to.</h2>');
-  assert.ok(roomsAt >= 0 && shopAt > roomsAt && customAt > shopAt && newsletterAt > customAt, 'custom service must sit above the Rooms worth coming home to newsletter');
+  assert.ok(roomsAt >= 0 && shopAt > roomsAt && customAt > shopAt && newsletterAt > customAt, 'custom service must sit above the Rooms worth coming home to contact panel');
   assert.match(html.slice(shopAt, customAt), /<\/section>\s*$/, 'the shop section must close before the separate custom-service landmark opens');
   const customMarkup = html.match(/<section id="custom"[\s\S]*?<\/section>/)?.[0] || '';
   assert.equal((html.match(/<section id="custom"/g) || []).length, 1, 'the custom service must have one home-flow instance');
-  assert.equal((customMarkup.match(/<button\b/g) || []).length, 1, 'the home surface must expose one call action for every custom reason');
-  assert.match(customMarkup, /onclick="openCustomConsultation\(\)">Book a call/);
+  assert.equal((customMarkup.match(/<button\b/g) || []).length, 1, 'the home surface must expose one contact action');
+  assert.match(customMarkup, /onclick="openCustomConsultation\(\)">Talk to our team/);
   assert.doesNotMatch(customMarkup, /rf-custom-path|Request a design call|What can we help with/);
   assert.match(html, /section\{padding:110px var\(--pad\) 0;max-width:1440px;margin:auto\}/, 'shared section geometry must constrain home-flow surfaces');
-  assert.match(html, /<section id="subscribe" aria-labelledby="subscribeTitle">/, 'the mobile-list panel must use the same constrained section frame');
+  assert.match(html, /<section id="subscribe" aria-labelledby="subscribeTitle">/, 'the contact panel must use the same constrained section frame');
   assert.match(html, /\.rf-custom\{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba\(184,146,58,.34\);border-radius:22px;background:var\(--tint\);color:var\(--ink\);padding:clamp\(28px,5vw,56px\);display:grid;grid-template-columns:minmax\(0,1fr\) auto/);
   assert.doesNotMatch(html, /#custom\{max-width:none;margin:0;padding:110px 0 0\}/, 'the custom-service surface must not escape the shared section width');
   assert.match(html, /\.rf-custom::before\{content:"";position:absolute;inset:12px;border:1px solid rgba\(184,146,58,.22\)/, 'the custom surface needs its own inset architectural frame');
-  assert.match(html, /\.rf-custom-actions\{display:flex;flex-wrap:wrap;gap:10px\}\.rf-custom-actions \.btn\{height:50px;min-height:50px;flex:0 0 auto;background:var\(--ink\)\}/, 'the custom call action must remain cleanly distinct without a decorative divider');
-  assert.doesNotMatch(html, /\.rf-custom-actions\{[^}]*border-(?:left|top):/, 'the custom call action must not use an unexplained divider line');
-  assert.doesNotMatch(html, /\.rf-custom\{[^}]*background:var\(--ink\)/, 'the custom surface must not repeat the newsletter dark-panel treatment');
-  assert.match(html, /body\.allp #top,body\.allp #rooms,body\.allp #custom,body\.allp #subscribe,body\.allp \.more\{display:none\}/, 'all-products mode must continue to hide the moved custom service and mobile-list section');
+  assert.match(html, /\.rf-custom-actions\{display:flex;flex-wrap:wrap;gap:10px\}\.rf-custom-actions \.btn\{height:50px;min-height:50px;flex:0 0 auto;background:var\(--ink\)\}/, 'the custom contact action must remain cleanly distinct without a decorative divider');
+  assert.doesNotMatch(html, /\.rf-custom-actions\{[^}]*border-(?:left|top):/, 'the custom contact action must not use an unexplained divider line');
+  assert.doesNotMatch(html, /\.rf-custom\{[^}]*background:var\(--ink\)/, 'the custom surface must not repeat the contact-panel dark treatment');
+  assert.match(html, /body\.allp #top,body\.allp #rooms,body\.allp #custom,body\.allp #subscribe,body\.allp \.more\{display:none\}/, 'all-products mode must continue to hide the moved custom service and contact panel');
   assert.equal((html.match(/href="#custom"/g) || []).length, 3, 'both nav surfaces and the footer must discover the custom service');
   for (const nav of [floatingNav, heroNav]) assert.match(nav, /<a href="#custom">Custom<\/a>/);
 
   const dialogMarkup = html.match(/<dialog class="rf-consultation" id="rfCustomDialog"[\s\S]*?<\/dialog>/)?.[0] || '';
   assert.match(dialogMarkup, /aria-labelledby="rfConsultationTitle" aria-describedby="rfConsultationDescription"/);
-  assert.match(dialogMarkup, /id="rfConsultationForm"[^>]*onsubmit="submitCustomConsultation\(event,this\)"[^>]*novalidate/);
-  assert.match(dialogMarkup, /name="name"[^>]*type="text"[^>]*autocomplete="name"[^>]*required/);
-  assert.match(dialogMarkup, /name="phone"[^>]*type="tel"[^>]*inputmode="tel"[^>]*autocomplete="tel"[^>]*required/);
-  assert.equal((dialogMarkup.match(/type="submit"/g) || []).length, 1, 'the dialog must have one submit action');
-  assert.match(dialogMarkup, /<button class="btn acc rf-consultation__submit" type="submit">Book a call<\/button>/);
-  assert.match(dialogMarkup, /Call requests are not connected yet\. Your details will not be sent\./);
-  assert.doesNotMatch(dialogMarkup, /This call-request form is not live yet|<select\b|<textarea\b|What can we help with|Project type/);
-  assert.match(html, /openCustomConsultation\(\{productId:'\$\{p\.id\}'\}\)/, 'a product detail page must retain the selected piece context');
+  assert.match(dialogMarkup, /id="rfConsultationCall" href="tel:\+201222290290">Call \+20 1222290290<\/a>/);
+  assert.doesNotMatch(dialogMarkup, /<form|<input|type="submit"|fetch\(|localStorage|not connected|not sent|not saved/i);
+  assert.match(html, /openCustomConsultation\(\{productId:'\$\{p\.id\}'\}\)/, 'a product detail page must retain its direct custom-conversation entry point');
 
-  const customStart = html.indexOf('const RF_CUSTOM_CONSULTATION_ENDPOINT="";');
+  const customStart = html.indexOf('let customFocusReturn=null;function openCustomConsultation()');
   const customEnd = html.indexOf('/* all products: same site, shop section only, curtain transition */', customStart);
-  assert.ok(customStart >= 0 && customEnd > customStart, 'expected one bounded consultation integration seam');
+  assert.ok(customStart >= 0 && customEnd > customStart, 'expected one bounded custom-contact runtime seam');
   const customRuntime = html.slice(customStart, customEnd);
-  assert.match(customRuntime, /const RF_CUSTOM_CONSULTATION_ENDPOINT=""/);
-  assert.match(customRuntime, /kind:"consultation",status:"new"/);
-  assert.match(customRuntime, /intent:"general",projectType:null,brief:""/);
-  assert.match(customRuntime, /JSON\.stringify\(payload\.request\)/, 'a future endpoint must receive the one shared request shape');
-  assert.doesNotMatch(customRuntime, /localStorage/, 'consultation details must not be persisted client-side before the backend exists');
-  assert.doesNotMatch(customRuntime, /This call-request form is not live yet/);
+  assert.doesNotMatch(customRuntime, /fetch\(|localStorage|JSON\.stringify|RF_CUSTOM_CONSULTATION_ENDPOINT/);
 
-  const name = { value: 'Nour', focused: false, focus() { this.focused = true; } };
-  const phone = { value: '٠١٠٠١٢٣٤٥٦٧', focused: false, focus() { this.focused = true; } };
-  const controls = {
-    '[name="name"]': name,
-    '[name="phone"]': phone,
-    '[name="source"]': { value: 'custom-spaces' },
-    '[name="productId"]': { value: '' },
-  };
-  let resetCount = 0;
-  const form = { querySelector: (selector) => controls[selector] || null, reset: () => { resetCount += 1; } };
-  const status = { hidden: true, textContent: '' };
+  const opener = { focused: false, focus() { this.focused = true; } };
+  const call = { focused: false, focus() { this.focused = true; } };
   const dialog = { open: false, showModal() { this.open = true; }, close() { this.open = false; }, setAttribute() {}, removeAttribute() {} };
-  let fetchCount = 0;
   const ctx = {
-    $: (selector) => selector === '#rfCustomDialog' ? dialog : selector === '#rfConsultationForm' ? form : selector === '#rfConsultationStatus' ? status : null,
-    setTimeout: (fn) => fn(),
-    fetch: async () => { fetchCount += 1; return { ok: true }; },
+    document: { activeElement: opener },
+    requestAnimationFrame: (fn) => fn(),
+    restoreFocus: (el) => el && el.focus(),
+    $: (selector) => selector === '#rfCustomDialog' ? dialog : selector === '#rfConsultationCall' ? call : null,
   };
   vm.createContext(ctx);
-  vm.runInContext(`${customRuntime}\nglobalThis.__consultation={openCustomConsultation,customConsultationPayload,submitCustomConsultation};`, ctx);
-
+  vm.runInContext(`${customRuntime}\nglobalThis.__consultation={openCustomConsultation,closeCustomConsultation};`, ctx);
   ctx.__consultation.openCustomConsultation({ productId: 'right-sofa' });
   assert.equal(dialog.open, true);
-  assert.equal(controls['[name="source"]'].value, 'product-page');
-  assert.equal(controls['[name="productId"]'].value, 'right-sofa');
-  assert.equal(name.focused, true);
-  const request = JSON.parse(JSON.stringify(ctx.__consultation.customConsultationPayload(form).request));
-  assert.deepEqual(request, {
-    kind: 'consultation', status: 'new', source: 'product-page', productId: 'right-sofa',
-    name: 'Nour', mobile: '01001234567', intent: 'general', projectType: null, brief: '',
-  });
-
-  await ctx.__consultation.submitCustomConsultation({ preventDefault() {} }, form);
-  assert.equal(fetchCount, 0, 'the disabled endpoint must not transmit a consultation request');
-  assert.equal(resetCount, 0, 'the disabled endpoint must not clear a request as if it was sent');
-  assert.match(status.textContent, /not available just yet.*not sent/i);
-
-  phone.value = 'call me on 01001234567';
-  assert.equal(ctx.__consultation.customConsultationPayload(form).valid, false, 'custom validation must reject non-phone text when native validation is intentionally replaced with an accessible status');
-  phone.value = '123';
-  status.hidden = true;
-  await ctx.__consultation.submitCustomConsultation({ preventDefault() {} }, form);
-  assert.equal(phone.focused, true);
-  assert.match(status.textContent, /name and a valid mobile number/i);
-
-  name.value = 'N';
-  phone.value = '01001234567';
-  await ctx.__consultation.submitCustomConsultation({ preventDefault() {} }, form);
-  assert.equal(name.focused, true);
-  assert.match(status.textContent, /name and a valid mobile number/i);
+  assert.equal(call.focused, true, 'the direct phone action receives focus when the dialog opens');
+  ctx.__consultation.closeCustomConsultation();
+  assert.equal(dialog.open, false);
+  assert.equal(opener.focused, true, 'closing restores the action that opened the dialog');
 });

@@ -66,7 +66,8 @@ test("P1/P2/P3/P4/P5/P6/P7/P8 source remains secret-free and all P4/P5/P6/P7/P8 
   assert.match(dashboardSource, /Secure connection required/iu, "the public dashboard must disclose that protected access is still unavailable");
   assert.match(dashboardSource, /No records are displayed or stored in this page\./u, "the public dashboard must not present browser-only records as operational data");
   assert.doesNotMatch(dashboardSource, /(?:demo|preview|sample|const PRODUCTS|const ORDERS|const CUSTOMERS|const CONSULTATIONS|API\.|localStorage|sessionStorage)/iu, "the old public mock/dashboard implementation must stay removed");
-  assert.match(publicRuntimeSource, /RF_CUSTOM_CONSULTATION_ENDPOINT=""/u, "the static public Custom-call seam must stay disabled until P9/P0b wiring");
+  assert.match(publicRuntimeSource, /id="rfConsultationCall" href="tel:\+201222290290"/u, "the static public Custom surface must offer a direct phone conversation without collecting a request");
+  assert.doesNotMatch(publicRuntimeSource, /RF_CUSTOM_CONSULTATION_ENDPOINT|submitCustomConsultation|rfConsultationForm/iu, "the static public Custom surface must not retain an unmounted request endpoint or data-collection form");
   assert.doesNotMatch(publicRuntimeSource, /\/api\/v1\//u, "P8 must not wire the static public runtime to any API path");
   assert.match(source, /RF_ENABLE_PUBLIC_WRITES/);
   assert.match(source, /RF_PAYMOB_MODE/);

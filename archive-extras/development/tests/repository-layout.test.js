@@ -2,6 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const ROOT = path.resolve(__dirname, '../../..');
 const RUNTIME = path.join(ROOT, 'runtime');
@@ -42,7 +43,7 @@ test('Pages publishes runtime only, checkout stays hidden, and the scoped footer
 });
 
 
-test('staging SEO and policy hub stay non-indexable, honest, and linked from public surfaces', () => {
+test('staging SEO and footer-opened policy dialog stay non-indexable, concise, and linked from public surfaces', () => {
   const html = fs.readFileSync(path.join(RUNTIME, 'index.html'), 'utf8');
   const checkout = fs.readFileSync(path.join(RUNTIME, 'checkout.html'), 'utf8');
   const robots = fs.readFileSync(path.join(RUNTIME, 'robots.txt'), 'utf8');
@@ -54,14 +55,57 @@ test('staging SEO and policy hub stay non-indexable, honest, and linked from pub
   assert.match(robots, /User-agent: \*/);
   assert.match(robots, /Allow: \/$/m);
   assert.doesNotMatch(robots, /Disallow: \/$/m);
+  const policyDialog = html.match(/<dialog class="rf-policy-dialog" id="rfPolicyDialog"[\s\S]*?<\/dialog>/)?.[0] || '';
+  assert.ok(policyDialog, 'policies must live in the footer-opened dialog rather than the storefront flow');
+  assert.doesNotMatch(html, /<section id="policies"/, 'the policy cards must not occupy the main storefront flow');
   for (const policy of ['delivery-policy', 'returns-policy', 'warranty-policy', 'privacy-policy', 'terms-policy']) {
-    assert.match(html, new RegExp(`id="${policy}"`));
-    assert.match(html, new RegExp(`href="#${policy}"`));
+    assert.match(policyDialog, new RegExp(`id="${policy}"`));
+    assert.equal(html.includes(`href="#${policy}" onclick="openPolicyDialog('${policy}',this);return false;"`), true, `${policy} footer link must open its policy in the dialog`);
   }
-  assert.match(html, /The fixed shipping fee is EGP 1,000\./);
-  assert.match(html, /Customers may inspect the item before accepting shipment\./);
-  assert.match(html, /no change-of-mind or free-reason return/);
-  assert.match(html, /14 days for repair, replacement, or refund/);
-  assert.match(html, /tel:\+201222290290/);
+  assert.match(policyDialog, /The fixed shipping fee is EGP 1,000\./);
+  assert.match(policyDialog, /Customers may inspect the item before accepting shipment\./);
+  assert.match(policyDialog, /support is available for 14 days, with repair, replacement, or refund/);
+  assert.match(policyDialog, /tel:\+201222290290/);
+  assert.doesNotMatch(policyDialog, /currently in staging|No connected customer-data flow|change-of-mind|free-reason/i);
   assert.doesNotMatch(html, /Furniture delivered across Egypt|NEXT-DAY DELIVERY|RIGHT BEDSIDES|RIGHT DRESSERS/);
+});
+
+
+test('policy dialog opens the requested article, closes on Escape/cancel, and restores the footer trigger', () => {
+  const html = fs.readFileSync(path.join(RUNTIME, 'index.html'), 'utf8');
+  const start = html.indexOf('const RF_POLICY_IDS=');
+  const end = html.indexOf('let customFocusReturn=null;', start);
+  assert.ok(start >= 0 && end > start, 'expected the policy-dialog runtime seam');
+  const runtime = html.slice(start, end);
+  const opener = { focused: false, focus() { this.focused = true; } };
+  const article = { focused: false, scrolled: false, focus() { this.focused = true; }, scrollIntoView() { this.scrolled = true; } };
+  const listeners = {};
+  const dialog = {
+    open: false,
+    scrollTop: 99,
+    showModal() { this.open = true; },
+    close() { this.open = false; },
+    setAttribute() { this.open = true; },
+    removeAttribute() { this.open = false; },
+    addEventListener(type, handler) { listeners[type] = handler; },
+  };
+  const ctx = {
+    document: { activeElement: opener },
+    requestAnimationFrame: (fn) => fn(),
+    restoreFocus: (el) => el && el.focus(),
+    closeCustomConsultation() {},
+    $: (selector) => selector === '#rfPolicyDialog' ? dialog : selector === '#rfCustomDialog' ? { open: false } : selector === '#returns-policy' ? article : null,
+  };
+  vm.createContext(ctx);
+  vm.runInContext(`${runtime}\nglobalThis.__policy={openPolicyDialog,closePolicyDialog};`, ctx);
+  ctx.__policy.openPolicyDialog('returns-policy', opener);
+  assert.equal(dialog.open, true);
+  assert.equal(dialog.scrollTop, 0);
+  assert.equal(article.focused, true);
+  assert.equal(article.scrolled, true);
+  let prevented = false;
+  listeners.cancel({ preventDefault() { prevented = true; } });
+  assert.equal(prevented, true, 'native dialog cancellation must use the shared close path');
+  assert.equal(dialog.open, false);
+  assert.equal(opener.focused, true);
 });

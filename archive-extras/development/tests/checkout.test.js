@@ -32,32 +32,22 @@ function extractFunction(src, name) {
   throw new Error(`unclosed function ${name}`);
 }
 
-test('integrated checkout shares storefront tokens, renders payment icons & Egypt fields, and omits the removed PCI security note', () => {
+test('cart review shares storefront tokens and provides a phone-only help route without collecting checkout or payment details', () => {
   for (const token of ['--bg:#fafafa', '--ink:#0a0a0a', '--acc:#C6A55C']) {
     assert.ok(indexHtml.includes(token), `expected shared design token ${token} in index.html`);
   }
   assert.match(indexHtml, /#splash\{[^}]*background:#0a0a0a/, 'the launch splash must use the black theme surface');
   assert.match(indexHtml, /#pt\{[^}]*background:#0a0a0a/, 'the route transition must use the black theme surface');
   assert.match(dashboardHtml, /--ink:#0a0a0a/, 'the static dashboard shell must share the black brand surface');
-  assert.match(checkoutBridgeHtml, /background:#fafafa;color:#0a0a0a/, 'the checkout bridge must share the neutral storefront surface');
-  assert.match(indexHtml, /<section id="coView" hidden aria-label="Checkout">/);
-  for (const symbolId of ['ico-visa', 'ico-mastercard', 'ico-instapay', 'ico-cod']) {
-    assert.match(indexHtml, new RegExp(`<symbol id="${symbolId}"`), `expected SVG symbol #${symbolId}`);
-    assert.match(indexHtml, new RegExp(`href="#${symbolId}"`), `expected <use href="#${symbolId}">`);
-  }
-  for (const value of ['cod', 'instapay', 'card']) {
-    assert.match(indexHtml, new RegExp(`name="paymentMethod" value="${value}"`));
-  }
-  for (const field of ['name', 'phone', 'email', 'governorate', 'district', 'address', 'notes']) {
-    assert.match(indexHtml, new RegExp(`name="${field}"`), `expected checkout field [name="${field}"]`);
-  }
-  assert.match(indexHtml, /<input name="email" type="email" autocomplete="email" placeholder="you@example\.com" required>/, 'email must remain a required checkout contact field');
-  assert.match(indexHtml, /Review your selected pieces and fixed shipping fee\. Online orders are not connected yet\./, 'the inactive checkout must not imply an unapproved delivery estimate');
-  assert.doesNotMatch(indexHtml, /Review your selected pieces and delivery estimate\./, 'only the approved fixed shipping fee may be described before ordering exists');
-  assert.match(indexHtml, /Checkout is not connected yet\. Your contact and delivery details will not be sent or saved\./, 'the inactive checkout must disclose its status before any form field');
-  assert.match(indexHtml, /<fieldset class="co-inactive" id="checkoutUnavailable" disabled>/, 'all contact/payment controls must live in one disabled fieldset while checkout is inactive');
-  assert.match(indexHtml, /id="checkoutSubmitBtn" disabled>Checkout unavailable<\//, 'the order CTA must not invite an unavailable submission');
-  assert.doesNotMatch(indexHtml, /hosted payment gateway|checkoutIdempotencyKey|checkoutFingerprint|coAttempt/iu, 'inactive checkout must not claim a gateway or manufacture a request key');
+  assert.match(checkoutBridgeHtml, /background:#fafafa;color:#0a0a0a/, 'the cart bridge must share the neutral storefront surface');
+  assert.match(indexHtml, /<section id="coView" hidden aria-label="Your cart">/);
+  assert.match(indexHtml, /<h1>Your cart<\/h1>/);
+  assert.match(indexHtml, /id="sec-order-help">Order assistance/);
+  assert.match(indexHtml, /For help with your cart, delivery, or a piece you are considering, call our team directly\./);
+  assert.match(indexHtml, /<a class="btn acc btn-submit" href="tel:\+201222290290">Call \+20 1222290290<\/a>/);
+  assert.doesNotMatch(indexHtml, /name="paymentMethod"|name="(?:name|phone|email|governorate|district|address|notes)"|checkoutForm|checkoutUnavailable|checkoutSubmitBtn/);
+  assert.doesNotMatch(indexHtml, /Online orders are not connected|Checkout is not connected|not sent or saved|Checkout unavailable|Payment choices · unavailable/);
+  assert.doesNotMatch(indexHtml, /hosted payment gateway|checkoutIdempotencyKey|checkoutFingerprint|coAttempt/iu, 'cart review must not claim a gateway or manufacture a request key');
   // Explicit user requirement: remove the PCI payment redirect note completely.
   for (const doc of [indexHtml, checkoutBridgeHtml]) {
     assert.doesNotMatch(doc, /co-sec-note/);
@@ -100,8 +90,8 @@ test('clean derived brand SVGs preserve logo-original.svg and wire sized light/d
   assert.match(checkoutBridgeHtml, /src="assets\/brand\/logo\.svg"/);
 });
 
-test('cart drawer, Buy now, and checkout.html redirect bridge all route into single-page #checkout', () => {
-  assert.match(indexHtml, /onclick="openCheckout\(\)">Checkout<\/button>/);
+test('cart drawer, View cart action, and checkout.html redirect bridge all route into the single-page cart review', () => {
+  assert.match(indexHtml, /onclick="openCheckout\(\)">View cart<\/button>/);
   assert.match(indexHtml, /function buyNow\(i,vi,q\)\{add\(i,vi,q\);openCheckout\(\)\}/);
   assert.doesNotMatch(indexHtml, /location\.href=["']checkout\.html["']/);
 
@@ -118,7 +108,7 @@ test('cart drawer, Buy now, and checkout.html redirect bridge all route into sin
   assert.equal(replacedUrl, './?payment_status=pending&order=RF-101#checkout');
 });
 
-test('single-page checkout shares live cart state, resolves productId/variantId, and keeps unavailable checkout non-submittable', () => {
+test('single-page cart review shares live cart state, resolves productId/variantId, and never manufactures checkout submission', () => {
   const indexVisible = indexHtml
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -180,7 +170,6 @@ test('single-page checkout shares live cart state, resolves productId/variantId,
     '#coItemCount': makeEl(),
     '#subtotalVal': makeEl(),
     '#total': makeEl(),
-    '#checkoutSubmitBtn': makeEl(),
     '#coView': makeEl(),
     '#st': makeEl(),
     '#ci': makeEl(),
@@ -286,9 +275,9 @@ test('single-page checkout shares live cart state, resolves productId/variantId,
   assert.equal(els['#coItemCount'].textContent, '4 pieces');
   assert.equal(badges[0].textContent, 4);
 
-  // Even with cart lines, the inactive checkout keeps the action disabled and emits no order/request key.
-  assert.equal(els['#checkoutSubmitBtn'].disabled, true);
+  // Even with cart lines, the review has no order submission or request key.
   assert.doesNotMatch(storefrontAppJs, /checkout(?:Fingerprint|IdempotencyKey|Notice)/u);
+  assert.doesNotMatch(indexHtml, /id="checkoutSubmitBtn"|<form class="co-main"|name="paymentMethod"/);
 
   const persisted = JSON.parse(storage.get('rf-cart'));
   assert.equal(persisted.length, 2, 'cart must remain intact rather than faking an order clear');
