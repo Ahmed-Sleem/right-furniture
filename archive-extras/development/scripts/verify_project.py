@@ -56,6 +56,11 @@ def main() -> None:
     index = RUNTIME / "index.html"
     checkout = RUNTIME / "checkout.html"
     dashboard = RUNTIME / "dashboard.html"
+    robots = RUNTIME / "robots.txt"
+    seo_guide = EXTRAS / "documentation/SEO_READINESS_AND_LAUNCH_GUIDE.md"
+    general_seo_playbook = EXTRAS / "documentation/GENERAL_SEO_READINESS_PLAYBOOK.md"
+    cloudflare_runbook = EXTRAS / "documentation/CLOUDFLARE_PAGES_STAGING_RUNBOOK.md"
+    payment_comparison = EXTRAS / "documentation/PAYMENT_PROVIDER_COMPARISON_AND_DECISION.md"
     backend_plan = EXTRAS / "documentation/backend/RIGHT_FURNITURE_BACKEND_CHECKLIST.md"
     backend_contract = EXTRAS / "documentation/backend/RIGHT_FURNITURE_BACKEND_CONTRACT.md"
     backend_owner_decisions = EXTRAS / "documentation/backend/RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md"
@@ -96,12 +101,12 @@ def main() -> None:
     runtime_contents = {path.name for path in RUNTIME.iterdir()} if RUNTIME.is_dir() else set()
     if root_contents != {"runtime", "archive-extras"}:
         fail(f"repository root must contain only runtime/ and archive-extras/ outside Git metadata; found {sorted(root_contents)}")
-    if runtime_contents != {"index.html", "checkout.html", "dashboard.html", "assets"}:
-        fail(f"runtime/ must be the minimal static document root; found {sorted(runtime_contents)}")
+    if runtime_contents != {"index.html", "checkout.html", "dashboard.html", "robots.txt", "assets"}:
+        fail(f"runtime/ must contain only the static documents, staging robots policy, and assets; found {sorted(runtime_contents)}")
     if (ROOT / "new 3d models").exists():
         fail("temporary 'new 3d models' folder at repository root must be cleaned up after integrating into runtime/assets/models/")
     for required in (
-        index, checkout, dashboard, backend_plan, backend_contract, backend_owner_decisions, plan_creation_playbook, layout_readme, pages_workflow, backend_workflow,
+        index, checkout, dashboard, robots, seo_guide, general_seo_playbook, cloudflare_runbook, payment_comparison, backend_plan, backend_contract, backend_owner_decisions, plan_creation_playbook, layout_readme, pages_workflow, backend_workflow,
         BACKEND / "package.json", BACKEND / "package-lock.json", BACKEND / "tsconfig.json", BACKEND / "tsconfig.build.json",
         BACKEND / ".env.example", BACKEND / "README.md", BACKEND / "DEPENDENCIES.md", BACKEND / "PERSISTENCE_RUNBOOK.md", BACKEND / "ACCESS_RUNBOOK.md", BACKEND / "P4_WORKFLOW_RUNBOOK.md", BACKEND / "P5_ORDER_COD_RUNBOOK.md", BACKEND / "P6_INSTAPAY_PROOF_RUNBOOK.md", BACKEND / "P7_PAYMOB_HOSTED_CHECKOUT_RUNBOOK.md", BACKEND / "P8_WORKSPACE_PUBLIC_FLOW_RUNBOOK.md",
         BACKEND / "migrations/0001_core_schema.sql", BACKEND / "migrations/0002_invariants.sql", BACKEND / "migrations/0003_roles.sql", BACKEND / "migrations/0004_consultation_workflow_invariants.sql", BACKEND / "migrations/0005_p6_proof_invariants.sql", BACKEND / "migrations/0006_p7_card_gateway_invariants.sql",
@@ -361,6 +366,39 @@ def main() -> None:
         fail("both search inputs must control the one shared results panel")
     checkout_html = checkout.read_text(encoding="utf-8")
     dashboard_html = dashboard.read_text(encoding="utf-8")
+    robots_text = robots.read_text(encoding="utf-8")
+    policy_hub = re.search(r'<section id="policies"[^>]*>(.*?)</section>', html, re.S)
+    policy_contract = (
+        policy_hub
+        and '<meta name="description" content="Explore RIGHT FURNITURE premium solid natural wood furniture, with a 3-year warranty and zero-tools assembly.">' in html
+        and '<meta name="robots" content="noindex,nofollow,noarchive">' in html
+        and '<meta name="robots" content="noindex,nofollow,noarchive">' in checkout_html
+        and '<link rel="canonical"' not in html
+        and '<link rel="canonical"' not in checkout_html
+        and 'User-agent: *' in robots_text
+        and 'Allow: /' in robots_text
+        and 'Disallow: /' not in robots_text
+        and all(f'id="{policy_id}"' in policy_hub.group(0) for policy_id in (
+            "delivery-policy", "returns-policy", "warranty-policy", "privacy-policy", "terms-policy",
+        ))
+        and all(f'href="#{policy_id}"' in html for policy_id in (
+            "delivery-policy", "returns-policy", "warranty-policy", "privacy-policy", "terms-policy",
+        ))
+        and all(text in policy_hub.group(0) for text in (
+            "The fixed shipping fee is EGP 1,000.",
+            "Customers may inspect the item before accepting shipment.",
+            "no change-of-mind or free-reason return",
+            "14 days for repair, replacement, or refund",
+            "3-year warranty",
+            "+20 1222290290",
+        ))
+        and "mailto:" not in policy_hub.group(0)
+        and "@" not in policy_hub.group(0)
+        and "Furniture delivered across Egypt" not in html
+        and "Across Egypt" not in html
+    )
+    if not policy_contract:
+        fail("the static staging site must publish the approved linked policy hub, phone-only policy contact, and noindex SEO posture without a production canonical")
     if re.search(r"(?<!\.)\b(?:demo|preview|prototype)\b", checkout_html, re.I):
         fail("checkout.html must not contain demo, preview, or prototype copy")
     if re.search(r"(?<!\.)\b(?:demo|preview|prototype)\b", html, re.I):
@@ -492,7 +530,7 @@ def main() -> None:
     rooms_at = html.find('<section id="rooms"')
     shop_at = html.find('<section id="shop"')
     custom_at = html.find('<section id="custom"')
-    newsletter_at = html.find('<div class="nl rv"><div class="nl-copy"><h2>Rooms worth coming home to.</h2>')
+    newsletter_at = html.find('<section id="subscribe" aria-labelledby="subscribeTitle"><div class="nl rv"><div class="nl-copy"><h2 id="subscribeTitle">Rooms worth coming home to.</h2>')
     custom_dialog = re.search(r'<dialog class="rf-consultation" id="rfCustomDialog".*?</dialog>', html, re.S)
     custom_runtime_start = html.find('const RF_CUSTOM_CONSULTATION_ENDPOINT="";')
     custom_runtime_end = html.find('/* all products: same site, shop section only, curtain transition */', custom_runtime_start)
@@ -503,13 +541,15 @@ def main() -> None:
         not (rooms_at >= 0 and rooms_at < shop_at < custom_at < newsletter_at)
         or '<section id="custom"' not in html[shop_at:newsletter_at]
         or html.count('<section id="custom"') != 1
-        or '#custom{max-width:none;margin:0;padding:110px 0 0}' not in html
-        or '#custom{max-width:none;margin:0;padding:110px 0 0}.rf-custom{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(184,146,58,.34);border-radius:22px;background:var(--tint);color:var(--ink);padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:minmax(0,1fr) auto' not in html
+        or 'section{padding:110px var(--pad) 0;max-width:1440px;margin:auto}' not in html
+        or '<section id="subscribe" aria-labelledby="subscribeTitle">' not in html
+        or '.rf-custom{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(184,146,58,.34);border-radius:22px;background:var(--tint);color:var(--ink);padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:minmax(0,1fr) auto' not in html
         or '.rf-custom::before{content:"";position:absolute;inset:12px;border:1px solid rgba(184,146,58,.22)' not in html
         or '.rf-custom-actions{display:flex;flex-wrap:wrap;gap:10px}.rf-custom-actions .btn{height:50px;min-height:50px;flex:0 0 auto;background:var(--ink)}' not in html
         or re.search(r'\.rf-custom-actions\{[^}]*border-(?:left|top):', html)
-        or re.search(r'#custom\{max-width:none;margin:0;padding:110px 0 0\}\.rf-custom\{[^}]*background:var\(--ink\)', html)
-        or 'body.allp #top,body.allp #rooms,body.allp #custom,body.allp .more,body.allp .nl{display:none}' not in html
+        or '#custom{max-width:none;margin:0;padding:110px 0 0}' in html
+        or re.search(r'\.rf-custom\{[^}]*background:var\(--ink\)', html)
+        or 'body.allp #top,body.allp #rooms,body.allp #custom,body.allp #subscribe,body.allp .more{display:none}' not in html
         or html.count('href="#custom"') != 3
         or custom_markup.count('<button') != 1
         or 'onclick="openCustomConsultation()">Book a call' not in custom_markup
@@ -652,8 +692,11 @@ def main() -> None:
         fail("both nav surfaces must render the shared category dropdown component")
     if html.count("function categoryMenuMarkup()") != 1 or html.count('handle:"right-beds"') != 1:
         fail("category menu data must have one shared source of truth")
-    if 'handle:"next-day-delivery"' not in html or 'label:"NEXT-DAY DELIVERY"' not in html:
-        fail("the NEXT-DAY DELIVERY category must be present in the shared dropdown")
+    if any(token in html for token in (
+        'handle:"right-bedsides"', 'label:"RIGHT BEDSIDES"', 'handle:"right-dressers"',
+        'label:"RIGHT DRESSERS"', 'handle:"next-day-delivery"', 'label:"NEXT-DAY DELIVERY"',
+    )):
+        fail("category navigation must not advertise empty, next-day, or otherwise unconfirmed collections")
     floating_nav = re.search(r'<nav id="nav"[^>]*>(.*?)</nav>', html, re.S)
     hero_nav = re.search(r'<div class="ht">.*?<nav>(.*?)</nav>', html, re.S)
     if not floating_nav or not hero_nav or any(

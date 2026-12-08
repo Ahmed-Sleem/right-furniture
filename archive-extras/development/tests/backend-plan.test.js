@@ -15,8 +15,9 @@ test('backend plan preserves the reviewed minimal scope and separates code from 
   assert.match(checklist, /\*\*Version:\*\* 3\.3 — repository-first, final-launch-account execution plan/);
   assert.match(contract, /\*\*Version:\*\* 1\.3 — repository-first, final-launch-account implementation contract/);
   assert.match(checklist, /P0a authorizes repository-local\/test-only implementation/);
-  assert.match(checklist, /complete and merge all P1–P8 code-only phases before beginning any P0b account, credential, Cloudflare, payment-provider, database, DNS, storage, or deployment task/);
-  assert.match(checklist, /P0b remains the hard stop for all real-world activation/);
+  assert.match(checklist, /all P1–P8 code-only phases were completed and merged before beginning any P0b account, credential, Cloudflare, payment-provider, database, DNS, storage, or deployment task/);
+  assert.match(checklist, /temporary noindex Cloudflare Pages \*\*static\*\* review host/);
+  assert.match(checklist, /P0b remains the hard stop for operational activation/);
   assert.match(checklist, /### 4\.1 P0a — code-only authorization \(complete\)/);
   assert.match(checklist, /### 4\.2 P0b — live-launch evidence and authorization \(hard stop\)/);
   assert.match(ownerDecisions, /P0a code-only authorization complete; P0b live-launch evidence remains deliberately open/);

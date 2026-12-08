@@ -28,23 +28,21 @@ function getMenuConfig() {
   return context;
 }
 
-test('Categories dropdown exposes all eight requested collections, including next-day delivery', () => {
+test('Categories dropdown exposes only the catalog-backed collections', () => {
   const { __collections: collections, __markup: markup } = getMenuConfig();
   assert.deepEqual(Array.from(collections, (item) => item.label), [
-    'RIGHT BEDS', 'RIGHT BEDSIDES', 'RIGHT DINING SETS', 'RIGHT CHAIRS',
-    'RIGHT SOFAS', 'RIGHT WARDROBES', 'RIGHT DRESSERS', 'NEXT-DAY DELIVERY',
+    'RIGHT BEDS', 'RIGHT DINING SETS', 'RIGHT CHAIRS', 'RIGHT SOFAS', 'RIGHT WARDROBES',
   ]);
   const handles = Array.from(collections, (item) => item.handle);
   assert.deepEqual(handles, [
-    'right-beds', 'right-bedsides', 'right-tables', 'right-chairs',
-    'right-couches', 'right-wardrobes', 'right-dressers', 'next-day-delivery',
+    'right-beds', 'right-tables', 'right-chairs', 'right-couches', 'right-wardrobes',
   ]);
-  assert.equal(new Set(handles).size, 8);
-  for (const item of collections.filter((item) => item.handle !== 'next-day-delivery')) assert.match(item.icon, /^<svg\b/);
-  assert.equal(collections.find((item) => item.handle === 'next-day-delivery').icon, '');
-  assert.equal((markup.match(/role="menuitem"/g) || []).length, 8);
-  assert.equal((markup.match(/<svg/g) || []).length, 7);
-  assert.equal(handles.includes("next-day-delivery"), true);
+  assert.equal(new Set(handles).size, 5);
+  for (const item of collections) assert.match(item.icon, /^<svg\b/);
+  assert.equal((markup.match(/role="menuitem"/g) || []).length, 5);
+  assert.equal((markup.match(/<svg/g) || []).length, 5);
+  assert.equal(handles.every((handle) => collectionMemberships.some(([, collection]) => collection === handle)), true);
+  assert.doesNotMatch(markup, /bedsides|dressers|next-day/i);
 });
 
 test('both navigation bars render the same shared dropdown and accessible controls', () => {
@@ -56,8 +54,7 @@ test('both navigation bars render the same shared dropdown and accessible contro
     assert.match(nav, /aria-label="Categories"/);
     assert.match(nav, /data-rf-menu-panel/);
   }
-  assert.match(html, /NEXT-DAY DELIVERY/);
-  assert.match(html, /next-day-delivery/);
+  assert.doesNotMatch(html, /NEXT-DAY DELIVERY|next-day-delivery|RIGHT BEDSIDES|RIGHT DRESSERS/);
   assert.equal((html.match(/aria-haspopup="true" aria-expanded="false"/g) || []).length, 2);
   assert.equal((html.match(/function categoryMenuMarkup\(\)/g) || []).length, 1);
   assert.match(html, /function closeCategoryMenus\(returnFocus=false\)/);
@@ -80,8 +77,7 @@ test('collection filtering uses product data and empty categories return no unre
   assert.deepEqual(ids('right-couches'), ['right-sofa', 'couchy']);
   assert.deepEqual(ids('right-tables'), ['ety']);
   assert.deepEqual(ids('right-wardrobes'), ['drobe-3']);
-  assert.deepEqual(ids('right-bedsides'), []);
-  assert.deepEqual(ids('right-dressers'), []);
+  assert.doesNotMatch(html, /right-bedsides|right-dressers/);
   assert.match(html, /collectionFilter\?productsForCollection\(collectionFilter\)/);
   assert.match(html, /No \$\{selected\?selected\.label\.toLowerCase\(\):"products"\} are available in this collection right now/);
 });
@@ -145,7 +141,7 @@ test('Custom Furniture & Spaces is compact, has one Book a call action, and rema
   const roomsAt = html.indexOf('<section id="rooms"');
   const shopAt = html.indexOf('<section id="shop"');
   const customAt = html.indexOf('<section id="custom"');
-  const newsletterAt = html.indexOf('<div class="nl rv"><div class="nl-copy"><h2>Rooms worth coming home to.</h2>');
+  const newsletterAt = html.indexOf('<section id="subscribe" aria-labelledby="subscribeTitle"><div class="nl rv"><div class="nl-copy"><h2 id="subscribeTitle">Rooms worth coming home to.</h2>');
   assert.ok(roomsAt >= 0 && shopAt > roomsAt && customAt > shopAt && newsletterAt > customAt, 'custom service must sit above the Rooms worth coming home to newsletter');
   assert.match(html.slice(shopAt, customAt), /<\/section>\s*$/, 'the shop section must close before the separate custom-service landmark opens');
   const customMarkup = html.match(/<section id="custom"[\s\S]*?<\/section>/)?.[0] || '';
@@ -153,12 +149,15 @@ test('Custom Furniture & Spaces is compact, has one Book a call action, and rema
   assert.equal((customMarkup.match(/<button\b/g) || []).length, 1, 'the home surface must expose one call action for every custom reason');
   assert.match(customMarkup, /onclick="openCustomConsultation\(\)">Book a call/);
   assert.doesNotMatch(customMarkup, /rf-custom-path|Request a design call|What can we help with/);
-  assert.match(html, /#custom\{max-width:none;margin:0;padding:110px 0 0\}\.rf-custom\{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba\(184,146,58,.34\);border-radius:22px;background:var\(--tint\);color:var\(--ink\);padding:clamp\(28px,5vw,56px\);display:grid;grid-template-columns:minmax\(0,1fr\) auto/);
+  assert.match(html, /section\{padding:110px var\(--pad\) 0;max-width:1440px;margin:auto\}/, 'shared section geometry must constrain home-flow surfaces');
+  assert.match(html, /<section id="subscribe" aria-labelledby="subscribeTitle">/, 'the mobile-list panel must use the same constrained section frame');
+  assert.match(html, /\.rf-custom\{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba\(184,146,58,.34\);border-radius:22px;background:var\(--tint\);color:var\(--ink\);padding:clamp\(28px,5vw,56px\);display:grid;grid-template-columns:minmax\(0,1fr\) auto/);
+  assert.doesNotMatch(html, /#custom\{max-width:none;margin:0;padding:110px 0 0\}/, 'the custom-service surface must not escape the shared section width');
   assert.match(html, /\.rf-custom::before\{content:"";position:absolute;inset:12px;border:1px solid rgba\(184,146,58,.22\)/, 'the custom surface needs its own inset architectural frame');
   assert.match(html, /\.rf-custom-actions\{display:flex;flex-wrap:wrap;gap:10px\}\.rf-custom-actions \.btn\{height:50px;min-height:50px;flex:0 0 auto;background:var\(--ink\)\}/, 'the custom call action must remain cleanly distinct without a decorative divider');
   assert.doesNotMatch(html, /\.rf-custom-actions\{[^}]*border-(?:left|top):/, 'the custom call action must not use an unexplained divider line');
-  assert.doesNotMatch(html, /#custom\{max-width:none;margin:0;padding:110px 0 0\}\.rf-custom\{[^}]*background:var\(--ink\)/, 'the custom surface must not repeat the newsletter dark-panel treatment');
-  assert.match(html, /body\.allp #top,body\.allp #rooms,body\.allp #custom,body\.allp \.more,body\.allp \.nl\{display:none\}/, 'all-products mode must continue to hide the moved custom service');
+  assert.doesNotMatch(html, /\.rf-custom\{[^}]*background:var\(--ink\)/, 'the custom surface must not repeat the newsletter dark-panel treatment');
+  assert.match(html, /body\.allp #top,body\.allp #rooms,body\.allp #custom,body\.allp #subscribe,body\.allp \.more\{display:none\}/, 'all-products mode must continue to hide the moved custom service and mobile-list section');
   assert.equal((html.match(/href="#custom"/g) || []).length, 3, 'both nav surfaces and the footer must discover the custom service');
   for (const nav of [floatingNav, heroNav]) assert.match(nav, /<a href="#custom">Custom<\/a>/);
 

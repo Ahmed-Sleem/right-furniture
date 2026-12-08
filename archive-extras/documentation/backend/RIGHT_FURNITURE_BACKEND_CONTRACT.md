@@ -2,7 +2,7 @@
 
 **Version:** 1.3 — repository-first, final-launch-account implementation contract
 
-**Status:** This is the implementation contract. [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md) records completed P0a authorization for local/test-only repository code. P0b remains a hard stop for infrastructure, deployment, public writes, real records, staff access, providers, payment activation, and launch; no such action is permitted by this contract. At the owner's direction, all P1–P8 code-only phases are completed and merged before any P0b account/credential/provider/cloud task begins in P9.
+**Status:** This is the implementation contract. [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md) records completed P0a authorization for local/test-only repository code and the narrow P9 path for a noindex Cloudflare Pages static review host, which requires separate owner authorization. P0b remains a hard stop for connected infrastructure, public writes, real records, staff access, providers, payment activation, and launch; the static review host cannot mount any of those paths. At the owner's direction, all P1–P8 code-only phases are completed and merged before any P0b account/credential/provider/cloud task begins in P9.
 
 **Design rule:** Build the smallest system that enforces this contract. Reuse the same domain rules, schema migrations, PostgreSQL data model, and HTTP behavior on Cloudflare Worker/Neon first and a later Node/Caddy/PostgreSQL/S3-compatible VPS. Do not add an abstraction, table, endpoint, worker, UI page, or dependency that a rule below does not require.
 
@@ -273,7 +273,7 @@ For every new regression guard, deliberately break the guarded behavior once, ob
 
 ## 9. P0a authorization and open P0b launch inputs
 
-P0a is complete: the business owner authorized local/test-only repository development; the initial future staff model is owner plus two equal-capability staff; COD/manual InstaPay/Paymob cards remain intended; and the public site must add no policy claims until the owner reviews them. The non-secret evidence is in [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md).
+P0a is complete: the business owner authorized local/test-only repository development; the initial future staff model is owner plus two equal-capability staff; COD/manual InstaPay/Paymob cards remain intended; and the owner has now approved limited public policy copy: fixed EGP 1,000 shipping, inspection before acceptance, no change-of-mind/free-reason return, 14 days for repair/replacement/refund when there is damage or another issue, a 3-year warranty, premium solid natural wood, and zero-tools assembly. Public policy contact is +20 1222290290 only; Terms/Privacy use the RIGHT FURNITURE brand only until legal details are confirmed. The non-secret evidence is in [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md).
 
 The following **P0b** items are deliberately deferred until the final P9 owner-account/setup and launch sequence. They are mandatory before the associated live feature or deployment is enabled; they do not block unmounted P1–P8 local/synthetic implementation. Do not collect credentials or create/configure an external account early merely to satisfy a code phase.
 

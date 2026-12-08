@@ -10,7 +10,7 @@ const EXTRAS = path.join(ROOT, 'archive-extras');
 test('runtime is the only static document root and archive-extras holds non-runtime material', () => {
   const rootVisible = fs.readdirSync(ROOT).filter((name) => !name.startsWith('.')).sort();
   assert.deepEqual(rootVisible, ['archive-extras', 'runtime']);
-  assert.deepEqual(fs.readdirSync(RUNTIME).sort(), ['assets', 'checkout.html', 'dashboard.html', 'index.html']);
+  assert.deepEqual(fs.readdirSync(RUNTIME).sort(), ['assets', 'checkout.html', 'dashboard.html', 'index.html', 'robots.txt']);
   for (const required of [
     'pre-edit-snapshots', 'version-snapshots', 'source-reference', 'development', 'documentation',
   ]) assert.equal(fs.existsSync(path.join(EXTRAS, required)), true, `missing archive-extras/${required}`);
@@ -39,4 +39,29 @@ test('Pages publishes runtime only, checkout stays hidden, and the scoped footer
   assert.match(html, /\.wi svg\{width:26px;height:26px;display:block;flex:none\}/);
   assert.match(html, /body\.cop>footer#why\{display:none!important\}/);
   assert.doesNotMatch(html, /footer\s+div\s*\{/, 'a broad footer descendant rule can distort component geometry');
+});
+
+
+test('staging SEO and policy hub stay non-indexable, honest, and linked from public surfaces', () => {
+  const html = fs.readFileSync(path.join(RUNTIME, 'index.html'), 'utf8');
+  const checkout = fs.readFileSync(path.join(RUNTIME, 'checkout.html'), 'utf8');
+  const robots = fs.readFileSync(path.join(RUNTIME, 'robots.txt'), 'utf8');
+  assert.match(html, /<meta name="description" content="Explore RIGHT FURNITURE premium solid natural wood furniture, with a 3-year warranty and zero-tools assembly\.">/);
+  assert.match(html, /<meta name="robots" content="noindex,nofollow,noarchive">/);
+  assert.match(checkout, /<meta name="robots" content="noindex,nofollow,noarchive">/);
+  assert.doesNotMatch(html, /<link rel="canonical"/);
+  assert.doesNotMatch(checkout, /<link rel="canonical"/);
+  assert.match(robots, /User-agent: \*/);
+  assert.match(robots, /Allow: \/$/m);
+  assert.doesNotMatch(robots, /Disallow: \/$/m);
+  for (const policy of ['delivery-policy', 'returns-policy', 'warranty-policy', 'privacy-policy', 'terms-policy']) {
+    assert.match(html, new RegExp(`id="${policy}"`));
+    assert.match(html, new RegExp(`href="#${policy}"`));
+  }
+  assert.match(html, /The fixed shipping fee is EGP 1,000\./);
+  assert.match(html, /Customers may inspect the item before accepting shipment\./);
+  assert.match(html, /no change-of-mind or free-reason return/);
+  assert.match(html, /14 days for repair, replacement, or refund/);
+  assert.match(html, /tel:\+201222290290/);
+  assert.doesNotMatch(html, /Furniture delivered across Egypt|NEXT-DAY DELIVERY|RIGHT BEDSIDES|RIGHT DRESSERS/);
 });

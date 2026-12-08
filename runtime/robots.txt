@@ -1,0 +1,4 @@
+# Temporary Cloudflare Pages staging. HTML pages carry noindex while this host is not the production identity.
+# Do not disallow /: crawlers must be able to fetch the HTML to see its noindex directive.
+User-agent: *
+Allow: /

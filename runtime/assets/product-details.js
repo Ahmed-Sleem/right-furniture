@@ -10,8 +10,8 @@ window.RF_PRODUCT_DETAILS = {
       { label: "Spatial balance", value: "Proportioned", pct: 84, note: "Balanced footprint scaled for contemporary apartments and open living rooms." }
     ],
     sections: [
-      { title: "Craft & construction", text: "Refer to the catalog overview above for construction notes. Please contact our team to confirm any custom specification." },
-      { title: "Care & upholstery", text: "Blot spills promptly with a clean dry cloth and avoid abrasive cleaners. Contact our team before deep cleaning specific finishes." }
+      { title: "Craft & construction", text: "Refer to the catalog overview above for construction notes. Call +20 1222290290 to confirm any custom specification." },
+      { title: "Care & upholstery", text: "Blot spills promptly with a clean dry cloth and avoid abrasive cleaners. Call +20 1222290290 before deep cleaning specific finishes." }
     ]
   },
   "right-sofa": {
