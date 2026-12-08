@@ -405,3 +405,8 @@
 - Replaced the public generated-record dashboard with a responsive, branded, zero-record staff-workspace shell. It says exactly that a secure connection and authorised staff access are required; it does not impersonate a protected workspace.
 - Removed generated orders/customers/consultations/products, sample shipping, fake login, client-side state, and dashboard JavaScript. The shell carries `noindex,nofollow` and does not render, retain, or request any record.
 - The protected P8 workspace remains the separate, unmounted implementation basis. Plan/runbook/source-boundary/verification guards now require the public shell to stay isolated until owner-controlled P0b/P9 host, Access, persistence, and launch evidence exists.
+
+## 2026-11-29 — Post-publication storefront UI audit
+
+- Closed the Shop section before the independent Custom Furniture & Spaces section, restoring the intended landmark hierarchy for assistive technology and document structure.
+- Replaced the disconnected checkout’s unsupported “delivery estimate” wording with the approved “fixed shipping fee” wording. Regression coverage prevents both source-level UI defects from returning.
