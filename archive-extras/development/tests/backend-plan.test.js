@@ -12,6 +12,7 @@ const ownerDecisions = fs.readFileSync(path.join(BACKEND, 'RIGHT_FURNITURE_BACKE
 const playbook = fs.readFileSync(path.join(DOCUMENTATION, 'PLAN_CREATION_PLAYBOOK.md'), 'utf8');
 const completeLaunchPlan = fs.readFileSync(path.join(DOCUMENTATION, 'COMPLETE_APPLICATION_LAUNCH_PLAN.md'), 'utf8');
 const documentationReadme = fs.readFileSync(path.join(DOCUMENTATION, 'README.md'), 'utf8');
+const repositoryMap = fs.readFileSync(path.join(DOCUMENTATION, 'REPOSITORY_MAP.md'), 'utf8');
 const routes = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/src/routes.ts'), 'utf8');
 const p8AdminClient = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/src/workspace/p8-admin-client.ts'), 'utf8');
 const p5Runbook = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/P5_ORDER_COD_RUNBOOK.md'), 'utf8');
@@ -134,10 +135,12 @@ test('complete launch plan keeps the audited manual-transfer, payment-authority,
   assert.doesNotMatch(completeLaunchPlan, /direct bucket browser access/i);
 });
 
-test('L0 route and runbook reconciliation keeps analytics deterministic and the manual-transfer gap honest', () => {
+test('L0 reconciliation and L1 authority mapping keep analytics deterministic, composition fail-closed, and the manual-transfer gap honest', () => {
   assert.match(routes, /\/api\/v1\/admin\/analytics\/orders/);
   assert.match(routes, /\/api\/v1\/admin\/analytics\/workflows/);
   assert.match(routes, /assertProtectedAnalyticsRouteContract/);
+  assert.match(routes, /APPLICATION_ROUTE_AUTHORITY/);
+  assert.match(routes, /assertApplicationRouteAuthority/);
   assert.doesNotMatch(routes, /path: "\/api\/v1\/admin\/analytics"/);
   assert.match(p8AdminClient, /case "order_analytics"/);
   assert.match(p8AdminClient, /case "workflow_analytics"/);
@@ -153,5 +156,9 @@ test('L0 route and runbook reconciliation keeps analytics deterministic and the 
   assert.match(p8Runbook, /order_analytics/);
   assert.match(p8Runbook, /workflow_analytics/);
   assert.match(documentationReadme, /current L0–L11 execution roadmap/);
-  assert.match(documentationReadme, /P4–P8 are local\/synthetic\/unmounted seams/);
+  assert.match(documentationReadme, /L0 and L1 are complete as local\/test-only work/);
+  assert.match(documentationReadme, /generic unavailable response for known P3–P6 paths/);
+  assert.match(repositoryMap, /## 3\.4 Current L1 route authority/);
+  assert.match(repositoryMap, /P7\/P8 remain intentionally unactivated/);
+  assert.match(repositoryMap, /`503 service_unavailable`/);
 });

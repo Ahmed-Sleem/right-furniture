@@ -97,7 +97,8 @@ function mapP4Error(error: unknown): P4HttpError {
 
 /**
  * Creates the two P4 public-write Fetch handlers for synthetic testing only.
- * It is never composed into the foundation Worker/default export or runtime.
+ * L1 may use them only through a complete injected composition bundle; the
+ * default Worker/runtime never exposes this workflow.
  */
 export function createP4PublicRequestHandler(
   configInput: P4WorkflowConfigInput,

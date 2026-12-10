@@ -102,8 +102,9 @@ function mapP5Error(error: unknown): P5HttpError {
 }
 
 /**
- * P5 public Fetch seams are local/synthetic only. They remain absent from the
- * foundation Worker/default export and static runtime until P0b/P8 approval.
+ * P5 public Fetch seams are local/synthetic only. L1 may use them only through
+ * a complete injected composition bundle; the default Worker/static runtime
+ * exposes no P5 workflow until later P0b/P8 approval.
  */
 export function createP5PublicRequestHandler(
   configInput: P5WorkflowConfigInput,

@@ -2,7 +2,7 @@
 
 **Version:** 1.1 — audit-driven replacement execution plan, red-team audited
 **Created:** 2026-11-29
-**Status:** planning only; it authorizes no account action, secret, connected infrastructure, public write, customer record, payment, or deployment.
+**Status:** L0 and L1 are complete as local/test-only repository work. This plan authorizes no account action, secret, connected infrastructure, public write, customer record, payment, or deployment; P0b/L10 remains the hard real-world activation gate.
 **Scope owner:** RIGHT FURNITURE business owner.
 **Implementation branch:** `arena/ebf0e7c0-right-furniture` until work is reviewed and merged through the repository process.
 
@@ -43,8 +43,8 @@ If a contradiction affects money, authority, privacy, security, deployment, or c
 | The storefront has local catalogue browsing, cart review, phone-only contact, policy dialog, 3D/AR assets, and a zero-record dashboard shell. | `runtime/index.html`, `checkout.html`, `dashboard.html`; 50 static tests | High | Preserve these working browse/cart features until a real checked-out flow replaces only the disabled parts. |
 | The static checkout has no API call or active submission and cart data is browser-local only. | `runtime/index.html`; `checkout.test.js`; source-boundary test | High | Never claim an order, transfer, payment, appointment, or saved customer data before the server path is live. |
 | The backend has 7,046 TypeScript source lines, six SQL migrations, and 53 backend tests. | source inventory; `npm --prefix archive-extras/backend run verify` | High | Reuse tested domain rules rather than rebuilding them, but do not confuse them with a deployed app. |
-| The foundation Worker only mounts `GET /api/v1/health`; it accepts only test/development foundation config. | `src/app.ts`, `src/adapters/worker.ts`, `src/config.ts` | High | A production composition root, bindings, and routes must be built and tested. |
-| P4–P8 handlers/contracts are exported test seams but excluded from the default Worker and runtime. | `src/adapters/*`, `src/routes.ts`, `source-boundary.test.ts` | High | Mounting may happen only after integration and P0b gates below. |
+| The default Worker uses the L1 composition root but receives only narrow test/development foundation bindings and no business capability. It exposes safe health, returns generic unavailable for known P3–P6 paths, and has no P7/P8 route. | `src/app.ts`, `src/composition.ts`, `src/adapters/worker.ts`, `src/config.ts`, `test/composition.test.ts` | High | L2 must add production binding/configuration contracts without changing default fail-closed behavior. |
+| P3–P6 handlers can be composed only through a complete injected local/synthetic capability bundle; P7/P8 manifests remain empty and runtime remains disconnected. | `src/composition.ts`, `src/routes.ts`, `source-boundary.test.ts`, `test/composition.test.ts` | High | L2+ must not turn this test-only composition into a public/deployed workflow without their gates and P0b. |
 | P5 creates only COD orders from a two-product synthetic server catalogue. | `p5-repository.ts`, P5 fixture/runbook | High | Build generalized server-authoritative order creation and a reviewed seven-product production catalogue input. |
 | P6 supports proof validation/review only after a synthetic pre-existing InstaPay attempt. | `p6-*` sources, tests, P6 runbook | High | Build the required code-generation, receipt, upload-session, staff queue/search, and public workflow integration. |
 | P7 has injected Paymob contract/replay/recovery code only; it has no provider adapter, secret loader, public card-order path, or mounted callback. | `p7-*` sources, tests, P7 runbook | High | Keep cards disabled until the code and owner/provider evidence gates are complete. |
@@ -54,7 +54,7 @@ If a contradiction affects money, authority, privacy, security, deployment, or c
 
 ### 1.1 Current readiness verdict
 
-**Not launch-ready.** The repository has valuable security and workflow foundations, but it lacks the connected application composition, end-to-end payments, receipt operation, protected workspace, real checkout, production adapters, launch policies, operational evidence, and controlled deployment path needed for an e-commerce launch.
+**Not launch-ready.** The repository now has a local/test-only connected application composition, but it still lacks end-to-end payments, receipt operation, protected workspace, real checkout, production adapters, launch policies, operational evidence, and controlled deployment path needed for an e-commerce launch.
 
 ### 1.2 Red-team plan audit — findings incorporated in v1.1
 
@@ -344,6 +344,8 @@ These phases replace the unsafe interpretation that existing P1–P8 test seams 
 **Purpose:** Build one tested Hono composition root with explicit host/path ownership while preserving fail-closed behavior before P0b.
 
 **Entry gate:** L0 exit; final analytics route decision made.
+
+**Completion record (2026-11-29):** Complete local/test-only. `src/composition.ts` is the one Hono composition root; `APPLICATION_ROUTE_AUTHORITY` supplies one owner per current method/path and rejects literal/parameter-template overlap. P3–P6 mount only through typed complete injected synthetic bundles; default Node/Worker adapters inject none and return safe unavailable for known business routes. Focused composition, host-confusion, incomplete-bundle, source-boundary, full central verification, and a deliberate P5-owner mutation all passed after restoration. No real binding, static asset, database connection, Turnstile network call, Access application, browser UI, provider HTTP request, account, customer data, payment, or deployment was added.
 
 **Required reread:** §§2–4 and §6 of this plan; `src/app.ts`, `src/adapters/worker.ts`, `src/routes.ts`, P3 security source/tests, P4–P8 adapter code, and `source-boundary.test.ts`.
 

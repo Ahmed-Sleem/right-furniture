@@ -144,6 +144,6 @@ test("P8 public client permits only established relative contracts and renders t
   assert.match(p8PublicReceiptMessage({ kind: "manual_transfer_pending_review", reference: "RF-TRANSFER", paymentState: "awaiting_proof" }), /not payment confirmation/);
   const transport = new CaptureTransport({ status: 503, problem: { code: "service_unavailable", requestId: "rf_0123456789abcdef" } });
   assert.deepEqual(await new P8PublicFlowClient(transport).submit({ kind: "consultation", body: { name: "Transient" }, idempotencyKey: IDEMPOTENCY }), { kind: "unavailable" });
-  assert.equal((await handleWorkerFoundationRequest(new Request("https://www.synthetic-shop.test/api/v1/admin/orders"), TEST_FOUNDATION_CONFIG)).status, 404);
+  assert.equal((await handleWorkerFoundationRequest(new Request("https://www.synthetic-shop.test/api/v1/admin/orders"), TEST_FOUNDATION_CONFIG)).status, 503);
   assert.doesNotThrow(assertP8RouteManifestIsUnactivated);
 });

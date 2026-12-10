@@ -135,8 +135,8 @@ export function createProtectedAdminRequestHandler(
 }
 
 /**
- * Creates the unmounted, Fetch-only P3 admin shell. It is intentionally not
- * composed into the current public foundation handler or Worker default export.
+ * Creates the Fetch-only P3 admin shell. It is reachable only through a
+ * complete L1 injected composition bundle, never from the default Worker.
  */
 export function createAdminShellRequestHandler(
   configInput: AdminSecurityConfigInput,

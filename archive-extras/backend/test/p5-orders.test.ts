@@ -336,7 +336,7 @@ test("P5 has bounded protected order/customer/aggregate reads and public routes 
   }
 });
 
-test("P5 Node/Worker seams agree while the current foundation Worker stays unmounted", async () => {
+test("P5 Node/Worker seams agree while the default composition safely withholds P5 without an injected bundle", async () => {
   const nodeStore = await createP5SyntheticStore();
   const workerStore = await createP5SyntheticStore();
   try {
@@ -367,7 +367,7 @@ test("P5 Node/Worker seams agree while the current foundation Worker stays unmou
       }),
       TEST_FOUNDATION_CONFIG,
     );
-    assert.equal(foundation.status, 404);
+    assert.equal(foundation.status, 503);
   } finally {
     await nodeStore.database.close();
     await workerStore.database.close();

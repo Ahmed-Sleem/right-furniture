@@ -64,7 +64,7 @@ function mapAdminError(error: unknown): AdminMappedError {
 
 /**
  * Protected P5 order/customer/COD seam. It reuses the P3 Access/CSRF/no-store
- * shell and remains unmounted until the separate P8/P0b wiring decision.
+ * shell and is reachable only through a complete L1 injected composition bundle; the default Worker/runtime expose no P5 workflow.
  */
 export function createP5AdminRequestHandler(
   adminConfigInput: AdminSecurityConfigInput,

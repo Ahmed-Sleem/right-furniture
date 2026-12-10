@@ -49,16 +49,16 @@ test("P3 Node and Worker admin seams have identical protected bootstrap behavior
   assert.deepEqual(workerResult, nodeResult);
 });
 
-test("P3 stays unmounted from the current public Worker foundation entrypoint", async () => {
+test("P3 remains safely unavailable from the default Worker until an injected composition bundle supplies it", async () => {
   const response = await handleWorkerFoundationRequest(
     new Request("https://backend.synthetic.test/api/v1/admin/bootstrap"),
     TEST_FOUNDATION_CONFIG,
   );
 
-  assert.equal(response.status, 404);
+  assert.equal(response.status, 503);
   const body = await response.json() as { error: { code: string; message: string; request_id: string } };
-  assert.equal(body.error.code, "not_found");
-  assert.equal(body.error.message, "The requested route does not exist.");
+  assert.equal(body.error.code, "service_unavailable");
+  assert.equal(body.error.message, "The service is not configured for this environment.");
   assert.match(body.error.request_id, /^rf_[A-Za-z0-9_-]{16,96}$/);
 });
 

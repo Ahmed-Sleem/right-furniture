@@ -386,3 +386,13 @@
 - [x] Mutation evidence: changing the P4 analytics manifest back to the former shared route made focused P4 tests fail at `P4/P5 protected analytics must use their separate named route contract`; the exact named route was restored and the focused P4 suite passed.
 - [ ] Next code phase: **L1 only** — build the injected one-application composition/host-route authority root after a fresh phase checklist/reread. Do not start L2+ or any P0b provider, Cloudflare, DNS, database, storage, account, credential, public-write, or deployment task.
 - [x] L0 verification evidence: central `verify_project.py` passed after reconciliation (inventory, static/documentation checks including 8 plan guards, 53 backend tests, TypeScript build, JS parsing, and high-severity dependency audit with zero vulnerabilities). This verifies local/synthetic code and documents only; it does not change any P0b operational gate.
+
+## L1 unified composition/route authority — 2026-11-29
+
+- [x] Created and linked `documentation/REPOSITORY_MAP.md`; it distinguishes the static published runtime, local/test source, generated/ignored outputs, records, active route ownership, and temporary thinking material.
+- [x] Added the one `src/composition.ts` Hono root with typed injected P3/P4/P5/P6 capabilities, no hidden configuration source, dependency-shape checks, exact host-aware dispatch, generic unavailable behavior for incomplete capabilities, and no P7/P8 route.
+- [x] Added `APPLICATION_ROUTE_AUTHORITY` and parameter-template overlap validation. It retains the distinct P4 workflow/P5 order analytics owners and gives each current method/path exactly one owner.
+- [x] Preserved the P1 default by supplying no business capability to Node/Worker adapters: health is safe; known P3–P6 paths fail closed with `503`; unknown/P7/P8 paths are `404`; the runtime remains disconnected.
+- [x] Added/updated composition, source-boundary, adapter/default, route/document guard, and repository-map evidence. Focused checks, full 56-test backend suite, build/audit, and central verifier passed locally.
+- [x] L1 mutation evidence: deliberately mapped P5 admin routes to P4, observed focused analytics failure (`404 !== 200`), restored exact P5 ownership, and reran focused composition tests successfully.
+- [ ] Next permitted phase: **L2 only.** Before editing, re-read the L2 phase card, P2/P3/P6/P7 runbooks, `.env.example`, package inventory, current official dependency documentation, L1 map/evidence, and relevant source/tests. Do not connect infrastructure, configure Cloudflare, add secrets, serve assets, activate public writes/payments, or begin P0b.

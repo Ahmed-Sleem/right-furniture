@@ -3,14 +3,27 @@ import {
   validateFoundationConfig,
   type FoundationConfigSource,
 } from "../config.js";
-import { createFoundationRequestHandler, type FoundationRequestHandler } from "../app.js";
+import {
+  createApplicationRequestHandler,
+  type ApplicationCompositionDependencies,
+  type ApplicationRequestHandler,
+} from "../composition.js";
 
 /**
- * Local/Node adapter seam. It exposes Fetch handling only; P1 intentionally
- * does not start a listener or permit a public development endpoint.
+ * Local/Node L1 composition seam. It exposes Fetch handling only; it starts no
+ * listener and mounts no business capability unless a complete injected
+ * synthetic bundle is supplied.
  */
+export function createNodeApplicationHandler(
+  source: FoundationConfigSource = foundationConfigFromProcessEnvironment(process.env),
+  dependencies: ApplicationCompositionDependencies = {},
+): ApplicationRequestHandler {
+  return createApplicationRequestHandler(validateFoundationConfig(source), dependencies);
+}
+
+/** Backwards-compatible P1 name: no capability means the composition stays fail-closed. */
 export function createNodeFoundationHandler(
   source: FoundationConfigSource = foundationConfigFromProcessEnvironment(process.env),
-): FoundationRequestHandler {
-  return createFoundationRequestHandler(validateFoundationConfig(source));
+): ApplicationRequestHandler {
+  return createNodeApplicationHandler(source);
 }

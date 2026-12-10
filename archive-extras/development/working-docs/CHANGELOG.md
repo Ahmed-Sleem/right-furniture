@@ -422,3 +422,10 @@
 - Replaced the ambiguous duplicate protected analytics path with named P5 order and P4 workflow aggregate endpoints, updated P8 read contracts/tests, and added a fail-closed manifest collision assertion.
 - Reconciled target-versus-current-source truth across backend contract v1.4, owner ledger, P5/P6/P8 runbooks, and the historical backend checklist. P5 remains COD-only and P6/P8 remain unmounted; the end-to-end unique-code InstaPay workflow remains future L3–L5 work.
 - Verified locally with the central project verifier: inventory/static guards, the expanded 8-test plan suite, all 53 backend tests, TypeScript build, JavaScript parsing, and high-severity dependency audit passed.
+
+## 2026-11-29 — L1 unified local/test composition and route authority
+
+- Added one typed, injected Hono composition root and static method/path ownership table for P1/P3–P6; parameter-template collisions now fail before handler construction.
+- Default Node/Worker adapters inject no business capability: P1 health remains safe and known P3–P6 paths are generic unavailable. Complete synthetic bundles are test-only; P7/P8 remain unactivated and the static runtime remains disconnected.
+- Added host/isolation/incomplete-bundle/unknown-route composition regressions, updated the former source-boundary assumption to a positive capability-gated proof, and added the living repository map.
+- Deliberately reassigned P5 admin routes to the P4 owner; the focused suite failed with P5 analytics `404` versus expected `200`, then passed after exact restoration. Full central verification passed locally (56 backend tests, build, high-severity audit zero).

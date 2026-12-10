@@ -405,7 +405,7 @@ test("P4 subscriber search/export is Access-protected, range-constrained, formul
   }
 });
 
-test("P4 Node/Worker seams agree and the current public Worker remains unmounted", async () => {
+test("P4 Node/Worker seams agree and the default composition safely withholds P4 without an injected bundle", async () => {
   const nodeStore = await createP4SyntheticStore();
   const workerStore = await createP4SyntheticStore();
   try {
@@ -429,8 +429,8 @@ test("P4 Node/Worker seams agree and the current public Worker remains unmounted
       publicRequest(CONSULTATIONS_PATH, consultationBody(), p4Key("foundation-unmounted")),
       TEST_FOUNDATION_CONFIG,
     );
-    assert.equal(publicFoundation.status, 404);
-    assert.equal((await publicFoundation.json() as { error: { code: string } }).error.code, "not_found");
+    assert.equal(publicFoundation.status, 503);
+    assert.equal((await publicFoundation.json() as { error: { code: string } }).error.code, "service_unavailable");
   } finally {
     await nodeStore.database.close();
     await workerStore.database.close();

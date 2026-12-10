@@ -18,7 +18,7 @@ async function sourceFiles(directory: string): Promise<string[]> {
   return nested.flat();
 }
 
-test("P1/P2/P3/P4/P5/P6/P7/P8 source remains secret-free and all P4/P5/P6/P7/P8 writes stay unmounted until P0b", async () => {
+test("P1/P2/P3/P4/P5/P6/P7/P8 source remains secret-free while L1 keeps default composition capability-gated and P7/P8 unactivated", async () => {
   const files = await sourceFiles(sourceRoot);
   const source = (await Promise.all(files.map((file) => readFile(file, "utf8")))).join("\n");
   const p5Source = (await Promise.all(files.filter((file) => file.includes(`${path.sep}p5-`)).map(async (file) => await readFile(file, "utf8")))).join("\n");
@@ -26,6 +26,7 @@ test("P1/P2/P3/P4/P5/P6/P7/P8 source remains secret-free and all P4/P5/P6/P7/P8 
   const p7Source = (await Promise.all(files.filter((file) => file.includes(`${path.sep}p7-`)).map(async (file) => await readFile(file, "utf8")))).join("\n");
   const p8Source = (await Promise.all(files.filter((file) => file.includes(`${path.sep}workspace${path.sep}p8-`)).map(async (file) => await readFile(file, "utf8")))).join("\n");
   const appSource = await readFile(path.join(sourceRoot, "app.ts"), "utf8");
+  const compositionSource = await readFile(path.join(sourceRoot, "composition.ts"), "utf8");
   const workerSource = await readFile(path.join(sourceRoot, "adapters/worker.ts"), "utf8");
   const accessSource = await readFile(path.join(sourceRoot, "security/admin-security.ts"), "utf8");
   const dashboardSource = await readFile(path.join(runtimeRoot, "dashboard.html"), "utf8");
@@ -56,7 +57,14 @@ test("P1/P2/P3/P4/P5/P6/P7/P8 source remains secret-free and all P4/P5/P6/P7/P8 
   assert.doesNotMatch(source, /@electric-sql\/pglite/, "PGlite must remain test-only, never backend runtime source");
   assert.match(accessSource, /createRemoteJWKSet/);
   assert.match(accessSource, /Cf-Access-Jwt-Assertion/);
-  assert.doesNotMatch(workerSource, /admin-shell|admin-worker|p[4567]-worker|p[45]-public|p[456]-admin|p[78]-|workspace|instapay|paymob|card/i, "P3/P4/P5/P6 must remain unmounted from the current Worker entrypoint");
+  assert.match(workerSource, /createApplicationRequestHandler/, "the default Worker must use the one L1 composition root");
+  assert.doesNotMatch(workerSource, /createP[456](?:Public|Admin)RequestHandler|createAdminShellRequestHandler/i, "the Worker adapter may not silently construct a business handler outside the injected composition root");
+  assert.match(compositionSource, /ApplicationCompositionDependencies/, "L1 composition must require typed injected dependencies");
+  assert.match(compositionSource, /assertApplicationRouteAuthority/, "L1 composition must fail fast for route authority collisions");
+  assert.match(compositionSource, /createP4PublicRequestHandler/);
+  assert.match(compositionSource, /createP5PublicRequestHandler/);
+  assert.match(compositionSource, /createP6AdminRequestHandler/);
+  assert.doesNotMatch(compositionSource, /(?:process\.env|Deno\.env|R2Bucket|S3Client|PAYMOB_|card_number|\bcvv\b|\bcvc\b)/iu, "L1 composition must not add real bindings, secrets, object storage, or card handling");
   assert.doesNotMatch(p5Source, /(?:fetch\([^)]*paymob|paymob.*fetch\(|siteverify|campaign|newsletter-subscribers\/send|instapay-proof)/iu, "P5 must not add provider, campaign, or proof implementation routes");
   assert.doesNotMatch(p6Source, /(?:api\/v1\/public|presign|listObjects|publicUrl|R2Bucket|S3Client|PAYMOB|fetch\()/iu, "P6 must keep proof submission library-only and private-store/provider-free");
   assert.doesNotMatch(p7Source, /(?:fetch\(|PAYMOB_(?:API|HMAC|SECRET|KEY)|process\.env|Deno\.env|S3Client|R2Bucket|card_number|cvv|cvc)/iu, "P7 must have injected provider fixtures only, no secret source, network client, storage, or card-field handling");
