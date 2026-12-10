@@ -14,7 +14,7 @@ Run:
 npm --prefix archive-extras/backend run verify
 ```
 
-`test/p6-proofs.test.ts` creates a fresh PGlite database, a synthetically seeded InstaPay attempt/reference, a local HMAC key, locally signed Access-style assertions, and an in-memory private-object adapter. It makes no network request and stores no real image/transfer information.
+`test/p6-proofs.test.ts` creates a fresh PGlite database, a synthetically seeded InstaPay attempt/reference, a local HMAC key, locally signed Access-style assertions, and an in-memory private-object adapter. It makes no network request and stores no real image/transfer information. The seed is a fixture only: **P6 does not create an order, issue a customer transfer-note code, provide a public manual-transfer order flow, or expose a staff code-search queue.** Those missing connected capabilities are L4/L5 work and remain unmounted.
 
 The tested flow is:
 
@@ -31,8 +31,8 @@ The checked `0005_p6_proof_invariants.sql` migration requires accepted timestamp
 
 Before creating a storage account/bucket, issuing a real capability, exposing recipient information, mounting a public proof route, or collecting a real proof, obtain and record all of the following:
 
-1. Owner-approved official business InstaPay IPA, recipient display name, approved QR, exact current public amount/reference presentation, and a rehearsed independent transfer/reference reconciliation procedure. A browser "I paid" signal remains awaiting review only.
-2. Owner-approved image-risk decision, privacy/retention/deletion/payment-review policy, indefinite accepted-proof retention decision, and support/escalation procedure. If malware scanning/re-encoding becomes a policy requirement, select and test an approved mechanism before launch; do not claim the P6 structural checks provide it.
+1. Owner-approved official business InstaPay IPA, recipient display name, approved QR, and exact current public amount/code presentation. L4 must issue one server-persisted unique non-sequential human-readable transfer-note code per attempt and tell the customer to enter it in transfer notes. Before enablement, DEC-11 requires a controlled real-InstaPay rehearsal proving the final code alphabet/length can be entered and exactly searched in collected-payment history. A browser "I paid" signal remains awaiting review only.
+2. Owner-approved image-risk, privacy/retention/deletion/payment-review policy, **named review owner/cadence**, unmatched/aged-transfer escalation, and support wording. DEC-12 must also name tax/invoice, cancellation/refund/reversal, consumer-support, and payment/data-incident ownership. If malware scanning/re-encoding becomes a policy requirement, select and test an approved mechanism before launch; do not claim the P6 structural checks provide it.
 3. Owner-controlled private object storage, billing/recovery/MFA, least-privilege application access, non-public/no-list policy, encrypted backup retention/cost, and failure/recovery ownership. The production adapter must retain P6's narrow keyed `put/get/delete` contract and must not expose browser credentials, public URLs, broad/permanent presigns, or listing.
 4. Owner-controlled PostgreSQL/migration/backup evidence, a fresh production migration, and an isolated encrypted restore rehearsal containing a representative private object plus its database checksum/key mapping. Verify authorized read, checksum/metadata match, retention handling, RPO, and RTO; PGlite and the in-memory test adapter are not production evidence.
 5. Separate approved public/admin hosts, P3 Access exact emails/session/offboarding rehearsal, public body/rate/Turnstile rules, a reviewed Worker multipart streaming/body-limit implementation, and P8 UI wording/accessibility/error-state review. The public route must call the existing bounded workflow rather than add direct storage access.

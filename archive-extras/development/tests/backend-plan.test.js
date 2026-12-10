@@ -11,10 +11,16 @@ const contract = fs.readFileSync(path.join(BACKEND, 'RIGHT_FURNITURE_BACKEND_CON
 const ownerDecisions = fs.readFileSync(path.join(BACKEND, 'RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md'), 'utf8');
 const playbook = fs.readFileSync(path.join(DOCUMENTATION, 'PLAN_CREATION_PLAYBOOK.md'), 'utf8');
 const completeLaunchPlan = fs.readFileSync(path.join(DOCUMENTATION, 'COMPLETE_APPLICATION_LAUNCH_PLAN.md'), 'utf8');
+const documentationReadme = fs.readFileSync(path.join(DOCUMENTATION, 'README.md'), 'utf8');
+const routes = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/src/routes.ts'), 'utf8');
+const p8AdminClient = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/src/workspace/p8-admin-client.ts'), 'utf8');
+const p5Runbook = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/P5_ORDER_COD_RUNBOOK.md'), 'utf8');
+const p6Runbook = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/P6_INSTAPAY_PROOF_RUNBOOK.md'), 'utf8');
+const p8Runbook = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/P8_WORKSPACE_PUBLIC_FLOW_RUNBOOK.md'), 'utf8');
 
 test('backend plan preserves the reviewed minimal scope and separates code from launch activation', () => {
   assert.match(checklist, /\*\*Version:\*\* 3\.3 — repository-first, final-launch-account execution plan/);
-  assert.match(contract, /\*\*Version:\*\* 1\.3 — repository-first, final-launch-account implementation contract/);
+  assert.match(contract, /\*\*Version:\*\* 1\.4 — repository-first target contract, L0 reconciled/);
   assert.match(checklist, /P0a authorizes repository-local\/test-only implementation/);
   assert.match(checklist, /all P1–P8 code-only phases were completed and merged before beginning any P0b account, credential, Cloudflare, payment-provider, database, DNS, storage, or deployment task/);
   assert.match(checklist, /temporary noindex Cloudflare Pages \*\*static\*\* review host/);
@@ -25,7 +31,7 @@ test('backend plan preserves the reviewed minimal scope and separates code from 
   assert.match(ownerDecisions, /One owner plus two staff members/);
   assert.match(ownerDecisions, /COD, manual InstaPay review, and Paymob hosted card payment are all intended/);
   assert.match(ownerDecisions, /P0b does not block local\/test code\. It blocks real-world activation/);
-  assert.match(contract, /all P1–P8 code-only phases are completed and merged before any P0b account\/credential\/provider\/cloud task begins in P9/);
+  assert.match(contract, /All P4–P8 seams remain local\/synthetic until their owning L-phase and P0b gate pass/);
   assert.doesNotMatch(`${checklist}\n${contract}`, /\b(?:Fastify|Hostinger|Drizzle)\b/, 'the re-audited Cloudflare/Neon plan must not revive retired stack guidance');
 });
 
@@ -103,7 +109,7 @@ test('general planning playbook mandates repeated chunked audits and explicit ph
 });
 
 test('complete launch plan keeps the audited manual-transfer, payment-authority, workspace, and single-Worker gates explicit', () => {
-  assert.match(completeLaunchPlan, /\*\*Version:\*\* 1\.0 — audit-driven replacement execution plan/);
+  assert.match(completeLaunchPlan, /\*\*Version:\*\* 1\.1 — audit-driven replacement execution plan, red-team audited/);
   assert.match(completeLaunchPlan, /unique, human-readable, non-sequential transfer-note code/);
   assert.match(completeLaunchPlan, /customer uploads one receipt image/);
   assert.match(completeLaunchPlan, /Staff manually search the collected bank\/InstaPay payments for the unique code/);
@@ -119,5 +125,33 @@ test('complete launch plan keeps the audited manual-transfer, payment-authority,
   for (const label of ['Purpose', 'Entry gate', 'Required reread', 'Build only', 'Must not build', 'Automated proof', 'Manual proof', 'Exit gate and permanent record']) {
     assert.ok((completeLaunchPlan.match(new RegExp(`\\*\\*${label}:\\*\\*`, 'g')) || []).length >= 12, `${label} must be present for every launch phase`);
   }
+  assert.match(completeLaunchPlan, /Red-team plan audit — findings incorporated in v1\.1/);
+  assert.match(completeLaunchPlan, /`GET \/api\/v1\/admin\/analytics\/orders`/);
+  assert.match(completeLaunchPlan, /`GET \/api\/v1\/admin\/analytics\/workflows`/);
+  assert.match(completeLaunchPlan, /`script-src 'self'` CSP without `unsafe-inline`/);
+  assert.match(completeLaunchPlan, /DEC-11 requires a controlled real-InstaPay rehearsal/);
+  assert.match(completeLaunchPlan, /tax\/invoice, cancellation\/refund\/reversal, support, and incident responsibilities/);
   assert.doesNotMatch(completeLaunchPlan, /direct bucket browser access/i);
+});
+
+test('L0 route and runbook reconciliation keeps analytics deterministic and the manual-transfer gap honest', () => {
+  assert.match(routes, /\/api\/v1\/admin\/analytics\/orders/);
+  assert.match(routes, /\/api\/v1\/admin\/analytics\/workflows/);
+  assert.match(routes, /assertProtectedAnalyticsRouteContract/);
+  assert.doesNotMatch(routes, /path: "\/api\/v1\/admin\/analytics"/);
+  assert.match(p8AdminClient, /case "order_analytics"/);
+  assert.match(p8AdminClient, /case "workflow_analytics"/);
+  assert.match(p8AdminClient, /\/api\/v1\/admin\/analytics\/orders/);
+  assert.match(p8AdminClient, /\/api\/v1\/admin\/analytics\/workflows/);
+  assert.doesNotMatch(p8AdminClient, /queryPath\("\/api\/v1\/admin\/analytics",/);
+  assert.match(contract, /Current source\/composition boundary/);
+  assert.match(contract, /no public manual order, generated code, upload route, queue, or code search exists/);
+  assert.match(contract, /exact code \*\*and amount\*\*/);
+  assert.match(ownerDecisions, /controlled payment-note\/search rehearsal/);
+  assert.match(p5Runbook, /analytics\/orders/);
+  assert.match(p6Runbook, /does not create an order, issue a customer transfer-note code/);
+  assert.match(p8Runbook, /order_analytics/);
+  assert.match(p8Runbook, /workflow_analytics/);
+  assert.match(documentationReadme, /current L0–L11 execution roadmap/);
+  assert.match(documentationReadme, /P4–P8 are local\/synthetic\/unmounted seams/);
 });

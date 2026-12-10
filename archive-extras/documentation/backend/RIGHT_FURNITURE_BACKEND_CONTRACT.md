@@ -1,10 +1,25 @@
 # RIGHT FURNITURE — Backend Contract
 
-**Version:** 1.3 — repository-first, final-launch-account implementation contract
+**Version:** 1.4 — repository-first target contract, L0 reconciled
 
-**Status:** This is the implementation contract. [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md) records completed P0a authorization for local/test-only repository code and the narrow P9 path for a noindex Cloudflare Pages static review host, which requires separate owner authorization. P0b remains a hard stop for connected infrastructure, public writes, real records, staff access, providers, payment activation, and launch; the static review host cannot mount any of those paths. At the owner's direction, all P1–P8 code-only phases are completed and merged before any P0b account/credential/provider/cloud task begins in P9.
+**Status:** This is the target implementation contract, not a statement that the listed routes are mounted or live. [`../COMPLETE_APPLICATION_LAUNCH_PLAN.md`](../COMPLETE_APPLICATION_LAUNCH_PLAN.md) is the current execution roadmap and takes precedence when it records a gap or later L-phase change. [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md) records completed P0a authorization for local/test-only repository code. P0b remains a hard stop for connected infrastructure, public writes, real records, staff access, providers, payment activation, and launch; a static review host cannot mount any of those paths.
 
 **Design rule:** Build the smallest system that enforces this contract. Reuse the same domain rules, schema migrations, PostgreSQL data model, and HTTP behavior on Cloudflare Worker/Neon first and a later Node/Caddy/PostgreSQL/S3-compatible VPS. Do not add an abstraction, table, endpoint, worker, UI page, or dependency that a rule below does not require.
+
+### 0.1 Current source/composition boundary — 2026-11-29
+
+The endpoint/state descriptions below are the required end state. Current source is deliberately earlier and unmounted; an implementation may not cite this target text as proof that a route, workflow, payment, or staff workspace already exists.
+
+| Area | Current source truth | Required later work |
+|---|---|---|
+| Foundation | The Worker mounts only its safe health route; `runtime/` is a noindex static catalogue/cart-review site. | L1/L8 compose the one Worker and static/API routing. |
+| P4 | Public and protected Custom-call/mobile-list handlers are separate synthetic test seams. | L1/L5 decide/mount only approved capabilities after their gates. |
+| P5 | The test seam creates **COD only** from a two-product synthetic catalogue; non-COD methods fail before persistence. | L3 creates the reviewed catalogue and generalized payment-attempt order transaction. |
+| P6 | A library/protected review seam can act only on a synthetically seeded InstaPay attempt; no public manual order, generated code, upload route, queue, or code search exists. | L4/L5 add the unique-code/manual-proof/review workflow without exposing storage. |
+| P7 | Provider interfaces and callback rules are fixture-only; no transport, secret/configuration, or mounted route exists. | L7 plus P0b current merchant evidence may enable a hosted-card path later. |
+| P8 | Workspace and public-flow code are request/rendering contracts with an injected fake transport; they are not runtime clients or a protected workspace. | L5/L6 build a real isolated protected workspace and public checkout after server authority exists. |
+
+All P4–P8 seams remain local/synthetic until their owning L-phase and P0b gate pass. No current source accepts a real customer record, payment, proof, staff session, provider callback, or deployment binding.
 
 ---
 
@@ -57,7 +72,7 @@ PostgreSQL begins with the following domain tables. Migration bookkeeping is per
 | `orders` | Immutable `public_reference`, customer FK, order status, payment method/state summary, catalog version, subtotal/delivery/final snapshots, immutable contact/delivery snapshots, `revision`, timestamps. No delivery-zone or inventory field. |
 | `order_lines` | Order FK, product/variant IDs and labels, unit price, quantity, catalog-version snapshot. Insert once; never update/delete through the application role. |
 | `order_events` | Append-only order/payment/business event with actor/request ID, timestamp, and bounded safe note/reason. |
-| `payment_attempts` | Order FK, method, exact amount/currency, state, opaque manual reference or provider correlation IDs, token version/expiry/consumed time for manual proof, safe provider status metadata, timestamps. Never raw card data. A Paymob merchant reference, provider order/intention ID, and provider transaction ID are unique when present. |
+| `payment_attempts` | Order FK, method, exact amount/currency, state, a unique non-sequential human-readable InstaPay transfer-note code in `manual_reference` when applicable, provider correlation IDs, token version/expiry/consumed time for manual proof, safe provider status metadata, timestamps. Never raw card data. A Paymob merchant reference, provider order/intention ID, and provider transaction ID are unique when present. |
 | `payment_provider_callbacks` | Provider, provider transaction/event identity where supplied, local payment FK when bound, payload digest, HMAC-verification result, decision code, and timestamps. It stores no raw callback body, PAN, CVV, token, or customer contact values. Its uniqueness supports replay-safe processing. |
 | `proof_objects` | Payment-attempt FK, server-generated random object key, detected media type, byte size, dimensions, checksum, reserved/accepted state, and timestamps. Original filename/path and proof bytes never enter PostgreSQL/logs. At most one accepted proof exists for an InstaPay attempt. |
 | `consultation_requests` | Customer FK when canonical mobile matches, immutable public reference/source/product context/submitted contact snapshot, lifecycle, follow-up time, `revision`, timestamps. |
@@ -99,7 +114,7 @@ new/contacted/confirmed → cancelled
 | Method | States / allowed transitions | Authority |
 |---|---|---|
 | COD | `pay_on_delivery → paid` only after a staff-recorded real collection event. | Protected staff collection confirmation; order confirmation is insufficient. |
-| InstaPay | `awaiting_proof → proof_reserved → awaiting_manual_check → paid` or `rejected`. A failed/expired reservation returns to `awaiting_proof`; only one accepted proof is allowed. | Server accepts one valid private image; only protected staff, after external transfer/amount/reference match, may set `paid` or `rejected`. |
+| InstaPay | `awaiting_proof → proof_reserved → awaiting_manual_check → paid` or `rejected`. A failed/expired reservation returns to `awaiting_proof`; only one accepted proof is allowed. | The order transaction generates and persists one unique non-sequential human-readable transfer-note code. Only protected staff, after an external received-transfer **amount and exact-code** match, may set `paid` or `rejected`. The code is a reconciliation label, never a credential or public lookup key. |
 | Paymob card | `gateway_initializing → awaiting_gateway`, `gateway_unknown`, or `failed`; `awaiting_gateway → paid`, `failed`, `expired`, or `voided`; `paid → refunded` only from a verified provider result. | Server creates/binds the attempt. Only a verified, correlated, idempotently processed Paymob callback changes a card payment result. No staff override exists. |
 
 A browser return page, “I paid” click, screenshot, redirect query string, local UI, or dashboard refresh never proves payment. Provider reversal/refund/void signals remain visible/audited for support and reconciliation; this contract adds no payment-settings or refund UI.
@@ -142,7 +157,7 @@ All public write endpoints use strict schemas, bounded body parsing before busin
 **Shared rules:** Recompute every line/subtotal, add exactly `100000`, normalize/upsert the customer, preserve order snapshots, and create the order/attempt/event/audit/idempotency outcome atomically. A stale catalog/quote creates no order and returns `QUOTE_STALE`.
 
 - **COD:** Return a truthful submitted-for-staff-contact receipt with `pay_on_delivery`; never a payment claim.
-- **InstaPay:** Return only owner-approved public recipient/IPA/QR reference, exact server amount, a unique server reference, and a 24-hour HMAC-authenticated opaque proof-upload capability bound to the payment attempt. The database stores capability version/expiry/consumed state, not a raw bearer token. It explicitly says review is pending, not paid.
+- **InstaPay:** Generate/persist one unique non-sequential human-readable transfer-note code with the order transaction. Return only the owner-approved public recipient/IPA/QR, exact server amount, that code with an instruction to enter it in the transfer notes, and a 24-hour HMAC-authenticated opaque proof-upload capability bound to the payment attempt. The database stores capability version/expiry/consumed state, not a raw bearer token. It explicitly says review is pending, not paid. The final code alphabet/length is enabled only after the owner’s DEC-11 real-InstaPay entry/search rehearsal; it is not a browser-generated value, credential, or public lookup key.
 - **Card:** Only exists when Paymob P0/onboarding and card configuration are complete. Persist the local `gateway_initializing` payment attempt and unique merchant reference before calling Paymob. Bind only the provider response matching local amount/currency/reference. Return a hosted continuation only after that binding. On ambiguous provider create result, return a truthful no-redirect recovery response and mark `gateway_unknown`; reconcile through the provider’s current documented inquiry/correlation path before any retry. Do not issue a second intention blindly.
 - **Disabled card:** Reject with `PAYMENT_METHOD_UNAVAILABLE` before order/payment creation.
 
@@ -191,14 +206,18 @@ Every admin request requires Cloudflare Access at the edge **and** valid server-
 | `POST /api/v1/admin/orders/{id}/contact` | Requires expected revision and bounded contact outcome/note; records the contact event and moves `new → contacted` atomically. |
 | `POST /api/v1/admin/orders/{id}/confirm`, `/complete`, `/cancel` | Require expected revision and the legal preceding state; cancellation requires bounded reason. Each appends event/audit atomically. |
 | `POST /api/v1/admin/orders/{id}/cod/confirm-collected` | Requires expected revision and explicit confirmation; records actual COD collection as paid without implicitly changing order status. |
-| `POST /api/v1/admin/orders/{id}/instapay/confirm` and `/instapay/reject` | Require expected revision and confirmation/reason. Confirmation is only after staff externally match received transfer amount/reference; rejection preserves proof/history. Both are atomic/audited. |
-| `GET /api/v1/admin/orders/{id}/instapay-proof` | Streams the authorized private object through the application with fixed detected type, `nosniff`, restrictive sandbox CSP/content disposition, and `no-store`. No permanent/public URL or browser storage credential. |
+| `GET /api/v1/admin/instapay/attempts` and `/instapay/attempts/{attempt_id}` | Bounded protected payment-review queue/detail. Exact transfer-note-code search is the primary reconciliation lookup; each item exposes only safe attempt/order metadata, expected amount, payment state, code, and proof-presence state. No raw bank record or public lookup exists. |
+| `POST /api/v1/admin/instapay/attempts/{attempt_id}/confirm` and `/reject` | Require expected revision and confirmation/reason. Confirmation is only after staff externally search the collected InstaPay history and match exact code **and amount**; rejection preserves proof/history. Both are atomic/audited. |
+| `GET /api/v1/admin/instapay/attempts/{attempt_id}/proof` | Streams the authorized private object through the application with fixed detected type, `nosniff`, restrictive sandbox CSP/content disposition, and `no-store`. No permanent/public URL or browser storage credential. |
 | `GET /api/v1/admin/customers` and `GET /api/v1/admin/customers/{id}` | Phone-keyed list/detail with matching orders/consultations, immutable history, and current convenience values. |
 | `GET /api/v1/admin/consultations/{id}` and contact/follow-up/note/close actions | Queue/detail plus legal activity actions with revision checks. No generic action may set `booked`. |
 | `POST /api/v1/admin/consultations/{id}/appointments` | Creates/reschedules a concrete Cairo appointment. Only this transaction may create active appointment and set linked request to `booked`. |
 | `POST /api/v1/admin/consultations/{id}/appointments/{appointment_id}/cancel` | Cancels active appointment, appends activity, and restores `follow_up` unless request is closed. |
 | `GET /api/v1/admin/subscribers` and `/subscribers/export.csv` | Search/filter plus deliberate bounded CSV export. Export requires a constrained date/filter range, has a fixed maximum row count, and asks staff to narrow the query rather than silently emitting an incomplete list. No send/campaign endpoint. |
-| `GET /api/v1/admin/analytics` | Bounded date-range server aggregates only. It does not ship raw orders/customer datasets to the browser. |
+| `GET /api/v1/admin/analytics/orders` | Bounded P5 order aggregates only. |
+| `GET /api/v1/admin/analytics/workflows` | Bounded P4 consultation/subscriber aggregates only. |
+
+The two named analytics routes are deliberately separate: each has one aggregate owner and they cannot collide during one-Worker composition. Neither ships raw order/customer datasets to the browser.
 
 There are intentionally no endpoints or views for Products, stock/inventory, availability, delivery settings, payment settings, secrets, users, roles, or account management. There is no staff endpoint to mark a Paymob card attempt paid, refunded, or voided.
 
@@ -232,11 +251,11 @@ There are intentionally no endpoints or views for Products, stock/inventory, ava
 
 ### 7.1 Manual InstaPay
 
-1. Server creates the order/attempt with exact total and a unique unguessable transfer reference.
-2. Customer sees only owner-approved public recipient/IPA/QR plus amount/reference and the upload capability; “I paid”/proof means awaiting review only.
+1. The L3/L4 order transaction creates the attempt with exact total and one unique non-sequential human-readable transfer-note code. Database uniqueness/bounded retry is the final collision control; the code is not a credential or public lookup key.
+2. Customer sees only owner-approved public recipient/IPA/QR, exact amount, the transfer-note code, and the explicit instruction to enter that code in the InstaPay transfer notes. The message says that receipt submission is awaiting review, never paid.
 3. The Worker accepts at most one validated bounded proof image through the route in section 4. It writes no public URL, original filename, raw proof bytes, or browser storage credential.
-4. Staff compare actual received transfer, amount, and reference outside the customer browser, then use an explicit protected confirmation/rejection action.
-5. The decision preserves accepted proof metadata and writes payment/order-event/audit records atomically.
+4. Staff use the protected pending-payment queue to search the code, then compare the external received InstaPay record’s exact code **and amount** before the explicit protected confirmation/rejection action. A receipt image, customer assertion, browser state, or code alone is insufficient.
+5. The named review owner follows the DEC-11 cadence/aged-unmatched escalation. The decision preserves accepted proof metadata and writes payment/order-event/audit records atomically; it does not advance order work automatically.
 
 Private storage uses an application-owned random-key adapter. Cloudflare-first may use an R2 binding; VPS may use S3-compatible storage. Neither exposes listing, public reads, direct permanent presigned URLs, or bucket credentials to the browser. The selected design is Worker-mediated upload/read rather than direct browser presigning. Re-encoding/malware scanning is **not** falsely claimed: strict binary/type/dimension/private-delivery controls are the minimum, and owner risk approval or an approved scanning/re-encoding provider is required before proof launch if business policy requires it.
 
@@ -277,9 +296,10 @@ P0a is complete: the business owner authorized local/test-only repository develo
 
 The following **P0b** items are deliberately deferred until the final P9 owner-account/setup and launch sequence. They are mandatory before the associated live feature or deployment is enabled; they do not block unmounted P1–P8 local/synthetic implementation. Do not collect credentials or create/configure an external account early merely to satisfy a code phase.
 
-- Official business InstaPay IPA, recipient display name, approved QR, and manual reconciliation procedure before manual transfer/payment proof is public.
+- Official business InstaPay IPA, recipient display name, approved QR, and a DEC-11 rehearsal that proves the final transfer-note code can be entered and searched in collected payment history before manual transfer/payment proof is public. Record the named reviewer, cadence, unmatched/aged escalation, and truthful customer wording.
 - Paymob merchant/onboarding plus current test/live callback, HMAC, inquiry/recovery, integration, and hosted-checkout evidence before cards are enabled or a provider call is made.
-- Owner-reviewed privacy/retention/deletion/contact and payment-review operating policy, plus customer-support procedures for the approved fixed-shipping, 3-year-warranty, and issue-resolution policy, before customer operations rely on it.
+- Owner-reviewed privacy/retention/deletion/contact and payment-review operating policy, plus DEC-12 tax/invoice, cancellation/refund/reversal, support, and incident procedures for the approved fixed-shipping, 3-year-warranty, and issue-resolution policy, before customer operations rely on it.
+- DEC-13 font-delivery/privacy evidence and a production frontend CSP rehearsal with no unapproved external asset or `unsafe-inline` exception.
 - Owner-controlled provider, recovery, MFA, billing, backup, proof-retention cost, and future VPS account evidence before a production account/data store is used.
 - Three exact approved staff emails, owner-selected Cloudflare Access session duration of one month or shorter, and tested revocation/offboarding before real staff login.
 - Owner decision on public zero-record dashboard-shell reachability before protected-admin launch and separate explicit staging/production launch authorization.

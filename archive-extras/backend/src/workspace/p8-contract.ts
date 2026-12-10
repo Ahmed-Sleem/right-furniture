@@ -82,7 +82,8 @@ export type P8AdminRead =
   | { readonly kind: "consultation"; readonly consultationId: string }
   | { readonly kind: "subscribers"; readonly limit?: number; readonly cursor?: string; readonly query?: string }
   | { readonly kind: "subscriber_csv"; readonly from: string; readonly to: string; readonly source?: string }
-  | { readonly kind: "analytics"; readonly from: string; readonly to: string };
+  | { readonly kind: "order_analytics"; readonly from: string; readonly to: string }
+  | { readonly kind: "workflow_analytics"; readonly from: string; readonly to: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
 const SAFE_CURSOR = /^[A-Za-z0-9_-]{16,512}$/u;

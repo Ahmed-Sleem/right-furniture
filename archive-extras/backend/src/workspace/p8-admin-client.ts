@@ -92,9 +92,12 @@ export function p8AdminReadRequest(command: P8AdminRead): P8HttpRequest {
       assertP8CurrentDateRange(command.from, command.to, "subscriber export");
       if (command.source !== undefined) assertP8Source(command.source);
       return read(queryPath("/api/v1/admin/subscribers/export.csv", { from: command.from, to: command.to, source: command.source }), { Accept: "text/csv" });
-    case "analytics":
-      assertP8CurrentDateRange(command.from, command.to, "analytics");
-      return read(queryPath("/api/v1/admin/analytics", { from: command.from, to: command.to }));
+    case "order_analytics":
+      assertP8CurrentDateRange(command.from, command.to, "order analytics");
+      return read(queryPath("/api/v1/admin/analytics/orders", { from: command.from, to: command.to }));
+    case "workflow_analytics":
+      assertP8CurrentDateRange(command.from, command.to, "workflow analytics");
+      return read(queryPath("/api/v1/admin/analytics/workflows", { from: command.from, to: command.to }));
   }
 }
 

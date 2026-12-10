@@ -332,8 +332,10 @@ test("P4 protected staff workflow requires P3 identity/CSRF, books only through 
       status: "booked",
     }));
     assert.equal(genericStatus.status, 404);
-    const analytics = await adminHandler(adminRequest(assertion, "/api/v1/admin/analytics?from=2027-03-10&to=2027-03-10"));
+    const analytics = await adminHandler(adminRequest(assertion, "/api/v1/admin/analytics/workflows?from=2027-03-10&to=2027-03-10"));
     assert.equal(analytics.status, 200);
+    assert.equal((await adminHandler(adminRequest(assertion, "/api/v1/admin/analytics?from=2027-03-10&to=2027-03-10"))).status, 404, "the former ambiguous analytics path must not dispatch P4 aggregates");
+    assert.equal((await adminHandler(adminRequest(assertion, "/api/v1/admin/analytics/orders?from=2027-03-10&to=2027-03-10"))).status, 404, "P4 must not answer P5 order aggregates");
     assert.deepEqual((await analytics.json() as { data: { aggregates: { consultationCounts: Record<string, number>; subscriberRecordsUpdated: number } } }).data.aggregates, {
       consultationCounts: {
         requested: 0,

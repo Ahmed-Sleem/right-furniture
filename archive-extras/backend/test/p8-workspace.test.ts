@@ -74,7 +74,8 @@ test("P8 maps only current P4–P6 protected reads and commands to bounded same-
   assert.equal(p8AdminReadRequest({ kind: "consultations", limit: 20 }).path, "/api/v1/admin/consultations?limit=20");
   assert.equal(p8AdminReadRequest({ kind: "consultation", consultationId: ID }).path, `/api/v1/admin/consultations/${ID}`);
   assert.equal(p8AdminReadRequest({ kind: "subscribers", query: "٢٠١١", limit: 20 }).path, "/api/v1/admin/subscribers?limit=20&query=%D9%A2%D9%A0%D9%A1%D9%A1");
-  assert.equal(p8AdminReadRequest({ kind: "analytics", from: "2027-03-01", to: "2027-03-15" }).path, "/api/v1/admin/analytics?from=2027-03-01&to=2027-03-15");
+  assert.equal(p8AdminReadRequest({ kind: "order_analytics", from: "2027-03-01", to: "2027-03-15" }).path, "/api/v1/admin/analytics/orders?from=2027-03-01&to=2027-03-15");
+  assert.equal(p8AdminReadRequest({ kind: "workflow_analytics", from: "2027-03-01", to: "2027-03-15" }).path, "/api/v1/admin/analytics/workflows?from=2027-03-01&to=2027-03-15");
   assert.throws(() => p8AdminReadRequest({ kind: "orders", query: "x" }), /protected search/);
   assert.throws(() => p8AdminReadRequest({ kind: "subscriber_csv", from: "2027-03-15", to: "2027-03-01" }), /span one through 31/);
   assert.throws(() => assertP8OffsetTimestamp("2027-02-30T10:00:00+02:00", "appointment start"), /timestamp/);

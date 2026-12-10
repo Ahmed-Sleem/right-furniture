@@ -1,6 +1,6 @@
 # RIGHT FURNITURE — Backend Owner Decisions and Launch-Evidence Ledger
 
-**Version:** 1.3
+**Version:** 1.4 — L0 reconciliation ledger
 **Recorded:** 2026-11-29
 **Status:** P0a code-only authorization complete; P0b live-launch evidence remains deliberately open.
 
@@ -53,12 +53,13 @@ After P8 code is complete and merged, and before **operational** staging or prod
 |---|---|
 | Owner-controlled public/admin hostnames, DNS, billing, recovery, and direct-origin denial test | Ensures the application cannot be orphaned or bypassed. |
 | Reviewed production catalog/version and exact `DELIVERY_FEE_PIASTRES=100000` configuration | Prevents incorrect price/fee behavior. |
-| Official InstaPay IPA, recipient display name, approved QR, and staff reconciliation procedure | Required before manual transfer is shown or proof is accepted. |
+| Official InstaPay IPA, recipient display name, approved QR, and staff reconciliation procedure | Required before manual transfer is shown or proof is accepted. The owner must also approve a final non-sequential transfer-note code format only after a controlled payment-note/search rehearsal proves staff can find the exact code; name the reviewer, cadence, unmatched/aged escalation, and truthful customer wording. |
 | Paymob merchant onboarding, matching environment/integration details, notification/return URLs, callback HMAC/inquiry/recovery evidence | Required before hosted cards are offered. |
 | Three exact approved staff emails, Cloudflare Access OTP/session policy, and tested offboarding/revocation procedure | Required before real admin access. |
 | Turnstile, rate/body-limit, and public-write abuse controls | Required before public forms are reachable. |
 | Database/storage ownership, cost/retention, backup/restore/RPO/RTO, private-proof risk decision, and future VPS account path | Required before durable customer/payment/proof records exist. |
-| Owner-reviewed operating text for privacy, retention/deletion, contact, and payment review, plus customer-support procedures for the approved shipping, warranty, and issue-resolution policy | Required before operating live customer support. |
+| Owner-reviewed operating text for privacy, retention/deletion, contact, and payment review, plus customer-support procedures for the approved shipping, warranty, and issue-resolution policy | Required before operating live customer support. It must name tax/invoice record handling, cancellation/refund/reversal ownership, consumer-support escalation, and payment/data incident ownership; the application may not promise an unapproved handling time or outcome. |
+| Production frontend CSP/font decision and Worker static-asset evidence | Required before production frontend release. Self-host approved font files by default; any external font processor requires an explicit privacy/security decision. Record the CSP/header rehearsal and current Worker asset size/count/budget check for the packaged release. |
 | Public staff-workspace isolation decision | The zero-record public staff-workspace shell must never become the production admin surface; a protected P8 workspace remains required before staff use. |
 | Separate explicit launch authorization | Confirms that the owner accepts the tested launch configuration and operational responsibility. |
 

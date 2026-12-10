@@ -50,7 +50,7 @@ export const P5_ADMIN_ROUTE_MANIFEST = [
   { method: "POST", path: "/api/v1/admin/orders/:id/cod/confirm-collected", purpose: "Only P5 path that may record COD paid." },
   { method: "GET", path: "/api/v1/admin/customers", purpose: "Bounded protected phone-keyed customer list." },
   { method: "GET", path: "/api/v1/admin/customers/:id", purpose: "Protected current contact plus bounded history detail." },
-  { method: "GET", path: "/api/v1/admin/analytics", purpose: "Bounded server-side P5 order aggregates only." },
+  { method: "GET", path: "/api/v1/admin/analytics/orders", purpose: "Bounded server-side P5 order aggregates only." },
 ] as const;
 
 export const P4_ADMIN_ROUTE_MANIFEST = [
@@ -65,8 +65,43 @@ export const P4_ADMIN_ROUTE_MANIFEST = [
   { method: "POST", path: "/api/v1/admin/consultations/:id/close", purpose: "Protected close outcome." },
   { method: "GET", path: "/api/v1/admin/subscribers", purpose: "Bounded protected mobile-list search." },
   { method: "GET", path: "/api/v1/admin/subscribers/export.csv", purpose: "Bounded deliberate CSV export." },
-  { method: "GET", path: "/api/v1/admin/analytics", purpose: "Bounded server-side P4 workflow aggregates only." },
+  { method: "GET", path: "/api/v1/admin/analytics/workflows", purpose: "Bounded server-side P4 consultation/subscriber aggregates only." },
 ] as const;
+
+interface RouteManifestEntry {
+  readonly method: string;
+  readonly path: string;
+}
+
+function assertRoutesAreUnique(routes: readonly RouteManifestEntry[]): void {
+  const seen = new Set<string>();
+  for (const route of routes) {
+    const key = `${route.method} ${route.path}`;
+    if (seen.has(key)) throw new Error(`Route manifests must not duplicate ${key}.`);
+    seen.add(key);
+  }
+}
+
+/**
+ * P4 and P5 are separately testable handlers today but will share the same
+ * protected application later. Their aggregate routes must therefore remain
+ * distinct now, before composition can make dispatch order a hidden authority.
+ */
+export function assertProtectedAnalyticsRouteContract(): void {
+  const p4Analytics = P4_ADMIN_ROUTE_MANIFEST.filter((route) => route.path.includes("/analytics"));
+  const p5Analytics = P5_ADMIN_ROUTE_MANIFEST.filter((route) => route.path.includes("/analytics"));
+  if (
+    p4Analytics.length !== 1
+    || p4Analytics[0]?.method !== "GET"
+    || p4Analytics[0]?.path !== "/api/v1/admin/analytics/workflows"
+    || p5Analytics.length !== 1
+    || p5Analytics[0]?.method !== "GET"
+    || p5Analytics[0]?.path !== "/api/v1/admin/analytics/orders"
+  ) {
+    throw new Error("P4/P5 protected analytics must use their separate named route contract.");
+  }
+  assertRoutesAreUnique([...P4_ADMIN_ROUTE_MANIFEST, ...P5_ADMIN_ROUTE_MANIFEST]);
+}
 
 const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -92,6 +127,7 @@ export function assertP3AdminRouteManifestIsShellOnly(): void {
 
 /** P5 is limited to local/synthetic quote, COD order, customer, and order aggregate seams. */
 export function assertP5RouteManifestIsScoped(): void {
+  assertProtectedAnalyticsRouteContract();
   const expectedPublicPaths = new Set([
     "POST /api/v1/public/checkout/quote",
     "POST /api/v1/public/orders",
@@ -109,6 +145,7 @@ export function assertP5RouteManifestIsScoped(): void {
 
 /** P4 owns only the two code-only public seams and an explicit finite admin workflow manifest. */
 export function assertP4RouteManifestIsScoped(): void {
+  assertProtectedAnalyticsRouteContract();
   const expectedPublicPaths = new Set([
     "POST /api/v1/public/consultations",
     "POST /api/v1/public/newsletter-subscribers",

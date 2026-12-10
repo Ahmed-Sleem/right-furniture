@@ -307,7 +307,7 @@ export function createP4AdminRequestHandler(
       }
     });
 
-    app.get("/api/v1/admin/analytics", async (context) => {
+    app.get("/api/v1/admin/analytics/workflows", async (context) => {
       try {
         const from = parseExportDay(context.req.query("from"), "analytics start");
         const to = parseExportDay(context.req.query("to"), "analytics end");

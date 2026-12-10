@@ -110,3 +110,10 @@
 - [x] PLAN-001: Audit-driven permanent execution plan created at `archive-extras/documentation/COMPLETE_APPLICATION_LAUNCH_PLAN.md`; it replaces the unsafe assumption that the existing P1–P8 local seams form a deployable application.
 - [ ] Next code task: L0 — reconcile plan/contract/runbooks/routes/tests, including the duplicate P4/P5 `/api/v1/admin/analytics` route and the exact user-required unique-code InstaPay flow. Do not configure Cloudflare, providers, databases, or public writes first.
 - [ ] Then execute L1–L9 sequentially with each phase’s entry/exit/mutation/full-verification evidence. P0b/L10 and launch/L11 are separately owner-authorized real-world gates.
+
+## L0 complete — current next action (2026-11-29)
+
+- [x] L0 red-team audit/reconciliation completed locally: launch plan v1.1 adds CSP/font/asset, InstaPay code-search/aging, and tax/refund/support/incident gaps; contract v1.4 and owner/runbook records now distinguish target behavior from unmounted source; P4/P5 analytics no longer collide.
+- [x] The definitive protected aggregate routes are `GET /api/v1/admin/analytics/orders` (P5) and `GET /api/v1/admin/analytics/workflows` (P4). P8 maps them only through separate `order_analytics`/`workflow_analytics` requests. The prior shared route is invalid.
+- [x] L0 mutation proof: replacing P4's workflow route with the former shared route produced the expected focused test failure; restoration passed. No route was mounted and no account/operational action occurred.
+- [ ] **Next permitted chunk: L1 only.** Re-read the L1 card/contract/routes/app/adapter/security/source-boundary material; create a fresh temporary checklist; then build and prove one injected, fail-closed composition root with exact host/path authority. Do not begin L2, frontend changes, database/storage/provider work, P0b setup, or deployment until L1 exits cleanly.

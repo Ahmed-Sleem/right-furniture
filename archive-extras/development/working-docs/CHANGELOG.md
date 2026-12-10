@@ -415,3 +415,10 @@
 
 - Added `documentation/COMPLETE_APPLICATION_LAUNCH_PLAN.md`, the audit-driven, phased plan for completing the transactional application before deployment: server-authoritative catalogue/orders, unique-code manual InstaPay review, protected staff workspace, Paymob preparation, single-Worker deployment shape, P0b evidence, staging, launch, rollback, and operations.
 - Added a plan regression guard and documentation navigation link. This is planning only; no operational route, provider, secret, account, or deployment was activated.
+
+## 2026-11-29 — L0 launch-plan and analytics-contract reconciliation
+
+- Red-team audited the complete launch plan (v1.1) and added explicit CSP/font/static-asset, InstaPay-code-search/queue escalation, and tax/refund/support/incident owner gates; no operational activation occurred.
+- Replaced the ambiguous duplicate protected analytics path with named P5 order and P4 workflow aggregate endpoints, updated P8 read contracts/tests, and added a fail-closed manifest collision assertion.
+- Reconciled target-versus-current-source truth across backend contract v1.4, owner ledger, P5/P6/P8 runbooks, and the historical backend checklist. P5 remains COD-only and P6/P8 remain unmounted; the end-to-end unique-code InstaPay workflow remains future L3–L5 work.
+- Verified locally with the central project verifier: inventory/static guards, the expanded 8-test plan suite, all 53 backend tests, TypeScript build, JavaScript parsing, and high-severity dependency audit passed.

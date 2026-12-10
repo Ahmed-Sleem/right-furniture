@@ -315,14 +315,16 @@ test("P5 has bounded protected order/customer/aggregate reads and public routes 
     assert.equal(customer.status, 200);
     assert.equal((await customer.json() as { data: { customer: { orders: readonly unknown[] } } }).data.customer.orders.length, 2);
 
-    const aggregates = await admin(adminRequest(assertion, "/api/v1/admin/analytics?from=2027-04-15&to=2027-04-15"));
+    const aggregates = await admin(adminRequest(assertion, "/api/v1/admin/analytics/orders?from=2027-04-15&to=2027-04-15"));
     assert.equal(aggregates.status, 200);
+    assert.equal((await admin(adminRequest(assertion, "/api/v1/admin/analytics?from=2027-04-15&to=2027-04-15"))).status, 404, "the former ambiguous analytics path must not dispatch P5 aggregates");
+    assert.equal((await admin(adminRequest(assertion, "/api/v1/admin/analytics/workflows?from=2027-04-15&to=2027-04-15"))).status, 404, "P5 must not answer P4 workflow aggregates");
     assert.deepEqual((await aggregates.json() as { data: { order_aggregates: unknown } }).data.order_aggregates, {
       orderCounts: { new: 2, contacted: 0, confirmed: 0, completed: 0, cancelled: 0 },
       requestedTotalPiastres: 7_180_000,
       codCollectedCount: 0,
     });
-    assert.equal((await admin(adminRequest(assertion, "/api/v1/admin/analytics?from=2027-01-01&to=2027-04-15"))).status, 400);
+    assert.equal((await admin(adminRequest(assertion, "/api/v1/admin/analytics/orders?from=2027-01-01&to=2027-04-15"))).status, 400);
 
     const publicLookup = await publicHandler(new Request(`https://${TEST_P5_WORKFLOW_INPUT.expectedPublicHost}/api/v1/public/orders/RF-ORDER-00000000000000000001`, {
       method: "GET",

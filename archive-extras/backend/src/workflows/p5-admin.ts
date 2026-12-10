@@ -195,7 +195,7 @@ export function createP5AdminRequestHandler(
       }
     });
 
-    app.get("/api/v1/admin/analytics", async (context) => {
+    app.get("/api/v1/admin/analytics/orders", async (context) => {
       try {
         const from = parseP5Day(context.req.query("from"), "analytics start");
         const to = parseP5Day(context.req.query("to"), "analytics end");
