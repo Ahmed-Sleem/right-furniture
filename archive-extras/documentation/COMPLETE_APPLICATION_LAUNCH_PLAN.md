@@ -1,0 +1,781 @@
+# RIGHT FURNITURE — Complete Application, Payment, Operations, and Launch Plan
+
+**Version:** 1.0 — audit-driven replacement execution plan
+**Created:** 2026-11-29
+**Status:** planning only; it authorizes no account action, secret, connected infrastructure, public write, customer record, payment, or deployment.
+**Scope owner:** RIGHT FURNITURE business owner.
+**Implementation branch:** `arena/ebf0e7c0-right-furniture` until work is reviewed and merged through the repository process.
+
+---
+
+## 0. Purpose, precedence, and honest current state
+
+This is the permanent plan for finishing the **real, operational RIGHT FURNITURE application** before staging and launch. It was created after a source, test, SQL, runtime, CI, runbook, and deployment-boundary audit.
+
+It corrects a dangerous ambiguity in earlier material: P1–P8 are substantially implemented as **local/synthetic/unmounted contracts**, but that does **not** make the public site an e-commerce system or complete the owner-required InstaPay operation. The current GitHub Pages site remains a public, noindex static catalogue and cart-review site. It cannot create an order, accept a payment, accept a receipt, or show real staff data.
+
+### 0.1 Precedence when documents disagree
+
+1. The owner’s explicit instructions in the task conversation, especially the payment workflow and “no fake operational UI” corrections.
+2. `backend/RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md` for recorded non-secret business decisions and live-launch gates.
+3. The actual current source, migrations, tests, and deployment workflow.
+4. This plan, after it is reviewed and kept current.
+5. `backend/RIGHT_FURNITURE_BACKEND_CONTRACT.md` and existing phase runbooks, except where this plan explicitly records an audited gap or required reconciliation.
+6. Historical working notes, snapshots, and old audits as evidence only; they do not override current source or owner direction.
+
+If a contradiction affects money, authority, privacy, security, deployment, or customer-visible wording: **stop, record the conflict, reconcile the documents and tests, and obtain the required owner decision.** Do not choose silently.
+
+### 0.2 What this plan deliberately does not do
+
+- It does not deploy, configure Cloudflare, create accounts, add secrets, collect customer data, or turn on a payment provider.
+- It does not revive the public `runtime/dashboard.html` shell as staff software.
+- It does not add stock, inventory, warehouse, carrier, product CRUD, staff roles/settings pages, customer passwords/accounts, automated campaigns, queues, Redis, microservices, or a second payment provider.
+- It does not treat browser cart data, the old public dashboard, static samples, or synthetic PGlite data as business records.
+- It does not accept a Paymob browser redirect as proof of payment, a receipt image as proof of payment, or a staff UI click without the stated server workflow.
+
+---
+
+## 1. Audit fact table and launch conclusion
+
+| Fact | Evidence | Confidence | Consequence for this plan |
+|---|---|---:|---|
+| `runtime/` is the only published document root. GitHub Pages copies it verbatim. | `.github/workflows/pages.yml`; runtime source | High | Backend code under `archive-extras/backend/` is not currently runnable in production. |
+| The storefront has local catalogue browsing, cart review, phone-only contact, policy dialog, 3D/AR assets, and a zero-record dashboard shell. | `runtime/index.html`, `checkout.html`, `dashboard.html`; 50 static tests | High | Preserve these working browse/cart features until a real checked-out flow replaces only the disabled parts. |
+| The static checkout has no API call or active submission and cart data is browser-local only. | `runtime/index.html`; `checkout.test.js`; source-boundary test | High | Never claim an order, transfer, payment, appointment, or saved customer data before the server path is live. |
+| The backend has 7,046 TypeScript source lines, six SQL migrations, and 53 backend tests. | source inventory; `npm --prefix archive-extras/backend run verify` | High | Reuse tested domain rules rather than rebuilding them, but do not confuse them with a deployed app. |
+| The foundation Worker only mounts `GET /api/v1/health`; it accepts only test/development foundation config. | `src/app.ts`, `src/adapters/worker.ts`, `src/config.ts` | High | A production composition root, bindings, and routes must be built and tested. |
+| P4–P8 handlers/contracts are exported test seams but excluded from the default Worker and runtime. | `src/adapters/*`, `src/routes.ts`, `source-boundary.test.ts` | High | Mounting may happen only after integration and P0b gates below. |
+| P5 creates only COD orders from a two-product synthetic server catalogue. | `p5-repository.ts`, P5 fixture/runbook | High | Build generalized server-authoritative order creation and a reviewed seven-product production catalogue input. |
+| P6 supports proof validation/review only after a synthetic pre-existing InstaPay attempt. | `p6-*` sources, tests, P6 runbook | High | Build the required code-generation, receipt, upload-session, staff queue/search, and public workflow integration. |
+| P7 has injected Paymob contract/replay/recovery code only; it has no provider adapter, secret loader, public card-order path, or mounted callback. | `p7-*` sources, tests, P7 runbook | High | Keep cards disabled until the code and owner/provider evidence gates are complete. |
+| P4 and P5 both register `GET /api/v1/admin/analytics` with different meanings. | `src/routes.ts`, P4/P5 admin handlers | High | Resolve this route collision before composing one application. |
+| The current source has no Wrangler configuration, Worker asset deployment, production database/storage adapter, or provider binding manifest. | repository/deployment scan | High | Build and verify one production-ready deployment package; do not attempt to improvise from the static Pages workflow. |
+| Automated source/test evidence is strong; browser/device evidence is absent in this workspace. | central verifier passed; no browser executable available | High | Real device/assistive-tech/network UAT remains a release gate. |
+
+### 1.1 Current readiness verdict
+
+**Not launch-ready.** The repository has valuable security and workflow foundations, but it lacks the connected application composition, end-to-end payments, receipt operation, protected workspace, real checkout, production adapters, launch policies, operational evidence, and controlled deployment path needed for an e-commerce launch.
+
+---
+
+## 2. Locked requirements and authority rules
+
+### 2.1 Owner-required payment operations
+
+#### Manual InstaPay — definitive future operation
+
+1. The server creates a unique, human-readable, non-sequential transfer-note code for each InstaPay payment attempt.
+2. The customer receives the approved public recipient/IPA/QR, the server-authoritative total, and that unique code. The UI tells the customer to put the exact code in the transfer notes.
+3. The customer uploads one receipt image through a short-lived, server-issued, order-bound upload capability. Uploading a receipt means **awaiting manual review**, never paid.
+4. Staff manually search the collected bank/InstaPay payments for the unique code. There is no assumed bank feed or automatic matching.
+5. Authorized staff compare the code, expected amount, and available external payment evidence; then explicitly mark the matching payment as paid. The application appends immutable order/audit evidence.
+6. Only after that paid confirmation may the business begin work. Payment confirmation and order completion remain distinct actions.
+
+**Authority:** the server-side payment state transition after an authorized staff member has independently completed the external code search. A receipt image, a customer-supplied code, browser state, or order reference is never payment authority.
+
+#### Paymob — complete backend preparation now; merchant activation later
+
+- Keep Paymob card payment disabled until a merchant account, current official merchant-specific test/live documentation, credentials, integration ID, HMAC rules, callback/return URLs, and sandbox evidence exist.
+- Before that activation, finish all provider-independent order state, correlation, error, retry, and UI-disabled behavior so Paymob is an isolated adapter installation rather than a redesign.
+- Card data stays entirely inside Paymob Hosted/Unified Checkout. RIGHT FURNITURE never accepts PAN, CVV/CVC, card token, or embedded fields.
+- A verified, correlated Paymob server callback is the sole card payment authority. Browser return/redirect is only customer navigation.
+
+### 2.2 Business and data rules already locked
+
+| Area | Rule |
+|---|---|
+| Money | Integer Egyptian piastres only. EGP 1,000 delivery is exactly `100000` piastres once per order. No float arithmetic, tax line, zone fee, free-delivery rule, or staff override. |
+| Catalogue | Server-reviewed deployment configuration is price authority. Browser catalogue/prices are display data only. No product/admin catalogue UI. |
+| Order lifecycle | `new → contacted → confirmed → completed`; cancellation before completion only. Payment state is independent of order status. |
+| Customer identity | Canonical Egyptian primary mobile is the sole automatic customer key. Historical contact/delivery/order snapshots are immutable. |
+| Checkout | Require name, primary mobile, email, city/governorate, district, and full address; permit at most two spare mobiles and optional delivery notes. |
+| COD | Only explicit authorized staff collection can mark COD paid. Contact/confirmation/complete cannot do so. |
+| Private proof | Exactly one receipt image for an InstaPay attempt; detected JPEG/PNG/WebP only, bounded size/dimensions, no public URL/list/presign, no raw bytes in PostgreSQL/logs. |
+| Staff | Owner plus two staff; same operational capability. Exact identities remain secret/P0b configuration, not Git content. |
+| Public policies | Keep the approved EGP 1,000 shipping, inspection, 14-day issue support, 3-year warranty, material, assembly, and phone-only policy facts. Do not invent legal/operating promises. |
+| Browser authority | Browser cart, totals, payment-method selection, redirect status, receipt image, and local storage are never authority. |
+
+### 2.3 Explicit exclusions
+
+No stock availability promise, reservation, warehouse, carrier status, automatic payment matching, public order lookup, automated messaging, customer account, staff-RBAC UI, settings page, product CRUD, direct bucket access, public proof link, card override, refund/void button, or second provider is in scope.
+
+---
+
+## 3. Open decisions and hard blockers
+
+These items must be resolved by the named owner before their phase may cross its gate. They are not invitations to invent defaults.
+
+| ID | Open decision / missing evidence | Owner | Blocks |
+|---|---|---|---|
+| DEC-01 | Final operational policy for a rejected/expired receipt: can customer receive a new upload capability, and through what support verification? | Business owner | InstaPay public recovery UI and support procedure |
+| DEC-02 | Receipt retention/deletion period, review access policy, acceptable image-malware/decoder risk, and whether an approved scanning/re-encoding service is required. | Business owner with security/privacy review | Production private proof storage |
+| DEC-03 | Official business InstaPay IPA, recipient display name, approved QR, and exact customer transfer wording. | Business owner | Showing manual-transfer instructions to customers |
+| DEC-04 | Current Paymob merchant-specific hosted checkout, create/intention, HMAC canonicalization, callback variants, inquiry/recovery, test/live environments, reversals, settlement, and support evidence. | Business owner / Paymob | Real Paymob adapter and any card option |
+| DEC-05 | Exact public and protected-admin hostnames, final domain ownership, and owner-controlled billing/recovery/MFA. | Business owner | Cloudflare routing, Access, production SEO, deployment |
+| DEC-06 | Privacy/retention/deletion, payment-review, consumer/support, cancellation, refund/reversal, incident, and escalation operating policies. | Business owner | Live customer data, payment, support, indexable production site |
+| DEC-07 | Production PostgreSQL, private-object storage, backup, RPO/RTO, recovery owner, and cost/retention ownership. | Business owner | Durable data/proofs and public writes |
+| DEC-08 | Three approved staff identities, Access session length, and offboarding/revocation owner/process. | Business owner | Protected workspace |
+| DEC-09 | Whether P4 custom-call/mobile-list collection is still wanted after the current phone-only public UX decision. | Business owner | Re-enabling those public collection forms; not a checkout blocker |
+| DEC-10 | Final production domain and production SEO scope: which pages are indexable and whether product details become real crawlable URLs rather than an overlay. | Business owner | SEO production release |
+
+---
+
+## 4. Target architecture — smallest direct Cloudflare design
+
+This is the intended design to build and test; it is not a request to configure it today.
+
+```text
+Public browser ─┐
+                ├─ one RIGHT FURNITURE Worker application
+Admin browser ──┘      ├─ static public/admin assets by host/path
+                         ├─ /api/v1/public/*
+                         ├─ /api/v1/admin/*
+                         ├─ /api/v1/webhooks/paymob
+                         ├─ one Hyperdrive connection path → one Neon PostgreSQL database
+                         └─ one private R2 bucket for proof objects
+
+Cloudflare Access protects only the admin hostname.
+Cloudflare Turnstile and edge rate rules protect public writes.
+Paymob is an external hosted-payment provider, not an internal service.
+```
+
+### 4.1 Deliberate simplicity rules
+
+- **One Worker project/application** serves static assets and all public, admin, provider, and scheduled-reconciliation code. Do not create separate storefront, API, dashboard, webhook, or cron Workers.
+- Use host/path dispatch inside that one Worker: public hostname for storefront/public API/Paymob callback; protected admin hostname for new admin assets and `/api/v1/admin/*`.
+- Keep the current public `runtime/dashboard.html` permanently isolated or remove it from the production public host. Build new protected admin assets separately; do not repurpose the shell.
+- One PostgreSQL database and one private proof bucket are required durable stores. Hyperdrive is one connection-management binding for the single Worker, not a second application.
+- Use one Worker Cron trigger only if bounded P6 proof reconciliation or P7 uncertain-attempt reconciliation is necessary; it invokes the same Worker code and must not become a queue/microservice system.
+- Use Cloudflare Access, Turnstile, WAF/rate controls, Worker secrets, Hyperdrive, and R2 only where their named security/storage responsibility requires them. Do not add Durable Objects, KV as payment authority, Redis, queues, a second database, or a second Worker unless a later audited requirement proves necessity.
+
+### 4.2 Host and authority model
+
+| Host / caller | Allowed responsibility | Explicitly denied |
+|---|---|---|
+| Public production host | Static catalogue, cart/checkout UI, relative public API, Paymob callback endpoint | Admin APIs, private proof reads, direct database/storage/provider credentials |
+| Protected admin host | New protected workspace assets and `/api/v1/admin/*` after edge Access and in-app assertion checks | Public checkout submission, provider callback, unauthenticated records |
+| Paymob server callback | One HMAC-verified webhook path, no browser CORS/Access/CSRF | Browser session authority, arbitrary payload storage, admin routes |
+| Worker Cron | Bounded internal reconciliation only with safe logs | Public request handling, user-facing state claims, unbounded scans |
+
+### 4.3 Required security headers and cache policy
+
+The Worker—not a browser meta tag alone—must set an audited, host/path-specific header policy:
+
+- strict CSP compatible with the known local assets and any deliberately approved external font origin;
+- `X-Content-Type-Options: nosniff`, referrer policy, frame/embedding restriction, and HTTPS transport policy as appropriate to the final host;
+- `Cache-Control: no-store` for all API, admin, receipt, proof, and PII responses;
+- immutable/cacheable policy only for fingerprinted static media/assets;
+- no CORS allowance for admin or Paymob callback routes;
+- exact host/origin checks in the application in addition to edge routing.
+
+
+---
+
+## 5. Required application reconciliations before any deployment
+
+The following are source changes, not dashboard settings. Each has a named owner phase below.
+
+| Gap ID | Required correction | Why it is necessary | Owning phase |
+|---|---|---|---|
+| GAP-L01 | Create one production composition root that mounts public, protected-admin, and provider routes only when their validated dependencies exist. | The current Worker only exposes health and rejects production-looking config. | L2 |
+| GAP-L02 | Resolve the duplicate `GET /api/v1/admin/analytics` contract into one unambiguous protected analytics endpoint or separate explicitly named endpoints. Update P8 accordingly. | P4 and P5 cannot be blindly mounted in one Hono application. | L1 |
+| GAP-L03 | Create a reviewed server catalogue configuration covering every live product/variant/price and validate it against a generated public-display projection. | P5 currently uses a two-product synthetic fixture while runtime has seven products. | L3 |
+| GAP-L04 | Generalize order creation for `cod`, `instapay`, and `card` without trusting a browser payment method, price, fee, total, or state. | Current P5 creates only COD orders and rejects InstaPay/card before persistence. | L3 |
+| GAP-L05 | Generate, persist, expose safely, and staff-display a unique InstaPay transfer-note code. | `manual_reference` exists but is manually seeded only; no real code lifecycle exists. | L4 |
+| GAP-L06 | Add a bounded public proof-capability issue/upload flow tied to a just-created InstaPay order, preserving P6’s private-store boundary. | P6 has a library capability and proof flow but no public route, delivery, or customer UX. | L4 |
+| GAP-L07 | Add protected payment-review list/search/detail including transfer code, attempt ID, code display, proof access, and payment-state-aware actions. | Staff cannot practically locate an attempt by code from current P5/P8 contracts. | L5 |
+| GAP-L08 | Make the P8 workspace a real protected application and replace only disabled checkout behavior with real client code after server authority exists. | P8 is a pure transport/markup contract; runtime has no API calls. | L5/L6 |
+| GAP-L09 | Add the real Paymob adapter only after current official merchant documentation is available; retain P7’s callback-only authority and recovery model. | Existing parser/client are fixture interfaces, not a production provider integration. | L7/P0b |
+| GAP-L10 | Add production PostgreSQL, object-storage, Turnstile, Access, and route/binding adapters with fail-closed config. | Current dependencies are injected test seams and PGlite only. | L2/L8/P0b |
+| GAP-L11 | Build one Worker static-asset/API packaging path and staging integration tests. | GitHub Pages copies static files and cannot compose the backend. | L8 |
+| GAP-L12 | Replace stale historical planning statements with clearly marked historical records and keep this plan/contract/README/test guards aligned. | Old GUI audit text still mentions removed forms/local storage. | L1/L11 |
+| GAP-L13 | Complete accessibility, physical-device, browser, network, backup/restore, Access-offboarding, and payment sandbox evidence. | Static/unit tests do not prove real browser/operations behavior. | L9/P0b/L10 |
+
+---
+
+## 6. Canonical data and workflow design
+
+This section is the integration target. Existing migrations/domain classes are reused where compatible; any schema change is forward-only in a new numbered migration and must preserve immutable history.
+
+### 6.1 One order-creation transaction
+
+For any allowed payment method, the public server workflow must:
+
+1. validate exact public host/origin, JSON shape/body bounds, Turnstile result, high-entropy idempotency key, and a current server-issued quote capability;
+2. reprice only from the reviewed server catalogue and add exactly `100000` piastres once;
+3. normalize contact/delivery data and upsert only by canonical primary Egyptian mobile;
+4. create immutable order/contact/delivery/catalog/line snapshots, one payment attempt, append-only order event, append-only audit event, and idempotency result in one transaction;
+5. return a minimal safe receipt. It never returns customer address, raw payment data, a proof object key, a provider secret, or an authorization credential;
+6. on an exact in-window retry, return the same safe receipt; on a changed or expired-key retry, fail closed without a second order.
+
+The payment method selects only a **server-owned initial state**:
+
+| Selected payment method | Initial payment attempt / order state | Safe receipt behavior |
+|---|---|---|
+| `cod` | `pay_on_delivery` | State that payment is due on delivery; never paid/confirmed/completed. |
+| `instapay` | `awaiting_proof` | Show transfer instructions/code and truthfully say payment is awaiting receipt and manual review. |
+| `card` | `gateway_initializing` only when the complete, validated Paymob card route is enabled; otherwise reject as unavailable before persistence. | Until P0b activation, no card option is displayed. Once enabled, return only a safe hosted continuation URL after server persistence. |
+
+`card` must remain feature-disabled by validated configuration until P0b. No fallback may silently convert it to COD or InstaPay.
+
+### 6.2 Unique InstaPay transfer-note code
+
+The order/payment service owns all transfer-code logic in one place.
+
+- Generate a cryptographically random, non-sequential, human-readable code with an unambiguous alphabet and a fixed `RF-` transfer prefix.
+- Store it only as `payment_attempts.manual_reference`; database uniqueness is final collision protection.
+- Use bounded retries on uniqueness collision; exhaustion fails the transaction rather than producing a duplicate/guessable code.
+- The code is a reconciliation label, not an authentication credential and not a public order lookup key.
+- Staff views display the code only inside the protected workspace; customer views receive it only in the original InstaPay order receipt/instructions.
+- The server does not store raw bank statements, screenshots beyond the private receipt object, or secret bank credentials.
+
+**Required tests:** deterministic collision/retry exhaustion; uniqueness under concurrent order creation; no code in public error, log, analytics, unrelated customer response, URL, or browser storage; exact code appears in the InstaPay receipt and protected review record only.
+
+### 6.3 InstaPay receipt capability and upload flow
+
+The public proof flow must be small and deliberately non-enumerating:
+
+1. A successful InstaPay order response obtains a short-lived, HMAC-protected upload capability bound to that specific attempt, order reference, capability version, and expiry. The raw capability is never persisted/logged.
+2. The client holds it in memory only for the active upload interaction. It may not use localStorage/sessionStorage, query strings, a public object URL, or a reusable browser token cache.
+3. The upload endpoint accepts only one bounded multipart image. It validates the capability, size, count, detected JPEG/PNG/WebP framing, dimensions, checksum, and request host/origin/rate/Turnstile rules before private storage finalization.
+4. The existing P6 reserve → private keyed put → verify/finalize algorithm remains the authority. Upload ends in `awaiting_manual_check`; no response says paid.
+5. A customer must not be able to read the stored proof, list proofs, replace an accepted proof, enumerate attempts, or obtain an object URL.
+6. A missing/corrupt interrupted reservation is reconciled only by the existing bounded server workflow; recovery remains safe and observable.
+7. Reissue after expiration/rejection is governed by DEC-01. Until it is decided, the UI gives truthful phone support instead of inventing a self-service recovery path.
+
+The code phase must choose an implementation that obeys Cloudflare Worker body limits and uses the existing private R2 adapter boundary. It must not bypass P6 through direct browser-to-bucket access or permanent presigned links.
+
+### 6.4 Staff manual reconciliation flow
+
+The new protected workspace must provide a payment-review surface, not a generic “paid” button:
+
+1. List/filter bounded InstaPay attempts by state and exact/manual-reference search.
+2. Show the order’s safe details, expected amount/currency, unique code, current state, and a protected no-store proof view/download.
+3. Instruct staff to search the business’s collected payment records externally for the exact code, then verify the expected amount and code against the order.
+4. Only a signed-in staff member who explicitly confirms the external match can transition `awaiting_manual_check → paid`.
+5. Record actor ID, request ID, timestamp, payment state, and bounded safe reconciliation note/action in append-only audit/order events. Do not store raw bank account/card data or a customer-visible bank screenshot reference.
+6. Rejection requires a bounded reason and preserves the accepted proof mapping according to retention policy. It never falsely marks an order paid.
+7. “Paid” enables the business’s separate order-contact/confirm/work process; it does not automatically complete, ship, or refund an order.
+
+### 6.5 Paymob flow boundary
+
+When, and only when, the Paymob gate is open:
+
+1. The server creates the card payment attempt and immutable merchant reference before any provider request.
+2. The provider adapter makes one hosted-checkout/intention request with exact server amount/currency/integration settings; timeout ambiguity creates `gateway_unknown`, not a blind retry or paid state.
+3. The customer is redirected to the provider-hosted URL. The return page shows neutral “payment status is being verified” copy and cannot change payment state.
+4. The provider callback is bounded, strictly parsed against current official merchant evidence, HMAC-verified, correlated to local merchant/provider order IDs, amount, currency, integration, legal current state, and replay identity.
+5. Only a verified callback can move card state. Inquiry repairs correlation/recovery; it cannot make a payment paid by itself.
+6. No staff card-paid/refund/void override is added. Provider reversal/refund events follow verified callback/inquiry policy and append immutable evidence.
+
+### 6.6 Protected analytics reconciliation
+
+Replace the duplicate P4/P5 `GET /api/v1/admin/analytics` path before mounting either handler. The final contract must make one of these choices explicit and testable:
+
+- one aggregated endpoint with namespaced `orders`, `consultations`, and subscriber aggregates; or
+- separate bounded endpoints such as `/api/v1/admin/analytics/orders` and `/api/v1/admin/analytics/consultations`.
+
+The plan’s default is **separate named endpoints** because it avoids payload ambiguity and keeps each aggregate owner small. P8 must map the final paths exactly, and no data-dump/PII analytics API is permitted.
+
+---
+
+## 7. Cross-cutting verification rules for every implementation phase
+
+Every phase below must:
+
+1. begin with its listed rereads and a clean `git status` review;
+2. add focused positive, negative, authorization, malformed-input, state-transition, and concurrency/replay tests appropriate to its risk;
+3. deliberately weaken at least one new guard, observe the focused test fail for the intended reason, and restore source exactly;
+4. run `git diff --check`, focused tests, then the central `python3 archive-extras/development/scripts/verify_project.py` before its exit;
+5. update this plan only if the actual contract changes, and update `AUDIT_AND_TODO.md`, `IMPLEMENTATION_LOG.md`, `CHANGELOG.md`, and `NEXT_SESSIONS_ROADMAP.md` with evidence rather than optimistic status;
+6. never add real secrets, user data, provider calls, cloud configuration, or a mounted public write outside the P0b-controlled phases.
+
+
+---
+
+## 8. Code-completion phases — execute in order
+
+These phases replace the unsafe interpretation that existing P1–P8 test seams are an already integrated application. They may be built and tested with local/synthetic dependencies under P0a. They do not authorize deployment or real data.
+
+### L0 — Plan, contract, route, and documentation reconciliation
+
+**Purpose:** Establish one current execution truth before changing runtime behavior or mounting an API.
+
+**Entry gate:** This plan is reviewed; no infrastructure/account activity has occurred.
+
+**Required reread:** §§0–7 of this plan; owner-decision ledger; backend contract §§1–5; P4–P8 runbooks; current audit report; `src/routes.ts`; P8 client contract; current `runtime/` checkout/dashboard tests.
+
+**Build only:**
+- Resolve written contradictions between historical GUI audit records and current phone-only/disabled-checkout source; mark old records historical rather than rewriting evidence.
+- Update the detailed contract and existing runbooks with the definitive unique-code InstaPay operation.
+- Define final protected analytics paths and update P4/P5/P8 route manifests/tests to eliminate the `/api/v1/admin/analytics` collision.
+- Create a requirements-to-phase trace table and keep this plan linked from documentation navigation.
+- Add document guards for the no-fake-flow boundary, manual-transfer code/review rule, Paymob callback authority, and single-Worker target.
+
+**Must not build:** public API wiring, forms, real payment code, any provider adapter/secret, cloud configuration, or a second dashboard.
+
+**Automated proof:** route-manifest collision test; document-contract test; source-boundary test; a deliberate mutation of one required plan guard; full central verifier.
+
+**Manual proof:** Reviewer reads the current checkout/dashboard and confirms the plan describes their actual disabled/zero-record behavior, not historic behavior.
+
+**Exit gate and permanent record:** all conflicting active guidance is reconciled or explicitly historical; guard mutation has failed and been restored; audit/log/changelog/roadmap explain the new plan and its open decisions.
+
+### L1 — Unified application composition and route authority
+
+**Purpose:** Build one tested Hono composition root with explicit host/path ownership while preserving fail-closed behavior before P0b.
+
+**Entry gate:** L0 exit; final analytics route decision made.
+
+**Required reread:** §§2–4 and §6 of this plan; `src/app.ts`, `src/adapters/worker.ts`, `src/routes.ts`, P3 security source/tests, P4–P8 adapter code, and `source-boundary.test.ts`.
+
+**Build only:**
+- Introduce one application factory/composition root that receives validated dependencies instead of reading hidden globals.
+- Dispatch public, admin, provider, and internal reconciliation routes by exact hostname/path/method.
+- Mount only capabilities whose configuration/dependencies validate. Missing configuration must return a generic safe unavailable response, never partially mount a workflow.
+- Preserve public/admin/provider separation, request IDs, safe errors, no-store policy, host/origin checks, and the exact admin Access/CSRF boundary.
+- Make the default local foundation behavior remain fail-closed until a test supplies every necessary fake dependency.
+- Add composition tests proving correct host routing, public/admin isolation, route non-overlap, unknown-route behavior, and that no business handler is reachable with incomplete configuration.
+
+**Must not build:** real Worker bindings, static asset serving, database connection, Turnstile network call, Access app, browser UI, or provider HTTP request.
+
+**Automated proof:** composition/integration tests with injected fake dependencies; host confusion tests; route collision regression; old foundation-only source-boundary guard adjusted to prove the intended mount policy rather than accidentally banning the new composed app.
+
+**Manual proof:** Trace a request matrix for public host, admin host, Paymob callback, wrong host, wrong origin, missing Access assertion, and unknown path; verify every result matches the authority table.
+
+**Exit gate and permanent record:** exactly one route owner per method/path/host; no workflow silently becomes public; deliberate host/route guard mutation observed failing.
+
+### L2 — Production-adapter contracts and validated configuration
+
+**Purpose:** Make the application deployable as one Worker without connecting it to real infrastructure yet.
+
+**Entry gate:** L1 exit; no unresolved authority ambiguity.
+
+**Required reread:** §4 and §7; P2 persistence runbook; P3 Access runbook; P6/P7 runbooks; `.env.example`; package/dependency inventory; current official Cloudflare Worker/Hyperdrive/R2/Access/Turnstile documentation when implementation starts.
+
+**Build only:**
+- Add an explicit typed Worker binding/configuration schema for public/admin hosts, catalogue version, delivery fee, Turnstile actions, Access issuer/audience/JWKS/approved-email configuration, proof bucket binding, database transport, and payment feature modes.
+- Add production adapter interfaces/implementations for PostgreSQL via the selected reviewed Hyperdrive/`pg` path, private R2 `put/get/delete`, Turnstile Siteverify, and static Worker asset delivery. Keep injectable fakes for tests.
+- Keep migration execution as a separate direct Node/PostgreSQL command using the migration role; never import it into request handling.
+- Require disabled defaults for public writes, InstaPay, Paymob, proof storage, and provider routes. Reject test/live mismatches and incomplete dependencies at startup.
+- Add safe structured request/audit logging with secret/PII redaction and correlation IDs.
+
+**Must not build:** hard-coded hostnames/emails/IPA/QR/keys, production credentials, direct browser storage access, publicly accessible bucket URLs, automatic rate-limit state in browser data, or a second Worker.
+
+**Automated proof:** exhaustive configuration matrix tests; fake PostgreSQL/R2/Turnstile binding integration tests; redaction scans; source scan that prevents `process.env`/secrets in browser bundles and prevents direct object URL/list/presign behavior.
+
+**Manual proof:** Inspect the generated binding/configuration reference and verify every required production value has a documented P0b owner/evidence row rather than a placeholder value.
+
+**Exit gate and permanent record:** a missing, malformed, mixed-environment, or wrong-host config fails before any business route runs; production adapters can be tested locally with fakes; dependency choice is documented with current official source/date.
+
+### L3 — Authoritative catalogue and generalized order/payment-attempt creation
+
+**Purpose:** Replace COD-only synthetic order creation with one server-authoritative order transaction that supports the locked methods without enabling unavailable ones.
+
+**Entry gate:** L2 exit; catalogue source ownership and `DEC-09` scope status recorded; no payment method activated in real infrastructure.
+
+**Required reread:** §§2 and 6.1; P5 sources/tests/runbook; migrations; `runtime/assets/product-catalog.js`; product/gallery/variant manifests; checkout tests; owner-approved delivery rule.
+
+**Build only:**
+- Define one reviewed, versioned, server-readable catalogue configuration for all live products/variants/prices and a generated non-authoritative public display projection.
+- Add validation that the authoritative catalogue exactly covers allowed public SKU/variant identifiers and retains the fixed `100000` delivery fee.
+- Refactor P5’s COD-only creation into a single order/payment-attempt factory with explicit method-specific initial states from §6.1.
+- Preserve quote capability, exact quote expiry, idempotency, contact normalization, immutable snapshots, transactionality, audit/event evidence, and no public lookup.
+- Expose only the minimum safe order receipt shape needed by the future checkout. Card remains unavailable until L7/P0b configuration enables it.
+- Add forward-only migrations only if needed for a safe transfer-code or payment-review index; never edit historical migrations.
+
+**Must not build:** stock checks/reservations, browser catalogue trust, discount/free-delivery logic, customer accounts, live Paymob request, or public order-status lookup.
+
+**Automated proof:** exhaustive seven-product catalogue/variant tests; wrong browser price/fee/catalog-version tests; concurrent idempotency/payment-method tests; atomic rollback tests; COD/InstaPay/card-disabled receipt/state tests; migration checksum/history tests.
+
+**Manual proof:** Compare every public product/variant label/price used by the checkout display projection against the owner-reviewed catalogue input and confirm no old runtime price is being treated as authority.
+
+**Exit gate and permanent record:** an order has exactly one payment attempt and one authoritative total; unsupported card configuration rejects before persistence; all seven product variants are deliberately accounted for; deliberate fee/catalog/payment-state mutations fail.
+
+### L4 — Complete manual InstaPay transfer, receipt, and reconciliation workflow
+
+**Purpose:** Implement the owner’s exact unique-code → receipt → staff-search → paid → begin-work operation end to end with local/synthetic adapters.
+
+**Entry gate:** L3 exit; DEC-01 and DEC-02 have either an approved decision or explicitly disable the affected recovery/production feature; no public production recipient information exists yet.
+
+**Required reread:** §§2.1, 6.2–6.4; P6 source/tests/runbook; P5 generalized order code; private-proof schema/invariants; P8 contract; public checkout source/tests.
+
+**Build only:**
+- Implement the one transfer-code generator, database collision handling, safe receipt projection, protected staff projection, and audit/event names.
+- Create an InstaPay order response that safely carries the transfer instructions abstraction, code, expected total/currency, and short-lived proof capability only when the feature is enabled in a synthetic/test fixture.
+- Add one bounded multipart proof-upload route through the existing P6 capability/reservation/private-store workflow. Enforce host/origin, body/file count/size, capability, Turnstile/rate interface, detected image framing, and no-store safe response headers.
+- Add a bounded protected payment-review list/search/detail flow keyed by transfer code/payment state, private proof read, explicit external-match confirm, and bounded rejection reason.
+- Define recovery behavior only as approved by DEC-01; otherwise return truthful support guidance without a misleading retry action.
+- Update P8 request/receipt models to represent the actual safe code/upload/review states and never a browser-visible paid claim.
+
+**Must not build:** payment auto-confirmation, bank API integration, raw bank data storage, multiple proof upload/replacement without an approved rule, public proof read, direct bucket access, public code lookup, card flow, or order completion automation.
+
+**Automated proof:** code uniqueness/collision/retry tests; no-code leakage scan; capability tamper/expiry/replay/concurrent upload tests; multipart malformed/multiple/oversize/truncated-image tests; private-storage interruption/reconciliation tests; protected search/read/confirm/reject authorization and revision-conflict tests; exact state-machine/invariant tests; source-boundary no-public-object-url test.
+
+**Manual proof:** Use synthetic data to perform the full customer/staff storyboard: create InstaPay order, copy code, upload a valid receipt, inspect staff queue/search by code, manually simulate external match, mark paid, then separately move order through staff work steps. Confirm every customer message says awaiting review until the staff action.
+
+**Exit gate and permanent record:** the whole desired manual workflow is demonstrated against fakes without false payment claims; deliberate mutation of code binding or confirm guard fails; receipt-policy and reissue decision status is recorded.
+
+### L5 — New protected workspace and staff operations
+
+**Purpose:** Turn P8’s contract into a real, separately protected admin application without adapting the public dashboard shell.
+
+**Entry gate:** L4 exit; L2 admin configuration is complete in tests; DEC-08 remains a deployment gate but synthetic identities may be used locally.
+
+**Required reread:** §§2.2, 4.2, 6.4, and 7; P3/P4/P5/P6/P8 sources/tests/runbooks; `runtime/dashboard.html`; dashboard/source-boundary tests; accessibility requirements.
+
+**Build only:**
+- Build new admin assets/source separately from `runtime/dashboard.html`, served only on the protected admin host in the final Worker design.
+- Implement real same-origin transport, bootstrap/CSRF handling, loading/error/denied/conflict/retry states, focus management, no-store data handling, and escaped rendering.
+- Provide only the allowed screens: orders, order detail, customers, custom calls only if DEC-09 authorizes them, subscriber search/export only if authorized, bounded analytics, and the manual InstaPay review queue/detail.
+- Show payment states read-only except the existing permitted COD collection and InstaPay external-match/reject commands. Never add card overrides/refunds/voids/settings/users/products/inventory.
+- Ensure proof content is never cached, copied to browser storage, embedded in public URLs, or left visible after navigation/logout.
+
+**Must not build:** fake login, browser-only authorization, public dashboard upgrade, role/settings UI, raw proof persistence, card controls, bulk export of orders/customers, or any direct database access.
+
+**Automated proof:** real-client-to-composed-handler integration tests with synthetic Access assertions; CSRF/host/origin/fetch-metadata denials; XSS escaping tests; focus/keyboard/unit accessibility tests; no-store/cache tests; protected proof lifecycle tests; command/state/expected-revision tests; source test proving public dashboard remains zero-record.
+
+**Manual proof:** With synthetic approved and denied staff identities, walk every screen via keyboard and narrow viewport; verify denied users cannot fetch data, signed-in staff can search a code/view proof/confirm manually, and browser back/refresh cannot reveal retained proof data.
+
+**Exit gate and permanent record:** one separate protected workspace implementation exists; no staff data can appear on the public shell; all payment actions match their server authority rules; deliberate authorization or cache-control mutation fails.
+
+### L6 — Real public checkout and customer-facing payment UX
+
+**Purpose:** Replace the disconnected cart-review controls only after L3–L5 server authority and staff operations exist.
+
+**Entry gate:** L3–L5 exits; public policy/receipt copy approved; card remains hidden unless L7/P0b enables it.
+
+**Required reread:** §§2, 4, 6.1–6.5; current `runtime/index.html` cart/checkout logic; checkout/navigation/product-details tests; public handler contracts; SEO/accessibility guidance.
+
+**Build only:**
+- Preserve current catalogue/cart browsing and evolve the disabled checkout into an accessible same-origin checkout flow.
+- Obtain a server quote before display/submission; show server-derived line prices, fixed delivery fee, total, expiry/stale state, and safe retry behavior.
+- Collect only approved fields, render server-side validation safely, issue a fresh idempotency key per intentional submission, and prevent accidental duplicate submits.
+- Offer only enabled payment methods from server feature/configuration state: COD; InstaPay instructions/code/upload when enabled; card only after L7/P0b. Disabled methods must be absent or honestly unavailable before order persistence.
+- Render a truthful receipt: order submitted, payment due on delivery, or manual transfer awaiting receipt/review. Never show paid from browser data or redirect state.
+- Add an order-receipt/upload continuity view only if the capability/recovery decision permits it; otherwise route expired/rejected cases to the approved phone support channel.
+
+**Must not build:** local-only customer record storage, card fields, local payment success, public order lookup, arbitrary receipt re-upload, unapproved delivery/availability claims, or API calls to `localhost`/external storage.
+
+**Automated proof:** browser-client unit/integration tests for quote/order/idempotency/stale quote/duplicate click/network retry/method-unavailable/upload states; no local PII/token persistence scan; accessibility tests; exact truthful-copy tests; API error mapping; cart migration/no-business-record tests.
+
+**Manual proof:** Desktop and mobile synthetic checkout walkthrough for COD and InstaPay, including bad fields, slow network, lost response/retry, stale quote, expired upload capability, valid/invalid image, and browser refresh. Check keyboard, focus return, screen-reader status messages, visual labels, and no payment claim before staff confirmation.
+
+**Exit gate and permanent record:** current checkout is replaced only by a complete flow against the composed synthetic backend; every visible control has real authority or is absent; mutation of the no-fake-success guard fails.
+
+
+### L7 — Paymob integration-ready adapter and card experience
+
+**Purpose:** Complete the provider installation boundary without enabling a merchant integration prematurely; when P0b evidence later arrives, installation is constrained rather than redesigned.
+
+**Entry gate:** L3 order factory and L6 payment-method gating complete; DEC-04 is either satisfied with current official evidence or cards stay disabled and only provider-independent tests may proceed.
+
+**Required reread:** §§2.1 and 6.5; P7 source/tests/runbook; owner payment decision; current official Paymob merchant documentation/sandbox fixtures; provider source ledger; public checkout and admin workspace code.
+
+**Build only:**
+- Replace P7’s fixture-only client only after current official evidence allows a precise implementation; otherwise leave it explicitly injected/disabled and document the blocker.
+- Add strict validated test/live binding schema: credentials, integration ID, callback/return host, environment pairing, endpoint contract, HMAC secret, body/query bounds, and feature flag.
+- Mount a hosted-checkout start route only when a persisted card order, valid config, and adapter are present; it returns a safe hosted continuation or recovery-required state.
+- Mount the provider-only webhook only under its exact path/host. Preserve HMAC verification, replay deduplication, amount/currency/integration/correlation/state checks, safe acknowledgement, and callback-only payment authority.
+- Add a neutral hosted-return UI route that cannot alter payment state.
+- Keep card support/reversal visibility read-only in the admin workspace; support procedures remain provider-authoritative.
+
+**Must not build:** embedded card fields, card data/token persistence, staff paid/refund/void override, generic webhook parser, fallback to an unverified provider result, live credentials in tests/Git, EasyKash code, or a second provider abstraction.
+
+**Automated proof:** current provider fixture suite; create success/failure/timeout/ambiguous-create/inquiry/cancel/return/callback/replay/wrong-HMAC/wrong-amount/currency/integration/duplicate-query tests; test/live mismatch tests; route unavailable when disabled; source scans for card fields/secrets/raw callback data.
+
+**Manual proof:** Only in the Paymob sandbox after P0b: execute success, failure, cancelled browser return, callback delay, duplicate callback, altered callback, ambiguous create recovery, and provider reversal scenarios; compare provider dashboard, database/audit record, customer message, and staff read-only view.
+
+**Exit gate and permanent record:** no card route exists unless every current Paymob contract input validates; no browser return can mark paid; sandbox evidence and provider documentation date/version are recorded before card activation.
+
+### L8 — One-Worker package, static assets, integration environment, and deployment rehearsals
+
+**Purpose:** Produce one direct Worker artifact that can serve static assets and all routes through the target architecture without multiplying Workers/services.
+
+**Entry gate:** L1–L7 code exits; no real bindings/secrets have been added; P0b still blocks connected deployment.
+
+**Required reread:** §§4 and 7; Worker composition/configuration source; `.github/workflows/*`; existing static asset tests; Cloudflare Worker static-assets/Hyperdrive/R2/Access/Turnstile official docs current at implementation time.
+
+**Build only:**
+- Add one reviewed Worker deployment configuration/build path that packages public/admin static assets and the single Worker entry point.
+- Serve public/static assets by host/path with correct fallback/404 behavior, cache headers, static asset integrity, and no API cache leakage.
+- Add one same-Worker scheduled reconciliation entry only if L4/L7 needs bounded repair; make it disabled by default and invoke no user-facing route.
+- Add local and synthetic integration harnesses that exercise static asset delivery plus composed APIs, fake database/storage/Access/Turnstile/Paymob boundaries, headers, and host routing.
+- Update CI to build/test this artifact without requiring a Cloudflare account or secret. Continue GitHub Pages only as a static legacy/review publication until the controlled production migration is explicitly approved.
+
+**Must not build:** multiple Worker projects, separate webhook Worker, separate dashboard Worker, direct database socket from browser, public R2 endpoint, production deployment, credentials in CI, or auto-switch of the existing public Pages site to a transactional application.
+
+**Automated proof:** build artifact test; Worker static-route/API collision test; host asset isolation; header/cache/CSP snapshots; fake scheduled reconciliation bounds; bundle/secret scan; regression proving `runtime/dashboard.html` cannot become protected data source; CI dry-run.
+
+**Manual proof:** Run local Worker emulation with synthetic bindings; fetch representative static assets, public API, protected API, provider callback, missing asset, wrong host, and malformed config. Record expected headers/status without using a real customer or provider account.
+
+**Exit gate and permanent record:** exactly one Worker configuration/entry point owns all future routes; static and API paths coexist correctly; a missing binding cannot expose a half-operational feature; deliberate asset/API routing mutation fails.
+
+### L9 — Final code quality, security, accessibility, performance, and operational readiness
+
+**Purpose:** Prove the complete application is robust before any real account configuration or customer-facing staging.
+
+**Entry gate:** L0–L8 exits; all code features still use synthetic/local adapters unless separately authorized by P0b.
+
+**Required reread:** this entire plan; final source diff; all tests; backend contract/runbooks; policy/SEO guidance; P0b ledger; previous audit findings and source-boundary guards.
+
+**Build only:**
+- Add end-to-end synthetic test stories for COD, InstaPay, card-disabled, Paymob callback fixtures, staff operations, failure/recovery, and no-data-leak boundaries.
+- Add security review tests for CSRF, host/origin confusion, Access assertion expiry/revocation, rate/Turnstile failure, idempotency, quote expiry, file upload parsing, private proof access, provider replay, log redaction, cache/header policy, dependency audit, and direct-origin denial behavior.
+- Add browser/device test capability where feasible; otherwise create reproducible manual scripts with expected screenshots/network/console checks.
+- Optimize public assets/interaction budget without adding unnecessary third parties. Preserve lazy 3D/AR and validate the actual LCP element, INP, CLS, mobile image loading, and admin no-store behavior.
+- Write incident, rollback, reconciliation, support, backup/restore, and offboarding runbooks that name an owner and use only safe/non-secret record locations.
+
+**Must not build:** new sales features, analytics trackers, chat widgets, customer records, live payment, “temporary” bypasses, or a production claim because tests are green.
+
+**Automated proof:** full central verifier; clean dependency install/audit; TypeScript/build/lint if adopted; integration suite; coverage of all payment state transitions; artifact/static link checks; package/secret/license scan; deliberate mutation evidence for every newly critical guard.
+
+**Manual proof:** Formal UAT matrix on real desktop/mobile browsers and assistive technology with synthetic data: browse/search/cart/checkout, COD, InstaPay upload/review, denied/authorized admin, proof protection, Paymob sandbox when available, network throttling, keyboard, touch, 3D/AR, console/network errors, and screen-reader announcements.
+
+**Exit gate and permanent record:** all known code gaps are closed or remain explicitly P0b-blocked; code review approves the one-Worker design; final audit says “code ready for controlled staging,” not “launched.”
+
+---
+
+## 9. P0b: real-world evidence and controlled staging phases
+
+These phases are intentionally after code readiness. Their checklists may be prepared now, but no action occurs until the owner explicitly authorizes it.
+
+### L10 — P0b ownership, provider, policy, and infrastructure evidence
+
+**Purpose:** Collect the owner-controlled facts and rehearsals required before any connected staging environment can accept non-synthetic data.
+
+**Entry gate:** L9 code-ready exit and explicit owner authorization to start P0b. Every DEC-01 through DEC-10 that affects the desired staging scope is resolved.
+
+**Required reread:** §§2–4, DEC register, all provider/Access/persistence runbooks, current official Cloudflare/Paymob documentation, payment/provider comparison record, policy/SEO guide, owner ledger.
+
+**Build only:**
+- Configure only the owner-approved connected staging prerequisites with owner-controlled accounts and private secret storage; this phase creates no new product feature.
+- Establish final domain/DNS, Cloudflare ownership, billing/recovery/MFA, public/admin hostnames, and direct-origin protection evidence.
+- Establish final owner-reviewed catalogue/version and public policy/operating text.
+- Obtain approved InstaPay recipient/IPA/QR and rehearse the manual staff code-search/reconciliation procedure with controlled test evidence.
+- Complete Paymob onboarding only if the owner chooses to enable cards; collect current merchant docs/fixtures, test/live credential/integration pairing, callback/return hosts, settlement/reversal/support process, and sandbox access.
+- Set up three approved staff identities, Access email-OTP/session/offboarding policy, and server-side exact allow-list configuration without storing identities/tokens in Git.
+- Establish PostgreSQL, private object bucket, Hyperdrive, backup/restore RPO/RTO, retention, cost, recovery, migration roles, and secret ownership.
+- Configure Turnstile and edge rate/WAF controls for every public write action, with action/hostname/body-limit evidence.
+
+**Must not build:** store secrets/identities/documents in Git/chat; use production customer data in testing; activate cards solely because merchant onboarding began; make staging indexable; expose the bucket; add an unplanned service/Worker; or skip backup/offboarding/reversal tests.
+
+**Automated proof:** deployment configuration validation against a non-secret test environment; migration fresh-install checks; controlled binding smoke tests; header/host checks; no-secret repository scan.
+
+**Manual proof:** Record a P0b ledger row for each required evidence item: owner, date, environment, exact steps, expected result, observed result, safe evidence location, outcome, and re-check trigger. Rehearse backup restore, staff revocation, denied direct-origin/admin access, and manual InstaPay matching.
+
+**Exit gate and permanent record:** P0b ledger complete for the selected staging scope; an owner explicitly authorizes controlled staging. Any missing row blocks the related route/feature rather than receiving a workaround.
+
+### L11 — Controlled staging, launch decision, production release, and rollback
+
+**Purpose:** Validate the complete application with controlled synthetic/staff/provider data, then launch only with explicit evidence and rollback readiness.
+
+**Entry gate:** L10 evidence complete; owner authorizes staging, then separately authorizes production after staging exit.
+
+**Required reread:** §§4, 7, 8–9; P0b ledger; current production provider docs; deployment configuration; incident/rollback/support runbooks; SEO guide.
+
+**Build only:**
+- Execute the reviewed release and operational rehearsal for the already-approved application; do not add product scope during staging or launch.
+
+**Must not build:**
+- Do not add a second Worker/service, change payment authority, bypass a failed gate, migrate browser/static samples into business history, expose a proof bucket, or replace a failed rehearsal with an untested production attempt.
+
+**Stage 1 — private connected staging:**
+- Deploy the single Worker to an owner-controlled non-indexable staging host with synthetic records only.
+- Apply migrations with `rf_migrator`, run a fresh database backup and isolated restore, validate private object mapping/read authorization, and record RPO/RTO.
+- Enable Access only for the approved staging staff; test bootstrap, CSRF, authorization, expiration/offboarding, private proof views, cache headers, and direct-origin denial.
+- Run Turnstile/rate-limit/idempotency/quote/payment/upload recovery rehearsals.
+- Run the complete InstaPay manual code/review procedure using controlled funds/evidence only if the owner authorizes it.
+- Run Paymob sandbox success/failure/cancel/replay/recovery/reversal procedures before card enablement.
+
+**Stage 2 — production launch readiness:**
+- Confirm production configuration is separate from test/staging, has the right hosts/keys/integration IDs, and has no staging links/canonicals/robots errors.
+- Confirm staff support, reconciliation, refund/reversal, incident, backup, and offboarding owners are on duty and know the runbooks.
+- Complete browser/device accessibility/performance/console/network checklist and final security/header/crawl checks.
+- Review known incidents, rollback path, database migration compatibility, route feature flags, and provider-disable path.
+
+**Stage 3 — controlled production release:**
+- Deploy the one Worker and static assets through the reviewed release pipeline.
+- Start with payment methods enabled only when their individual P0b/sandbox gates are passed. Cards remain hidden/disabled if Paymob evidence is incomplete; do not hold up COD/InstaPay safety by pretending cards are active.
+- Execute a controlled owner-approved live order/payment test only after all preceding gates pass. Reconcile it through the normal staff flow and, if applicable, provider-approved reversal/refund procedure.
+- Switch SEO from staging only after final domain, policies, public routes, canonical/sitemap/crawl checks, and operational readiness are all approved. Keep admin, receipts, checkout utilities, and internal routes non-indexable.
+
+**Rollback rules:**
+- Disable public writes/payment methods through validated server feature configuration; never remove audit history or mutate paid evidence to “hide” an incident.
+- Roll back application code only when migration compatibility is verified; otherwise follow the approved restore/incident runbook.
+- For a provider or storage incident, retain truthful “unavailable” customer messaging and route support to the approved phone channel. Do not substitute manual browser/local-storage collection.
+
+**Automated proof:** production artifact checksum/build review; health/host/header checks; route smoke suite; database migration version check; synthetic integration smoke; monitoring/alert test where configured.
+
+**Manual proof:** Launch commander/owner records time, commit/artifact, configuration version, routes checked, actor, result, payment-method state, rollback decision, and post-launch observation. Perform an immediate independent customer and staff journey review.
+
+**Exit gate and permanent record:** owner signs the production launch decision; evidence is recorded outside Git where sensitive; project records state exact enabled payment methods and outstanding non-launch features. No feature is called live until observed in the correct environment.
+
+---
+
+## 10. Test matrix and definition of done
+
+| Area | Must be automated | Must be manually demonstrated before launch |
+|---|---|---|
+| Catalogue/quote | Server-only product/variant/price, fixed delivery, stale quote, invalid browser data | Compare production catalogue input to public display and owner approval |
+| Order/idempotency | Atomic snapshots, duplicate/changed/expired keys, concurrent creation, revision conflict | Retry under a simulated dropped response without a second order |
+| InstaPay | Unique code collision, capability tamper/expiry/replay, image validation, private storage recovery, queue/search, explicit staff confirm/reject | Transfer-note code appears in controlled payment; staff searches code externally, inspects proof, marks paid, then starts order work |
+| Paymob | Disabled default, test/live mismatch, create ambiguity, callback HMAC/correlation/replay/reversal | Sandbox success/failure/cancel/delay/replay/recovery/reversal; compare provider and local records |
+| Admin | Access assertion, host/origin/CSRF, no-store, XSS escaping, expected revisions, proof denial | Approved/denied/offboarded staff journeys, keyboard/screen reader, private proof protection |
+| Public checkout | Input validation, quote/submit/receipt errors, network retry, no local PII/token persistence | Desktop/mobile keyboard/touch/slow network; truthful receipt states |
+| Worker/static | Host/path routing, headers, cache policy, static/API collision, missing config | Final-domain host, direct-origin, asset/API/proof cache inspection |
+| Data/recovery | Migrations/history checks, invariants, role restrictions, transaction rollback | Fresh migration, encrypted backup, isolated restore, proof mapping/read authorization, RPO/RTO record |
+| Security/operations | Secret scan, dependency audit, logs redaction, rate/Turnstile failure, CSP | Incident, provider-disable, backup, offboarding, support/reconciliation rehearsal |
+| SEO/performance | Link/assets/robots/canonical/sitemap checks when production scope enabled | Real device Lighthouse/PageSpeed, crawl and Search Console inspection after final host is live |
+
+### 10.1 Definition of done for the complete application
+
+The application is ready for controlled production launch only when all are true:
+
+- every L0–L9 exit gate passed with documented test/mutation evidence;
+- every selected L10 P0b row has an owner, safe evidence reference, date, result, and re-check trigger;
+- public checkout, InstaPay receipt handling, protected manual payment review, and staff workflow are live only through the one composed Worker application;
+- Paymob is either fully sandbox-proven and deliberately enabled, or clearly absent/disabled everywhere without breaking other payment methods;
+- the public dashboard shell is still isolated or removed and no public page exposes staff/customer/payment/proof data;
+- backup/restore, incident, provider-disable, and offboarding rehearsals passed;
+- production UAT is complete on supported desktop/mobile/accessibility paths;
+- final domain/SEO state matches actual enabled features and policies;
+- the owner gives a separate recorded launch authorization.
+
+
+---
+
+## 11. Risk and gap register
+
+| Risk ID | Failure / impact | Prevention in build | Detection / test | Recovery / launch rule | Owner |
+|---|---|---|---|---|---|
+| R-01 | Browser total or catalogue price differs from truth | Server catalogue, quote capability, integer piastres, immutable snapshot | Tampered-price/fee/version test | Reject/requote; never accept browser amount | Engineering + owner catalogue approver |
+| R-02 | Duplicate customer click/retry makes duplicate order | Idempotency key/fingerprint/append-only history and transaction | Same key, changed key, expiry, concurrent request tests | Safe first receipt only; support uses immutable audit | Engineering |
+| R-03 | Two customers receive the same transfer code | CSPRNG code plus unique database constraint and bounded retry | Forced collision/concurrency test | Abort transaction on retry exhaustion; no duplicate code | Engineering |
+| R-04 | Receipt upload claims payment or exposes evidence | Capability bound to attempt, private bucket, awaiting-review only | Capability/replay/public-read/no-object-URL tests | Staff manual review; no automated paid state | Engineering + staff |
+| R-05 | Receipt image is malformed, unsafe, or unavailable | Structural validation, bounds, private storage, DEC-02 policy | Truncated/multiple/oversize/image mismatch/interruption tests | Abandon/reconcile safely; request approved reissue/support flow | Security owner + staff |
+| R-06 | Staff marks the wrong transfer paid | Exact code display/search, expected amount, explicit external-match action, immutable audit | Wrong attempt/state/revision/authorization tests | Reject action; investigate with audit record; do not auto-complete order | Staff operations owner |
+| R-07 | Paymob redirect or forged callback marks paid | Callback HMAC/correlation/replay/state authority only | Altered HMAC/amount/currency/integration/replay/return tests | Leave pending/unknown; inquiry/recovery runbook; cards disable if evidence weak | Engineering + Paymob owner |
+| R-08 | Public visitor reads admin/private proof | Separate host, Access + assertion validation, exact host, no-store/CSRF | Wrong host/no assertion/expired/offboarded/URL reuse tests | Deny; revoke/offboard; incident runbook | Security owner |
+| R-09 | Production binding misconfiguration enables unsafe route | Typed fail-closed config and disabled defaults | Configuration matrix/build smoke test | Feature remains unavailable; no partial route | Engineering + deployment owner |
+| R-10 | Database loss or incompatible migration | Forward-only checksums, roles, direct migration, backups/restores | Fresh migration/divergent history/restore rehearsal | Compatible app rollback or approved restore; no destructive improvisation | Database owner |
+| R-11 | Static cache stores PII/proof/API response | Host/path-specific no-store headers | Header/cache browser/Worker tests | Purge where supported; disable affected route; incident response | Engineering |
+| R-12 | Customer sees a dead/false action | UI appears only after complete authority exists; truthful unavailable state | Runtime source/UI tests and UAT | Hide/disable safely; phone support | Product owner + engineering |
+| R-13 | Single Worker becomes multiple unmanaged services | One composition/deployment config; dependency review | Repository/config inventory test | Stop review and consolidate before release | Architecture owner |
+| R-14 | Poor mobile/accessibility/performance loses customers | Semantic UI, focus/live feedback, lazy 3D, asset budgets | Browser/device/screen-reader/slow-network/LCP/INP/CLS checks | Fix before launch; no waiver without owner record | Frontend owner |
+| R-15 | Launch policies/SEO overstate the business | Owner-approved copy and final-domain review | Copy/document/sitemap/canonical tests | Keep staging noindex or remove unsupported claim | Business owner |
+
+---
+
+## 12. Required non-secret records and evidence templates
+
+### 12.1 P0b evidence ledger row
+
+Store private account documents, identities, credentials, bank records, and provider screenshots only in the owner-controlled private location. Keep this repository’s ledger non-secret.
+
+```text
+Evidence ID:
+Scope/feature:
+Owner:
+Environment/host:
+Date checked:
+Source/document version or provider page date:
+Precondition:
+Steps performed:
+Expected result:
+Observed result:
+Safe evidence location (not a secret):
+Outcome: pass / fail / blocked
+Expiry or re-check trigger:
+Follow-up owner/date:
+```
+
+### 12.2 Manual scenario record
+
+```text
+Scenario ID:
+Environment/URL:
+Actor/role:
+Synthetic/order/payment test data reference:
+Preconditions:
+Steps:
+Expected customer-visible result:
+Expected staff-visible result:
+Expected audit/log/result:
+Observed result:
+Browser/device/assistive technology:
+Network condition:
+Pass/fail and defect link:
+```
+
+### 12.3 Release record
+
+```text
+Release ID and commit/artifact:
+Approved environments and hostnames:
+Enabled payment methods:
+Configuration version reference:
+Migration version/checksum result:
+Backup/restore evidence reference:
+Access/offboarding evidence reference:
+Turnstile/rate-control evidence reference:
+Paymob sandbox/live evidence reference, if enabled:
+InstaPay reconciliation evidence reference, if enabled:
+Smoke/UAT results:
+Rollback decision and owner:
+Launch approval/time:
+Post-launch observation owner/time:
+```
+
+---
+
+## 13. Requirement-to-phase trace
+
+| Required outcome | Primary owner phase | Verification phase |
+|---|---|---|
+| One current non-contradictory plan/contract | L0 | L9 |
+| One Worker rather than scattered Workers/services | L1/L8 | L8/L10/L11 |
+| Exact server authority for catalogue, fee, totals, order state | L3 | L6/L9/L11 |
+| COD lifecycle and explicit collection | L3/L5 | L6/L9/L11 |
+| Unique InstaPay code in transfer notes | L4 | L6/L9/L10/L11 |
+| Receipt upload is private and awaiting review only | L4 | L5/L6/L9/L11 |
+| Staff bank search by code then explicit paid | L4/L5 | L9/L10/L11 |
+| Work begins only after paid; completion separate | L3/L4/L5 | L9/L11 |
+| Paymob backend ready but inactive until later | L3/L7 | L9/L10/L11 |
+| Hosted Paymob only; verified callback authority | L7 | L10/L11 |
+| Protected staff dashboard, not public shell | L5 | L9/L10/L11 |
+| No fake checkout/customer claims | L0/L6 | L6/L9/L11 |
+| PostgreSQL/storage/Access/Turnstile/backup operational path | L2/L8 | L10/L11 |
+| Privacy/policy/retention/support/SEO readiness | L0/L9 | L10/L11 |
+| Accessibility/performance/device proof | L6/L9 | L9/L11 |
+
+---
+
+## 14. Plan maintenance and audit cadence
+
+1. **Before every phase:** re-read its listed source, this plan, relevant contracts, current audit/TODO, and `git status`; update the phase’s temporary checklist in `archive-extras/development/working-docs/thinking/`.
+2. **During every phase:** reopen L0/L1 if a data shape, state, host, authority, provider behavior, or user-visible promise changes.
+3. **After every phase:** run the phase’s focused tests, mutation proof, central verifier, diff check, secret scan, and a cross-document search for changed terms/routes/states.
+4. **Before P0b and before launch:** repeat the full repository audit. Current source, provider documentation, bindings, migration state, final host behavior, and user-visible runtime override old plans.
+5. **After launch:** reassess weekly during the first month for payment incidents, proof-review backlog, failed callbacks, customer-support exceptions, backup status, performance, and access/offboarding changes; then move to a recorded owner-approved operating cadence.
+
+### 14.1 Durable document guard requirements
+
+The central static verification suite must contain a focused test that reads this plan and asserts at least:
+
+- manual InstaPay requires a unique transfer-note code, receipt upload, staff external code search, and explicit paid confirmation;
+- Paymob callback, not browser return, is payment authority;
+- the public dashboard shell remains isolated from the protected workspace;
+- the final architecture is one Worker application, not multiple Worker services;
+- no live deployment is implied before P0b evidence and explicit launch authorization.
+
+When this plan changes materially, update the guard deliberately. Mutate one protected statement, observe the focused test fail, restore the exact intended plan, and record the outcome in the implementation log.
+
+---
+
+## 15. Immediate next action
+
+The next action is **not** Cloudflare configuration or payment-provider onboarding.
+
+1. Review and ratify this plan’s open decisions, especially DEC-01/02 (proof recovery and retention) and DEC-09 (whether custom-call/newsletter data collection remains in scope).
+2. Start **L0** as a code/documentation reconciliation task.
+3. Do not expose an order, payment, proof upload, staff workspace, public write, or production deployment until the owning build phase and its P0b gate are complete.

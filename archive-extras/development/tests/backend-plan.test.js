@@ -10,6 +10,7 @@ const checklist = fs.readFileSync(path.join(BACKEND, 'RIGHT_FURNITURE_BACKEND_CH
 const contract = fs.readFileSync(path.join(BACKEND, 'RIGHT_FURNITURE_BACKEND_CONTRACT.md'), 'utf8');
 const ownerDecisions = fs.readFileSync(path.join(BACKEND, 'RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md'), 'utf8');
 const playbook = fs.readFileSync(path.join(DOCUMENTATION, 'PLAN_CREATION_PLAYBOOK.md'), 'utf8');
+const completeLaunchPlan = fs.readFileSync(path.join(DOCUMENTATION, 'COMPLETE_APPLICATION_LAUNCH_PLAN.md'), 'utf8');
 
 test('backend plan preserves the reviewed minimal scope and separates code from launch activation', () => {
   assert.match(checklist, /\*\*Version:\*\* 3\.3 — repository-first, final-launch-account execution plan/);
@@ -99,4 +100,24 @@ test('general planning playbook mandates repeated chunked audits and explicit ph
   assert.match(playbook, /A check that has not failed is not proven/);
   assert.match(playbook, /Do not claim a fixed number of audits is enough/);
   assert.doesNotMatch(playbook, /RIGHT FURNITURE/i, 'the reusable playbook must not be tied to this project');
+});
+
+test('complete launch plan keeps the audited manual-transfer, payment-authority, workspace, and single-Worker gates explicit', () => {
+  assert.match(completeLaunchPlan, /\*\*Version:\*\* 1\.0 — audit-driven replacement execution plan/);
+  assert.match(completeLaunchPlan, /unique, human-readable, non-sequential transfer-note code/);
+  assert.match(completeLaunchPlan, /customer uploads one receipt image/);
+  assert.match(completeLaunchPlan, /Staff manually search the collected bank\/InstaPay payments for the unique code/);
+  assert.match(completeLaunchPlan, /explicitly mark the matching payment as paid/);
+  assert.match(completeLaunchPlan, /A verified, correlated Paymob server callback is the sole card payment authority/);
+  assert.match(completeLaunchPlan, /Build new protected admin assets separately; do not repurpose the shell/);
+  assert.match(completeLaunchPlan, /\*\*One Worker project\/application\*\* serves static assets and all public, admin, provider, and scheduled-reconciliation code/);
+  assert.match(completeLaunchPlan, /P0b ownership, provider, policy, and infrastructure evidence/);
+  assert.match(completeLaunchPlan, /The next action is \*\*not\*\* Cloudflare configuration or payment-provider onboarding/);
+  for (const phase of ['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11']) {
+    assert.match(completeLaunchPlan, new RegExp(`### ${phase} —`));
+  }
+  for (const label of ['Purpose', 'Entry gate', 'Required reread', 'Build only', 'Must not build', 'Automated proof', 'Manual proof', 'Exit gate and permanent record']) {
+    assert.ok((completeLaunchPlan.match(new RegExp(`\\*\\*${label}:\\*\\*`, 'g')) || []).length >= 12, `${label} must be present for every launch phase`);
+  }
+  assert.doesNotMatch(completeLaunchPlan, /direct bucket browser access/i);
 });

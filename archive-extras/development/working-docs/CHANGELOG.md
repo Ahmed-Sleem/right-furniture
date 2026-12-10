@@ -410,3 +410,8 @@
 
 - Closed the Shop section before the independent Custom Furniture & Spaces section, restoring the intended landmark hierarchy for assistive technology and document structure.
 - Replaced the disconnected checkout’s unsupported “delivery estimate” wording with the approved “fixed shipping fee” wording. Regression coverage prevents both source-level UI defects from returning.
+
+## 2026-11-29 — Complete application and launch plan
+
+- Added `documentation/COMPLETE_APPLICATION_LAUNCH_PLAN.md`, the audit-driven, phased plan for completing the transactional application before deployment: server-authoritative catalogue/orders, unique-code manual InstaPay review, protected staff workspace, Paymob preparation, single-Worker deployment shape, P0b evidence, staging, launch, rollback, and operations.
+- Added a plan regression guard and documentation navigation link. This is planning only; no operational route, provider, secret, account, or deployment was activated.
