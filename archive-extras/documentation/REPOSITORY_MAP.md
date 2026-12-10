@@ -1,7 +1,7 @@
 # RIGHT FURNITURE — Repository Map
 
-**Version:** 1.3 — living implementation map
-**Last manually re-audited:** 2026-11-29, during L2 pre-implementation dependency/configuration audit after official-document review
+**Version:** 1.5 — living implementation map
+**Last manually re-audited:** 2026-11-29, during L3 implementation and synthetic transaction review
 **Update rule:** update this map in every implementation phase when a route owner, runtime boundary, source root, generated artifact, test seam, permanent record, or phase status changes. This is a navigation/evidence aid; current source and the [complete launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md) remain authoritative.
 
 ---
@@ -59,7 +59,7 @@
 | Area | Source / adapters | Current route state |
 |---|---|---|
 | P4 Custom calls/mobile list | `workflows/p4-*`, `adapters/p4-*` | Public synthetic writes and protected workflow reads/mutations are separate test seams. |
-| P5 quotes/COD orders | `workflows/p5-*`, `adapters/p5-*` | Synthetic catalogue and COD-only order flow. P5 owns `/api/v1/admin/analytics/orders`. |
+| P5 quotes/orders + L3 catalogue | `workflows/p5-*`, `workflows/l3-catalog.ts`, `adapters/p5-*` | L3 candidate catalogue and generalized synthetic COD/InstaPay transaction; card disabled. P5 owns `/api/v1/admin/analytics/orders`. |
 | P6 private InstaPay proof | `workflows/p6-*`, `adapters/p6-*` | Library-only proof submission and protected review/read seam for a seeded attempt; no public upload/order/code/search flow. |
 | P7 Paymob | `workflows/p7-*` | Fixture/provider-contract code only; P7 public/provider manifests are empty. |
 | P8 workspace/public-flow contracts | `workspace/p8-*` | Request/rendering model with injected transport only; no runtime client/mount. Its Analytics view has `order_analytics` and `workflow_analytics` reads. |
@@ -72,7 +72,7 @@
 |---|---|---|---|
 | `GET /api/v1/health` | `200` P1 health, no business data | `src/app.ts` | One safe foundation owner. |
 | `POST /api/v1/public/consultations`, `/newsletter-subscribers` | `503 service_unavailable` | P4 public handler | Exact public host/origin; P4 public plus protected halves must be injected together. |
-| `POST /api/v1/public/checkout/quote`, `/orders` | `503 service_unavailable` | P5 public handler | Exact public host/origin; P5 remains COD-only. |
+| `POST /api/v1/public/checkout/quote`, `/orders` | `503 service_unavailable` | P5 public handler | Exact public host/origin; injected L3 factory supports COD/InstaPay only; card disabled. |
 | `/api/v1/admin/bootstrap` | `503 service_unavailable` | P3 protected shell | Exact admin host plus verified assertion. |
 | `/api/v1/admin/consultations*`, `/subscribers*`, `/analytics/workflows` | `503 service_unavailable` | P4 protected handler | Exact admin host plus P3 security boundary. |
 | `/api/v1/admin/orders*`, `/customers*`, `/analytics/orders` | `503 service_unavailable` | P5 protected handler | Exact admin host plus P3 security boundary. |
@@ -108,6 +108,27 @@ This matrix is the required L2 design authority. The first L2 chunk now implemen
 - Cloudflare Workers static-assets binding, commit [`f60ffc92`](https://github.com/cloudflare/cloudflare-docs/commit/f60ffc927ddfcf8223528b2236b29b5abfcdbd25), 2026-11-12: one asset collection per Worker; an optional `ASSETS` binding provides `fetch`; `run_worker_first` can select `/api/*` so API handling precedes asset fallback.
 
 These references were read from the official `cloudflare/cloudflare-docs` source at the listed commit date. They are dependency-design evidence, not permission to provision Cloudflare resources or deploy.
+
+---
+
+### 3.6 L3 catalogue/order authority and gap matrix — pre-implementation baseline
+
+This matrix records the L3 source truth after rereading the phase card, data model, P2/P5/P6/P7 code and runbooks, current runtime catalogue/display assets, L2 interfaces, contracts, and owner ledger. It authorizes local/synthetic code and **does not** turn the runtime catalogue into server authority, approve a production price list, mount a checkout, issue a customer order, or enable payment.
+
+| Concern | Current source truth | L3 authority / implementation boundary | Deliberately deferred |
+|---|---|---|---|
+| Public display catalogue | `runtime/assets/product-catalog.js` visibly lists 7 products and 11 selectable price variants: `right-sofa:standard`, `flick:standard`, `right-bed:full/queen/king`, `couchy:180cm/200cm`, `ety:standard`, `drobe-3:160cm/180cm`, and `tri:standard`. Its `p` values are display data in Egyptian pounds; the static runtime makes no API call. | Create a server-readable, versioned L3 catalogue candidate with every current identifier/label/price converted to integer piastres and a generated display projection. The source will be the server/test authority only after later validated composition; browser data is never trusted. | P0b owner review/approval of the actual production catalogue/version/prices, final production display/assets, and runtime checkout wiring. |
+| Existing P5 catalogue/order seam | `P5CatalogConfig` is injected and currently synthetic (2 products, 4 variants). P5 validates server lines, one exact `100000` fee, opaque quote tokens, idempotency, and immutable snapshots. L3 now generalizes creation to synthetic COD/InstaPay; card rejects before persistence. | Reuse `P5CatalogConfig`, integer quote math, P2 transaction/idempotency rules, customer/contact snapshots, and the P3/P4 Turnstile interface. Do not copy public runtime pricing into a browser request. | A mounted public quote/order route, client quote-token signing, production configuration, or any real record. |
+| Orders/payment attempts | P2 schema already has immutable `orders`, append-only `order_lines/events/audit`, `payment_attempts`, and `0006` enforces exactly one attempt per order. Allowed state families exist for COD, InstaPay, and card. P6 only seeds a synthetic pre-existing InstaPay attempt; P7 persists card attempts internally before an injected provider operation. | The L3 `P5OrderRepository.createOrder` factory now makes one transaction that writes order, lines, exactly one method-specific initial attempt, idempotency response, event, and audit. Initial states: COD `pay_on_delivery`; InstaPay `awaiting_proof` without paid claim; card is disabled and must reject before persistence until L7/P0b. | L4 transfer-note code generation, proof capability, public receipt upload, and staff reconciliation; L7 provider transport/intention/callback; payment activation. |
+| Migration/data constraints | `0001`–`0006` are checked forward-only history; Worker request source must not import the Node migration runner. Current `manual_reference` is unique but lacks the final L4 code format/index semantics. | Add a new migration only if a newly required invariant cannot be safely expressed in existing schema. Never edit old files. No L3 schema change is needed: existing state families and unique-attempt constraint suffice. | Any direct PostgreSQL migration, Hyperdrive connection, backup/restore, or P0b database evidence. |
+| Route/composition boundary | L1 knows P5 public/admin manifests but its default adapters pass no P5 capability, producing generic unavailable. `runtime/` has no `/api/v1/` reference. | Keep new L3 catalogue/factory source unmounted and injectable. Default Worker health/unavailable behavior, static runtime isolation, and P7/P8 unknown routes remain unchanged. | Worker deployment configuration, static asset serving, browser UI, public writes, or a second Worker. |
+| Owner/P0b gates | Owner approval fixes the delivery fee at EGP 1,000, but exact launch catalogue/version, public/payment operations, database/storage, hosts, Access, Turnstile, InstaPay recipient/code rehearsal, and Paymob merchant evidence remain P0b. DEC-09 does not block checkout but blocks P4 public collection reactivation. | Represent the fixed fee as exact integer authority and preserve all disabled payment modes in L2 configuration. Record only synthetic/candidate catalogue data in Git. | Names, emails, hostnames, IPA/QR, credentials, provider/account actions, customer data, and deployment. |
+
+**First L3 chunk (verified before factory edits):** introduce only the server-readable seven-product/eleven-variant candidate and a generated non-authoritative display projection; prove exact variant coverage, integer-piastre conversion, fixed delivery fee, deterministic projection, unknown SKU rejection through existing P5 validation, and that neither default Worker nor static runtime becomes wired. The focused catalogue checks passed before changing P5 creation.
+
+**Second L3 chunk (implemented, local/test only):** `P5OrderRepository.createOrder` replaces `createCodOrder`; `p5-public.ts` and the injected composition shape contract use that one method. `P5WorkflowConfigInput.cardPaymentMode` must explicitly be `disabled`; missing/test/live/enabled values reject. COD starts `pay_on_delivery`; InstaPay starts `awaiting_proof`, with no transfer code/proof capability until L4. Card rejects before idempotency/transaction work, even with a malformed injected configuration. Public receipts contain only reference/status/payment state; replay is an internal flag mapped to HTTP 200 rather than a second record. Existing quote/cart/version/expiry, host/origin/Turnstile, normalization, immutable snapshots, and no-lookup protections are retained.
+
+**L3 evidence:** `test/l3-catalog.test.ts` exhaustively asserts every identifier/label/price, fee, display copy/projection, quote totals, and unknown SKU rejection. `test/l3-order-factory.test.ts` checks method receipts, exact attempt/line/order totals, same-key concurrency, changed-method conflicts, forged browser money/version, disabled card/configuration, and rollback on duplicate second-line and late audit faults. `test/source-boundary.test.ts` additionally guards against runtime catalogue imports/ambient inputs or silently composing the candidate. Historical migrations are unchanged. PGlite concurrency evidence is local only, not real PostgreSQL load/rehearsal evidence.
 
 ---
 
@@ -147,4 +168,4 @@ These references were read from the official `cloudflare/cloudflare-docs` source
 
 ## 7. Current next step
 
-**L3 is the next permitted phase:** L2 completed locally with map/manual boundary review, mutation/restoration, focused/full/backend/central verification, and durable records. After its commit/push, delete the temporary L2 checklist. Before any L3 edit, perform its fresh reread/checklist and preserve L1’s default fail-closed Worker behavior. Do not connect infrastructure, serve static assets, activate a provider/public write, add a real deployment manifest, or cross P0b.
+**L3 local/test code and phase-exit verification are complete.** L4 is the next permitted phase after this evidence is pushed and a fresh L4 checklist/reread. L4 owns transfer-note code generation, receipt capability/upload, and manual reconciliation. Do not connect infrastructure, mount a route, serve assets, activate a provider/public write, add a deployment manifest, or cross P0b.

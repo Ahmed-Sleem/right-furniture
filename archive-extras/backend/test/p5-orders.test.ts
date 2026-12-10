@@ -132,7 +132,7 @@ test("P5 validates a reviewed catalog and quotes tax-inclusive integer piastres 
   }
 });
 
-test("P5 creates only idempotent COD orders with immutable server snapshots and no browser payment authority", async () => {
+test("P5 preserves idempotent COD orders with immutable server snapshots and no browser payment authority", async () => {
   const store = await createP5SyntheticStore();
   try {
     const tokens = createSyntheticQuoteTokens();

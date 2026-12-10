@@ -7,6 +7,8 @@ import type { P5CartLineInput, P5OrderSubmission, P5QuoteRequest } from "./p5-va
 import { P4ValidationError } from "./p4-validation.js";
 
 export type P5OrderStatus = "new" | "contacted" | "confirmed" | "completed" | "cancelled";
+export type P5PaymentMethod = P5OrderSubmission["paymentMethod"];
+export type P5InitialPaymentState = "pay_on_delivery" | "awaiting_proof" | "gateway_initializing";
 export type P5CodPaymentState = "pay_on_delivery" | "paid";
 
 export class P5DomainError extends Error {
@@ -54,7 +56,7 @@ export interface P5OrderQuote {
 export interface P5OrderReceipt {
   readonly reference: string;
   readonly status: "new";
-  readonly paymentState: "pay_on_delivery";
+  readonly paymentState: P5InitialPaymentState;
   readonly replayed: boolean;
 }
 
@@ -322,15 +324,20 @@ export class P5OrderRepository {
     };
   }
 
-  public async createCodOrder(
+  /**
+   * One local/test-only creation transaction for every locked payment method.
+   * Browser input supplies only the requested method; this factory owns the
+   * initial state, authoritative quote total, snapshots, single attempt,
+   * idempotency response, and append-only evidence. Card remains disabled
+   * before the transaction until its L7/P0b-owned configuration exists.
+   */
+  public async createOrder(
     submission: P5OrderSubmission,
     verifiedQuote: P5VerifiedQuote,
     idempotencyKey: string,
     requestId: string,
   ): Promise<P5OrderReceipt> {
-    if (submission.paymentMethod !== "cod") {
-      throw new P5DomainError("payment_method_unavailable");
-    }
+    const paymentState = this.initialPaymentState(submission.paymentMethod);
     const quoteExpiresAt = new Date(verifiedQuote.expiresAt).getTime();
     if (
       verifiedQuote.catalogVersion !== this.config.catalog.version
@@ -361,7 +368,7 @@ export class P5OrderRepository {
         reference,
       );
       if (existing !== undefined) {
-        return { reference: existing, status: "new", paymentState: "pay_on_delivery", replayed: true };
+        return { reference: existing, status: "new", paymentState, replayed: true };
       }
 
       const timestamp = new Date(this.now()).toISOString();
@@ -384,11 +391,13 @@ export class P5OrderRepository {
           id, public_reference, customer_id, status, payment_method, payment_state, catalog_version,
           subtotal_piastres, delivery_fee_piastres, total_piastres, contact_snapshot, delivery_snapshot,
           revision, created_at, updated_at
-        ) VALUES ($1, $2, $3, 'new', 'cod', 'pay_on_delivery', $4, $5, $6, $7, $8::jsonb, $9::jsonb, 0, $10, $10);
+        ) VALUES ($1, $2, $3, 'new', $4, $5, $6, $7, $8, $9, $10::jsonb, $11::jsonb, 0, $12, $12);
       `, [
         orderId,
         reference,
         customerId,
+        submission.paymentMethod,
+        paymentState,
         quote.catalogVersion,
         quote.subtotalPiastres,
         quote.deliveryFeePiastres,
@@ -420,14 +429,15 @@ export class P5OrderRepository {
       }
       await this.database.query(`
         INSERT INTO payment_attempts (id, order_id, method, amount_piastres, state, created_at, updated_at)
-        VALUES ($1, $2, 'cod', $3, 'pay_on_delivery', $4, $4);
-      `, [this.idFactory(), orderId, quote.totalPiastres, timestamp]);
+        VALUES ($1, $2, $3, $4, $5, $6, $6);
+      `, [this.idFactory(), orderId, submission.paymentMethod, quote.totalPiastres, paymentState, timestamp]);
       await this.appendEvent(orderId, "order_requested", null, requestId, null, timestamp);
       await this.appendAudit(null, "order_requested", "order", orderId, requestId, {
         status: "new",
-        payment_state: "pay_on_delivery",
+        payment_method: submission.paymentMethod,
+        payment_state: paymentState,
       }, timestamp);
-      return { reference, status: "new", paymentState: "pay_on_delivery", replayed: false };
+      return { reference, status: "new", paymentState, replayed: false };
     });
   }
 
@@ -658,6 +668,18 @@ export class P5OrderRepository {
       requestedTotalPiastres: Number(money.rows[0]?.total ?? 0),
       codCollectedCount: Number(collected.rows[0]?.count ?? 0),
     };
+  }
+
+  private initialPaymentState(method: P5PaymentMethod): P5InitialPaymentState {
+    if (method === "cod") {
+      return "pay_on_delivery";
+    }
+    if (method === "instapay") {
+      return "awaiting_proof";
+    }
+    // The P5 contract admits no enabled card configuration. Keep this branch
+    // before quote/idempotency/transaction work so card cannot persist a row.
+    throw new P5DomainError("payment_method_unavailable");
   }
 
   private catalogLine(item: P5CartLineInput): P5CatalogLine {

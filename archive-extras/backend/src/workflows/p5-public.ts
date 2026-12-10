@@ -163,7 +163,7 @@ export function createP5PublicRequestHandler(
     if (verifiedQuote === undefined) {
       throw new P5DomainError("quote_stale");
     }
-    const receipt = await dependencies.repository.createCodOrder(
+    const receipt = await dependencies.repository.createOrder(
       submission,
       verifiedQuote,
       requireIdempotencyKey(context.req.header("Idempotency-Key")),

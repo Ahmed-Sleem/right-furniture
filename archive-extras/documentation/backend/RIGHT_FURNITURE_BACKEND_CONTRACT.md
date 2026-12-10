@@ -1,6 +1,6 @@
 # RIGHT FURNITURE — Backend Contract
 
-**Version:** 1.4 — repository-first target contract, L0 reconciled
+**Version:** 1.5 — repository-first target contract, L3 source boundary reconciled
 
 **Status:** This is the target implementation contract, not a statement that the listed routes are mounted or live. [`../COMPLETE_APPLICATION_LAUNCH_PLAN.md`](../COMPLETE_APPLICATION_LAUNCH_PLAN.md) is the current execution roadmap and takes precedence when it records a gap or later L-phase change. [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md) records completed P0a authorization for local/test-only repository code. P0b remains a hard stop for connected infrastructure, public writes, real records, staff access, providers, payment activation, and launch; a static review host cannot mount any of those paths.
 
@@ -14,7 +14,7 @@ The endpoint/state descriptions below are the required end state. Current source
 |---|---|---|
 | Foundation | The Worker mounts only its safe health route; `runtime/` is a noindex static catalogue/cart-review site. | L1/L8 compose the one Worker and static/API routing. |
 | P4 | Public and protected Custom-call/mobile-list handlers are separate synthetic test seams. | L1/L5 decide/mount only approved capabilities after their gates. |
-| P5 | The test seam creates **COD only** from a two-product synthetic catalogue; non-COD methods fail before persistence. | L3 creates the reviewed catalogue and generalized payment-attempt order transaction. |
+| P5 | L3 defines a seven-product/eleven-variant repository-local catalogue candidate and one synthetic COD/InstaPay order-attempt transaction. Card rejects before persistence; no route is activated. | L4 adds transfer codes/proof workflow; P0b must independently approve the production catalogue and operations. |
 | P6 | A library/protected review seam can act only on a synthetically seeded InstaPay attempt; no public manual order, generated code, upload route, queue, or code search exists. | L4/L5 add the unique-code/manual-proof/review workflow without exposing storage. |
 | P7 | Provider interfaces and callback rules are fixture-only; no transport, secret/configuration, or mounted route exists. | L7 plus P0b current merchant evidence may enable a hosted-card path later. |
 | P8 | Workspace and public-flow code are request/rendering contracts with an injected fake transport; they are not runtime clients or a protected workspace. | L5/L6 build a real isolated protected workspace and public checkout after server authority exists. |

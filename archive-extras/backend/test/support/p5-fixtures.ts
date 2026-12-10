@@ -15,6 +15,7 @@ export const TEST_P5_WORKFLOW_INPUT: P5WorkflowConfigInput = {
   quoteTtlSeconds: 300,
   orderListMaxLimit: 50,
   aggregateMaxDays: 31,
+  cardPaymentMode: "disabled",
   catalog: {
     version: "synthetic-catalog-v1",
     deliveryFeePiastres: 100_000,

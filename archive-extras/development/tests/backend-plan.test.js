@@ -21,7 +21,7 @@ const p8Runbook = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/P8_WOR
 
 test('backend plan preserves the reviewed minimal scope and separates code from launch activation', () => {
   assert.match(checklist, /\*\*Version:\*\* 3\.3 — repository-first, final-launch-account execution plan/);
-  assert.match(contract, /\*\*Version:\*\* 1\.4 — repository-first target contract, L0 reconciled/);
+  assert.match(contract, /\*\*Version:\*\* 1\.5 — repository-first target contract, L3 source boundary reconciled/);
   assert.match(checklist, /P0a authorizes repository-local\/test-only implementation/);
   assert.match(checklist, /all P1–P8 code-only phases were completed and merged before beginning any P0b account, credential, Cloudflare, payment-provider, database, DNS, storage, or deployment task/);
   assert.match(checklist, /temporary noindex Cloudflare Pages \*\*static\*\* review host/);
@@ -172,9 +172,14 @@ test('L0 reconciliation and L1 authority mapping keep analytics deterministic, c
   assert.match(p8Runbook, /order_analytics/);
   assert.match(p8Runbook, /workflow_analytics/);
   assert.match(documentationReadme, /current L0–L11 execution roadmap/);
-  assert.match(documentationReadme, /L0 and L1 are complete as local\/test-only work/);
+  assert.match(documentationReadme, /L0–L2 are complete as local\/test-only work/);
   assert.match(documentationReadme, /generic unavailable response for known P3–P6 paths/);
   assert.match(repositoryMap, /## 3\.4 Current L1 route authority/);
   assert.match(repositoryMap, /P7\/P8 remain intentionally unactivated/);
   assert.match(repositoryMap, /`503 service_unavailable`/);
+  assert.match(repositoryMap, /P5OrderRepository\.createOrder/);
+  assert.match(repositoryMap, /Card rejects before idempotency\/transaction work/);
+  assert.match(repositoryMap, /L4 owns transfer-note code generation/);
+  assert.match(contract, /repository-local catalogue candidate and one synthetic COD\/InstaPay order-attempt transaction/);
+  assert.match(p5Runbook, /Card returns unavailable before idempotency or transaction work/);
 });

@@ -435,3 +435,10 @@
 - Added an explicit disabled Worker application configuration/binding schema with strict host, Access, Turnstile, catalog/version, fee, environment-mixing, and feature-mode validation; the default L1 Worker remains unchanged and capability-free.
 - Added fake-tested, unmounted Hyperdrive/`pg`, private-R2, Turnstile Siteverify, static-assets, and safe-admin-audit-log seams. Added pinned `pg@8.16.3` plus type definitions and recorded the official dependency authority in the repository map/dependency inventory.
 - Added exhaustive configuration, adapter, logging, source-boundary, and documentation regressions; mutation/restoration and full local verification passed. No real binding, account, secret, database/storage/provider connection, public route, static delivery, or deployment was performed.
+
+## 2026-11-29 — L3 catalogue authority and generalized order-attempt creation
+
+- Added repository-local versioned seven-product/eleven-variant server catalogue candidate and generated display projection, with exact integer-piastre prices/delivery and no runtime catalogue trust.
+- Generalized P5 to one transactional COD/InstaPay creation path with exactly one initial attempt, authoritative total, snapshots, idempotency, event/audit, and minimal safe receipts. Card configuration is explicitly disabled-only and card fails before persistence.
+- Added exhaustive catalogue/factory/rollback/concurrency and source/documentation guard evidence. Updated living map, P5 runbook, contract, and phase handoff. Focused checks, deliberate mutations/restoration, and central verification passed (70 backend tests; audit 0 vulnerabilities).
+- No runtime/UI, route activation, provider, infrastructure, deployment, or real customer/payment work. Independent production catalogue approval remains P0b; L4 owns codes/proof/reconciliation.

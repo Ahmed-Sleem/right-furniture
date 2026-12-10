@@ -139,7 +139,7 @@ const P4_ADMIN_REPOSITORY_METHODS = [
   "createOrRescheduleAppointment", "cancelAppointment", "completeConsultation", "closeConsultation",
   "aggregateWorkflow", "searchSubscribers", "exportSubscribers",
 ] as const;
-const P5_PUBLIC_REPOSITORY_METHODS = ["quote", "createCodOrder"] as const;
+const P5_PUBLIC_REPOSITORY_METHODS = ["quote", "createOrder"] as const;
 const P5_ADMIN_REPOSITORY_METHODS = [
   "listOrders", "getOrder", "contactOrder", "confirmOrder", "completeOrder", "cancelOrder",
   "confirmCodCollection", "listCustomers", "getCustomer", "aggregateOrders",
