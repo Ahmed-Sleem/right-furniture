@@ -1,4 +1,6 @@
 import { withinTransaction, type SqlExecutor } from "../database-boundary.js";
+import { claimIdempotency, IdempotencyFingerprintConflictError, IdempotencyReplayExpiredError } from "../persistence/idempotency.js";
+import { requireIdempotencyKey } from "./p4-validation.js";
 import type { P6ProofCapabilityClaims } from "./p6-capability.js";
 import type { P6ProofMetadata } from "./p6-image.js";
 
@@ -13,7 +15,9 @@ export class P6DomainError extends Error {
       | "revision_conflict"
       | "object_mismatch"
       | "invalid_proof"
-      | "service_unavailable",
+      | "service_unavailable"
+      | "idempotency_conflict"
+      | "invalid_submission",
   ) {
     super(`P6 domain rule rejected the operation: ${code}.`);
     this.name = "P6DomainError";
@@ -36,6 +40,16 @@ export interface P6ProofReservation extends P6ProofMetadata {
   readonly attemptId: string;
   readonly orderId: string;
   readonly objectKey: string;
+}
+
+/** Optional library-only context; HTTP exposure remains a separate gated bundle. */
+export interface P6ProofSubmissionContext {
+  readonly orderReference: string;
+  readonly idempotencyKey: string;
+}
+
+export interface P6ProofSubmissionReservation extends P6ProofReservation {
+  readonly submission: "fresh" | "reserved" | "accepted";
 }
 
 export interface P6ReservedProof extends P6ProofReservation {}
@@ -171,10 +185,57 @@ export class P6ProofRepository {
   }
 
   /** Reserves one random object key and consumes a verified capability atomically. */
-  public async reserveProof(claims: P6ProofCapabilityClaims, metadata: P6ProofMetadata): Promise<P6ProofReservation> {
+  public async reserveProof(
+    claims: P6ProofCapabilityClaims,
+    metadata: P6ProofMetadata,
+    submission?: P6ProofSubmissionContext,
+  ): Promise<P6ProofSubmissionReservation> {
     assertProofMetadata(metadata);
-    const timestamp = new Date(this.now()).toISOString();
+    if (submission !== undefined) {
+      if (submission.orderReference !== claims.orderReference) throw new P6DomainError("capability_invalid");
+      try { requireIdempotencyKey(submission.idempotencyKey); }
+      catch { throw new P6DomainError("invalid_submission"); }
+    }
+    const now = this.now();
+    if (new Date(claims.expiresAt).getTime() <= now) throw new P6DomainError("capability_expired");
+    const timestamp = new Date(now).toISOString();
     return await withinTransaction(this.database, async () => {
+      const proofId = this.idFactory();
+      if (submission !== undefined) {
+        let replay: string | undefined;
+        try {
+          replay = await claimIdempotency(this.database, {
+            scope: "p6-proof-submission", route: "instapay-proof", key: submission.idempotencyKey,
+            fingerprint: JSON.stringify({
+              attemptId: claims.attemptId, orderReference: claims.orderReference,
+              capabilityVersion: claims.capabilityVersion, expiresAt: claims.expiresAt,
+              mediaType: metadata.mediaType, byteSize: metadata.byteSize,
+              width: metadata.width, height: metadata.height, checksumSha256: metadata.checksumSha256,
+            }),
+            safeResponseReference: proofId, now,
+            ttlSeconds: (new Date(claims.expiresAt).getTime() - now) / 1_000,
+            idFactory: this.idFactory,
+          });
+        } catch (error) {
+          if (error instanceof IdempotencyFingerprintConflictError || error instanceof IdempotencyReplayExpiredError) {
+            throw new P6DomainError("idempotency_conflict");
+          }
+          throw error;
+        }
+        if (replay !== undefined) {
+          const proof = await this.requireProof(replay);
+          const attempt = await this.requireAttempt(claims.attemptId);
+          if (proof.payment_attempt_id !== claims.attemptId || attempt.public_reference !== claims.orderReference
+            || attempt.payment_method !== "instapay" || Number(attempt.capability_version) !== claims.capabilityVersion + 1
+            || attempt.capability_consumed_at === null || attempt.capability_expires_at === null
+            || iso(attempt.capability_expires_at) !== claims.expiresAt
+            || !sameMetadata(metadataFrom(proof), metadata)) throw new P6DomainError("capability_invalid");
+          if (proof.state === "abandoned") throw new P6DomainError("capability_used");
+          // Accepted retries acknowledge the original submission, never live staff/payment status.
+          return { proofId: proof.id, attemptId: proof.payment_attempt_id, orderId: proof.order_id,
+            objectKey: proof.object_key, ...metadataFrom(proof), submission: proof.state };
+        }
+      }
       const claimed = await this.database.query<AttemptRow>(`
         UPDATE payment_attempts
         SET state = 'proof_reserved', capability_consumed_at = $1,
@@ -202,7 +263,6 @@ export class P6ProofRepository {
         RETURNING id;
       `, [timestamp, attempt.order_id]);
       if (order.rows[0] === undefined) throw new P6DomainError("revision_conflict");
-      const proofId = this.idFactory();
       const objectKey = this.objectKeyFactory();
       await this.database.query(`
         INSERT INTO proof_objects (
@@ -211,7 +271,7 @@ export class P6ProofRepository {
       `, [proofId, attempt.id, objectKey, metadata.mediaType, metadata.byteSize, metadata.width, metadata.height, metadata.checksumSha256, timestamp]);
       await this.appendEvent(attempt.order_id, "instapay_proof_reserved", null, "system-proof-reservation", null, timestamp);
       await this.appendAudit(null, "instapay_proof_reserved", "payment_attempt", attempt.id, "system-proof-reservation", { proof_state: "reserved" }, timestamp);
-      return { proofId, attemptId: attempt.id, orderId: attempt.order_id, objectKey, ...metadata };
+      return { proofId, attemptId: attempt.id, orderId: attempt.order_id, objectKey, ...metadata, submission: "fresh" };
     });
   }
 

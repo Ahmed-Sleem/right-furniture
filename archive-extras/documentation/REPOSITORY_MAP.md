@@ -1,7 +1,7 @@
 # RIGHT FURNITURE — Repository Map
 
-**Version:** 1.7 — living implementation map
-**Last manually re-audited:** 2026-11-29, during L4 library receipt/capability transaction and replay review
+**Version:** 1.8 — living implementation map
+**Last manually re-audited:** 2026-11-29, during L4 proof-upload idempotency prerequisite audit
 **Update rule:** update this map in every implementation phase when a route owner, runtime boundary, source root, generated artifact, test seam, permanent record, or phase status changes. This is a navigation/evidence aid; current source and the [complete launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md) remain authoritative.
 
 ---
@@ -174,6 +174,24 @@ The current branch/remote match `0713ac7`; rules, L4/§§6.1–6.4, DEC-01/02/03
 
 ---
 
+### 3.9 L4 chunk 3 — proof-submission retry prerequisite (implemented, local/test only)
+
+Local/remote `a1fbf87` and the required rules/plan/map/P5/P6/route/composition/source/test/owner evidence were reread. This matrix was recorded before source edits and reconciled with the verified implementation afterward. The contract's proof-upload endpoint requires `Idempotency-Key`, reference/capability binding and interrupted-object verification/finalization. Before this chunk the library consumed the capability then rejected **all** retries as used. Exposing the planned HTTP bundle before fixing this dependency would violate the contract. This chunk is therefore deliberately smaller than the public-route bundle: implement and verify library-level idempotent proof submission first; **no parser, route, HTTP continuation projection or default activation is added**.
+
+| Concern | Existing authority / gap | Bounded change and proof |
+|---|---|---|
+| Request identity | P6 already verified HMAC/expiry and validated one image; it lacked a reference-bound upload idempotency context. | Optional library context binds the expected public reference and bounded high-entropy key. Existing no-context callers retain one-shot behavior. Invalid/wrong/expired capabilities still fail before any replay. |
+| Atomic reservation | P2 already owns append-only scope/route/key/fingerprint/TTL response claims. P6 owns version consume/reservation/evidence in one transaction. | Reuse P2 in that **same** reservation transaction under an internal proof-submission namespace. Persist only safe claims/image metadata fingerprint and opaque proof ID; never raw capability/bytes/filename/code. Same key with other content/claims or an expired replay window fails closed. New keys never bypass one-use capability state. No migration/dependency is needed. |
+| Accepted retry | Accepted proof metadata is immutable; before this chunk every retry tried to reserve again and failed. | Exact accepted retry returns only the original awaiting-manual-check acknowledgment, no new put/read/delete, version change, record, paid claim or live staff status. |
+| Interrupted/in-flight retry | Blindly repeating private put would overwrite an existing object; immediately abandoning a missing object could race the first still-running put. | Exact reserved retry never puts or purges. If the known private object exists and matches all saved metadata, use the existing finalizer. If missing/unavailable/corrupt, fail without abandoning/replacing it; only the existing bounded reconciler owns cleanup. Abandoned reservations remain support-only, with no new capability or replacement. |
+| Scope/manual proof | Multipart/host/origin/Turnstile/rate/public projection remain absent. DEC-01/02/03/11/P0b remain unresolved. | Tests cover fresh/accepted/overlapping in-flight retry, object recovery, exact binding/metadata/key conflicts, expiry, rollback and non-leakage. Deliberate mutations/manual path review and central verification precede push. Return to the complete gated public bundle only after this prerequisite is pushed; full L4/protected search/P8/storyboard remain open. |
+
+**Reuse decision:** extend P6's existing reserve → private put → verify/finalize rather than duplicate upload logic; reuse P2 `claimIdempotency`, existing strict key validation and P6 checksum/image/HMAC primitives. No new signer, schema, store, external package or infrastructure action is required for this local transaction rule. The previously researched official PostgreSQL `ON CONFLICT` rule (§3.7) and existing P2 transaction/idempotency authority are reused, not copied. Bounded multipart parser/library selection remains a required research/design step of the next public-bundle chunk, not implemented here.
+
+**Chunk 3 evidence:** `test/p6-submission.test.ts` adds eight cases; the existing `l4-instapay-receipt.test.ts` managed-initial-claims case now exercises exact upload replay without renewal. Focused P6/receipt/submission suite: 20/20. Central verifier: 91/91 backend tests, TypeScript/build, audit 0, plus static/docs/JavaScript checks. Eleven deliberate source mutations produced the intended failures (all eight new cases and managed receipt handoff), followed by byte-exact source restoration. Documentation guards now expect contract v1.8, preserve the public-route gap and assert this library-only retry boundary (12/12); three deliberate document mutations also failed/restored. Manually traced first/new-key/accepted/reserved/corrupt/unavailable/expired/abandoned paths and checked safe persistence/response boundaries. The overlap proof pauses the first private put **after** its reservation commits; it is not simultaneous multi-connection PostgreSQL contention, a real provider visibility test, a browser or a production rehearsal. No UI changed; browser/live deployment testing is not claimed.
+
+---
+
 ## 4. Test and verification map
 
 | Path | What it proves | Scope limit |
@@ -210,4 +228,4 @@ The current branch/remote match `0713ac7`; rules, L4/§§6.1–6.4, DEC-01/02/03
 
 ## 7. Current next step
 
-**L4 chunk 2 implemented:** injected library receipt/initial claims/snapshot/replay seam in §3.8; focused/mutation/manual review and central verification passed (83 backend tests; audit 0 vulnerabilities), push handoff follows. Existing HTTP projection/default composition/runtime stay code/capability-free. Next bounded L4 work must reread §3.8 and design one complete multipart/abuse-control and public receipt projection bundle; protected review queue/search/detail and P8/full storyboard also remain open. No production recipient, upload route, public write, infrastructure or P0b action.
+**L4 chunk 3 implemented/verified:** the library proof-submission retry prerequisite is in §3.9. Next: reread the rules/plan/map/evidence, research the bounded multipart reader, and design the complete fail-closed injected synthetic HTTP proof/receipt dependency bundle before changing route/projection/composition authority. This is not full L4 completion. Existing routes/default/runtime remain unchanged; parser/abuse/public bundle, staff queue/search/detail and P8/storyboard remain pending. No production recipient/provider/infrastructure/public write/P0b action.

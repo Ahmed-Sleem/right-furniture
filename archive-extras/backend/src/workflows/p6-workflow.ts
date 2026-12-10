@@ -1,5 +1,5 @@
 import { P6ProofCapabilityService } from "./p6-capability.js";
-import { P6DomainError, P6ProofRepository, type P6MutationContext, type P6PrivateProofRecord, type P6ProofReservation } from "./p6-repository.js";
+import { P6DomainError, P6ProofRepository, type P6MutationContext, type P6PrivateProofRecord, type P6ProofReservation, type P6ProofSubmissionContext } from "./p6-repository.js";
 import { validateSingleP6ProofImage, type P6ProofMetadata } from "./p6-image.js";
 import type { P6PrivateObjectStore } from "./p6-store.js";
 
@@ -28,14 +28,23 @@ export class P6ProofWorkflow {
   }
 
   /** One valid binary image transitions only to awaiting manual review, never paid. */
-  public async submitProof(capability: string, files: readonly Uint8Array[]): Promise<{ readonly paymentState: "awaiting_manual_check" }> {
-    const verification = await this.capabilities.verify(capability);
+  public async submitProof(
+    capability: string,
+    files: readonly Uint8Array[],
+    submission?: P6ProofSubmissionContext,
+  ): Promise<{ readonly paymentState: "awaiting_manual_check" }> {
+    const verification = await this.capabilities.verify(capability, submission === undefined ? {} : { orderReference: submission.orderReference });
     if (verification.kind === "invalid") throw new P6DomainError("capability_invalid");
     if (verification.kind === "expired") throw new P6DomainError("capability_expired");
     const image = await validateSingleP6ProofImage(files);
-    const reservation = await this.repository.reserveProof(verification.claims, image);
-    await this.objects.put({ objectKey: reservation.objectKey, bytes: image.bytes, mediaType: image.mediaType });
-    await this.finalizeFromPrivateStore(reservation);
+    const reservation = await this.repository.reserveProof(verification.claims, image, submission);
+    if (reservation.submission === "fresh") {
+      await this.objects.put({ objectKey: reservation.objectKey, bytes: image.bytes, mediaType: image.mediaType });
+    }
+    if (reservation.submission !== "accepted") {
+      // A retry must not overwrite, purge, or abandon an in-flight original upload.
+      await this.finalizeFromPrivateStore(reservation, reservation.submission === "fresh");
+    }
     return { paymentState: "awaiting_manual_check" };
   }
 
@@ -75,24 +84,30 @@ export class P6ProofWorkflow {
     return await this.repository.rejectInstapay(attemptId, expectedRevision, reason, context);
   }
 
-  private async finalizeFromPrivateStore(reservation: P6ProofReservation): Promise<void> {
+  private async finalizeFromPrivateStore(reservation: P6ProofReservation, abandonMismatch = true): Promise<void> {
     const stored = await this.objects.get(reservation.objectKey);
     if (stored === undefined || stored.mediaType !== reservation.mediaType) {
-      await this.objects.delete(reservation.objectKey);
-      await this.repository.abandonProof(reservation.proofId);
+      if (abandonMismatch) {
+        await this.objects.delete(reservation.objectKey);
+        await this.repository.abandonProof(reservation.proofId);
+      }
       throw new P6DomainError("object_mismatch");
     }
     let image;
     try {
       image = await validateSingleP6ProofImage([stored.bytes]);
     } catch {
-      await this.objects.delete(reservation.objectKey);
-      await this.repository.abandonProof(reservation.proofId);
+      if (abandonMismatch) {
+        await this.objects.delete(reservation.objectKey);
+        await this.repository.abandonProof(reservation.proofId);
+      }
       throw new P6DomainError("object_mismatch");
     }
     if (!sameMetadata(reservation, image)) {
-      await this.objects.delete(reservation.objectKey);
-      await this.repository.abandonProof(reservation.proofId);
+      if (abandonMismatch) {
+        await this.objects.delete(reservation.objectKey);
+        await this.repository.abandonProof(reservation.proofId);
+      }
       throw new P6DomainError("object_mismatch");
     }
     // A database finalization conflict must not delete a potentially accepted object.

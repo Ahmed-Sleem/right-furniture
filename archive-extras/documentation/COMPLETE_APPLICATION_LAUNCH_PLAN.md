@@ -436,6 +436,8 @@ These phases replace the unsafe interpretation that existing P1–P8 test seams 
 
 **Exit gate and permanent record:** the whole desired manual workflow is demonstrated against fakes without false payment claims; deliberate mutation of code binding or confirm guard fails; receipt-policy and reissue decision status is recorded.
 
+**Current local progress (2026-11-29):** chunk 1 implements internal unique-code allocation/binding; chunk 2 adds optional atomic synthetic library instructions/initial claims and non-renewing receipt replay; chunk 3 adds the prerequisite library upload idempotency context using the same P2/P6 transaction/private-store authority. Exact accepted retry returns the original pending-review acknowledgment; reserved retry verifies/finalizes only, never re-puts/purges/abandons. HTTP continuation/upload, multipart/abuse dependency bundle, protected queue/search/detail, P8 models and full fake storyboard remain incomplete. L4 exit is **not** claimed; no public/runtime/provider/P0b activation follows. See `REPOSITORY_MAP.md` §§3.7–3.9 for bounded evidence and the next reread gate.
+
 ### L5 — New protected workspace and staff operations
 
 **Purpose:** Turn P8’s contract into a real, separately protected admin application without adapting the public dashboard shell.

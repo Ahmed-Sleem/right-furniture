@@ -160,8 +160,10 @@ test("L4 generated continuation feeds the existing P6 private workflow once and 
     await assert.rejects(() => store.workflow.submitProof(`${initial.proofUpload.capability}x`, [p6Png()]), /capability_invalid/);
     const wrongAttempt = await store.capabilities.issue({ ...verified.claims, attemptId: "70000000-0000-7000-8000-000000000099" });
     await assert.rejects(() => store.workflow.submitProof(wrongAttempt.capability, [p6Png()]));
-    assert.deepEqual(await store.workflow.submitProof(initial.proofUpload.capability, [p6Png()]), { paymentState: "awaiting_manual_check" });
+    const submission = { orderReference: receipt.reference, idempotencyKey: "synthetic-managed-proof-key-0001" };
+    assert.deepEqual(await store.workflow.submitProof(initial.proofUpload.capability, [p6Png()], submission), { paymentState: "awaiting_manual_check" });
     const before = await persisted(store.database);
+    assert.deepEqual(await store.workflow.submitProof(initial.proofUpload.capability, [p6Png()], submission), { paymentState: "awaiting_manual_check" });
     assert.deepEqual((await store.submit()).instapay, { kind: "support_required" });
     await assert.rejects(() => store.workflow.submitProof(initial.proofUpload.capability, [p6Png()]), /capability_used/);
     await assert.rejects(() => store.workflow.issueUploadCapability(verified.claims.attemptId, receipt.reference), /invalid_transition/);

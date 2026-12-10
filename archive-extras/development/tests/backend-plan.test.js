@@ -21,7 +21,7 @@ const p8Runbook = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/P8_WOR
 
 test('backend plan preserves the reviewed minimal scope and separates code from launch activation', () => {
   assert.match(checklist, /\*\*Version:\*\* 3\.3 — repository-first, final-launch-account execution plan/);
-  assert.match(contract, /\*\*Version:\*\* 1\.7 — repository-first target contract, L4 library-receipt boundary reconciled/);
+  assert.match(contract, /\*\*Version:\*\* 1\.8 — repository-first target contract, L4 library proof-retry boundary reconciled/);
   assert.match(checklist, /P0a authorizes repository-local\/test-only implementation/);
   assert.match(checklist, /all P1–P8 code-only phases were completed and merged before beginning any P0b account, credential, Cloudflare, payment-provider, database, DNS, storage, or deployment task/);
   assert.match(checklist, /temporary noindex Cloudflare Pages \*\*static\*\* review host/);
@@ -164,7 +164,7 @@ test('L0 reconciliation and L1 authority mapping keep analytics deterministic, c
   assert.match(p8AdminClient, /\/api\/v1\/admin\/analytics\/workflows/);
   assert.doesNotMatch(p8AdminClient, /queryPath\("\/api\/v1\/admin\/analytics",/);
   assert.match(contract, /Current source\/composition boundary/);
-  assert.match(contract, /no public manual order, generated code, upload route, queue, or code search exists/);
+  assert.match(contract, /No public upload\/continuation route, queue, code search or live manual order exists/);
   assert.match(contract, /exact code \*\*and amount\*\*/);
   assert.match(ownerDecisions, /controlled payment-note\/search rehearsal/);
   assert.match(p5Runbook, /analytics\/orders/);
@@ -205,4 +205,16 @@ test('L4 library receipt keeps initial replay non-renewing and leaves HTTP/uploa
   assert.match(p5Runbook, /continuation omitted by that handler's explicit safe projection/);
   assert.match(p5Runbook, /no token\/code\/new transfer instruction or replacement/);
   assert.match(contract, /No route is activated/);
+});
+
+
+test('L4 proof retry remains library-only, non-renewing and non-destructive rather than public activation', () => {
+  assert.match(repositoryMap, /### 3\.9 L4 chunk 3 — proof-submission retry prerequisite \(implemented, local\/test only\)/);
+  assert.match(repositoryMap, /no parser, route, HTTP continuation projection or default activation is added/);
+  assert.match(contract, /accepted retries acknowledge the original submission, reserved retries verify\/finalize only/);
+  assert.match(p6Runbook, /exact reserved retry \*\*never puts, deletes or abandons\*\*/);
+  assert.match(p6Runbook, /does not read\/write\/delete the private object/);
+  assert.match(p6Runbook, /P5 order-receipt retry after consumption still returns `support_required`/);
+  assert.match(completeLaunchPlan, /L4 exit is \*\*not\*\* claimed/);
+  assert.match(repositoryMap, /not simultaneous multi-connection PostgreSQL contention/);
 });

@@ -25,6 +25,18 @@ The tested flow is:
 5. Protected staff can read an accepted proof only through the unmounted admin seam. The response uses `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, the inherited restrictive sandbox CSP, and a generated fixed attachment name. There is no public read route.
 6. A protected staff member must explicitly supply external reconciliation confirmation to transition an accepted `awaiting_manual_check` attempt to `paid`, or supply a bounded reason to transition it to `rejected`. Neither operation changes order status. Both append order/audit events; rejection retains the accepted private proof metadata/object mapping.
 
+### L4 chunk 3 — optional library submission retry context
+
+`submitProof(capability, files, { orderReference, idempotencyKey })` optionally binds the expected reference and existing bounded high-entropy key validator. The old two-argument form stays one-shot. HMAC/expiry and strict image validation still precede reservation/replay; no public parser/handler/composition is added.
+
+`reserveProof` reuses P2 `claimIdempotency` in the same transaction as capability consumption, proof reservation, order/attempt transition and evidence. Its internal scope/route are `p6-proof-submission` / `instapay-proof`. The append-only fingerprint contains only verified claim fields and detected image metadata/checksum; the safe response reference is an opaque proof UUID, never a token/object key/filename/byte payload. Its replay window ends at the original capability expiry, with no renewal. Changed keys cannot bypass the consumed capability; changed content/claims under the same key fail closed; transaction faults leave no key or partial reservation.
+
+- An exact accepted retry returns only the original `{ paymentState: "awaiting_manual_check" }` acknowledgment. It does not read/write/delete the private object, append evidence, advance state, or disclose later paid/rejected staff status.
+- An exact reserved retry **never puts, deletes or abandons**. A matching existing keyed object may pass the existing finalizer. Missing/corrupt/unavailable objects fail/defer without changing reservation state. Only the bounded reconciler retains cleanup authority; do not reinterpret an in-flight retry as a replacement or reissue flow. Abandoned/expired managed claims remain support-only.
+- P5 order-receipt retry after consumption still returns `support_required`; this does not redistribute the capability. Upload replay requires the original still-live in-memory capability, original reference/key and identical image. DEC-01 is not silently resolved.
+
+`test/p6-submission.test.ts` covers the eight positive/adversarial cases, including rollback and an overlapping retry while the original private put is paused after reservation commit. The managed L4 receipt test proves that original initial claims participate without legacy reissue. These are local PGlite/in-memory tests, not real multi-connection PostgreSQL contention, store consistency, browser, retention/policy or production evidence. Multipart parsing and the full host/origin/rate/Turnstile/receipt bundle remain required later L4 work.
+
 The checked `0005_p6_proof_invariants.sql` migration requires accepted timestamps and legal `reserved → accepted|abandoned` proof transitions while freezing proof metadata. Existing P2 partial uniqueness and accepted-proof immutability remain in force.
 
 ## Deferred P0b/P8 activation procedure — not authorized
