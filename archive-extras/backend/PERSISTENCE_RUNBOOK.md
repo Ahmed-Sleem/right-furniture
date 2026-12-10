@@ -12,6 +12,12 @@ P2 adds checked PostgreSQL SQL and synthetic local verification only. `@electric
 - P0b production migration uses a direct Neon/PostgreSQL migration connection and `rf_migrator`, never a browser or Worker request connection.
 - There is no unreviewed destructive down migration. Recover a bad release by rolling application code back when compatible or by restoring a verified backup under an approved incident/runbook decision.
 
+## L4 forward-only transfer-reference guard
+
+`0007_l4_transfer_reference_immutable.sql` closes a specific schema gap: the prior transition guard freezes payment method/state rules but permits `manual_reference` reassignment. The new UPDATE trigger freezes that field (including NULL-to-code and code-to-NULL changes, plus attempt/order identity) without changing its existing unique index or imposing a guessed production format on historical data. New application codes are assigned only on attempt INSERT. No historical file is edited and there is no automatic legacy-code backfill/reissue. Existing NULLs stay NULL; any later operational legacy remediation needs its own reviewed migration/policy, not a hidden request-time update.
+
+`test/migration-and-recovery.test.ts` upgrades an isolated six-migration fixture with an older differently formatted transfer reference, applies checked history twice, preserves the reference, rejects reassignment, and still allows capability-version updates. New-install and all P6/P7 state tests also run all seven migrations. These are synthetic proofs only; no production database is migrated.
+
 ## Local synthetic proof
 
 ```bash

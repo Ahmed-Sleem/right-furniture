@@ -14,7 +14,7 @@ Run:
 npm --prefix archive-extras/backend run verify
 ```
 
-`test/p6-proofs.test.ts` creates a fresh PGlite database, a synthetically seeded InstaPay attempt/reference, a local HMAC key, locally signed Access-style assertions, and an in-memory private-object adapter. It makes no network request and stores no real image/transfer information. The seed is a fixture only: **P6 does not create an order, issue a customer transfer-note code, provide a public manual-transfer order flow, or expose a staff code-search queue.** Those missing connected capabilities are L4/L5 work and remain unmounted.
+`test/p6-proofs.test.ts` creates a fresh PGlite database, a synthetically seeded InstaPay attempt/reference, a local HMAC key, locally signed Access-style assertions, and an in-memory private-object adapter. It makes no network request and stores no real image/transfer information. The seed is a fixture only: **P6 does not create an order, issue a customer transfer-note code, provide a public manual-transfer order flow, or expose a staff code-search queue.** L4 first chunk now generates and freezes an internal code during P5 InstaPay creation, but does not yet connect it to P6/customer receipts. The missing connected capabilities are still later L4/L5 work and remain unmounted.
 
 The tested flow is:
 

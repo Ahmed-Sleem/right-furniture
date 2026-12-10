@@ -1,7 +1,7 @@
 # RIGHT FURNITURE — Repository Map
 
-**Version:** 1.5 — living implementation map
-**Last manually re-audited:** 2026-11-29, during L3 implementation and synthetic transaction review
+**Version:** 1.6 — living implementation map
+**Last manually re-audited:** 2026-11-29, during L4 internal-code implementation and transaction/binding review
 **Update rule:** update this map in every implementation phase when a route owner, runtime boundary, source root, generated artifact, test seam, permanent record, or phase status changes. This is a navigation/evidence aid; current source and the [complete launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md) remain authoritative.
 
 ---
@@ -59,7 +59,7 @@
 | Area | Source / adapters | Current route state |
 |---|---|---|
 | P4 Custom calls/mobile list | `workflows/p4-*`, `adapters/p4-*` | Public synthetic writes and protected workflow reads/mutations are separate test seams. |
-| P5 quotes/orders + L3 catalogue | `workflows/p5-*`, `workflows/l3-catalog.ts`, `adapters/p5-*` | L3 candidate catalogue and generalized synthetic COD/InstaPay transaction; card disabled. P5 owns `/api/v1/admin/analytics/orders`. |
+| P5 quotes/orders + L3 catalogue + L4 internal codes | `workflows/p5-*`, `workflows/l3-catalog.ts`, `adapters/p5-*` | L3 candidate catalogue and generalized synthetic COD/InstaPay transaction; L4 inserts an internal immutable transfer code. Card disabled; no code-bearing customer receipt. P5 owns `/api/v1/admin/analytics/orders`. |
 | P6 private InstaPay proof | `workflows/p6-*`, `adapters/p6-*` | Library-only proof submission and protected review/read seam for a seeded attempt; no public upload/order/code/search flow. |
 | P7 Paymob | `workflows/p7-*` | Fixture/provider-contract code only; P7 public/provider manifests are empty. |
 | P8 workspace/public-flow contracts | `workspace/p8-*` | Request/rendering model with injected transport only; no runtime client/mount. Its Analytics view has `order_analytics` and `workflow_analytics` reads. |
@@ -132,6 +132,27 @@ This matrix records the L3 source truth after rereading the phase card, data mod
 
 ---
 
+### 3.7 L4 manual-transfer authority/gap matrix — first chunk implemented
+
+L4 owns transfer-note code generation; this first chunk implements internal allocation only, not the complete manual workflow.
+
+L3 local/remote equality was rechecked at `f9e63c1`; required rules, plan §§6.1–6.4/L4, P2/P5/P6/P8 source/tests/runbooks, owner decisions, runtime checkout/source guards and phase records were reread. This matrix authorizes only local/synthetic code, not a public transfer option or an operational record.
+
+| Concern | Existing authority / verified gap | First chunk / later owner |
+|---|---|---|
+| Code generation | Before this chunk P5 inserted null `manual_reference`; P6 fixtures seeded a code manually. Now `workflows/l4-transfer-code.ts` owns code generation/insertion in P5's existing transaction. | Implemented one Web Crypto generator with a conservative fixture-only `RF-` + 12-symbol unambiguous base32 format (60 random bits). DEC-11 must approve/rehearse the final production format; no production recipient/configuration is supplied. |
+| Atomic uniqueness | `0001` already makes `manual_reference` unique; `0006` allows one attempt per order. P5 owns the creation transaction and idempotency. | `insertL4InstapayAttempt` inserts a code in that same transaction using targeted `ON CONFLICT (manual_reference) DO NOTHING RETURNING id`, retry at most five candidates. Do not catch a PostgreSQL uniqueness error inside an aborted transaction or suppress unrelated constraint errors. Replays do not allocate another code. |
+| Immutable binding | The pre-chunk `0002`/`0006` guards freeze payment method and legal states but did not freeze `manual_reference`; `0007` now prevents reassignment by UPDATE. | Implemented justified forward-only `0007` freezes the reference on UPDATE (including clearing or late assignment; attempt/order identity is also frozen). Existing history `0001`–`0006` stays byte-identical; no data backfill/format constraint on historical fixtures or production migration is authorized. |
+| Receipts and leakage | P5 receipts expose only order reference/status/payment state, never attempt IDs or manual references. Protected P5/customer/analytics projections do not select manual reference. | Preserve those projections and generic errors/audit payloads in this chunk; code remains internal. Later L4 chunk must add the minimal original-receipt transfer instructions/total/capability and protected review projection together with their controls. No public code lookup or URL/log/storage exposure. |
+| Proof/capability | P6 already owns HMAC/version/expiry/reservation/private put/finalize/reconciliation; it is library-only and starts from seeded attempts. | Reuse, do not replace. Multipart body limits/host/origin/Turnstile/rate gate, code-bound receipt issuance, queue/search/detail and P8 models remain later L4 chunks. No upload route or new route owner now. |
+| Recovery/policy gates | DEC-01 reissue/replacement and DEC-02 proof-risk policy are unresolved; DEC-11 requires real note/search rehearsal. | Keep recovery/reissue/public upload/production recipient features unavailable; no second-proof or self-service recovery promise. Structural image checks are not codec decoding/malware scanning. P0b still blocks every account/provider/payment/deployment action. |
+
+**First chunk proof (`test/l4-transfer-code.test.ts` and forward-upgrade coverage in `test/migration-and-recovery.test.ts`):** deterministic entropy/alphabet mapping and generator failures; collision retry then success; five-collision rollback of all new records/idempotency; non-reference constraints fail immediately; same-key replay does not regenerate, concurrent creation stays unique; code never appears in existing public/protected unrelated/analytics/customer/error/audit projections; forward migration freezes binding while legal capability/state updates remain possible. Deliberately mutate authority/retry/rollback/binding guards; restore exactly, manually trace transaction/receipt boundaries, run central verification, record/push this chunk before starting the next one.
+
+**Reuse/reference decision:** retain native Web Crypto, existing P5/P2 SQL transaction/idempotency and P6 proof primitives; add no dependency. PostgreSQL's official INSERT reference (`postgres/postgres`, `REL_17_STABLE`, `doc/src/sgml/ref/insert.sgml`, blob `d73ff3d51f7cddb8f63a6664a0b8c8fa68836d61`, read through GitHub API) confirms targeted unique-index inference and `DO NOTHING` semantics. The unique index, not a preflight SELECT/randomness claim, arbitrates collisions. PGlite proves local SQL behavior only; real PostgreSQL concurrency/load remains a later operational gate.
+
+---
+
 ## 4. Test and verification map
 
 | Path | What it proves | Scope limit |
@@ -168,4 +189,4 @@ This matrix records the L3 source truth after rereading the phase card, data mod
 
 ## 7. Current next step
 
-**L3 local/test code and phase-exit verification are complete.** L4 is the next permitted phase after this evidence is pushed and a fresh L4 checklist/reread. L4 owns transfer-note code generation, receipt capability/upload, and manual reconciliation. Do not connect infrastructure, mount a route, serve assets, activate a provider/public write, add a deployment manifest, or cross P0b.
+**L4 first chunk implemented:** internal transfer-code generation, atomic bounded collision handling and immutable binding per §3.7. Focused tests, deliberate mutation/restoration and central verification passed (76 backend tests; audit 0 vulnerabilities). Keep all receipt/upload/review/UI integration and full L4 phase completion explicitly pending. Next chunk must reread §3.7/P5/P6 and design code/instructions/expected-total/capability receipt issuance and replay without reissue or raw-capability persistence. No infrastructure, route activation, provider, public write, or P0b action.

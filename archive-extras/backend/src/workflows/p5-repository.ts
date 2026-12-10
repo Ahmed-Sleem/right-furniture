@@ -4,6 +4,7 @@ import type { P5CatalogLine } from "./p5-catalog.js";
 import type { P5WorkflowConfig } from "./p5-config.js";
 import { sameP5CartLines, type P5VerifiedQuote } from "./p5-quote-token.js";
 import type { P5CartLineInput, P5OrderSubmission, P5QuoteRequest } from "./p5-validation.js";
+import { insertL4InstapayAttempt, L4TransferCodeUnavailableError } from "./l4-transfer-code.js";
 import { P4ValidationError } from "./p4-validation.js";
 
 export type P5OrderStatus = "new" | "contacted" | "confirmed" | "completed" | "cancelled";
@@ -32,6 +33,8 @@ export interface P5RepositoryOptions {
   readonly now?: () => number;
   readonly idFactory?: () => string;
   readonly publicReferenceFactory?: () => string;
+  /** Injected only for deterministic local collision tests; native Web Crypto is the default. */
+  readonly transferCodeFactory?: () => string;
 }
 
 export interface P5OrderQuote {
@@ -287,6 +290,7 @@ export class P5OrderRepository {
   private readonly now: () => number;
   private readonly idFactory: () => string;
   private readonly publicReferenceFactory: () => string;
+  private readonly transferCodeFactory: (() => string) | undefined;
 
   public constructor(
     private readonly database: SqlExecutor,
@@ -296,6 +300,7 @@ export class P5OrderRepository {
     this.now = options.now ?? Date.now;
     this.idFactory = options.idFactory ?? safeUuidV7;
     this.publicReferenceFactory = options.publicReferenceFactory ?? safePublicReference;
+    this.transferCodeFactory = options.transferCodeFactory;
   }
 
   public quote(input: P5QuoteRequest): P5OrderQuote {
@@ -427,10 +432,21 @@ export class P5OrderRepository {
           line.unitPricePiastres, line.quantity, quote.catalogVersion, timestamp,
         ]);
       }
-      await this.database.query(`
-        INSERT INTO payment_attempts (id, order_id, method, amount_piastres, state, created_at, updated_at)
-        VALUES ($1, $2, $3, $4, $5, $6, $6);
-      `, [this.idFactory(), orderId, submission.paymentMethod, quote.totalPiastres, paymentState, timestamp]);
+      if (submission.paymentMethod === "instapay") {
+        try {
+          await insertL4InstapayAttempt(this.database, {
+            attemptId: this.idFactory(), orderId, amountPiastres: quote.totalPiastres, timestamp,
+          }, this.transferCodeFactory);
+        } catch (error) {
+          if (error instanceof L4TransferCodeUnavailableError) throw new P5DomainError("service_unavailable");
+          throw error;
+        }
+      } else {
+        await this.database.query(`
+          INSERT INTO payment_attempts (id, order_id, method, amount_piastres, state, created_at, updated_at)
+          VALUES ($1, $2, $3, $4, $5, $6, $6);
+        `, [this.idFactory(), orderId, submission.paymentMethod, quote.totalPiastres, paymentState, timestamp]);
+      }
       await this.appendEvent(orderId, "order_requested", null, requestId, null, timestamp);
       await this.appendAudit(null, "order_requested", "order", orderId, requestId, {
         status: "new",

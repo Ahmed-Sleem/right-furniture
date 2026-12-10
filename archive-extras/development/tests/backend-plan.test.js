@@ -21,7 +21,7 @@ const p8Runbook = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/P8_WOR
 
 test('backend plan preserves the reviewed minimal scope and separates code from launch activation', () => {
   assert.match(checklist, /\*\*Version:\*\* 3\.3 — repository-first, final-launch-account execution plan/);
-  assert.match(contract, /\*\*Version:\*\* 1\.5 — repository-first target contract, L3 source boundary reconciled/);
+  assert.match(contract, /\*\*Version:\*\* 1\.6 — repository-first target contract, L4 internal-code boundary reconciled/);
   assert.match(checklist, /P0a authorizes repository-local\/test-only implementation/);
   assert.match(checklist, /all P1–P8 code-only phases were completed and merged before beginning any P0b account, credential, Cloudflare, payment-provider, database, DNS, storage, or deployment task/);
   assert.match(checklist, /temporary noindex Cloudflare Pages \*\*static\*\* review host/);
@@ -182,4 +182,15 @@ test('L0 reconciliation and L1 authority mapping keep analytics deterministic, c
   assert.match(repositoryMap, /L4 owns transfer-note code generation/);
   assert.match(contract, /repository-local catalogue candidate and one synthetic COD\/InstaPay order-attempt transaction/);
   assert.match(p5Runbook, /Card returns unavailable before idempotency or transaction work/);
+});
+
+
+test('L4 internal code chunk documents immutable binding and keeps customer workflow and production approval pending', () => {
+  assert.match(repositoryMap, /### 3\.7 L4 manual-transfer authority\/gap matrix — first chunk implemented/);
+  assert.match(repositoryMap, /retry at most five candidates/);
+  assert.match(repositoryMap, /DEC-11 must approve\/rehearse the final production format/);
+  assert.match(repositoryMap, /Preserve those projections and generic errors\/audit payloads in this chunk; code remains internal/);
+  assert.match(contract, /persists an internal immutable transfer code without exposing it/);
+  assert.match(p5Runbook, /\*\*L4 is not complete:\*\*/);
+  assert.match(p5Runbook, /No recipient, code-bearing customer receipt, public upload, production migration, route activation, recovery\/reissue or payment is enabled/);
 });

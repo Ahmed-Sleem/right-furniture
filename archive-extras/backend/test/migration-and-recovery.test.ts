@@ -4,6 +4,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { PGlite } from "@electric-sql/pglite";
 
 import { readMigrations, runMigrations, withinTransaction } from "../src/persistence/migrations.js";
 import { createMigratedSyntheticDatabase, pgliteExecutor } from "./support/pglite.js";
@@ -27,6 +28,7 @@ test("P2 applies checked SQL migrations once and rejects an edited migration his
       "0004_consultation_workflow_invariants.sql",
       "0005_p6_proof_invariants.sql",
       "0006_p7_card_gateway_invariants.sql",
+      "0007_l4_transfer_reference_immutable.sql",
     ]);
     const tables = await executor.query<{ table_name: string }>(`
       SELECT table_name FROM information_schema.tables
@@ -146,5 +148,43 @@ test("P2 rolls back a failed synthetic transaction and restores an encrypted iso
     }
   } finally {
     await database.close();
+  }
+});
+
+test("L4 forward migration preserves historical references and freezes binding without blocking capability updates", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "rf-l4-upgrade-"));
+  const database = new PGlite();
+  const executor = pgliteExecutor(database);
+  try {
+    const migrations = await readMigrations();
+    for (const migration of migrations.filter((entry) => entry.name < "0007")) {
+      await writeFile(join(directory, migration.name), migration.sql);
+    }
+    await runMigrations(executor, directory);
+    await database.exec(`
+      INSERT INTO customers (id, primary_mobile_e164, latest_name)
+      VALUES ('10000000-0000-7000-8000-000000000001', '+201012345678', 'Synthetic historical customer');
+      INSERT INTO orders (
+        id, public_reference, customer_id, payment_method, payment_state, catalog_version,
+        subtotal_piastres, delivery_fee_piastres, total_piastres, contact_snapshot, delivery_snapshot
+      ) VALUES (
+        '20000000-0000-7000-8000-000000000001', 'RF-HISTORICAL-ORDER', '10000000-0000-7000-8000-000000000001',
+        'instapay', 'awaiting_proof', 'synthetic-v1', 250000, 100000, 350000, '{}'::jsonb, '{}'::jsonb
+      );
+      INSERT INTO payment_attempts (id, order_id, method, amount_piastres, state, manual_reference)
+      VALUES ('30000000-0000-7000-8000-000000000001', '20000000-0000-7000-8000-000000000001',
+        'instapay', 350000, 'awaiting_proof', 'RF-HISTORICAL-TRANSFER-0001');
+    `);
+    await runMigrations(executor);
+    await runMigrations(executor);
+    const references = await database.query<{ manual_reference: string }>("SELECT manual_reference FROM payment_attempts;");
+    assert.deepEqual(references.rows, [{ manual_reference: "RF-HISTORICAL-TRANSFER-0001" }]);
+    await database.exec("UPDATE payment_attempts SET capability_version = 1;");
+    await assert.rejects(() => database.exec("UPDATE payment_attempts SET manual_reference = 'RF-CHANGED';"), /transfer reference is immutable/);
+    const applied = await database.query<{ count: number | string }>("SELECT count(*) AS count FROM schema_migrations;");
+    assert.equal(Number(applied.rows[0]?.count), 7);
+  } finally {
+    await database.close();
+    await rm(directory, { recursive: true, force: true });
   }
 });

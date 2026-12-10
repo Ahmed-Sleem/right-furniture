@@ -442,3 +442,10 @@
 - Generalized P5 to one transactional COD/InstaPay creation path with exactly one initial attempt, authoritative total, snapshots, idempotency, event/audit, and minimal safe receipts. Card configuration is explicitly disabled-only and card fails before persistence.
 - Added exhaustive catalogue/factory/rollback/concurrency and source/documentation guard evidence. Updated living map, P5 runbook, contract, and phase handoff. Focused checks, deliberate mutations/restoration, and central verification passed (70 backend tests; audit 0 vulnerabilities).
 - No runtime/UI, route activation, provider, infrastructure, deployment, or real customer/payment work. Independent production catalogue approval remains P0b; L4 owns codes/proof/reconciliation.
+
+## 2026-11-29 — L4 first chunk: internal transfer codes, not payment activation
+
+- Added native-crypto fixture-format transfer codes with unique-index collision arbitration and five-candidate limit inside P5's existing atomic order transaction; exact replay/COD/card do not allocate codes.
+- Added forward-only `0007` immutable transfer-reference guard, plus six-to-seven historical upgrade, entropy/collision/rollback/replay/concurrency/no-leakage regressions. Earlier migrations are unchanged.
+- Updated map v1.6, contract v1.6, runbooks and durable L4 handoff. Focused/mutation checks and central verification passed (76 backend tests; audit 0 vulnerabilities).
+- L4 remains in progress. Customer code/instructions/capability response, multipart upload, protected review search/queue and P8 integration are not built by this chunk; no runtime, real recipient/payment, infrastructure or deployment activation.

@@ -21,6 +21,7 @@ async function sourceFiles(directory: string): Promise<string[]> {
 test("P1–P8 source remains secret-free while L1 stays capability-gated and L2 configuration remains explicit and disabled", async () => {
   const files = await sourceFiles(sourceRoot);
   const source = (await Promise.all(files.map((file) => readFile(file, "utf8")))).join("\n");
+  const l4Source = await readFile(path.join(sourceRoot, "workflows/l4-transfer-code.ts"), "utf8");
   const l3Source = await readFile(path.join(sourceRoot, "workflows/l3-catalog.ts"), "utf8");
   const p5Source = (await Promise.all(files.filter((file) => file.includes(`${path.sep}p5-`)).map(async (file) => await readFile(file, "utf8")))).join("\n");
   const p6Source = (await Promise.all(files.filter((file) => file.includes(`${path.sep}p6-`)).map(async (file) => await readFile(file, "utf8")))).join("\n");
@@ -76,6 +77,9 @@ test("P1–P8 source remains secret-free while L1 stays capability-gated and L2 
   assert.match(adminLoggingSource, /createSafeAdminAuditLogRecord/);
   assert.match(adminLoggingSource, /SafeAdminLogSink/);
   assert.doesNotMatch(adminLoggingSource, /(?:console\.|process\.env|Deno\.env|connectionString|PAYMOB_(?:API|HMAC|SECRET|KEY))/iu, "L2 logging must have an injected safe-record-only sink and never read/log ambient configuration, connection details, or provider secrets");
+  assert.match(l4Source, /crypto\.getRandomValues/);
+  assert.match(l4Source, /ON CONFLICT \(manual_reference\) DO NOTHING/);
+  assert.doesNotMatch(l4Source, /(?:Math\.random|console\.|fetch\(|process\.env|Deno\.env|capability|publicUrl|presign|R2Bucket|S3Client)/u, "L4 code allocation must remain entropy-backed, internal, secret/log/provider/storage-free");
   assert.doesNotMatch(l3Source, /(?:runtime\/|product-catalog\.js|fetch\(|process\.env|Deno\.env|createP5PublicRequestHandler)/iu, "L3 catalogue must not read browser display data, ambient inputs, or mount a handler");
   assert.doesNotMatch(workerSource + compositionSource, /l3-catalog/iu, "L3 candidate must not silently become default or production composition input");
   assert.match(compositionSource, /ApplicationCompositionDependencies/, "L1 composition must require typed injected dependencies");
