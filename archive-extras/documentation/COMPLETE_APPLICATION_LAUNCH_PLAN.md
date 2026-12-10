@@ -809,6 +809,6 @@ When this plan changes materially, update the guard deliberately. Mutate one pro
 
 The next action is **not** Cloudflare configuration or payment-provider onboarding.
 
-1. Review and ratify this plan’s open decisions, especially DEC-01/02 (proof recovery and retention) and DEC-09 (whether custom-call/newsletter data collection remains in scope).
-2. Start **L0** as a code/documentation reconciliation task.
+1. Begin **L3** only after a fresh checklist/reread of its phase card, repository map, L2 evidence, P2/P5 catalogue/order source/tests/runbooks, and affected owner/contract records. L3 must retain L1’s default fail-closed Worker behavior.
+2. Do not wire L2 seams into the default Worker, `runtime/`, a `wrangler` deployment configuration, or real provider/database/storage/account until their later owning phase and P0b gates pass.
 3. Do not expose an order, payment, proof upload, staff workspace, public write, or production deployment until the owning build phase and its P0b gate are complete.

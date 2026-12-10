@@ -18,7 +18,7 @@ async function sourceFiles(directory: string): Promise<string[]> {
   return nested.flat();
 }
 
-test("P1/P2/P3/P4/P5/P6/P7/P8 source remains secret-free while L1 keeps default composition capability-gated and P7/P8 unactivated", async () => {
+test("P1–P8 source remains secret-free while L1 stays capability-gated and L2 configuration remains explicit and disabled", async () => {
   const files = await sourceFiles(sourceRoot);
   const source = (await Promise.all(files.map((file) => readFile(file, "utf8")))).join("\n");
   const p5Source = (await Promise.all(files.filter((file) => file.includes(`${path.sep}p5-`)).map(async (file) => await readFile(file, "utf8")))).join("\n");
@@ -28,6 +28,9 @@ test("P1/P2/P3/P4/P5/P6/P7/P8 source remains secret-free while L1 keeps default 
   const appSource = await readFile(path.join(sourceRoot, "app.ts"), "utf8");
   const compositionSource = await readFile(path.join(sourceRoot, "composition.ts"), "utf8");
   const workerSource = await readFile(path.join(sourceRoot, "adapters/worker.ts"), "utf8");
+  const workerProductionAdapterSource = await readFile(path.join(sourceRoot, "adapters/worker-production.ts"), "utf8");
+  const workerConfigurationSource = await readFile(path.join(sourceRoot, "worker-configuration.ts"), "utf8");
+  const adminLoggingSource = await readFile(path.join(sourceRoot, "security/admin-logging.ts"), "utf8");
   const accessSource = await readFile(path.join(sourceRoot, "security/admin-security.ts"), "utf8");
   const dashboardSource = await readFile(path.join(runtimeRoot, "dashboard.html"), "utf8");
   const publicRuntimeSource = (await Promise.all(["index.html", "checkout.html", "dashboard.html"].map(async (file) => await readFile(path.join(runtimeRoot, file), "utf8")))).join("\n");
@@ -58,7 +61,20 @@ test("P1/P2/P3/P4/P5/P6/P7/P8 source remains secret-free while L1 keeps default 
   assert.match(accessSource, /createRemoteJWKSet/);
   assert.match(accessSource, /Cf-Access-Jwt-Assertion/);
   assert.match(workerSource, /createApplicationRequestHandler/, "the default Worker must use the one L1 composition root");
+  assert.doesNotMatch(workerSource, /worker-configuration|createDisabledWorkerApplicationConfiguration/i, "L2 configuration must not silently alter the default Worker activation path");
   assert.doesNotMatch(workerSource, /createP[456](?:Public|Admin)RequestHandler|createAdminShellRequestHandler/i, "the Worker adapter may not silently construct a business handler outside the injected composition root");
+  assert.match(workerConfigurationSource, /WORKER_APPLICATION_CONFIG_KEYS/, "L2 must keep its explicit configuration-key authority in one source module");
+  assert.match(workerConfigurationSource, /assertWorkerApplicationBindingsAreDisabled/, "L2 must reject injected privileged bindings while every feature remains disabled");
+  assert.doesNotMatch(workerConfigurationSource, /(?:process\.env|Deno\.env|persistence\/migrations|createP[456](?:Public|Admin)RequestHandler|createAdminShellRequestHandler)/iu, "L2 configuration must be explicit and must not construct handlers, import migrations, or read ambient configuration");
+  assert.doesNotMatch(workerConfigurationSource, /(?:listObjects|presign|publicUrl|S3Client|PAYMOB_(?:API|HMAC|SECRET|KEY)|card_number|\bcvv\b|\bcvc\b)/iu, "L2 configuration must not add object listing/presigning, provider transport, or card handling");
+  assert.match(workerProductionAdapterSource, /createHyperdrivePgDatabaseAdapter/);
+  assert.match(workerProductionAdapterSource, /createR2PrivateObjectStore/);
+  assert.match(workerProductionAdapterSource, /createTurnstileSiteverifyAdapter/);
+  assert.match(workerProductionAdapterSource, /createWorkerStaticAssetRequestHandler/);
+  assert.doesNotMatch(workerProductionAdapterSource, /(?:process\.env|Deno\.env|persistence\/migrations|listObjects|presign|publicUrl|S3Client|PAYMOB_(?:API|HMAC|SECRET|KEY)|card_number|\bcvv\b|\bcvc\b|console\.)/iu, "L2 adapters must receive explicit bindings, avoid browser/object-provider shortcuts, and not log secrets");
+  assert.match(adminLoggingSource, /createSafeAdminAuditLogRecord/);
+  assert.match(adminLoggingSource, /SafeAdminLogSink/);
+  assert.doesNotMatch(adminLoggingSource, /(?:console\.|process\.env|Deno\.env|connectionString|PAYMOB_(?:API|HMAC|SECRET|KEY))/iu, "L2 logging must have an injected safe-record-only sink and never read/log ambient configuration, connection details, or provider secrets");
   assert.match(compositionSource, /ApplicationCompositionDependencies/, "L1 composition must require typed injected dependencies");
   assert.match(compositionSource, /assertApplicationRouteAuthority/, "L1 composition must fail fast for route authority collisions");
   assert.match(compositionSource, /createP4PublicRequestHandler/);

@@ -1,0 +1,211 @@
+import { Client } from "pg";
+
+import type { FutureDatabaseAdapter, SqlExecutor, SqlQueryResult } from "../database-boundary.js";
+import type { P6ProofMediaType } from "../workflows/p6-image.js";
+import type { P6PrivateObjectStore } from "../workflows/p6-store.js";
+import type { P4TurnstileVerification, P4TurnstileVerifier } from "../workflows/p4-repository.js";
+import type {
+  WorkerAssetsBinding,
+  WorkerHyperdriveBinding,
+  WorkerPrivateObjectBinding,
+} from "../worker-configuration.js";
+
+export type WorkerRequestHandler = (request: Request) => Promise<Response>;
+export type WorkerFetch = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+
+export interface WorkerPgClient {
+  connect(): Promise<void>;
+  query<Row extends Record<string, unknown>>(
+    statement: string,
+    values?: readonly unknown[],
+  ): Promise<SqlQueryResult<Row>>;
+  end(): Promise<void>;
+}
+
+export interface WorkerPgClientFactory {
+  create(connectionString: string): WorkerPgClient;
+}
+
+function defaultWorkerPgClientFactory(): WorkerPgClientFactory {
+  return {
+    create(connectionString: string): WorkerPgClient {
+      const client = new Client({ connectionString });
+      return {
+        async connect(): Promise<void> {
+          await client.connect();
+        },
+        async query<Row extends Record<string, unknown>>(
+          statement: string,
+          values?: readonly unknown[],
+        ): Promise<SqlQueryResult<Row>> {
+          const result = values === undefined
+            ? await client.query(statement)
+            : await client.query(statement, [...values]);
+          return { rows: result.rows as readonly Row[] };
+        },
+        async end(): Promise<void> {
+          await client.end();
+        },
+      };
+    },
+  };
+}
+
+function executorFor(client: WorkerPgClient): SqlExecutor {
+  return {
+    async query<Row extends Record<string, unknown>>(
+      statement: string,
+      values?: readonly unknown[],
+    ): Promise<SqlQueryResult<Row>> {
+      return await client.query<Row>(statement, values);
+    },
+    async exec(script: string): Promise<void> {
+      await client.query(script);
+    },
+  };
+}
+
+/**
+ * Creates a `pg` adapter over a Hyperdrive capability. It creates and ends one
+ * client per operation/transaction; Hyperdrive, rather than global Worker
+ * state, owns the underlying connection pool. No connection is opened until a
+ * caller invokes an adapter method.
+ */
+export function createHyperdrivePgDatabaseAdapter(
+  hyperdrive: WorkerHyperdriveBinding,
+  clients: WorkerPgClientFactory = defaultWorkerPgClientFactory(),
+): FutureDatabaseAdapter {
+  const useClient = async <Result>(work: (client: WorkerPgClient) => Promise<Result>): Promise<Result> => {
+    const client = clients.create(hyperdrive.connectionString);
+    try {
+      await client.connect();
+      return await work(client);
+    } finally {
+      await client.end();
+    }
+  };
+
+  return {
+    transport: "worker-hyperdrive-pg",
+    async query<Row extends Record<string, unknown>>(
+      statement: string,
+      values?: readonly unknown[],
+    ): Promise<SqlQueryResult<Row>> {
+      return await useClient(async (client) => await client.query<Row>(statement, values));
+    },
+    async exec(script: string): Promise<void> {
+      await useClient(async (client) => {
+        await client.query(script);
+      });
+    },
+    async withTransaction<Result>(work: (client: SqlExecutor) => Promise<Result>): Promise<Result> {
+      return await useClient(async (client) => {
+        const executor = executorFor(client);
+        await executor.exec("BEGIN;");
+        try {
+          const result = await work(executor);
+          await executor.exec("COMMIT;");
+          return result;
+        } catch (error) {
+          try {
+            await executor.exec("ROLLBACK;");
+          } catch {
+            // Preserve the original work failure; the caller already cannot use
+            // this transaction, and the request-scoped client is still closed.
+          }
+          throw error;
+        }
+      });
+    },
+  };
+}
+
+function isProofMediaType(value: string | undefined): value is P6ProofMediaType {
+  return value === "image/jpeg" || value === "image/png" || value === "image/webp";
+}
+
+/**
+ * Adapts a private R2 capability to the existing P6 three-operation contract.
+ * It intentionally does not expose object enumeration, URL generation, signed
+ * browser delivery, bucket credentials, or any browser-facing storage operation.
+ */
+export function createR2PrivateObjectStore(bucket: WorkerPrivateObjectBinding): P6PrivateObjectStore {
+  return {
+    async put(input): Promise<void> {
+      await bucket.put(input.objectKey, input.bytes, { httpMetadata: { contentType: input.mediaType } });
+    },
+    async get(objectKey: string): Promise<{ readonly bytes: Uint8Array; readonly mediaType: P6ProofMediaType } | undefined> {
+      const object = await bucket.get(objectKey);
+      if (object === undefined || !isProofMediaType(object.httpMetadata?.contentType)) return undefined;
+      return {
+        bytes: new Uint8Array(await object.arrayBuffer()),
+        mediaType: object.httpMetadata.contentType,
+      };
+    },
+    async delete(objectKey: string): Promise<void> {
+      await bucket.delete(objectKey);
+    },
+  };
+}
+
+export const TURNSTILE_SITEVERIFY_ENDPOINT = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+
+function failedTurnstileVerification(): P4TurnstileVerification {
+  return { success: false, action: undefined, hostname: undefined };
+}
+
+function turnstileVerification(value: unknown): P4TurnstileVerification {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return failedTurnstileVerification();
+  const response = value as Record<string, unknown>;
+  const success = response.success === true;
+  const action = typeof response.action === "string" ? response.action : undefined;
+  const hostname = typeof response.hostname === "string" ? response.hostname : undefined;
+  return success && action !== undefined && hostname !== undefined
+    ? { success, action, hostname }
+    : failedTurnstileVerification();
+}
+
+/**
+ * Returns the narrow injected verifier P4/P5 already consume. The secret only
+ * reaches Cloudflare's server-side Siteverify form body and is never returned,
+ * logged, or read from ambient configuration by this module.
+ */
+export function createTurnstileSiteverifyAdapter(
+  secret: string,
+  request: WorkerFetch = fetch,
+): P4TurnstileVerifier {
+  if (secret.trim().length === 0) {
+    throw new Error("Turnstile Siteverify requires a non-empty secret binding.");
+  }
+
+  return {
+    async verify(input): Promise<P4TurnstileVerification> {
+      if (input.token.length === 0 || input.token.length > 2048) return failedTurnstileVerification();
+      const body = new FormData();
+      body.set("secret", secret);
+      body.set("response", input.token);
+      try {
+        const response = await request(TURNSTILE_SITEVERIFY_ENDPOINT, { method: "POST", body });
+        if (!response.ok) return failedTurnstileVerification();
+        return turnstileVerification(await response.json());
+      } catch {
+        return failedTurnstileVerification();
+      }
+    },
+  };
+}
+
+/**
+ * One-Worker static asset routing seam. A later Worker configuration must run
+ * Worker code first for `/api/*`; this handler then delegates every non-API
+ * request to the injected asset capability without creating another Worker.
+ */
+export function createWorkerStaticAssetRequestHandler(
+  application: WorkerRequestHandler,
+  assets: WorkerAssetsBinding,
+): WorkerRequestHandler {
+  return async (request: Request): Promise<Response> => {
+    const pathname = new URL(request.url).pathname;
+    return pathname.startsWith("/api/") ? await application(request) : await assets.fetch(request);
+  };
+}

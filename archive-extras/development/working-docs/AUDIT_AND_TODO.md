@@ -396,3 +396,10 @@
 - [x] Added/updated composition, source-boundary, adapter/default, route/document guard, and repository-map evidence. Focused checks, full 56-test backend suite, build/audit, and central verifier passed locally.
 - [x] L1 mutation evidence: deliberately mapped P5 admin routes to P4, observed focused analytics failure (`404 !== 200`), restored exact P5 ownership, and reran focused composition tests successfully.
 - [ ] Next permitted phase: **L2 only.** Before editing, re-read the L2 phase card, P2/P3/P6/P7 runbooks, `.env.example`, package inventory, current official dependency documentation, L1 map/evidence, and relevant source/tests. Do not connect infrastructure, configure Cloudflare, add secrets, serve assets, activate public writes/payments, or begin P0b.
+
+## L2 production-adapter contracts and configuration — 2026-11-29
+
+- [x] L2 local/test-only configuration and adapter work: `src/worker-configuration.ts` rejects missing/malformed/equal/wrong/mixed-environment configuration and privileged bindings while every feature remains disabled. It is absent from the default L1 Worker.
+- [x] L2 unmounted/fake-tested adapter contracts: request-scoped Hyperdrive/`pg`, private R2 three-operation store, bounded server-side Turnstile Siteverify, `/api/*`-first static asset delegation, and safe request/audit-log sink seam. No test made a network/database/storage/provider request.
+- [x] L2 evidence: official current dependency sources were read and recorded in `REPOSITORY_MAP.md`; focused tests, deliberately mutated/restored disabled-binding guard, 65-test backend verification/build/audit, central verifier, whitespace check, and high-confidence credential scan passed.
+- [ ] GAP-P0B/L2 activation remains deliberately open: real host/DNS, Access policy/identities, Turnstile, Hyperdrive/PostgreSQL, R2, secrets, asset packaging/CSP, migrations/backup/restore, and log-provider retention decisions require later owner evidence. Next code phase is L3 only after its own reread/checklist; do not mount these L2 seams or begin P0b.

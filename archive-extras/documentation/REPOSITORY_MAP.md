@@ -1,7 +1,7 @@
 # RIGHT FURNITURE — Repository Map
 
-**Version:** 1.2 — living implementation map
-**Last manually re-audited:** 2026-11-29, at L1 exit after focused/full verification and route-owner mutation/restoration
+**Version:** 1.3 — living implementation map
+**Last manually re-audited:** 2026-11-29, during L2 pre-implementation dependency/configuration audit after official-document review
 **Update rule:** update this map in every implementation phase when a route owner, runtime boundary, source root, generated artifact, test seam, permanent record, or phase status changes. This is a navigation/evidence aid; current source and the [complete launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md) remain authoritative.
 
 ---
@@ -39,7 +39,9 @@
 | `src/app.ts` | P1 Hono health application, request ID, no-store response/error envelope. | It still contains no business handler. |
 | `src/composition.ts` | The one L1 Hono Fetch composition root, typed injected capabilities, complete-bundle checks, host-aware dispatch, unavailable/not-found envelopes. | No globals, real bindings, static serving, provider transport, or browser UI. |
 | `src/adapters/node.ts`, `src/adapters/worker.ts` | Fetch-only Node/Worker adapters that call the composition root. | The default adapters provide no business capability, so business paths fail closed. |
-| `src/config.ts` | Narrow local/test P1 fail-closed configuration. | Not a production binding schema; L2 owns that work. |
+| `src/adapters/worker-production.ts` | L2 injected Hyperdrive/`pg`, private-R2, Turnstile Siteverify, and static-assets adapter factories. | Unmounted and fake-tested only; no binding is supplied to the default Worker, no real request is sent, and no static asset is served. |
+| `src/config.ts` | Narrow local/test P1 fail-closed configuration. | It remains the default Node/Worker foundation input. |
+| `src/worker-configuration.ts` | L2 explicit non-secret future one-Worker configuration/binding contract, disabled-mode guard, and synthetic test source. | Not imported by the default Worker; every feature mode and privileged binding is still rejected pending later complete adapters/P0b. |
 | `src/routes.ts` | Canonical P1/P3–P8 route manifests and scope assertions. | P4/P5 analytics are now distinct `analytics/workflows` and `analytics/orders`. |
 | `src/errors.ts`, `request-id.ts`, `validation.ts`, `http-host.ts`, `timestamp.ts` | Safe error, correlation ID, strict input, exact host, and calendar primitives. | Reuse; do not duplicate authority checks. |
 | `src/database-boundary.ts`, `src/persistence/` | Future database boundary, migrations, and idempotency rules. | Local PGlite exists in tests only; L2 owns real adapter contracts. |
@@ -50,7 +52,7 @@
 |---|---|---|
 | `src/security/admin-security.ts` | Exact admin-host, Access assertion, approved-email, Origin/Fetch-Metadata/CSRF validation. | Uses injected/local verifier in tests; no Access application or live identity. |
 | `src/security/admin-shell.ts` | Shared protected Hono shell, headers, safe logging, P3 bootstrap. | P3 and later admin seams reuse it; do not create a second admin pipeline. |
-| `src/security/admin-logging.ts` | Safe request-log projection/redaction. | No real log sink is configured. |
+| `src/security/admin-logging.ts` | Safe request-log projection/redaction plus bounded opaque audit records and an injected structured-sink seam. | No real log provider/sink is configured; only fake sink tests exist. |
 
 ### 3.3 Workflow seams
 
@@ -76,6 +78,36 @@
 | `/api/v1/admin/orders*`, `/customers*`, `/analytics/orders` | `503 service_unavailable` | P5 protected handler | Exact admin host plus P3 security boundary. |
 | `/api/v1/admin/instapay/attempts/*` | `503 service_unavailable` | P6 protected handler | Exact admin host plus P3 security boundary; no public proof path. |
 | `/api/v1/webhooks/paymob`, P7/P8 manifests, wrong method/path | `404 not_found` | None | P7/P8 remain intentionally unactivated; no provider/internal/browser route was added. |
+
+---
+
+### 3.5 L2 dependency and configuration authority matrix — configuration chunk complete
+
+This matrix is the required L2 design authority. The first L2 chunk now implements the explicit disabled configuration/binding interface in `src/worker-configuration.ts`; it records **interfaces and binding names only**, not a deployed `wrangler` manifest, provider account, hostname, email, secret, bucket, database, or customer record. Every value marked P0b remains absent from Git and must be documented as owner evidence before a connected runtime can be activated. L1's default Worker continues to use only `FoundationConfig` and injects no business capability.
+
+| Concern | L2 typed configuration / binding contract to add | Runtime implementation boundary | P0b owner/evidence required before enablement | Current permitted state |
+|---|---|---|---|---|
+| Environment and fail-closed modes | `src/worker-configuration.ts` now supplies the separate typed Worker schema for `test`, `development`, and `production`, exact `100000` piastres, distinct public/admin/Turnstile authority, catalog version, P3 Access configuration, and disabled feature modes. Its one construction seam rejects absent/malformed/mixed-environment/wrong-host input, including synthetic/live host or Access-endpoint mixing, and any privileged binding while modes are disabled. | `src/config.ts` P1 `FoundationConfig` remains the default health/unavailable input. The L2 schema reads no ambient globals and is not imported by the default Worker. Complete enabled-mode dependencies are still later adapter work. | Owner-selected launch environment plus reviewed catalog/version and fee. | No production source value, `wrangler` file, or activation exists. |
+| Exact public/admin authority | Require non-empty lower-case DNS public/admin hosts, reject equality, and reuse `normalizeExpectedDnsHost` / P3 exact-host checks. Require one catalog version and validated Turnstile hostname/actions; action names must remain distinct wherever P4/P5 require it. | Translate only validated fields into existing P3/P4/P5 configs; do not duplicate host, Access, Origin, or Turnstile decision logic. | Owner-controlled DNS/hostnames; reviewed production catalog/version; public policy/support approval. | Synthetic hosts remain test-only; no public/admin hostname is configured. |
+| Cloudflare Access | Require non-secret issuer, audience, JWKS URL, bounded session limit, and exactly three approved email values only in a complete protected-admin bundle. Reuse `validateAdminSecurityConfig` and `createAccessAssertionVerifier`; no parallel identity flow. | Existing `jose` verifier continues to validate the `Cf-Access-Jwt-Assertion` header. Static-asset routing must not assume `ctx.access` reaches the Worker; retain header verification. | Three approved staff emails, Access OTP/session policy, issuer/AUD/JWKS, direct-origin denial, and offboarding/revocation rehearsal. | No Access application, actual identity, or email is configured. |
+| Turnstile | A narrow Siteverify adapter now accepts an explicitly injected secret/bound fetch function, posts only secret plus token, bounds the token at 2,048 characters, fails closed for invalid/network/provider results, and exposes only `success`, `action`, and `hostname` to P4/P5. | It satisfies the existing injected `P4TurnstileVerifier`; P4/P5 do not read a secret or make provider calls. | Turnstile site/secret ownership plus abuse/body/rate policy and live hostname/action rehearsal. | Adapter is unmounted and fake-tested; no Siteverify request, widget, or secret exists. |
+| PostgreSQL | Hyperdrive plus `pg` (node-postgres) is selected. `pg` 8.16.3 and types are pinned; the adapter accepts only a Hyperdrive `connectionString`, creates/ends a client per operation/transaction, and satisfies `FutureDatabaseAdapter`. | Worker request code must never import `src/persistence/migrations.ts`. Hyperdrive owns pooling; no client is retained globally. The Node migration runner remains a direct PostgreSQL migration-role command. | Database ownership/billing/recovery, separate application/migration roles, migration/backup/isolated restore evidence, RPO/RTO. | Adapter is unmounted and fake-tested; no binding, connection string, database, or migration execution exists. |
+| Private proof storage | A dedicated adapter now maps one private R2 capability to only `put`, keyed `get`, and keyed `delete`, satisfying `P6PrivateObjectStore`; generated application keys stay opaque. No `list`, public URL, direct browser credential, or presign API belongs in the contract. | P6 workflow remains provider-neutral; malformed/missing object metadata fails closed as unavailable. | Bucket/retention/cost/backup ownership, private-proof risk decision, representative restore/read-authorisation test. | Adapter is unmounted and fake-tested; no bucket, binding, object, public URL, or upload route exists. |
+| Static Worker assets | An injected asset handler now delegates `/api/*` to the one application handler and non-API requests to an asset `fetch` capability. One Worker serves assets and API. | The handler is unmounted: do not serve an asset or add a `wrangler` configuration in this chunk, and do not create a second Worker. Preserve the separate public runtime until later L6/L8 approval. | Frontend CSP/font decision, packaged-asset size/count/budget check, custom-host routing and browser/device rehearsal. | No asset binding, static serving, browser runtime wiring, or deployment exists. |
+| Paymob | Keep `RF_PAYMOB_MODE=disabled`; P7 remains fixture-only until a separate complete provider dependency bundle and merchant evidence exist. | No provider transport, secret loader, intention call, callback mount, card field, or staff override may be added by L2. | Merchant onboarding, matched test/live credentials/integration IDs, official current callback/inquiry/recovery evidence and rehearsal. | Disabled; no account or provider request. |
+| Logging | Existing request projection now shares a bounded opaque audit-record constructor and injected structured-sink seam, with fake-sink redaction tests. The record union cannot carry headers, cookies, assertions, email/mobile/address, proof bytes/URL, tokens, raw provider bodies, connection strings, or secret values. | No third-party log binding or account is selected in L2; do not add a sink outside the explicit seam. | Owner-selected operational log retention/access/incident policy before connected launch. | No real log provider/sink is configured. |
+
+#### Official dependency sources read for this matrix (historical cutoff: 2026-11-29)
+
+- Cloudflare Workers runtime bindings, commit [`13ae31af`](https://github.com/cloudflare/cloudflare-docs/commit/13ae31af3b1f108c06b1abb158586343866819d2), 2026-04-23: bindings are per-Worker capabilities exposed on `env`; create binding-derived clients per request rather than retaining them globally.
+- Cloudflare Workers environment variables, same official historical source: plain variables are not encrypted and secrets must use the provider secret facility; environment-specific `vars` are non-inheritable.
+- Cloudflare Hyperdrive/node-postgres, commit [`d324ae29`](https://github.com/cloudflare/cloudflare-docs/commit/d324ae292d0bd02b96bb3e13ab8c4987c5098008), 2026-11-10: `pg` 8.16.3+ is the recommended JS/TS driver; Node compatibility and a Hyperdrive binding are required; a new client uses `env.HYPERDRIVE.connectionString` for each request while Hyperdrive maintains the underlying pool.
+- Cloudflare R2 Workers API, commit [`11cfca1b`](https://github.com/cloudflare/cloudflare-docs/commit/11cfca1bdadc6bf428ce9827ee3827682c7a5ed9), 2026-11-04: an R2 bucket is a Worker binding; `put`/`get`/`delete` are available and R2 writes/deletes are strongly consistent. The application contract deliberately excludes `list` and public delivery.
+- Cloudflare Turnstile Siteverify, commit [`a7f641ee`](https://github.com/cloudflare/cloudflare-docs/commit/a7f641ee38c065133c3fa12182810a5b1df348d6), 2026-11-16: server-side Siteverify is mandatory; tokens expire after five minutes and are intended for single use; request requires secret and response (with optional remote IP/idempotency key).
+- Cloudflare Workers/Access, commit [`4b000266`](https://github.com/cloudflare/cloudflare-docs/commit/4b0002669349ae5e65811bf900bb60e33729b7aa), 2026-11-02: Access protects Worker/host traffic before the Worker runs; use hostname-based Access for a specific admin hostname. `ctx.access` is unavailable in the user Worker behind static-assets internal routing, so the existing signed assertion verification remains necessary.
+- Cloudflare Workers static-assets binding, commit [`f60ffc92`](https://github.com/cloudflare/cloudflare-docs/commit/f60ffc927ddfcf8223528b2236b29b5abfcdbd25), 2026-11-12: one asset collection per Worker; an optional `ASSETS` binding provides `fetch`; `run_worker_first` can select `/api/*` so API handling precedes asset fallback.
+
+These references were read from the official `cloudflare/cloudflare-docs` source at the listed commit date. They are dependency-design evidence, not permission to provision Cloudflare resources or deploy.
 
 ---
 
@@ -115,4 +147,4 @@
 
 ## 7. Current next step
 
-**L2 planning only:** before any L2 edit, re-read its plan card, current official dependency documentation at implementation time, the P2/P3/P6/P7 runbooks, `.env.example`, package/dependency inventory, this map, L1 evidence, and the resulting source/tests. L2 may add typed production-adapter contracts and fail-closed configuration with fakes only; it must not connect real infrastructure, serve static assets, activate a provider, or cross P0b.
+**L3 is the next permitted phase:** L2 completed locally with map/manual boundary review, mutation/restoration, focused/full/backend/central verification, and durable records. After its commit/push, delete the temporary L2 checklist. Before any L3 edit, perform its fresh reread/checklist and preserve L1’s default fail-closed Worker behavior. Do not connect infrastructure, serve static assets, activate a provider/public write, add a real deployment manifest, or cross P0b.

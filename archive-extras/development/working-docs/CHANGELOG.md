@@ -429,3 +429,9 @@
 - Default Node/Worker adapters inject no business capability: P1 health remains safe and known P3–P6 paths are generic unavailable. Complete synthetic bundles are test-only; P7/P8 remain unactivated and the static runtime remains disconnected.
 - Added host/isolation/incomplete-bundle/unknown-route composition regressions, updated the former source-boundary assumption to a positive capability-gated proof, and added the living repository map.
 - Deliberately reassigned P5 admin routes to the P4 owner; the focused suite failed with P5 analytics `404` versus expected `200`, then passed after exact restoration. Full central verification passed locally (56 backend tests, build, high-severity audit zero).
+
+## 2026-11-29 — L2 fail-closed Worker configuration and unmounted production-adapter seams
+
+- Added an explicit disabled Worker application configuration/binding schema with strict host, Access, Turnstile, catalog/version, fee, environment-mixing, and feature-mode validation; the default L1 Worker remains unchanged and capability-free.
+- Added fake-tested, unmounted Hyperdrive/`pg`, private-R2, Turnstile Siteverify, static-assets, and safe-admin-audit-log seams. Added pinned `pg@8.16.3` plus type definitions and recorded the official dependency authority in the repository map/dependency inventory.
+- Added exhaustive configuration, adapter, logging, source-boundary, and documentation regressions; mutation/restoration and full local verification passed. No real binding, account, secret, database/storage/provider connection, public route, static delivery, or deployment was performed.

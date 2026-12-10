@@ -135,6 +135,22 @@ test('complete launch plan keeps the audited manual-transfer, payment-authority,
   assert.doesNotMatch(completeLaunchPlan, /direct bucket browser access/i);
 });
 
+test('L2 configuration matrix preserves the one-Worker design, disabled defaults, and P0b boundary', () => {
+  assert.match(repositoryMap, /### 3\.5 L2 dependency and configuration authority matrix — configuration chunk complete/);
+  assert.match(repositoryMap, /RF_PAYMOB_MODE=disabled/);
+  assert.match(repositoryMap, /Hyperdrive plus `pg` \(node-postgres\)/);
+  assert.match(repositoryMap, /No `list`, public URL, direct browser credential, or presign API/);
+  assert.match(repositoryMap, /One Worker serves assets and API/);
+  assert.match(repositoryMap, /server-side Siteverify is mandatory/);
+  assert.match(repositoryMap, /No production source value, `wrangler` file, or activation exists/);
+  assert.match(repositoryMap, /13ae31af/);
+  assert.match(repositoryMap, /d324ae29/);
+  assert.match(repositoryMap, /11cfca1b/);
+  assert.match(repositoryMap, /a7f641ee/);
+  assert.match(repositoryMap, /4b000266/);
+  assert.match(repositoryMap, /f60ffc92/);
+});
+
 test('L0 reconciliation and L1 authority mapping keep analytics deterministic, composition fail-closed, and the manual-transfer gap honest', () => {
   assert.match(routes, /\/api\/v1\/admin\/analytics\/orders/);
   assert.match(routes, /\/api\/v1\/admin\/analytics\/workflows/);

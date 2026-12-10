@@ -110,7 +110,8 @@
 - [x] PLAN-001: Audit-driven permanent execution plan created at `archive-extras/documentation/COMPLETE_APPLICATION_LAUNCH_PLAN.md`; it replaces the unsafe assumption that the existing P1–P8 local seams form a deployable application.
 - [x] L0: reconciled plan/contract/runbooks/routes/tests, including the former duplicate P4/P5 `/api/v1/admin/analytics` route and the exact user-required unique-code InstaPay target; no real activation occurred.
 - [x] L1: completed the injected fail-closed composition/host-route authority root with map, focused/full evidence, and mutation proof; no real activation occurred.
-- [ ] Then execute L2–L9 sequentially with each phase’s entry/exit/mutation/full-verification evidence. P0b/L10 and launch/L11 are separately owner-authorized real-world gates.
+- [x] L2: completed explicit disabled Worker configuration, unmounted/fake-tested Hyperdrive/`pg`/R2/Turnstile/static/log seams, official dependency evidence, mutation proof, and local full verification; no real activation occurred.
+- [ ] Then execute L3–L9 sequentially with each phase’s entry/exit/mutation/full-verification evidence. P0b/L10 and launch/L11 are separately owner-authorized real-world gates.
 
 ## L0 complete — current next action (2026-11-29)
 
@@ -124,4 +125,11 @@
 - [x] `src/composition.ts` is the sole local/test Hono root. `APPLICATION_ROUTE_AUTHORITY` gives P1/P3–P6 one exact owner, rejects overlapping literal/parameter templates, and preserves distinct P4 workflow/P5 order analytics routes.
 - [x] The default Node/Worker adapters inject no business capability. Health remains safe; known P3–P6 paths are generic unavailable; P7/P8 are unactivated/unknown; complete synthetic bundles are exercised only by tests and are not deployment or customer/payment operation.
 - [x] L1 evidence: focused composition/source-boundary checks, full backend suite (56/56), build/audit, central verifier, map/manual request-matrix review, and route-owner mutation/restoration passed. The deliberate P5-admin-to-P4-admin change made P5 analytics return `404` rather than `200`; exact restoration passed.
-- [ ] **Next permitted chunk: L2 planning/reread only.** Re-read the L2 card, P2/P3/P6/P7 runbooks, `.env.example`, package/dependency inventory, current official dependency documentation, map, source, and tests; create a fresh checklist before any L2 contract edit. Do not connect infrastructure, configure Cloudflare, add credentials, serve static assets, activate a provider/public write, or begin P0b.
+- [x] L2 evidence: explicit fail-closed configuration and unmounted adapter/log seams were verified with focused fake tests, a deliberate disabled-binding mutation/restoration, full 65-test backend verification/build/audit, central verifier, source/documentation guard, map/manual review, whitespace review, and a credential scan.
+- [ ] **Next permitted chunk: L3 planning/reread only.** Re-read the L3 card, L2 map/evidence, P2/P5 catalogue/order source/tests/runbooks, relevant owner/contract records, and current source/dependency state before any L3 edit. Do not connect infrastructure, configure Cloudflare, add credentials, serve assets, activate a provider/public write, or begin P0b.
+
+## L2 complete — next permitted phase: L3 (2026-11-29)
+
+- L2 is complete as local/test-only work: explicit disabled configuration/binding schema; unmounted/fake-tested Hyperdrive/`pg`, private-R2, Turnstile, and static-asset factories; safe audit-log seam; map/dependency records; mutation/restoration; full backend and central verification. Default Worker behavior remains L1 fail-closed.
+- Begin L3 only after a fresh temporary checklist and reread of the L3 phase card, repository map, L2 evidence, current catalogue/P5/P2 source/tests/runbooks, and affected owner/contract records. L3 must build the reviewed server-authoritative catalogue/generalized order-attempt contracts without mounting customer routes, connecting infrastructure, or enabling payment/public writes.
+- P0b remains a hard real-world stop. Do not configure Cloudflare, DNS, accounts, secrets, Hyperdrive, R2, Access, Turnstile, Paymob, deployment, or static asset serving merely because L2 interfaces exist.
