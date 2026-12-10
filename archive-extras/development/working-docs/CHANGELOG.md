@@ -449,3 +449,10 @@
 - Added forward-only `0007` immutable transfer-reference guard, plus six-to-seven historical upgrade, entropy/collision/rollback/replay/concurrency/no-leakage regressions. Earlier migrations are unchanged.
 - Updated map v1.6, contract v1.6, runbooks and durable L4 handoff. Focused/mutation checks and central verification passed (76 backend tests; audit 0 vulnerabilities).
 - L4 remains in progress. Customer code/instructions/capability response, multipart upload, protected review search/queue and P8 integration are not built by this chunk; no runtime, real recipient/payment, infrastructure or deployment activation.
+
+## 2026-11-29 — L4 chunk 2: injected library receipt with stable initial capability
+
+- Added optional synthetic-only P5 library continuation with exact code/amount/EGP, immutable instruction snapshot and P6-signed initial upload capability, atomically created before order commit.
+- Added forward-only `0008` snapshot guard; eligible retries reconstruct original claims/instructions without token persistence/renewal. Expired/consumed/legacy cases return support-required. P6 legacy reissue is blocked for receipt-managed attempts, including interrupted recovery.
+- Added seven receipt/P6 handoff/rollback/replay/default-HTTP tests and updated migration/source/docs guards. Central verification passed (83 backend tests; 0 audited vulnerabilities), plus deliberate failures/restoration and manual transaction/security review.
+- Updated map v1.7, contract v1.7 and runbooks/handoff. L4 is not complete: existing public receipts remain code/capability-free; multipart/abuse/public projection, review queue/search/P8/full storyboard remain pending. No infrastructure, provider, real recipient/payment or deployment activation.

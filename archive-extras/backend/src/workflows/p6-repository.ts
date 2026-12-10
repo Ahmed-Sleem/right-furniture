@@ -152,6 +152,7 @@ export class P6ProofRepository {
         SET capability_version = capability_version + 1, capability_expires_at = $1,
           capability_consumed_at = NULL, updated_at = $2
         WHERE id = $3 AND state = 'awaiting_proof' AND capability_version = $4
+          AND manual_instructions_snapshot IS NULL
         RETURNING id, order_id, state, capability_version, capability_expires_at, capability_consumed_at,
           manual_reference, (SELECT public_reference FROM orders WHERE id = payment_attempts.order_id) AS public_reference,
           (SELECT payment_method FROM orders WHERE id = payment_attempts.order_id) AS payment_method,

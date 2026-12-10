@@ -1,0 +1,128 @@
+/**
+ * Explicitly injected, library-only initial InstaPay continuation. It shares
+ * P5's transaction and P6's signer; it is not a public lookup, upload route or
+ * replacement-capability issuer. Production instructions remain DEC-03/P0b.
+ */
+import { z } from "zod";
+
+import type { SqlExecutor } from "../database-boundary.js";
+import { validateInput } from "../validation.js";
+import { normalizeBoundedPlainText } from "./p4-validation.js";
+import { P6ProofCapabilityService } from "./p6-capability.js";
+
+const instructionsSchema = z.object({
+  version: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,63}$/u),
+  recipientLabel: z.string().min(1).max(120),
+  // A test-domain address is an abstraction, not a real business IPA/QR.
+  recipientAddress: z.string().max(254).regex(/^[a-z0-9._-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.test$/u),
+}).strict();
+const configurationSchema = z.object({ mode: z.literal("synthetic"), instructions: instructionsSchema }).strict();
+
+export interface L4InstapayInstructions {
+  readonly version: string;
+  readonly recipientLabel: string;
+  readonly recipientAddress: string;
+}
+
+export type L4InstapayContinuation =
+  | {
+    readonly kind: "awaiting_proof";
+    readonly transferCode: string;
+    readonly expectedTotalPiastres: number;
+    readonly currency: "EGP";
+    readonly instructions: L4InstapayInstructions;
+    readonly proofUpload: { readonly capability: string; readonly expiresAt: string };
+  }
+  | { readonly kind: "support_required" };
+
+export class L4InstapayReceiptUnavailableError extends Error {
+  public constructor() {
+    super("The manual-transfer continuation is unavailable.");
+    this.name = "L4InstapayReceiptUnavailableError";
+  }
+}
+
+function instructions(input: unknown): L4InstapayInstructions {
+  const parsed = validateInput(instructionsSchema, input);
+  return { ...parsed, recipientLabel: normalizeBoundedPlainText(parsed.recipientLabel, 1, 120, "recipient label") };
+}
+
+interface ReceiptRow extends Record<string, unknown> {
+  readonly id: string;
+  readonly public_reference: string;
+  readonly manual_reference: string | null;
+  readonly amount_piastres: number | string;
+  readonly total_piastres: number | string;
+  readonly currency: string;
+  readonly state: string;
+  readonly payment_state: string;
+  readonly capability_version: number | string;
+  readonly capability_expires_at: string | Date | null;
+  readonly capability_consumed_at: string | Date | null;
+  readonly manual_instructions_snapshot: unknown;
+}
+
+/** Never composed by default; only local fixtures explicitly inject this service. */
+export class L4InstapayReceiptService {
+  private readonly initialInstructions: L4InstapayInstructions;
+
+  public constructor(configuration: unknown, private readonly capabilities: P6ProofCapabilityService) {
+    const parsed = validateInput(configurationSchema, configuration);
+    this.initialInstructions = instructions(parsed.instructions);
+  }
+
+  /** Caller must be inside the fresh order transaction; any failure aborts it. */
+  public async initialize(database: SqlExecutor, orderId: string, reference: string, now: number): Promise<L4InstapayContinuation> {
+    const expiresAt = this.capabilities.expiresAt();
+    const claimed = await database.query<{ id: string }>(`
+      UPDATE payment_attempts SET capability_version = 1, capability_expires_at = $1,
+        manual_instructions_snapshot = $2::jsonb, updated_at = $3
+      WHERE order_id = $4 AND method = 'instapay' AND state = 'awaiting_proof'
+        AND capability_version = 0 AND capability_expires_at IS NULL
+        AND capability_consumed_at IS NULL AND manual_instructions_snapshot IS NULL
+        AND EXISTS (SELECT 1 FROM orders o WHERE o.id = $4 AND o.public_reference = $5
+          AND o.payment_method = 'instapay' AND o.payment_state = 'awaiting_proof')
+      RETURNING id;
+    `, [expiresAt, JSON.stringify(this.initialInstructions), new Date(now).toISOString(), orderId, reference]);
+    if (claimed.rows[0] === undefined) throw new L4InstapayReceiptUnavailableError();
+    const continuation = await this.replay(database, reference, now);
+    if (continuation.kind !== "awaiting_proof") throw new L4InstapayReceiptUnavailableError();
+    return continuation;
+  }
+
+  /** Only P5's successful fingerprint/TTL claim may select this read-only path. */
+  public async replay(database: SqlExecutor, reference: string, now: number): Promise<L4InstapayContinuation> {
+    const result = await database.query<ReceiptRow>(`
+      SELECT a.id, o.public_reference, a.manual_reference, a.amount_piastres, o.total_piastres,
+        a.currency, a.state, o.payment_state, a.capability_version, a.capability_expires_at,
+        a.capability_consumed_at, a.manual_instructions_snapshot
+      FROM payment_attempts a JOIN orders o ON o.id = a.order_id
+      WHERE o.public_reference = $1 AND o.payment_method = 'instapay' AND a.method = 'instapay';
+    `, [reference]);
+    const row = result.rows[0];
+    if (
+      row === undefined || row.manual_instructions_snapshot === null
+      || row.state !== "awaiting_proof" || row.payment_state !== "awaiting_proof"
+      || Number(row.capability_version) !== 1 || row.capability_consumed_at !== null
+      || row.capability_expires_at === null || new Date(row.capability_expires_at).getTime() <= now
+    ) return { kind: "support_required" };
+    const amount = Number(row.amount_piastres);
+    if (row.manual_reference === null || !Number.isSafeInteger(amount) || amount <= 0
+      || amount !== Number(row.total_piastres) || row.currency !== "EGP") throw new L4InstapayReceiptUnavailableError();
+    try {
+      const snapshot = instructions(row.manual_instructions_snapshot);
+      const proofUpload = await this.capabilities.issue({
+        attemptId: row.id, orderReference: row.public_reference,
+        capabilityVersion: Number(row.capability_version),
+        expiresAt: new Date(row.capability_expires_at).toISOString(),
+      });
+      return {
+        kind: "awaiting_proof", transferCode: row.manual_reference,
+        expectedTotalPiastres: amount, currency: "EGP", instructions: snapshot, proofUpload,
+      };
+    } catch {
+      // No signer/configuration error may reflect token material or recipients.
+      throw new L4InstapayReceiptUnavailableError();
+    }
+  }
+}

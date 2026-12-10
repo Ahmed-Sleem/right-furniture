@@ -16,7 +16,13 @@ P2 adds checked PostgreSQL SQL and synthetic local verification only. `@electric
 
 `0007_l4_transfer_reference_immutable.sql` closes a specific schema gap: the prior transition guard freezes payment method/state rules but permits `manual_reference` reassignment. The new UPDATE trigger freezes that field (including NULL-to-code and code-to-NULL changes, plus attempt/order identity) without changing its existing unique index or imposing a guessed production format on historical data. New application codes are assigned only on attempt INSERT. No historical file is edited and there is no automatic legacy-code backfill/reissue. Existing NULLs stay NULL; any later operational legacy remediation needs its own reviewed migration/policy, not a hidden request-time update.
 
-`test/migration-and-recovery.test.ts` upgrades an isolated six-migration fixture with an older differently formatted transfer reference, applies checked history twice, preserves the reference, rejects reassignment, and still allows capability-version updates. New-install and all P6/P7 state tests also run all seven migrations. These are synthetic proofs only; no production database is migrated.
+`test/migration-and-recovery.test.ts` upgrades an isolated six-migration fixture with an older differently formatted transfer reference, applies checked history twice, preserves the reference, rejects reassignment, and still allows capability-version updates. New-install and all P6/P7 state tests now run all eight checked migrations. These are synthetic proofs only; no production database is migrated.
+
+## L4 immutable instructions/initial-claims metadata
+
+`0008_l4_manual_instructions_snapshot.sql` adds only `payment_attempts.manual_instructions_snapshot`: the validated public synthetic instruction version/label/address, not a token/key/customer address or proof bytes. This column is necessary because no existing immutable field preserved the original instructions across configuration changes. There is no backfill of legacy attempts. A method/type constraint and trigger freeze the snapshot after first assignment and require the fresh version-0 → 1 initial-claims transition when assigned by UPDATE. Subsequent legal P6 capability consumption/state changes preserve the snapshot. Raw capabilities are reconstructed through the existing HMAC service, never written to database/idempotency/evidence records.
+
+All eight migrations run in fresh local tests and in the historical upgrade test; old references are preserved and the new snapshot is NULL on historical records. `0001`–`0007` remain unchanged. No real migration/backup/storage/key/account action is authorized.
 
 ## Local synthetic proof
 

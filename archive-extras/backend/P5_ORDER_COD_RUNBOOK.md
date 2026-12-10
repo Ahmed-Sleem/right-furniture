@@ -18,6 +18,16 @@ Only `payment_attempts.manual_reference` persists the code. Existing receipts, g
 
 **L4 is not complete:** customer code/instructions/expected-total/capability projection, bounded multipart upload/abuse controls, protected queue/search/detail and P8 flow models remain later chunks. No recipient, code-bearing customer receipt, public upload, production migration, route activation, recovery/reissue or payment is enabled. DEC-01/02/11 and P0b remain open.
 
+## L4 second chunk — opt-in library receipt, not an HTTP payment option
+
+`P5RepositoryOptions.instapayReceipts` may explicitly inject `L4InstapayReceiptService` in a local test fixture. Its strict `mode: synthetic` configuration accepts only bounded version/label/test-domain-address instructions, never a real business IPA, QR, URL, recipient, secret or deployment setting. Fresh P5 creation initializes version 1/expiry/public-instructions snapshot inside the same order transaction and calls the existing P6 HMAC signer before commit. The library continuation contains only `awaiting_proof`, the persisted code, exact attempt/order total in EGP, the instruction snapshot, and the short-lived capability/expiry. Signing failure rolls back the entire order/evidence/idempotency, not just receipt metadata.
+
+Same-key normalized-fingerprint/TTL validation precedes replay. While original claims are still live, unconsumed and version 1 with both records awaiting proof, replay signs exactly those persisted claims and returns the original instructions, even if injected configuration has changed. It does not call P6's legacy incrementing issuer. Expired/consumed/state-changed or legacy/uninitialized claims yield only `support_required`, with no token/code/new transfer instruction or replacement. An expired idempotency key still conflicts. Keep the original signing key for its capability lifetime under the later approved operational key-retention policy; this chunk does not configure keys or rotation.
+
+Forward-only `0008_l4_manual_instructions_snapshot.sql` adds the missing immutable instruction snapshot so retries do not pick up a changed recipient. It permits initial assignment only with fresh version-1 claims and blocks snapshot mutation/clearing. Historical snapshots remain NULL. P6's legacy prepare path refuses receipt-managed attempts, including after interrupted reservation recovery. P6's existing reserve/private-put/finalize algorithm accepts the generated capability exactly once and ends awaiting manual check, never paid.
+
+**Still library-only:** even an explicitly receipt-enabled repository injected into the existing synthetic HTTP handler has its continuation omitted by that handler's explicit safe projection. No new public receipt lookup, upload route, default Worker capability or runtime UI is added. Source/HTTP tests enforce this boundary. A complete bounded upload/abuse-control bundle and deliberate future HTTP projection are later L4 work, as are protected review queue/search/detail and P8 integration. DEC-01/02/03/11 and P0b remain unresolved activation gates.
+
 ## Local synthetic trace
 
 Run:

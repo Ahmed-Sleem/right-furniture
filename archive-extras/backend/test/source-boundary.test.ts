@@ -21,6 +21,8 @@ async function sourceFiles(directory: string): Promise<string[]> {
 test("P1–P8 source remains secret-free while L1 stays capability-gated and L2 configuration remains explicit and disabled", async () => {
   const files = await sourceFiles(sourceRoot);
   const source = (await Promise.all(files.map((file) => readFile(file, "utf8")))).join("\n");
+  const l4ReceiptSource = await readFile(path.join(sourceRoot, "workflows/l4-instapay-receipt.ts"), "utf8");
+  const p5PublicSource = await readFile(path.join(sourceRoot, "workflows/p5-public.ts"), "utf8");
   const l4Source = await readFile(path.join(sourceRoot, "workflows/l4-transfer-code.ts"), "utf8");
   const l3Source = await readFile(path.join(sourceRoot, "workflows/l3-catalog.ts"), "utf8");
   const p5Source = (await Promise.all(files.filter((file) => file.includes(`${path.sep}p5-`)).map(async (file) => await readFile(file, "utf8")))).join("\n");
@@ -77,6 +79,9 @@ test("P1–P8 source remains secret-free while L1 stays capability-gated and L2 
   assert.match(adminLoggingSource, /createSafeAdminAuditLogRecord/);
   assert.match(adminLoggingSource, /SafeAdminLogSink/);
   assert.doesNotMatch(adminLoggingSource, /(?:console\.|process\.env|Deno\.env|connectionString|PAYMOB_(?:API|HMAC|SECRET|KEY))/iu, "L2 logging must have an injected safe-record-only sink and never read/log ambient configuration, connection details, or provider secrets");
+  assert.doesNotMatch(l4ReceiptSource, /(?:console\.|fetch\(|process\.env|Deno\.env|localStorage|sessionStorage|presign|publicUrl|R2Bucket|S3Client|prepareCapability\()/u, "L4 receipt must reuse initial claims/signing without legacy reissue, transport, storage or ambient secrets");
+  assert.doesNotMatch(p5PublicSource, /receipt\.instapay|\.\.\.receipt\b/u, "L4 library continuation must not silently become an HTTP response before upload/abuse gates");
+  assert.doesNotMatch(workerSource + compositionSource, /L4InstapayReceiptService|instapayReceipts/u, "L4 continuation remains explicitly fixture-injected, never enabled in default composition");
   assert.match(l4Source, /crypto\.getRandomValues/);
   assert.match(l4Source, /ON CONFLICT \(manual_reference\) DO NOTHING/);
   assert.doesNotMatch(l4Source, /(?:Math\.random|console\.|fetch\(|process\.env|Deno\.env|capability|publicUrl|presign|R2Bucket|S3Client)/u, "L4 code allocation must remain entropy-backed, internal, secret/log/provider/storage-free");

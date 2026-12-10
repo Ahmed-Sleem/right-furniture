@@ -21,7 +21,7 @@ const p8Runbook = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/P8_WOR
 
 test('backend plan preserves the reviewed minimal scope and separates code from launch activation', () => {
   assert.match(checklist, /\*\*Version:\*\* 3\.3 — repository-first, final-launch-account execution plan/);
-  assert.match(contract, /\*\*Version:\*\* 1\.6 — repository-first target contract, L4 internal-code boundary reconciled/);
+  assert.match(contract, /\*\*Version:\*\* 1\.7 — repository-first target contract, L4 library-receipt boundary reconciled/);
   assert.match(checklist, /P0a authorizes repository-local\/test-only implementation/);
   assert.match(checklist, /all P1–P8 code-only phases were completed and merged before beginning any P0b account, credential, Cloudflare, payment-provider, database, DNS, storage, or deployment task/);
   assert.match(checklist, /temporary noindex Cloudflare Pages \*\*static\*\* review host/);
@@ -193,4 +193,16 @@ test('L4 internal code chunk documents immutable binding and keeps customer work
   assert.match(contract, /persists an internal immutable transfer code without exposing it/);
   assert.match(p5Runbook, /\*\*L4 is not complete:\*\*/);
   assert.match(p5Runbook, /No recipient, code-bearing customer receipt, public upload, production migration, route activation, recovery\/reissue or payment is enabled/);
+});
+
+
+test('L4 library receipt keeps initial replay non-renewing and leaves HTTP/upload activation gated', () => {
+  assert.match(repositoryMap, /receipt\/capability authority and replay design \(implemented\)/);
+  assert.match(repositoryMap, /No writes\/extended lifetime on retry/);
+  assert.match(repositoryMap, /Block that legacy prepare path for receipt-managed attempts/);
+  assert.match(repositoryMap, /manual_instructions_snapshot/);
+  assert.match(p5Runbook, /even an explicitly receipt-enabled repository/i);
+  assert.match(p5Runbook, /continuation omitted by that handler's explicit safe projection/);
+  assert.match(p5Runbook, /no token\/code\/new transfer instruction or replacement/);
+  assert.match(contract, /No route is activated/);
 });

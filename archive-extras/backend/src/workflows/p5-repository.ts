@@ -4,6 +4,7 @@ import type { P5CatalogLine } from "./p5-catalog.js";
 import type { P5WorkflowConfig } from "./p5-config.js";
 import { sameP5CartLines, type P5VerifiedQuote } from "./p5-quote-token.js";
 import type { P5CartLineInput, P5OrderSubmission, P5QuoteRequest } from "./p5-validation.js";
+import { L4InstapayReceiptService, L4InstapayReceiptUnavailableError, type L4InstapayContinuation } from "./l4-instapay-receipt.js";
 import { insertL4InstapayAttempt, L4TransferCodeUnavailableError } from "./l4-transfer-code.js";
 import { P4ValidationError } from "./p4-validation.js";
 
@@ -35,6 +36,8 @@ export interface P5RepositoryOptions {
   readonly publicReferenceFactory?: () => string;
   /** Injected only for deterministic local collision tests; native Web Crypto is the default. */
   readonly transferCodeFactory?: () => string;
+  /** Library continuation only; never enabled or serialized by the default HTTP composition. */
+  readonly instapayReceipts?: L4InstapayReceiptService;
 }
 
 export interface P5OrderQuote {
@@ -61,6 +64,7 @@ export interface P5OrderReceipt {
   readonly status: "new";
   readonly paymentState: P5InitialPaymentState;
   readonly replayed: boolean;
+  readonly instapay?: L4InstapayContinuation;
 }
 
 export interface P5MutationContext {
@@ -291,6 +295,7 @@ export class P5OrderRepository {
   private readonly idFactory: () => string;
   private readonly publicReferenceFactory: () => string;
   private readonly transferCodeFactory: (() => string) | undefined;
+  private readonly instapayReceipts: L4InstapayReceiptService | undefined;
 
   public constructor(
     private readonly database: SqlExecutor,
@@ -301,6 +306,7 @@ export class P5OrderRepository {
     this.idFactory = options.idFactory ?? safeUuidV7;
     this.publicReferenceFactory = options.publicReferenceFactory ?? safePublicReference;
     this.transferCodeFactory = options.transferCodeFactory;
+    this.instapayReceipts = options.instapayReceipts;
   }
 
   public quote(input: P5QuoteRequest): P5OrderQuote {
@@ -373,7 +379,9 @@ export class P5OrderRepository {
         reference,
       );
       if (existing !== undefined) {
-        return { reference: existing, status: "new", paymentState, replayed: true };
+        return { reference: existing, status: "new", paymentState, replayed: true,
+          ...(submission.paymentMethod === "instapay" ? await this.instapayContinuation(existing) : {}),
+        };
       }
 
       const timestamp = new Date(this.now()).toISOString();
@@ -453,7 +461,9 @@ export class P5OrderRepository {
         payment_method: submission.paymentMethod,
         payment_state: paymentState,
       }, timestamp);
-      return { reference, status: "new", paymentState, replayed: false };
+      return { reference, status: "new", paymentState, replayed: false,
+        ...(submission.paymentMethod === "instapay" ? await this.instapayContinuation(reference, orderId) : {}),
+      };
     });
   }
 
@@ -684,6 +694,19 @@ export class P5OrderRepository {
       requestedTotalPiastres: Number(money.rows[0]?.total ?? 0),
       codCollectedCount: Number(collected.rows[0]?.count ?? 0),
     };
+  }
+
+  private async instapayContinuation(reference: string, newOrderId?: string): Promise<{ readonly instapay?: L4InstapayContinuation }> {
+    if (this.instapayReceipts === undefined) return {};
+    try {
+      const instapay = newOrderId === undefined
+        ? await this.instapayReceipts.replay(this.database, reference, this.now())
+        : await this.instapayReceipts.initialize(this.database, newOrderId, reference, this.now());
+      return { instapay };
+    } catch (error) {
+      if (error instanceof L4InstapayReceiptUnavailableError) throw new P5DomainError("service_unavailable");
+      throw error;
+    }
   }
 
   private initialPaymentState(method: P5PaymentMethod): P5InitialPaymentState {
