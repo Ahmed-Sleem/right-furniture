@@ -1,3 +1,4 @@
+import { ADMIN_CSRF_HEADER, isAdminCsrfToken } from "../security/admin-contract.js";
 import { parseP6ReviewInput, decodeP6ReviewCursor } from "../workflows/p6-review.js";
 import { parseP6Confirmation } from "../workflows/p6-validation.js";
 import {
@@ -21,8 +22,8 @@ export interface P8AdminClientOptions {
 
 function mutation(path: string, body: Readonly<Record<string, unknown>>, csrfToken: string): P8HttpRequest {
   assertP8RelativeApiPath(path);
-  if (!/^[A-Za-z0-9_-]{24,128}$/u.test(csrfToken)) throw new Error("P8 CSRF token has an invalid local shape.");
-  return { method: "POST", path, headers: { "Content-Type": "application/json", "X-RF-CSRF": csrfToken }, body };
+  if (!isAdminCsrfToken(csrfToken)) throw new Error("P8 CSRF token has an invalid local shape.");
+  return { method: "POST", path, headers: { "Content-Type": "application/json", [ADMIN_CSRF_HEADER]: csrfToken }, body };
 }
 
 function safePlainText(value: string, maximum: number, label: string): string {

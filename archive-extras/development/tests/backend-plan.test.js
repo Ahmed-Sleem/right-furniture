@@ -254,3 +254,13 @@ test('L4 models and local exit preserve native multipart, explicit match and def
   assert.match(p8Runbook, /L4 local\/synthetic exit only/);
   assert.match(p8Runbook, /Full-project audit plan\/complete map and part-by-part audit come after implementation/);
 });
+
+
+test('L5 native connection slice documents remaining protected UI and binary resource proof without activation claims', () => {
+  assert.match(repositoryMap, /### 3\.13 L5 chunk1 — protected browser connection\/session boundary \(implemented, unmounted\)/);
+  assert.match(p8Runbook, /JSON only: private proof and CSV are rejected before fetch/);
+  assert.match(p8Runbook, /P8 now correctly requires32–128 URLsafe token characters/);
+  assert.match(completeLaunchPlan, /Protected assets\/screens\/focus, binary proof\/CSV lifecycle and browser\/manual exit proof remain open/);
+  assert.match(p8Runbook, /Cloudflare assembled bundle\/CPU\/DB round trips\/device\/load budgets remain unmeasured/);
+  assert.match(repositoryMap, /obsolete demo\/preview\/local-only product branding and README wording \*\*after completion\*\*/);
+});

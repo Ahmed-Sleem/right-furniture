@@ -1,7 +1,8 @@
+import type { SafeErrorCode } from "../errors.js";
 import type { P6ReviewInput } from "../workflows/p6-review.js";
 import { parseStrictExplicitOffsetTimestamp } from "../timestamp.js";
 
-/** P8 is an unmounted local UI contract; it does not own authorization or money. */
+/** P8 is a pure UI contract; it does not own authorization or money. */
 export const P8_WORKSPACE_VIEWS = ["orders", "customers", "consultations", "subscribers", "analytics", "instapay"] as const;
 export type P8WorkspaceView = typeof P8_WORKSPACE_VIEWS[number];
 export type P8LoadState = "loading" | "ready" | "empty" | "error" | "conflict" | "denied";
@@ -24,18 +25,7 @@ export const P8_READ_ONLY_PAYMENT_STATES = [
 ] as const;
 export type P8ReadOnlyPaymentState = typeof P8_READ_ONLY_PAYMENT_STATES[number];
 
-export type P8SafeProblemCode =
-  | "not_found"
-  | "unauthorized"
-  | "bad_request"
-  | "conflict"
-  | "unprocessable_entity"
-  | "service_unavailable"
-  | "quote_stale"
-  | "payment_method_unavailable"
-  | "internal_error"
-  | "payload_too_large"
-  | "too_many_requests";
+export type P8SafeProblemCode = SafeErrorCode;
 
 export interface P8SafeProblem {
   readonly code: P8SafeProblemCode;
@@ -57,7 +47,7 @@ export interface P8HttpRequest {
   readonly body?: Readonly<Record<string, unknown>> | FormData;
 }
 
-/** Injected only by local tests/future reviewed host wiring; it has no fetch implementation. */
+/** Pure request seam; native browser JSON implementation lives separately in admin/, never in this contract. */
 export interface P8SameOriginTransport {
   send(request: P8HttpRequest): Promise<P8HttpResponse>;
 }

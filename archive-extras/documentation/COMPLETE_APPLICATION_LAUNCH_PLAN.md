@@ -442,6 +442,8 @@ These phases replace the unsafe interpretation that existing P1–P8 test seams 
 
 **Purpose:** Turn P8’s contract into a real, separately protected admin application without adapting the public dashboard shell.
 
+**Implementation checkpoint:** L5 chunk1 implements the unmounted native JSON transport/bootstrap/session only (map §3.13, P8 runbook). Protected assets/screens/focus, binary proof/CSV lifecycle and browser/manual exit proof remain open; this is not L5 exit or production authorization.
+
 **Entry gate:** L4 exit; L2 admin configuration is complete in tests; DEC-08 remains a deployment gate but synthetic identities may be used locally.
 
 **Required reread:** §§2.2, 4.2, 6.4, and 7; P3/P4/P5/P6/P8 sources/tests/runbooks; `runtime/dashboard.html`; dashboard/source-boundary tests; accessibility requirements.
