@@ -264,3 +264,12 @@ test('L5 native connection slice documents remaining protected UI and binary res
   assert.match(p8Runbook, /Cloudflare assembled bundle\/CPU\/DB round trips\/device\/load budgets remain unmeasured/);
   assert.match(repositoryMap, /obsolete demo\/preview\/local-only product branding and README wording \*\*after completion\*\*/);
 });
+
+
+test('L5 Orders DOM slice documents read-only scope and unmounted protected asset policy', () => {
+  assert.match(repositoryMap, /### 3\.14 L5 chunk2 — safe DOM\/controller and Orders read screen \(implemented, unmounted\)/);
+  assert.match(p8Runbook, /Pagehide and hidden-document events synchronously clear DOM\/query\/cursor, close the session and invalidate pending generations/);
+  assert.match(p8Runbook, /Protected HTML\/bundle\/CSP mounting remains open/);
+  assert.match(p8Runbook, /Test model is not real browser layout, tab-order\/assistive-tech or actual bfcache proof/);
+  assert.match(completeLaunchPlan, /Preserve the API sandbox CSP rather than weakening it for UI scripts/);
+});

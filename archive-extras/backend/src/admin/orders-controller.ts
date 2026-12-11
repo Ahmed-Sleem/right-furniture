@@ -1,0 +1,102 @@
+import type { P8AdminRead, P8HttpResponse } from "../workspace/p8-contract.js";
+import { parseP5Search } from "../workflows/p5-validation.js";
+import { AdminSession, type AdminSessionState } from "./session.js";
+import { adminOrdersPage, ADMIN_ORDER_PAGE_SIZE } from "./orders-model.js";
+import { AdminOrdersView } from "./orders-view.js";
+
+/** Narrow lifecycle port also allows native-DOM tests without a second business implementation. */
+export interface AdminOrdersSession {
+  connect(): Promise<boolean>;
+  read(command: P8AdminRead): Promise<P8HttpResponse>;
+  snapshot(): AdminSessionState;
+  close(): void;
+}
+
+/** Owns one page only. Mount only after protected host/assets/CSP wiring, never on the public shell. */
+export class AdminOrdersController {
+  private readonly view: AdminOrdersView;
+  private readonly document: Document;
+  private generation = 0;
+  private busy = false;
+  private disposed = false;
+  private query: string | undefined;
+  private nextCursor: string | undefined;
+  private readonly onPageHide = () => this.clear(false);
+  private readonly onVisibility = () => { if (this.document.hidden) this.clear(false); };
+
+  public constructor(root: HTMLElement, private readonly session: AdminOrdersSession = new AdminSession()) {
+    this.document = root.ownerDocument;
+    this.view = new AdminOrdersView(root, {
+      connect: () => { void this.connect(); }, refresh: () => { void this.refresh(); },
+      search: (query) => { void this.search(query); }, next: () => { void this.next(); }, close: () => this.clear(),
+    });
+    this.document.defaultView?.addEventListener("pagehide", this.onPageHide);
+    this.document.addEventListener("visibilitychange", this.onVisibility);
+    this.view.render("idle", undefined, "", false);
+  }
+  public async connect(): Promise<void> {
+    if (this.disposed || this.busy || this.document.hidden) return;
+    const generation = ++this.generation; this.busy = true; this.query = undefined; this.nextCursor = undefined;
+    this.view.render("loading");
+    try {
+      const connected = await this.session.connect();
+      if (generation !== this.generation || this.disposed) return;
+      if (!connected) { this.view.render(this.session.snapshot().kind === "denied" ? "denied" : "error"); return; }
+      await this.load(generation);
+    } catch {
+      if (generation === this.generation && !this.disposed) { this.session.close(); this.view.render("error"); }
+    } finally { if (generation === this.generation) this.busy = false; }
+  }
+  private async load(generation: number, cursor?: string): Promise<void> {
+    this.nextCursor = undefined;
+    const result = await this.session.read({ kind: "orders", limit: ADMIN_ORDER_PAGE_SIZE,
+      ...(cursor === undefined ? {} : { cursor }), ...(this.query === undefined ? {} : { query: this.query }) });
+    if (generation !== this.generation || this.disposed) return;
+    if (result.status === 401 || result.status === 403) {
+      this.session.close(); this.query = undefined; this.view.render("denied"); return;
+    }
+    if (result.status !== 200) throw new Error("The order read did not complete.");
+    const page = adminOrdersPage(result.data);
+    if (cursor !== undefined && page.nextCursor === cursor) throw new Error("The order continuation did not advance.");
+    this.nextCursor = page.nextCursor;
+    this.view.render(page.orders.length === 0 ? "empty" : "ready", page, this.query ?? "");
+  }
+  private async read(query: string | undefined, cursor?: string): Promise<void> {
+    if (this.disposed || this.busy || this.document.hidden || this.session.snapshot().kind !== "ready") return;
+    const generation = ++this.generation; this.busy = true; this.query = query; this.nextCursor = undefined;
+    this.view.render("loading");
+    try { await this.load(generation, cursor); }
+    catch {
+      if (generation === this.generation && !this.disposed) {
+        const denied = this.session.snapshot().kind === "denied";
+        this.session.close(); this.query = undefined; this.nextCursor = undefined;
+        this.view.render(denied ? "denied" : "error");
+      }
+    } finally { if (generation === this.generation) this.busy = false; }
+  }
+  public async refresh(): Promise<void> { await this.read(this.query); }
+  public async search(value: string): Promise<void> {
+    if (this.disposed || this.busy || this.document.hidden || this.session.snapshot().kind !== "ready") return;
+    let query: string | undefined;
+    try { query = parseP5Search(value); }
+    catch { this.nextCursor = undefined; this.view.render("invalid_search", undefined, this.query ?? ""); return; }
+    await this.read(query);
+  }
+  public async next(): Promise<void> {
+    const cursor = this.nextCursor;
+    if (cursor !== undefined) await this.read(this.query, cursor);
+  }
+  /** Synchronous privacy clear; never an Access logout assertion or automatic resume. */
+  public clear(focus = true): void {
+    if (this.disposed) return;
+    this.generation++; this.busy = false; this.query = undefined; this.nextCursor = undefined;
+    this.session.close(); this.view.render("paused", undefined, "", focus);
+  }
+  public destroy(): void {
+    if (this.disposed) return;
+    this.clear(false); this.disposed = true;
+    this.document.defaultView?.removeEventListener("pagehide", this.onPageHide);
+    this.document.removeEventListener("visibilitychange", this.onVisibility);
+    this.view.destroy();
+  }
+}

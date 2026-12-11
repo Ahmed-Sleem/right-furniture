@@ -28,4 +28,6 @@ npm --prefix archive-extras/backend run verify
 
 - L5 chunk1 adds real native browser JSON transport and explicit staff bootstrap/session under `src/admin/`, shared browser-safe CSRF primitives, bounded no-store same-origin/cancellation and composed signed synthetic API tests. It remains unmounted: no protected screens, binary proof/CSV lifecycle or browser/deployment proof yet. See the L5 section of `P8_WORKSPACE_PUBLIC_FLOW_RUNBOOK.md`; public shell/default Worker unchanged.
 
+- L5 chunk2 adds shared native DOM primitives and a real read-only Orders list/search/pagination/controller with explicit session bootstrap and privacy teardown, plus test-only DOM verification. It is unmounted: protected bundle/HTML/CSP/theme wiring and remaining operations/resources/browser proof are still open. P8 HTML/DOM share one presentation authority; no runtime UI dependency.
+
 Do not point this package at a customer/staff database, add a secret, configure an Access or Turnstile application, start a public listener, or wire `runtime/` to it before P0b.

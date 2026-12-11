@@ -491,3 +491,10 @@
 - Added native bounded same-origin no-store JSON transport and explicit staff bootstrap/session under separate `src/admin/`; safe errors/cancellation/timeout/concurrency, fresh CSRF cookie per write, no automatic mutation retry. Reused shared P3/P8 authority; extracted browser-safe CSRF/actor contract and shared safe-error/correlation primitives; corrected P8's token minimum to32.
 - Added14 focused tests including real signed synthetic Access/composed P3/P5/P6 and browser runtime import guard;49 source/graph/composed +6 documentation deliberate failures/restored. Central129 backend +60 static/project/TS/build/audit0 PASS. Living map v1.12 §3.13, P8 runbook/README/launch checkpoint/current records updated.
 - No protected screens/asset mount, binary proof/CSV lifecycle, browser/deployment or performance-budget proof yet. Public shell/default Worker/runtime/dependencies/migrations unchanged. Website/dashboard/manual InstaPay scope; Paymob last. Obsolete product branding cleanup after completion; implementation before full audit plan/map and part-by-part audit.
+
+
+## 2026-11-29 — L5 chunk2 unmounted native Orders screen/controller
+
+- Added shared native DOM text/button/table/focus components and read-only Orders connect/search/pagination/refresh/clear with real session/API path, bounded20-row safe display and privacy lifecycle. Extracted P8 presentation labels once for HTML/DOM; no production UI dependency or public/default activation.
+- Added nine Orders DOM/controller/composed tests, centralized presentation/dev-dependency guard and extended runtime import graph; dev-only pinned jsdom/typings.50 source/graph/shared +5 docs mutations caught/restored; focused27 and central139 backend/61 static-project/TS/build/audit0 PASS. Map v1.13 §3.14/current records/runbook/README/launch checkpoint updated.
+- Protected bundle/HTML/host+CSP/theme asset mounting remains next, not complete; existing API sandbox is not loosened. Other screens/detail/actions/private resources/customer integration/browser/Cloudflare/performance/operations remain. Product scope and Paymob-last/final-copy-cleanup/implementation-before-full-audit instructions unchanged.

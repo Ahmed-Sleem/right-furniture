@@ -444,6 +444,8 @@ These phases replace the unsafe interpretation that existing P1–P8 test seams 
 
 **Implementation checkpoint:** L5 chunk1 implements the unmounted native JSON transport/bootstrap/session only (map §3.13, P8 runbook). Protected assets/screens/focus, binary proof/CSV lifecycle and browser/manual exit proof remain open; this is not L5 exit or production authorization.
 
+**Current checkpoint (chunk2):** native DOM Orders read/search/pagination + lifecycle controller and shared presentation are implemented but unmounted (map §3.14). Protected HTML/bundle/host+CSP/theme mounting is next; other screens/actions/private resources and real browser/manual exit proof remain open. Preserve the API sandbox CSP rather than weakening it for UI scripts.
+
 **Entry gate:** L4 exit; L2 admin configuration is complete in tests; DEC-08 remains a deployment gate but synthetic identities may be used locally.
 
 **Required reread:** §§2.2, 4.2, 6.4, and 7; P3/P4/P5/P6/P8 sources/tests/runbooks; `runtime/dashboard.html`; dashboard/source-boundary tests; accessibility requirements.

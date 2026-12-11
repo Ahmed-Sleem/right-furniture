@@ -8,7 +8,7 @@ const sourceRoot = resolve(import.meta.dirname, "../src");
 
 test("L5 browser runtime import graph excludes server identity/database/provider and persistent browser state", () => {
   const visited = new Set<string>();
-  const allowedWorkflows = new Set(["p4-validation.ts", "p5-validation.ts", "p6-review.ts", "p6-validation.ts"]);
+  const allowedWorkflows = new Set(["p4-validation.ts", "p5-validation.ts", "p6-review.ts", "p6-validation.ts", "p6-reference.ts"]);
   function visit(path: string): void {
     if (visited.has(path)) return; visited.add(path);
     const name = relative(sourceRoot, path).replaceAll("\\", "/");
@@ -29,7 +29,9 @@ test("L5 browser runtime import graph excludes server identity/database/provider
     }
     assert.doesNotMatch(js, /(?:\bimport\s*\(|\brequire\s*\()/u, "no hidden dynamic runtime imports");
   }
-  visit(join(sourceRoot, "admin/session.ts"));
+  visit(join(sourceRoot, "admin/orders-controller.ts"));
+  assert.ok(visited.has(join(sourceRoot, "admin/orders-view.ts")));
+  assert.ok(visited.has(join(sourceRoot, "workspace/p8-presentation.ts")));
   assert.ok(visited.has(join(sourceRoot, "admin/json-transport.ts")));
   assert.ok(visited.has(join(sourceRoot, "security/admin-contract.ts")));
   assert.ok(!visited.has(join(sourceRoot, "security/admin-security.ts")));
@@ -37,4 +39,20 @@ test("L5 browser runtime import graph excludes server identity/database/provider
   for (const file of readdirSync(resolve(sourceRoot, "../../../runtime"))) {
     if (/\.(?:html|js)$/u.test(file)) assert.doesNotMatch(readFileSync(resolve(sourceRoot, "../../../runtime", file), "utf8"), /(?:admin\/session|AdminSession|AdminJsonTransport|\/api\/v1\/admin)/u);
   }
+});
+
+
+test("L5 shared view labels and DOM testing dependencies stay centralized and outside production", () => {
+  for (const file of ["admin/orders-view.ts", "workspace/p8-workspace.ts"]) {
+    const source = readFileSync(join(sourceRoot, file), "utf8");
+    assert.match(source, /P8_VIEW_LABELS[.[]/u, "one view label authority");
+    assert.match(source, /P8_STATE_MESSAGES[[]/u, "one state message authority");
+    assert.match(source, /p8PaymentStatusLabel\(/u, "one payment presentation authority");
+    assert.doesNotMatch(source, /const (?:VIEW_LABELS|messages|labels|PAYMENT_LABELS)\s*[:=]/u, "no private presentation map forks");
+  }
+  assert.doesNotMatch(readFileSync(join(sourceRoot, "admin/orders-view.ts"), "utf8"), /(?:createElement|textElement)\(\s*(?:document,\s*)?"(?:button|table)"/u, "buttons/tables use shared native primitives");
+  const pkg = JSON.parse(readFileSync(resolve(sourceRoot, "../package.json"), "utf8")) as { dependencies: Record<string, string>; devDependencies: Record<string, string> };
+  assert.equal(pkg.dependencies.jsdom, undefined);
+  assert.equal(pkg.dependencies["@types/jsdom"], undefined);
+  assert.equal(pkg.devDependencies.jsdom, "26.1.0");
 });
