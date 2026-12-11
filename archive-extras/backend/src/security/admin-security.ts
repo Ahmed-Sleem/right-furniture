@@ -1,3 +1,4 @@
+import { isExactHttpsHostRequest } from "../http-host.js";
 import { ADMIN_CSRF_COOKIE, ADMIN_CSRF_HEADER, isAdminActorId, isAdminCsrfToken, readAdminCsrfCookie } from "./admin-contract.js";
 export { ADMIN_CSRF_COOKIE, ADMIN_CSRF_HEADER } from "./admin-contract.js";
 import {
@@ -129,12 +130,7 @@ export function validateAdminSecurityConfig(input: AdminSecurityConfigInput): Ad
 
 /** Returns true only for the configured HTTPS host and an exact Host header. */
 export function isExpectedAdminRequest(request: Request, config: AdminSecurityConfig): boolean {
-  const url = new URL(request.url);
-  return (
-    url.protocol === "https:"
-    && url.hostname.toLowerCase() === config.expectedAdminHost
-    && request.headers.get("Host")?.trim().toLowerCase() === config.expectedAdminHost
-  );
+  return isExactHttpsHostRequest(request, config.expectedAdminHost);
 }
 
 /**

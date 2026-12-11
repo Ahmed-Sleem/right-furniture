@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 import { validateInput } from "../validation.js";
 import { normalizeBoundedPlainText } from "./p4-validation.js";

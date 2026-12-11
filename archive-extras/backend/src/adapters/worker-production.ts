@@ -1,3 +1,5 @@
+import { isAdminSitePath } from "../admin-site/contract.js";
+import { normalizeExpectedDnsHost } from "../http-host.js";
 import { Client } from "pg";
 
 import type { FutureDatabaseAdapter, SqlExecutor, SqlQueryResult } from "../database-boundary.js";
@@ -197,15 +199,19 @@ export function createTurnstileSiteverifyAdapter(
 
 /**
  * One-Worker static asset routing seam. A later Worker configuration must run
- * Worker code first for `/api/*`; this handler then delegates every non-API
- * request to the injected asset capability without creating another Worker.
+ * Worker code first for protected paths/hosts and APIs. This handler reserves
+ * the staff namespace and configured admin host; only public non-API requests
+ * delegate to ASSETS. Private generated code never belongs in that asset store.
  */
 export function createWorkerStaticAssetRequestHandler(
   application: WorkerRequestHandler,
   assets: WorkerAssetsBinding,
+  options: { readonly expectedAdminHost?: string } = {},
 ): WorkerRequestHandler {
+  const adminHost = options.expectedAdminHost === undefined ? undefined : normalizeExpectedDnsHost(options.expectedAdminHost, "Admin asset host");
   return async (request: Request): Promise<Response> => {
-    const pathname = new URL(request.url).pathname;
-    return pathname.startsWith("/api/") ? await application(request) : await assets.fetch(request);
+    const url = new URL(request.url);
+    return url.pathname.startsWith("/api/") || isAdminSitePath(url.pathname) || (adminHost !== undefined && url.hostname.toLowerCase() === adminHost)
+      ? await application(request) : await assets.fetch(request);
   };
 }

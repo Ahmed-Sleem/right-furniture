@@ -1,5 +1,5 @@
 /** Display-only allowlist. Domain authorization/lifecycle remains in P5/P6. */
-import { z } from "zod";
+import * as z from "zod";
 import { parseP5OrderStatus } from "../workflows/p5-validation.js";
 import { isP6OrderReference } from "../workflows/p6-reference.js";
 import { P8_READ_ONLY_PAYMENT_STATES, assertP8Pagination } from "../workspace/p8-contract.js";

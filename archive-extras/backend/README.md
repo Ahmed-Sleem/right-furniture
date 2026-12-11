@@ -30,4 +30,6 @@ npm --prefix archive-extras/backend run verify
 
 - L5 chunk2 adds shared native DOM primitives and a real read-only Orders list/search/pagination/controller with explicit session bootstrap and privacy teardown, plus test-only DOM verification. It is unmounted: protected bundle/HTML/CSP/theme wiring and remaining operations/resources/browser proof are still open. P8 HTML/DOM share one presentation authority; no runtime UI dependency.
 
+- L5 chunk3 provides actual opt-in protected Orders HTML/JS/CSS serving under `/staff/`, using P3 Access/exact-host authority and a validated generated browser bundle. `npm run build` emits private `dist/admin-site/bundle.mjs`; import it into the future Worker composition, **never publish it to public ASSETS/runtime**. The default export still injects no capability. Read the L5 chunk3 runbook section for headers, worker-first routing, measured byte budgets and remaining screens/browser/operational gates.
+
 Do not point this package at a customer/staff database, add a secret, configure an Access or Turnstile application, start a public listener, or wire `runtime/` to it before P0b.

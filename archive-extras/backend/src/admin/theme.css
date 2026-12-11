@@ -1,0 +1,46 @@
+:root {
+  color-scheme: light;
+  --rf-bg: #f5f7f4;
+  --rf-surface: #ffffff;
+  --rf-ink: #14251d;
+  --rf-muted: #3d5246;
+  --rf-action: #1e5539;
+  --rf-action-ink: #ffffff;
+  --rf-border: #8b9d90;
+  --rf-focus: #734200;
+  --rf-font: system-ui, sans-serif;
+  --rf-text: 1rem;
+  --rf-title: 1.75rem;
+  --rf-line: 1.6;
+  --rf-space-0: 0;
+  --rf-space-1: 0.5rem;
+  --rf-space-2: 1rem;
+  --rf-space-3: 1.5rem;
+  --rf-radius: 0.4rem;
+  --rf-rule: 1px;
+  --rf-focus-rule: 3px;
+  --rf-focus-gap: 3px;
+  --rf-target: 44px;
+  --rf-width: 76rem;
+  --rf-field: 16rem;
+  --rf-fluid: 100%;
+  --rf-strong: 700;
+}
+* { box-sizing: border-box; }
+body { margin: var(--rf-space-0); background: var(--rf-bg); color: var(--rf-ink); font-family: var(--rf-font); font-size: var(--rf-text); line-height: var(--rf-line); }
+header, main, noscript { max-inline-size: var(--rf-width); margin-inline: auto; padding: var(--rf-space-2); }
+header { display: flex; flex-wrap: wrap; gap: var(--rf-space-2); align-items: center; color: var(--rf-muted); }
+main { background: var(--rf-surface); border-radius: var(--rf-radius); }
+h1 { font-size: var(--rf-title); margin-block: var(--rf-space-0) var(--rf-space-2); }
+main > div, form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--rf-space-2); margin-block-end: var(--rf-space-2); }
+label { display: grid; gap: var(--rf-space-1); }
+input, button { font: inherit; min-block-size: var(--rf-target); border: var(--rf-rule) solid var(--rf-border); border-radius: var(--rf-radius); padding: var(--rf-space-1) var(--rf-space-2); max-inline-size: var(--rf-fluid); }
+input { inline-size: var(--rf-field); background: var(--rf-surface); color: var(--rf-ink); }
+button { cursor: pointer; background: var(--rf-action); color: var(--rf-action-ink); }
+a { color: var(--rf-action); }
+:focus-visible, section:focus { outline: var(--rf-focus-rule) solid var(--rf-focus); outline-offset: var(--rf-focus-gap); }
+section { overflow-x: auto; padding: var(--rf-space-1); }
+table { border-collapse: collapse; inline-size: var(--rf-fluid); }
+caption { text-align: start; font-weight: var(--rf-strong); padding-block: var(--rf-space-2); }
+th, td { text-align: start; padding: var(--rf-space-1) var(--rf-space-2); border-block-end: var(--rf-rule) solid var(--rf-border); overflow-wrap: anywhere; }
+[role="status"] { color: var(--rf-muted); margin-block: var(--rf-space-2); }

@@ -1,3 +1,4 @@
+import { ADMIN_SITE_ROOT, ADMIN_SITE_ASSET_PREFIX } from "./admin-site/contract.js";
 export const P1_ROUTE_MANIFEST = [
   {
     method: "GET",
@@ -218,6 +219,12 @@ export function assertP8RouteManifestIsUnactivated(): void {
   }
 }
 
+/** L5 opt-in protected document/assets, distinct from the unchanged P8 library contracts. */
+export const L5_WORKSPACE_ROUTE_MANIFEST = [
+  { method: "GET", path: ADMIN_SITE_ROOT }, { method: "HEAD", path: ADMIN_SITE_ROOT },
+  { method: "GET", path: `${ADMIN_SITE_ASSET_PREFIX}:name` }, { method: "HEAD", path: `${ADMIN_SITE_ASSET_PREFIX}:name` },
+] as const;
+
 /**
  * L1's static route-owner table. It deliberately names only route families
  * that have a local Fetch handler. P7 provider and P8 browser/workspace
@@ -226,6 +233,7 @@ export function assertP8RouteManifestIsUnactivated(): void {
 export type ApplicationRouteOwner =
   | "foundation"
   | "admin-shell"
+  | "l5-workspace"
   | "p4-public"
   | "p4-admin"
   | "p5-public"
@@ -258,6 +266,7 @@ function authoritiesFor(
 export const APPLICATION_ROUTE_AUTHORITY: readonly ApplicationRouteAuthority[] = [
   ...authoritiesFor("foundation", "foundation", P1_ROUTE_MANIFEST),
   ...authoritiesFor("admin-shell", "admin", P3_ADMIN_ROUTE_MANIFEST),
+  ...authoritiesFor("l5-workspace", "admin", L5_WORKSPACE_ROUTE_MANIFEST),
   ...authoritiesFor("p4-public", "public", P4_PUBLIC_ROUTE_MANIFEST),
   ...authoritiesFor("p4-admin", "admin", P4_ADMIN_ROUTE_MANIFEST),
   ...authoritiesFor("p5-public", "public", P5_PUBLIC_ROUTE_MANIFEST),

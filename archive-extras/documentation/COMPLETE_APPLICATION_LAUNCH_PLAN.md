@@ -446,6 +446,8 @@ These phases replace the unsafe interpretation that existing P1–P8 test seams 
 
 **Current checkpoint (chunk2):** native DOM Orders read/search/pagination + lifecycle controller and shared presentation are implemented but unmounted (map §3.14). Protected HTML/bundle/host+CSP/theme mounting is next; other screens/actions/private resources and real browser/manual exit proof remain open. Preserve the API sandbox CSP rather than weakening it for UI scripts.
 
+**Current checkpoint (chunk3):** opt-in composed serving of protected Orders HTML/fingerprinted JS/CSS now exists at `/staff/` with P3 Access/strict host/no-store and distinct workspace CSP (map §3.15). Private generated bundle stays outside public ASSETS; worker-first/host routing is required at later deployment. No default/operational activation; next order details/actions and remaining approved screens/private resources/browser proof.
+
 **Entry gate:** L4 exit; L2 admin configuration is complete in tests; DEC-08 remains a deployment gate but synthetic identities may be used locally.
 
 **Required reread:** §§2.2, 4.2, 6.4, and 7; P3/P4/P5/P6/P8 sources/tests/runbooks; `runtime/dashboard.html`; dashboard/source-boundary tests; accessibility requirements.

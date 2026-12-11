@@ -29,7 +29,7 @@ test("L5 browser runtime import graph excludes server identity/database/provider
     }
     assert.doesNotMatch(js, /(?:\bimport\s*\(|\brequire\s*\()/u, "no hidden dynamic runtime imports");
   }
-  visit(join(sourceRoot, "admin/orders-controller.ts"));
+  visit(join(sourceRoot, "admin/entry.ts"));
   assert.ok(visited.has(join(sourceRoot, "admin/orders-view.ts")));
   assert.ok(visited.has(join(sourceRoot, "workspace/p8-presentation.ts")));
   assert.ok(visited.has(join(sourceRoot, "admin/json-transport.ts")));

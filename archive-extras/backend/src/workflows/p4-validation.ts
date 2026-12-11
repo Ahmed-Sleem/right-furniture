@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 import { parseStrictExplicitOffsetTimestamp } from "../timestamp.js";
 import { validateInput } from "../validation.js";

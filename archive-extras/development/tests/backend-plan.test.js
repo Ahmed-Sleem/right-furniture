@@ -273,3 +273,12 @@ test('L5 Orders DOM slice documents read-only scope and unmounted protected asse
   assert.match(p8Runbook, /Test model is not real browser layout, tab-order\/assistive-tech or actual bfcache proof/);
   assert.match(completeLaunchPlan, /Preserve the API sandbox CSP rather than weakening it for UI scripts/);
 });
+
+
+test('L5 protected serving documents opt-in authority and private bundle without declaring deployment or browser proof', () => {
+  assert.match(repositoryMap, /### 3\.15 L5 chunk3 — authenticated browser build\/HTML\/theme serving \(implemented, opt-in\)/);
+  assert.match(p8Runbook, /Never copy this module or its assets into public ASSETS\/runtime/);
+  assert.match(p8Runbook, /Every HTML, JavaScript and CSS response requires the same P3 exact-host and approved signed Access verification/);
+  assert.match(p8Runbook, /This is not actual browser CSP enforcement\/layout\/tab\/assistive-tech or deployment proof/);
+  assert.match(completeLaunchPlan, /No default\/operational activation; next order details\/actions and remaining approved screens\/private resources\/browser proof/);
+});

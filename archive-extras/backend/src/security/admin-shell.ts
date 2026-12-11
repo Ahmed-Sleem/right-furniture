@@ -1,3 +1,4 @@
+import { applyAdminResponseHeaders, type AdminResponseKind } from "./admin-headers.js";
 import { Hono } from "hono";
 
 import { safeErrorEnvelope } from "../errors.js";
@@ -38,24 +39,8 @@ export interface AdminShellOptions {
   readonly onSafeRequestLog?: (record: SafeAdminRequestLogRecord) => void;
 }
 
-const ADMIN_RESPONSE_HEADERS: Readonly<Record<string, string>> = {
-  "Cache-Control": "no-store",
-  "Content-Security-Policy": "sandbox; default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
-  "Permissions-Policy": "camera=(), geolocation=(), microphone=(), payment=()",
-  "Referrer-Policy": "no-referrer",
-  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
-  "X-Content-Type-Options": "nosniff",
-  "X-Frame-Options": "DENY",
-};
-
 function defaultCsrfToken(): string {
   return crypto.randomUUID().replaceAll("-", "");
-}
-
-function applyAdminResponseHeaders(headers: Headers): void {
-  for (const [name, value] of Object.entries(ADMIN_RESPONSE_HEADERS)) {
-    headers.set(name, value);
-  }
 }
 
 function safeAdminError(
@@ -75,6 +60,7 @@ export function createProtectedAdminRequestHandler(
   configInput: AdminSecurityConfigInput,
   options: AdminShellOptions,
   registerRoutes: AdminRouteRegistrar,
+  responseKind: AdminResponseKind = "api",
 ): AdminShellRequestHandler {
   const config = validateAdminSecurityConfig(configInput);
   const assertionVerifier = options.assertionVerifier ?? createAccessAssertionVerifier(config);
@@ -89,7 +75,7 @@ export function createProtectedAdminRequestHandler(
     context.set("actor", undefined);
     context.set("errorCategory", undefined);
     await next();
-    applyAdminResponseHeaders(context.res.headers);
+    applyAdminResponseHeaders(context.res.headers, responseKind);
     try {
       const actor = context.get("actor");
       const errorCategory = context.get("errorCategory");

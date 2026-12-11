@@ -1,3 +1,5 @@
+import { createAdminSiteRequestHandler } from "./admin-site/handler.js";
+import type { AdminSiteBundle } from "./admin-site/contract.js";
 import { Hono } from "hono";
 
 import { createFoundationRequestHandler, type FoundationRequestHandler } from "./app.js";
@@ -91,13 +93,15 @@ export interface ApplicationP6Capability {
  * The sole L1 composition input. No configuration is read from globals,
  * process environment, Worker bindings, browser state, or a provider client.
  * P7/P8 deliberately do not appear here because their route manifests remain
- * empty until their later phase/owner gates.
+ * empty until their later phase/owner gates. L5 has its own opt-in protected
+ * code-only workspace bundle, not a P8 manifest or default activation.
  */
 export interface ApplicationCompositionDependencies {
   readonly admin?: ApplicationAdminCapability;
   readonly p4?: ApplicationP4Capability;
   readonly p5?: ApplicationP5Capability;
   readonly p6?: ApplicationP6Capability;
+  readonly workspace?: AdminSiteBundle;
 }
 
 interface MountedP4Capability {
@@ -120,6 +124,7 @@ interface CompositionState {
   readonly foundation: FoundationRequestHandler;
   readonly adminConfig: AdminSecurityConfig | undefined;
   readonly adminShell: AdminShellRequestHandler | undefined;
+  readonly workspace: AdminShellRequestHandler | undefined;
   readonly p4Config: P4WorkflowConfig | undefined;
   readonly p4: MountedP4Capability | undefined;
   readonly p5Config: P5WorkflowConfig | undefined;
@@ -309,14 +314,21 @@ function createCompositionState(
     }
   }
 
+  const p5 = mountP5(dependencies.p5, dependencies.admin, p5Config, dependencies.p6);
+  let workspace: AdminShellRequestHandler | undefined;
+  if (dependencies.workspace !== undefined && dependencies.admin !== undefined && adminShell !== undefined && p5 !== undefined) {
+    try { workspace = createAdminSiteRequestHandler(dependencies.admin.config, dependencies.admin.options ?? {}, dependencies.workspace); }
+    catch { workspace = undefined; }
+  }
   return {
     foundation: createFoundationRequestHandler(foundationConfig),
+    workspace,
     adminConfig,
     adminShell,
     p4Config,
     p4: mountP4(dependencies.p4, dependencies.admin, p4Config),
     p5Config,
-    p5: mountP5(dependencies.p5, dependencies.admin, p5Config, dependencies.p6),
+    p5,
     p6: mountP6(dependencies.p6, dependencies.admin),
   };
 }
@@ -329,6 +341,9 @@ function dispatchKnownRoute(
   switch (owner) {
     case "foundation":
       return state.foundation(request);
+    case "l5-workspace":
+      if (!hasExpectedHost(request, state.adminConfig?.expectedAdminHost)) return notFound(request);
+      return state.workspace === undefined ? unavailable(request) : state.workspace(request);
     case "admin-shell":
       if (!hasExpectedHost(request, state.adminConfig?.expectedAdminHost)) return notFound(request);
       return state.adminShell === undefined ? unavailable(request) : state.adminShell(request);

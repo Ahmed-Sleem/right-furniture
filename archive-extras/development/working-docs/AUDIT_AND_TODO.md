@@ -480,3 +480,18 @@
 - [ ] GAP-L5-A01: protected HTML/browser bundle/host+CSP/theme asset mounting next. Existing API CSP remains script-sandboxed, not weakened; no default/public mounting. Current screen is not reachable staff software yet.
 - [ ] GAP-L5-UI remaining detail/commands/customers/authorized analytics/other approved screens, GAP-L5-RES private proof/authorized CSV transient cleanup, real browser keyboard/layout/assistive-tech/cache proof, customer checkout/InstaPay integration and operational gates remain. Only read controls exist; no faux detail/actions/export/proof controls.
 - [ ] GAP-L-PERF actual browser bundle/CPU/heap and Cloudflare/Hyperdrive/cache/load/upload/device measurements; GAP-L-FINAL-COPY remove obsolete demo/local/preview product/README labels after actual completion, retain truthful development/security evidence. Website/dashboard/manual InstaPay only, Paymob last. Full-project audit plan+complete map then part-by-part audit after implementation, not now.
+
+
+## L5 chunk3 manual/adversarial discovery
+
+- [x] GAP-L5-HOST: new direct protected-asset host test found P3 helper accepted a non-default URL port with a forged portless Host header; composition already uses stricter shared `http-host.ts`. Replace duplicate P3 helper body with that existing strict authority, then prove all HTML/JS/CSS denials and old API tests. No port/credential exception.
+
+
+## 2026-11-29 — L5 chunk3 private browser build and protected serving complete (opt-in)
+
+- [x] GAP-L5-A01: actual deterministic licensed browser bundle/central theme/HTML serving through shared P3 Access/strict host/header/logging, opt-in complete admin/P5/bundle composition, one route/path/budget authority, protected GET/HEAD assets and Worker fallback isolation. Default Worker/public runtime/bindings unchanged. Map v1.14 §3.15/runbook distinguish explicit composed serving from deployment.
+- [x] GAP-L5-HOST: replaced older duplicate P3 URL/Host predicate with existing strict `http-host.ts` after direct negative test exposed URL port mismatch. No port/credentials exception, API sandbox unchanged, full old/new regressions and deliberate bad-host/auth failures restored.
+- [x]147 backend/62 static-project (18 docs)/TS/build/audit0 PASS; focused38.36 source/build/security/graph +5 docs mutations caught/restored byte-exactly, two manual lifecycle/diff reviews, credential scan. Measured118302 raw JS/35254 gzip/2376 CSS; initial480250/101376 budget failure fixed via equivalent tree-shakeable imports and browser-only jitless, not increased budgets/unsafe-eval. esbuild direct dev-only, no new runtime dependency.
+- [ ] GAP-L5-UI remains order detail/allowed commands/customers/approved analytics/remaining screens; GAP-L5-RES InstaPay proof and authorized CSV transient lifecycle, queue/detail/explicit external match/reject UI and privacy cleanup. Finish next bounded order-detail/actions chunk after fresh reread/design, using existing authority. No fake action controls.
+- [ ] Real browser CSP/layout/tab/focus/assistive-tech/bfcache/device and Cloudflare worker-first/edge Access/host/operational proof remain. Generated module must never be placed in public ASSETS/runtime; later Worker configuration must import privately and route all admin-host/protected paths through app.
+- [ ] Customer checkout/COD/InstaPay website integration, final copy cleanup (GAP-L-FINAL-COPY), actual Cloudflare CPU/memory/DB/cache/load budgets (GAP-L-PERF), DEC/P0b and deployment evidence remain. Website/dashboard/manual InstaPay only; Paymob last. Full audit plan+complete map then part-by-part audit only after implementation, not now.

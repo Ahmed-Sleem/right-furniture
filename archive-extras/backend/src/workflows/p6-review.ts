@@ -1,5 +1,5 @@
 /** Protected reconciliation query, cursor, eligibility and response contract; no public lookup authority. */
-import { z } from "zod";
+import * as z from "zod";
 import { validateInput } from "../validation.js";
 import { P4ValidationError } from "./p4-validation.js";
 import { requireUuid } from "./p5-validation.js";
