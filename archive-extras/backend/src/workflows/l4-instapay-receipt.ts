@@ -1,5 +1,5 @@
 /**
- * Explicitly injected, library-only initial InstaPay continuation. It shares
+ * Explicitly injected initial InstaPay continuation with a gated HTTP allowlist. It shares
  * P5's transaction and P6's signer; it is not a public lookup, upload route or
  * replacement-capability issuer. Production instructions remain DEC-03/P0b.
  */
@@ -125,4 +125,21 @@ export class L4InstapayReceiptService {
       throw new L4InstapayReceiptUnavailableError();
     }
   }
+}
+
+/** Explicit HTTP allowlist; caller must gate it behind the complete synthetic proof bundle. */
+export function projectL4InstapayContinuation(value: L4InstapayContinuation) {
+  if (value.kind === "support_required") return { kind: "support_required" as const };
+  return {
+    kind: "awaiting_proof" as const,
+    transfer_code: value.transferCode,
+    expected_total_piastres: value.expectedTotalPiastres,
+    currency: value.currency,
+    instructions: {
+      version: value.instructions.version,
+      recipient_label: value.instructions.recipientLabel,
+      recipient_address: value.instructions.recipientAddress,
+    },
+    proof_upload: { capability: value.proofUpload.capability, expires_at: value.proofUpload.expiresAt },
+  };
 }

@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { safeErrorEnvelope, type SafeErrorCode } from "../errors.js";
 import { isExactHttpsHostRequest } from "../http-host.js";
 import { requestIdFromHeader } from "../request-id.js";
-import { assertP5RouteManifestIsScoped } from "../routes.js";
+import { P6_PUBLIC_ROUTE_MANIFEST, assertP5RouteManifestIsScoped } from "../routes.js";
 import { InputValidationError } from "../validation.js";
 import { type P4TurnstileVerifier } from "./p4-repository.js";
 import { P4ValidationError, readBoundedJsonBody, requireIdempotencyKey } from "./p4-validation.js";
@@ -11,6 +11,10 @@ import { validateP5WorkflowConfig, type P5WorkflowConfig, type P5WorkflowConfigI
 import { type P5QuoteTokenService } from "./p5-quote-token.js";
 import { P5DomainError, type P5OrderRepository } from "./p5-repository.js";
 import { parseP5OrderSubmission, parseP5QuoteRequest } from "./p5-validation.js";
+
+import { projectL4InstapayContinuation } from "./l4-instapay-receipt.js";
+import { createP6PublicRequestHandler, isP6PublicProofComplete, type P6PublicProofDependencies } from "./p6-public.js";
+import { applyPublicResponseHeaders } from "./public-http.js";
 
 interface P5PublicVariables {
   readonly requestId: string;
@@ -24,6 +28,8 @@ export interface P5PublicHandlerDependencies {
   readonly repository: P5OrderRepository;
   readonly turnstileVerifier: P4TurnstileVerifier;
   readonly quoteTokens: P5QuoteTokenService;
+  /** Deliberate local/test opt-in; no runtime binding or request flag enables it. */
+  readonly instapayProof?: P6PublicProofDependencies;
 }
 
 class P5HttpError extends Error {
@@ -31,12 +37,6 @@ class P5HttpError extends Error {
     super(message);
     this.name = "P5HttpError";
   }
-}
-
-function applyP5PublicHeaders(headers: Headers): void {
-  headers.set("Cache-Control", "no-store");
-  headers.set("Referrer-Policy", "no-referrer");
-  headers.set("X-Content-Type-Options", "nosniff");
 }
 
 function publicError(
@@ -112,6 +112,11 @@ export function createP5PublicRequestHandler(
 ): P5PublicRequestHandler {
   const config = validateP5WorkflowConfig(configInput);
   assertP5RouteManifestIsScoped();
+  const proof = dependencies.instapayProof;
+  if (proof !== undefined && (!isP6PublicProofComplete(proof)
+    || typeof dependencies.repository.hasInstapayReceiptService !== "function"
+    || !dependencies.repository.hasInstapayReceiptService())) throw new Error("The synthetic receipt/proof bundle is incomplete.");
+  const proofHandler = proof === undefined ? undefined : createP6PublicRequestHandler(config, proof, dependencies.turnstileVerifier);
   const app = new Hono<P5PublicEnvironment>();
 
   app.use("*", async (context, next) => {
@@ -119,7 +124,7 @@ export function createP5PublicRequestHandler(
     context.set("requestId", requestId);
     context.header("X-Request-ID", requestId);
     await next();
-    applyP5PublicHeaders(context.res.headers);
+    applyPublicResponseHeaders(context.res.headers);
   });
 
   app.post("/api/v1/public/checkout/quote", async (context) => {
@@ -174,10 +179,16 @@ export function createP5PublicRequestHandler(
         reference: receipt.reference,
         status: receipt.status,
         payment_state: receipt.paymentState,
+        ...(proofHandler !== undefined && receipt.instapay !== undefined
+          ? { instapay: projectL4InstapayContinuation(receipt.instapay) } : {}),
       },
       request_id: context.get("requestId"),
     }, receipt.replayed ? 200 : 201);
   });
+
+  app.post(P6_PUBLIC_ROUTE_MANIFEST[0].path, async (context) => proofHandler === undefined
+    ? publicError(context, "service_unavailable", 503, "The service is not configured for this environment.")
+    : await proofHandler(context.req.raw));
 
   app.notFound((context) => publicError(context, "not_found", 404, "The requested route does not exist."));
   app.onError((error, context) => {

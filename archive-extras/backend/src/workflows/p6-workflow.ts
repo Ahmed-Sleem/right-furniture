@@ -12,8 +12,8 @@ function sameMetadata(left: P6ProofMetadata, right: P6ProofMetadata): boolean {
 }
 
 /**
- * Library-only P6 proof flow. A future P0b-approved multipart route may call
- * this workflow, but P6 intentionally does not define or mount that route.
+ * Library P6 proof authority. The separately gated synthetic multipart handler
+ * reuses this workflow; this module defines no HTTP route or provider adapter.
  */
 export class P6ProofWorkflow {
   public constructor(

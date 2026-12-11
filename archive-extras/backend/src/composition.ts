@@ -53,6 +53,9 @@ import {
   type P6AdminHandlerDependencies,
 } from "./workflows/p6-admin.js";
 
+import { applyPublicResponseHeaders } from "./workflows/public-http.js";
+import { isP6PublicProofComplete } from "./workflows/p6-public.js";
+
 /** One Fetch surface for the local/test application composition. */
 export type ApplicationRequestHandler = (request: Request) => Promise<Response>;
 
@@ -79,7 +82,7 @@ export interface ApplicationP5Capability {
   readonly adminDependencies: P5AdminHandlerDependencies;
 }
 
-/** P6 has no public route and therefore mounts only as a protected complete capability. */
+/** P6 protected half; optional public upload is paired through the P5 receipt bundle. */
 export interface ApplicationP6Capability {
   readonly adminDependencies: P6AdminHandlerDependencies;
 }
@@ -159,15 +162,22 @@ function isP5CapabilityComplete(capability: ApplicationP5Capability): boolean {
     && hasMethods(capability.publicDependencies.repository, P5_PUBLIC_REPOSITORY_METHODS)
     && hasMethods(capability.publicDependencies.turnstileVerifier, ["verify"])
     && hasMethods(capability.publicDependencies.quoteTokens, ["issue", "verify"])
+    && (capability.publicDependencies.instapayProof === undefined || isP6PublicProofComplete(capability.publicDependencies.instapayProof))
     && hasMethods(capability.adminDependencies.repository, P5_ADMIN_REPOSITORY_METHODS);
 }
 
 function isP6CapabilityComplete(capability: ApplicationP6Capability): boolean {
-  const workflow = capability.adminDependencies?.workflow;
+  const workflow = isRecord(capability) && isRecord(capability.adminDependencies) ? capability.adminDependencies.workflow : undefined;
   return isRecord(workflow)
     && typeof workflow.readPrivateProof === "function"
     && typeof workflow.confirmInstapay === "function"
     && typeof workflow.rejectInstapay === "function";
+}
+
+function genericResponseHeaders(requestId: string): Headers {
+  const headers = new Headers({ "X-Request-ID": requestId });
+  applyPublicResponseHeaders(headers);
+  return headers;
 }
 
 function unavailable(request: Request): Response {
@@ -176,11 +186,7 @@ function unavailable(request: Request): Response {
     safeErrorEnvelope("service_unavailable", "The service is not configured for this environment.", requestId),
     {
       status: 503,
-      headers: {
-        "Cache-Control": "no-store",
-        "X-Content-Type-Options": "nosniff",
-        "X-Request-ID": requestId,
-      },
+      headers: genericResponseHeaders(requestId),
     },
   );
 }
@@ -191,11 +197,7 @@ function notFound(request: Request): Response {
     safeErrorEnvelope("not_found", "The requested route does not exist.", requestId),
     {
       status: 404,
-      headers: {
-        "Cache-Control": "no-store",
-        "X-Content-Type-Options": "nosniff",
-        "X-Request-ID": requestId,
-      },
+      headers: genericResponseHeaders(requestId),
     },
   );
 }
@@ -254,8 +256,12 @@ function mountP5(
   capability: ApplicationP5Capability | undefined,
   admin: ApplicationAdminCapability | undefined,
   config: P5WorkflowConfig | undefined,
+  protectedProof: ApplicationP6Capability | undefined,
 ): MountedP5Capability | undefined {
   if (capability === undefined || admin === undefined || config === undefined || !isP5CapabilityComplete(capability)) return undefined;
+  const proof = capability.publicDependencies.instapayProof;
+  if (proof !== undefined && (protectedProof == null || !isP6CapabilityComplete(protectedProof)
+    || proof.workflow !== protectedProof.adminDependencies.workflow)) return undefined;
   try {
     const adminOptions = admin.options === undefined ? {} : { admin: admin.options };
     return {
@@ -308,7 +314,7 @@ function createCompositionState(
     p4Config,
     p4: mountP4(dependencies.p4, dependencies.admin, p4Config),
     p5Config,
-    p5: mountP5(dependencies.p5, dependencies.admin, p5Config),
+    p5: mountP5(dependencies.p5, dependencies.admin, p5Config, dependencies.p6),
     p6: mountP6(dependencies.p6, dependencies.admin),
   };
 }

@@ -160,8 +160,10 @@ export function assertP4RouteManifestIsScoped(): void {
   }
 }
 
-/** P6 deliberately has no public proof route until the separate P0b/P8 activation decision. */
-export const P6_PUBLIC_ROUTE_MANIFEST = [] as const;
+/** Local/test proof seam; the default Worker injects no receipt/proof capability. */
+export const P6_PUBLIC_ROUTE_MANIFEST = [
+  { method: "POST", path: "/api/v1/public/orders/:publicReference/instapay-proof", purpose: "Bounded synthetic capability-bound proof submission, never payment confirmation." },
+] as const;
 
 export const P6_ADMIN_ROUTE_MANIFEST = [
   { method: "GET", path: "/api/v1/admin/instapay/attempts/:attemptId/proof", purpose: "Protected no-store private proof read." },
@@ -169,7 +171,7 @@ export const P6_ADMIN_ROUTE_MANIFEST = [
   { method: "POST", path: "/api/v1/admin/instapay/attempts/:attemptId/reject", purpose: "Protected reconciliation rejection with reason." },
 ] as const;
 
-/** P6 has only finite protected review/read seams; public multipart upload remains unimplemented. */
+/** Exact upload plus finite protected review/read seams; never public reads or lookup. */
 export function assertP6RouteManifestIsScoped(): void {
   const expectedAdmin = new Set([
     "GET /api/v1/admin/instapay/attempts/:attemptId/proof",
@@ -178,7 +180,9 @@ export function assertP6RouteManifestIsScoped(): void {
   ]);
   const actualAdmin = new Set(P6_ADMIN_ROUTE_MANIFEST.map((route) => `${route.method} ${route.path}`));
   if (
-    P6_PUBLIC_ROUTE_MANIFEST.length !== 0
+    P6_PUBLIC_ROUTE_MANIFEST.length !== 1
+    || P6_PUBLIC_ROUTE_MANIFEST[0].method !== "POST"
+    || P6_PUBLIC_ROUTE_MANIFEST[0].path !== "/api/v1/public/orders/:publicReference/instapay-proof"
     || actualAdmin.size !== expectedAdmin.size
     || [...expectedAdmin].some((route) => !actualAdmin.has(route))
     || P6_ADMIN_ROUTE_MANIFEST.some((route) => /(?:url|list|presign|bucket|card|paymob|campaign)/iu.test(route.path))
@@ -254,6 +258,8 @@ export const APPLICATION_ROUTE_AUTHORITY: readonly ApplicationRouteAuthority[] =
   ...authoritiesFor("p4-admin", "admin", P4_ADMIN_ROUTE_MANIFEST),
   ...authoritiesFor("p5-public", "public", P5_PUBLIC_ROUTE_MANIFEST),
   ...authoritiesFor("p5-admin", "admin", P5_ADMIN_ROUTE_MANIFEST),
+  // Receipt and upload are one optional P5 public capability; P6 owns the upload implementation.
+  ...authoritiesFor("p5-public", "public", P6_PUBLIC_ROUTE_MANIFEST),
   ...authoritiesFor("p6-admin", "admin", P6_ADMIN_ROUTE_MANIFEST),
 ];
 

@@ -14,6 +14,7 @@ export function isExactHttpsHostRequest(request: Request, expectedHost: string):
   const url = new URL(request.url);
   return (
     url.protocol === "https:"
+    && url.port === "" && url.username === "" && url.password === ""
     && url.hostname.toLowerCase() === expectedHost
     && request.headers.get("Host")?.trim().toLowerCase() === expectedHost
   );

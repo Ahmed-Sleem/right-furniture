@@ -19,7 +19,7 @@ export class P6ProofValidationError extends Error {
   }
 }
 
-const MAX_BYTES = 2 * 1024 * 1024;
+export const P6_MAX_PROOF_BYTES = 2 * 1024 * 1024;
 const MAX_DIMENSION = 4096;
 const MAX_PIXELS = 12_000_000;
 
@@ -150,7 +150,7 @@ async function sha256(bytes: Uint8Array): Promise<string> {
 export async function validateSingleP6ProofImage(inputs: readonly Uint8Array[]): Promise<P6ValidatedProofImage> {
   if (inputs.length !== 1) throw new P6ProofValidationError();
   const bytes = inputs[0];
-  if (bytes === undefined || bytes.byteLength < 12 || bytes.byteLength > MAX_BYTES) throw new P6ProofValidationError();
+  if (bytes === undefined || bytes.byteLength < 12 || bytes.byteLength > P6_MAX_PROOF_BYTES) throw new P6ProofValidationError();
   const jpeg = jpegDimensions(bytes);
   const png = jpeg === undefined ? pngDimensions(bytes) : undefined;
   const webp = jpeg === undefined && png === undefined ? webpDimensions(bytes) : undefined;

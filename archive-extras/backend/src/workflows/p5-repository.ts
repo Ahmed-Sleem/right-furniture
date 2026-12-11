@@ -309,6 +309,9 @@ export class P5OrderRepository {
     this.instapayReceipts = options.instapayReceipts;
   }
 
+  /** Construction-time gate only; does not read any order or return receipt material. */
+  public hasInstapayReceiptService(): boolean { return this.instapayReceipts !== undefined; }
+
   public quote(input: P5QuoteRequest): P5OrderQuote {
     const lines = input.items.map((item) => {
       const catalogLine = this.catalogLine(item);

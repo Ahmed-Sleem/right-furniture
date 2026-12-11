@@ -21,7 +21,7 @@ const p8Runbook = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/P8_WOR
 
 test('backend plan preserves the reviewed minimal scope and separates code from launch activation', () => {
   assert.match(checklist, /\*\*Version:\*\* 3\.3 — repository-first, final-launch-account execution plan/);
-  assert.match(contract, /\*\*Version:\*\* 1\.8 — repository-first target contract, L4 library proof-retry boundary reconciled/);
+  assert.match(contract, /\*\*Version:\*\* 1\.9 — repository-first target contract, L4 synthetic HTTP proof\/receipt boundary reconciled/);
   assert.match(checklist, /P0a authorizes repository-local\/test-only implementation/);
   assert.match(checklist, /all P1–P8 code-only phases were completed and merged before beginning any P0b account, credential, Cloudflare, payment-provider, database, DNS, storage, or deployment task/);
   assert.match(checklist, /temporary noindex Cloudflare Pages \*\*static\*\* review host/);
@@ -164,7 +164,7 @@ test('L0 reconciliation and L1 authority mapping keep analytics deterministic, c
   assert.match(p8AdminClient, /\/api\/v1\/admin\/analytics\/workflows/);
   assert.doesNotMatch(p8AdminClient, /queryPath\("\/api\/v1\/admin\/analytics",/);
   assert.match(contract, /Current source\/composition boundary/);
-  assert.match(contract, /No public upload\/continuation route, queue, code search or live manual order exists/);
+  assert.match(contract, /No public proof read\/lookup, staff queue\/code search or live manual order exists/);
   assert.match(contract, /exact code \*\*and amount\*\*/);
   assert.match(ownerDecisions, /controlled payment-note\/search rehearsal/);
   assert.match(p5Runbook, /analytics\/orders/);
@@ -192,7 +192,7 @@ test('L4 internal code chunk documents immutable binding and keeps customer work
   assert.match(repositoryMap, /Preserve those projections and generic errors\/audit payloads in this chunk; code remains internal/);
   assert.match(contract, /persists an internal immutable transfer code without exposing it/);
   assert.match(p5Runbook, /\*\*L4 is not complete:\*\*/);
-  assert.match(p5Runbook, /No recipient, code-bearing customer receipt, public upload, production migration, route activation, recovery\/reissue or payment is enabled/);
+  assert.match(p5Runbook, /No production recipient, default\/public operational route activation, recovery\/reissue or payment is enabled/);
 });
 
 
@@ -217,4 +217,17 @@ test('L4 proof retry remains library-only, non-renewing and non-destructive rath
   assert.match(p6Runbook, /P5 order-receipt retry after consumption still returns `support_required`/);
   assert.match(completeLaunchPlan, /L4 exit is \*\*not\*\* claimed/);
   assert.match(repositoryMap, /not simultaneous multi-connection PostgreSQL contention/);
+});
+
+
+test('L4 synthetic HTTP bundle documents parser limits and protected pairing without claiming operational activation or L4 exit', () => {
+  assert.match(repositoryMap, /### 3\.10 L4 chunk 4 — complete injected synthetic HTTP proof\/receipt bundle \(implemented, local\/test only\)/);
+  assert.match(p5Runbook, /the identical workflow object/);
+  assert.match(p6Runbook, /count all raw bytes/i);
+  assert.match(p6Runbook, /max.*3 parts|Exactly3 parts/);
+  assert.match(p6Runbook, /through EOF and `finish\(\)` precedes/);
+  assert.match(p6Runbook, /not a production per-IP policy/);
+  assert.match(contract, /No route is activated in the default Worker\/runtime/);
+  assert.match(completeLaunchPlan, /Protected queue\/search\/detail, P8 models and full fake storyboard remain incomplete/);
+  assert.match(repositoryMap, /full-project audit plan and complete repository\/evidence map first/);
 });

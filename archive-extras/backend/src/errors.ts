@@ -2,6 +2,8 @@ export type SafeErrorCode =
   | "not_found"
   | "unauthorized"
   | "bad_request"
+  | "payload_too_large"
+  | "too_many_requests"
   | "conflict"
   | "unprocessable_entity"
   | "internal_error"

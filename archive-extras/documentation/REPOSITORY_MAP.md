@@ -1,7 +1,7 @@
 # RIGHT FURNITURE — Repository Map
 
-**Version:** 1.8 — living implementation map
-**Last manually re-audited:** 2026-11-29, during L4 proof-upload idempotency prerequisite audit
+**Version:** 1.9 — living implementation map
+**Last manually re-audited:** 2026-11-29, during L4 synthetic HTTP proof/receipt bundle design
 **Update rule:** update this map in every implementation phase when a route owner, runtime boundary, source root, generated artifact, test seam, permanent record, or phase status changes. This is a navigation/evidence aid; current source and the [complete launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md) remain authoritative.
 
 ---
@@ -59,8 +59,8 @@
 | Area | Source / adapters | Current route state |
 |---|---|---|
 | P4 Custom calls/mobile list | `workflows/p4-*`, `adapters/p4-*` | Public synthetic writes and protected workflow reads/mutations are separate test seams. |
-| P5 quotes/orders + L3 catalogue + L4 internal codes | `workflows/p5-*`, `workflows/l3-catalog.ts`, `adapters/p5-*` | L3 candidate catalogue and generalized synthetic COD/InstaPay transaction; L4 inserts an internal immutable transfer code and offers explicitly injected library-only initial receipt claims/instructions; existing HTTP receipts remain code/capability-free. Card disabled. P5 owns `/api/v1/admin/analytics/orders`. |
-| P6 private InstaPay proof | `workflows/p6-*`, `adapters/p6-*` | Library-only proof submission and protected review/read seam; tests use both seeded attempts and §3.8 initial claims from new P5 orders. No public upload/lookup/code-search flow. |
+| P5 quotes/orders + L3 catalogue + L4 internal codes | `workflows/p5-*`, `workflows/l3-catalog.ts`, `adapters/p5-*` | L3 candidate catalogue and generalized synthetic COD/InstaPay transaction; L4 inserts an internal immutable transfer code and offers explicitly injected initial receipt claims/instructions. Only the complete §3.10 synthetic proof option exposes an explicit HTTP continuation; without it receipts remain code/capability-free. Card disabled. P5 owns `/api/v1/admin/analytics/orders`. |
+| P6 private InstaPay proof | `workflows/p6-*`, `adapters/p6-*` | Library submission/private store and protected review/read seams; §3.10 adds one optional synthetic multipart seam paired with the original P5 receipt. No public read/lookup/code-search or default activation. |
 | P7 Paymob | `workflows/p7-*` | Fixture/provider-contract code only; P7 public/provider manifests are empty. |
 | P8 workspace/public-flow contracts | `workspace/p8-*` | Request/rendering model with injected transport only; no runtime client/mount. Its Analytics view has `order_analytics` and `workflow_analytics` reads. |
 
@@ -76,7 +76,8 @@
 | `/api/v1/admin/bootstrap` | `503 service_unavailable` | P3 protected shell | Exact admin host plus verified assertion. |
 | `/api/v1/admin/consultations*`, `/subscribers*`, `/analytics/workflows` | `503 service_unavailable` | P4 protected handler | Exact admin host plus P3 security boundary. |
 | `/api/v1/admin/orders*`, `/customers*`, `/analytics/orders` | `503 service_unavailable` | P5 protected handler | Exact admin host plus P3 security boundary. |
-| `/api/v1/admin/instapay/attempts/*` | `503 service_unavailable` | P6 protected handler | Exact admin host plus P3 security boundary; no public proof path. |
+| `/api/v1/admin/instapay/attempts/*` | `503 service_unavailable` | P6 protected handler | Exact admin host plus P3 security boundary. |
+| `POST /api/v1/public/orders/:publicReference/instapay-proof` | `503 service_unavailable` | P5 public owner delegates to P6 public handler | Only complete synthetic receipt/proof option + same protected P6 workflow; exact host/origin, bounded multipart, rate interface, fresh Turnstile, HMAC/reference/key. |
 | `/api/v1/webhooks/paymob`, P7/P8 manifests, wrong method/path | `404 not_found` | None | P7/P8 remain intentionally unactivated; no provider/internal/browser route was added. |
 
 ---
@@ -192,6 +193,25 @@ Local/remote `a1fbf87` and the required rules/plan/map/P5/P6/route/composition/s
 
 ---
 
+### 3.10 L4 chunk 4 — complete injected synthetic HTTP proof/receipt bundle (implemented, local/test only)
+
+Required rules/plan §§6.2–6.4/L4, map/current records and P2/P5/P6/default/route/composition/source/test/owner evidence were reread; branch/remote equality is `531f287`. This is local/test-only code. The existing static runtime, default Worker and disabled L2 modes must stay unchanged. Whole L4 remains open; the user's requested full-project audit plan/map and part-by-part audit follow implementation completion, not this intermediate chunk.
+
+| Boundary | Exact design / reused authority | Proof / deferred gate |
+|---|---|---|
+| One opt-in bundle | Add optional `P5PublicHandlerDependencies.instapayProof` with literal synthetic mode, existing P6 workflow and required injected rate limiter. P5 must have the explicitly injected synthetic receipt service; absence/malformed dependencies rejects construction. Composition additionally requires the same workflow in a complete protected P6 bundle; missing/mismatched protection makes the **whole P5 bundle** unavailable, not a partially exposed continuation. Existing P5 without this option still omits continuations. | Runtime shape and missing/disabled/wrong-mode/rate/store/admin-pair tests. Shared injected signer/database/store remain caller-owned; no ambient/provider defaults. |
+| Route ownership | One `POST /api/v1/public/orders/:publicReference/instapay-proof` in P6 public manifest; central authority delegates it to **p5-public**, because original receipt and upload must mount as one bundle. P6 handler owns parsing/security; P5 only delegates. Default known path returns generic503; wrong methods/public reads/lookups remain404. | Exact manifest/collision/default/host tests, no independent public mount in default Worker. Protected P6 owner unchanged. |
+| Admission/abuse | Exact configured HTTPS URL/Host + Origin, no query credentials, bounded valid reference/key and multipart headers before parsing. Required limiter `consume({action: instapay_proof, requestId})` runs before reading bytes; denied returns429, unavailable503. It receives no capability/proof/body/reference/IP guess. Fresh verifier checks exact `instapay_proof` action and configured hostname **on every upload/replay**. | Injected limiter is an interface, not a production rate policy/identity adapter. Fail-closed rate/Turnstile/Host/Origin/key tests; no real provider/network call. |
+| Multipart authority | Reuse pinned `@remix-run/multipart-parser`1.1.3 stable Web-stream/low-level parser; no custom boundary parser or Node-only busboy. Exactly three parts: file `proof`, text `capability`≤4096 ASCII, text `turnstile_token`≤2048 ASCII; reject extras/duplicates/missing/typed-as-file text. P6 owns the exported2MiB file limit,4096 axis/12m pixels. Parser max3 parts,1024-byte part headers,2MiB part, aggregate/file/text bounds. Coalesce transport fragments into fresh16KiB parser blocks (never overwrite retained memory); raw one-byte fragments must not create millions of retained parser objects. Count **all raw bytes** (including preamble/epilogue)≤file limit+16KiB, validate declared length syntax/range/actual equality, cancel/release on error. Consume through EOF and `finish()` **before** calling workflow, so malformed final framing never reserves/puts. Ignore filename/declared MIME for image authority; never persist/log them. | Native `Request.formData()` was considered but does not expose part/header limits; old `@mjackson/multipart-parser`0.10.1 and Node-only parsers were compared. Maintained package supports explicit limits, EOF validation and Web APIs; exact npm tarball/types/source inspected. Test boundary splitting/truncation/headers/part count/overhead/lying length/cancel/file/image cases. P6 structural framing is not decoding/malware scanning. |
+| Domain and response | Reuse reference-bound P6 HMAC and chunk3 idempotent reserve→put→verify/finalize. No direct store access in HTTP handlers. Return only reference + `payment_state: awaiting_manual_check`; failures are generic/no-store/nosniff/no-referrer with safe request ID and no capability/reference/code/object detail. No receipt upload says paid. | Exact retry/conflict/interruption tests reuse chunk3 authority. DEC-01/02/03/11/P0b remain separate, no reissue/replacement/self-service recovery. |
+| Original receipt | Explicit snake-case allowlist for the existing optional library continuation, only when the full synthetic proof option is validated. Include original code/total/EGP/instruction snapshot/capability+expiry; support-only variant has no details. Never spread a library object, put a token in a URL, or expose through public lookup/admin/general errors. | Default/COD/card/managed replay/expiry/no-leak tests, source guards updated narrowly. Later P8 models, protected queue/exact-code/state search/detail and whole fake storyboard remain L4 work. |
+
+**Reuse research (2026-11-29):** npm metadata/tarballs `https://registry.npmjs.org/@remix-run/multipart-parser/1.1.3` and `https://registry.npmjs.org/@mjackson/multipart-parser/latest`; maintained source/docs `https://github.com/remix-run/remix/tree/main/packages/multipart-parser`. The selected package is MIT, ESM, side-effect-free; one `@remix-run/headers` transitive dependency. Stable API `MultipartParser.write()` + `finish()` exposes exactly the required bounded primitives; use its normal Web entrypoint, not `/node` or unstable `/future`. Pin lockfile and run audit/type/build/tests. No copied third-party source or new attribution file; no infrastructure action.
+
+**Chunk4 implemented evidence:** `p6-public.ts` and shared `public-http.ts`, gated P5 allowlist/delegation/presence predicate, central route/protected-workflow pairing and generic response headers, shared exact-host port/credential hardening, one exported P6 byte bound and pinned parser/lockfile. `test/l4-public-proof.test.ts` adds nine cases; focused receipt/submission/HTTP/source25/25, docs13/13 and backend100/100/TS/build/audit0 passed. Sixteen source mutations cover all nine cases, protected workflow identity, EOF, safe projection/network boundaries, and parser block allocation/reuse; four documentation guard mutations failed/restored. Manual review corrected generic no-referrer, isolated a shape-valid mismatched protected workflow, and prevented retained-chunk amplification with fresh16KiB blocks and a multi-block one-byte-stream PNG fixture. No production memory/load, browser, Worker/R2 or PostgreSQL multi-connection evidence is claimed. Final post-coalescing central verification PASS:100/100 backend,57 static/project tests,13 documentation guards, TypeScript/build, audit0 and JavaScript checks; diff/secret review and current-branch push/equality close this chunk. No historical migration/default/runtime change. Protected review/P8/storyboard and whole L4 remain open.
+
+---
+
 ## 4. Test and verification map
 
 | Path | What it proves | Scope limit |
@@ -228,4 +248,6 @@ Local/remote `a1fbf87` and the required rules/plan/map/P5/P6/route/composition/s
 
 ## 7. Current next step
 
-**L4 chunk 3 implemented/verified:** the library proof-submission retry prerequisite is in §3.9. Next: reread the rules/plan/map/evidence, research the bounded multipart reader, and design the complete fail-closed injected synthetic HTTP proof/receipt dependency bundle before changing route/projection/composition authority. This is not full L4 completion. Existing routes/default/runtime remain unchanged; parser/abuse/public bundle, staff queue/search/detail and P8/storyboard remain pending. No production recipient/provider/infrastructure/public write/P0b action.
+**L4 chunk 4 implemented locally:** §3.10 completes the explicitly injected synthetic receipt/upload HTTP bundle; default Worker/runtime remain disabled. Next bounded chunk: fresh reread/map, then protected bounded review list/exact-code/payment-state search/detail using existing P3/P6 authority. P8 pending-review models and whole fake customer/staff storyboard remain L4 work; no L4 exit/L5 or operational/P0b activation is claimed.
+
+**User-requested audit handoff:** after implementation is actually complete, prepare the full-project audit plan and complete repository/evidence map first, then review/audit part by part with the user. Do not start claiming whole-project audit completion from these chunk verifications. Continue maintaining this existing map rather than creating a competing map. Owner/provider/real PostgreSQL/browser/operations evidence remains explicitly separate.
