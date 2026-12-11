@@ -1,3 +1,5 @@
+import { adminInstapayFilter, type AdminInstapayFilter, type AdminInstapayAttempt, type AdminInstapayPage } from "./instapay-model.js";
+import { P6_REVIEW_CODE_MAX, P6_REVIEW_STATES } from "../workflows/p6-review.js";
 import { P8_CURRENT_DATE_RANGE_MAX_DAYS } from "../workspace/p8-admin-client.js";
 import type { AdminAnalyticsRange, AdminOrderAnalytics } from "./analytics-model.js";
 import type { AdminCustomersPage, AdminCustomerDetail } from "./customers-model.js";
@@ -8,9 +10,11 @@ import type { AdminOrderDetail } from "./order-detail-model.js";
 import type { P5OrderAction } from "../workflows/p5-order-policy.js";
 import { adminEgp, type AdminOrdersPage } from "./orders-model.js";
 
-export type AdminSection = "orders" | "customers" | "analytics";
-export type AdminOrdersViewState = "idle" | "loading" | "ready" | "empty" | "error" | "denied" | "paused" | "invalid_search" | "conflict" | "uncertain" | "rejected" | "range" | "invalid_range";
+export type AdminSection = "orders" | "customers" | "analytics" | "instapay";
+export type AdminOrdersViewState = "idle" | "loading" | "ready" | "empty" | "error" | "denied" | "paused" | "invalid_search" | "conflict" | "uncertain" | "rejected" | "range" | "invalid_range" | "invalid_filter";
 export interface AdminOrdersViewActions {
+  readonly filterInstapay: (state: string, code: string) => void;
+  readonly openAttempt: (id: string) => void;
   readonly analytics: (from: string, to: string) => void;
   readonly selectSection: (section: AdminSection) => void;
   readonly openCustomer: (id: string) => void;
@@ -47,7 +51,7 @@ export class AdminOrdersView {
     this.main.append(this.heading, this.status, this.controls, this.content);
     root.replaceChildren(this.main);
   }
-  public render(state: AdminOrdersViewState, page?: AdminOrdersPage | AdminCustomersPage, query = "", focus = true, range?: AdminAnalyticsRange): void {
+  public render(state: AdminOrdersViewState, page?: AdminOrdersPage | AdminCustomersPage | AdminInstapayPage, query = "", focus = true, range?: AdminAnalyticsRange, filter: AdminInstapayFilter = adminInstapayFilter()): void {
     const document = this.document;
     this.heading.textContent = P8_VIEW_LABELS[this.section];
     this.content.setAttribute("aria-label", `${P8_VIEW_LABELS[this.section]} results`);
@@ -58,6 +62,7 @@ export class AdminOrdersView {
       : state === "paused" ? `Workspace cleared. Reconnect to load ${this.section}.`
       : state === "range" ? `Select 1–${P8_CURRENT_DATE_RANGE_MAX_DAYS} inclusive UTC calendar days to load order analytics.`
       : state === "invalid_range" ? `Enter valid dates spanning 1–${P8_CURRENT_DATE_RANGE_MAX_DAYS} inclusive UTC calendar days. Nothing was sent.`
+      : state === "invalid_filter" ? `Choose a review state and an empty or exact 1–${P6_REVIEW_CODE_MAX} printable ASCII transfer code. Nothing was sent.`
       : state === "invalid_search" ? `Search must be empty or contain ${P5_SEARCH_MIN}–${P5_SEARCH_MAX} plain-text characters.`
       : state === "uncertain" ? "The action outcome could not be confirmed. Reconnect and check the latest order before trying another action."
       : state === "rejected" ? "The action was not accepted. Reload the order before another action."
@@ -68,14 +73,17 @@ export class AdminOrdersView {
       this.controls.append(actionButton(document, "Retry connection", this.actions.connect));
     } else if (state === "conflict" || state === "rejected") {
       this.controls.append(actionButton(document, "Reload order", this.actions.reload), actionButton(document, "Back to orders", this.actions.refresh));
-    } else if (state === "ready" || state === "empty" || state === "invalid_search") {
-      this.controls.append(recordSearchForm(document, this.section === "orders" ? "Search reference or primary mobile" : "Search name or primary mobile", query, P5_SEARCH_MAX, this.actions.search), actionButton(document, "Refresh first page", this.actions.refresh));
+    } else if (state === "ready" || state === "empty" || state === "invalid_search" || state === "invalid_filter") {
+      if (this.section === "instapay") this.controls.append(recordSearchForm(document, "Exact transfer code (optional)", filter.code ?? "", P6_REVIEW_CODE_MAX,
+        (code, state) => this.actions.filterInstapay(state ?? "", code), { label: "Payment review state", value: filter.state,
+          options: [...P6_REVIEW_STATES.map((value) => ({ value, label: p8PaymentStatusLabel(value) })), { value: "all", label: "All review states" }] }), actionButton(document, "Refresh first page", this.actions.refresh));
+      else this.controls.append(recordSearchForm(document, this.section === "orders" ? "Search reference or primary mobile" : "Search name or primary mobile", query, P5_SEARCH_MAX, this.actions.search), actionButton(document, "Refresh first page", this.actions.refresh));
       if (page?.nextCursor !== undefined) this.controls.append(actionButton(document, "Next page", this.actions.next));
     }
     if (state === "range" || state === "invalid_range") this.controls.append(dateRangeForm(document, range?.from ?? "", range?.to ?? "", this.actions.analytics));
     if (state !== "idle" && state !== "paused") this.controls.append(actionButton(document, "Clear workspace", this.actions.close));
     this.controls.append(sectionNavigation(document, [
-      { id: "orders", label: P8_VIEW_LABELS.orders }, { id: "customers", label: P8_VIEW_LABELS.customers }, { id: "analytics", label: P8_VIEW_LABELS.analytics },
+      { id: "orders", label: P8_VIEW_LABELS.orders }, { id: "customers", label: P8_VIEW_LABELS.customers }, { id: "analytics", label: P8_VIEW_LABELS.analytics }, { id: "instapay", label: P8_VIEW_LABELS.instapay },
     ], this.section, state === "loading", this.actions.selectSection));
     if (state === "ready" && page !== undefined && "orders" in page) {
       this.content.append(tableElement(document, "Orders — payment status is read-only",
@@ -85,6 +93,12 @@ export class AdminOrdersView {
     if (state === "ready" && page !== undefined && "customers" in page) {
       this.content.append(tableElement(document, "Customers — identity is primary mobile", ["Primary mobile", "Latest name", "Latest email", "Last activity", "Details"],
         page.customers.map((customer) => [customer.primaryMobile, customer.latestName, customer.latestEmail ?? "", customer.lastActivityAt, actionButton(document, `View customer ${customer.primaryMobile}`, () => this.actions.openCustomer(customer.id))])));
+    }
+    if ((state === "ready" || state === "empty") && page !== undefined && "attempts" in page) {
+      this.content.append(textElement(document, "p", `Applied review state: ${filter.state}; exact transfer code: ${filter.code ?? "not filtered"}. Payment status is read-only; proof does not establish payment.`));
+      this.content.append(tableElement(document, "InstaPay attempts — payment status is read-only", ["Order reference", "Order status", "Payment status", "Expected amount", "Transfer code", "Proof recorded", "Created at", "Details"],
+        page.attempts.map((attempt) => [attempt.reference, attempt.order_status, p8PaymentStatusLabel(attempt.payment_state), adminEgp(attempt.expected_amount_piastres), attempt.transfer_code ?? "Not recorded", attempt.has_proof ? "Yes" : "No", attempt.created_at,
+          actionButton(document, `View attempt ${attempt.attempt_id}`, () => this.actions.openAttempt(attempt.attempt_id))])));
     }
     if (focus) focusContent(this.content);
   }
@@ -101,9 +115,21 @@ export class AdminOrdersView {
       ]), textElement(document, "p", "The COD count is for orders created in the selected days that are currently recorded as COD paid. It is not a COD amount or collections occurring during that period."));
     focusContent(this.content);
   }
-  private finishDetail(state: "customer_detail" | "detail" | "review"): void {
+  private finishDetail(state: "customer_detail" | "detail" | "review" | "attempt_detail"): void {
     this.main.dataset.rfState = state; this.main.setAttribute("aria-busy", "false");
     for (const button of this.controls.querySelectorAll<HTMLButtonElement>("nav button")) button.disabled = false;
+  }
+  public attemptDetail(attempt: AdminInstapayAttempt): void {
+    this.render("loading", undefined, "", false); this.finishDetail("attempt_detail");
+    this.status.textContent = `InstaPay attempt for ${attempt.reference}. Payment status is read-only; a recorded proof does not establish payment.`;
+    const document = this.document;
+    this.controls.prepend(actionButton(document, "Back to InstaPay queue", this.actions.refresh), actionButton(document, "Reload attempt", this.actions.reload));
+    this.content.append(tableElement(document, "InstaPay attempt record", ["Field", "Server record"], [
+      ["Attempt ID", attempt.attempt_id], ["Order reference", attempt.reference], ["Order status", attempt.order_status], ["Revision", String(attempt.revision)],
+      ["Transfer code", attempt.transfer_code ?? "Not recorded"], ["Expected amount", adminEgp(attempt.expected_amount_piastres)],
+      ["Payment status", p8PaymentStatusLabel(attempt.payment_state)], ["Proof recorded", attempt.has_proof ? "Yes" : "No"], ["Created at", attempt.created_at],
+    ]), actionButton(document, `View ${attempt.reference}`, () => this.actions.open(attempt.order_id)));
+    focusContent(this.content);
   }
   public customerDetail(customer: AdminCustomerDetail): void {
     this.render("loading", undefined, "", false);

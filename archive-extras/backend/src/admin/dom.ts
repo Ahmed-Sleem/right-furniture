@@ -73,13 +73,20 @@ export function sectionNavigation<T extends string>(document: Document, sections
 }
 
 /** One search form for bounded native record-list screens. */
-export function recordSearchForm(document: Document, label: string, query: string, maximum: number, search: (query: string) => void): HTMLFormElement {
+export function recordSearchForm(document: Document, label: string, query: string, maximum: number, search: (query: string, selection?: string) => void, filter?: { readonly label: string; readonly value: string; readonly options: readonly { readonly value: string; readonly label: string }[] }): HTMLFormElement {
   const form = document.createElement("form");
   const field = textElement(document, "label", label);
   const input = document.createElement("input"); input.type = "search"; input.maxLength = maximum;
   input.autocomplete = "off"; input.name = "query"; input.value = query; field.append(input);
+  let select: HTMLSelectElement | undefined;
+  if (filter !== undefined) {
+    const selectLabel = textElement(document, "label", filter.label);
+    select = document.createElement("select"); select.name = "state"; select.autocomplete = "off";
+    for (const item of filter.options) { const option = textElement(document, "option", item.label); option.value = item.value; select.append(option); }
+    select.value = filter.value; selectLabel.append(select); form.append(selectLabel);
+  }
   form.append(field, buttonElement(document, "Search", "submit"));
-  form.addEventListener("submit", (event) => { event.preventDefault(); if (form.isConnected) search(input.value); });
+  form.addEventListener("submit", (event) => { event.preventDefault(); if (form.isConnected) search(input.value, select?.value); });
   return form;
 }
 

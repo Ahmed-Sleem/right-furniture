@@ -104,3 +104,21 @@ test("L5 analytics shares date validation, integer display and native lifecycle 
   assert.equal((controller.match(/new AdminSession\(/gu) ?? []).length, 1);
   assert.ok(!readdirSync(join(sourceRoot, "admin")).includes("analytics-controller.ts"));
 });
+
+
+test("L5 InstaPay native reads share P6 exact filters/cursors/time/limits and omit unfinished proof/payment authority", () => {
+  const read = (file: string) => readFileSync(join(sourceRoot, file), "utf8");
+  const model = read("admin/instapay-model.ts");
+  for (const shared of ["parseP6ReviewInput", "decodeP6ReviewCursor", "isP6ReviewCode", "isP6ReviewTimestamp", "ADMIN_RECORD_PAGE_SIZE", "adminNonnegativeInteger", "adminRecordId", "summarySchema"]) assert.ok(model.includes(shared));
+  assert.match(model, /\.refine\(isP6ReviewTimestamp\)/u);
+  assert.doesNotMatch(model, /can_confirm:|can_reject:|proof_path:|object_key:|p6ReviewEligibility|new Date|\.trim\(|\.normalize\(/u);
+  const view = read("admin/orders-view.ts");
+  for (const shared of ["P6_REVIEW_CODE_MAX", "P6_REVIEW_STATES", "recordSearchForm", "tableElement", "p8PaymentStatusLabel", "adminEgp"]) assert.ok(view.includes(shared));
+  assert.doesNotMatch(view, /instapay_confirm|instapay_reject|createObjectURL|\/proof|createElement\("(?:select|form|input|button|table)"/u);
+  assert.match(read("admin/theme.css"), /input, select, textarea, button/u);
+  const controller = read("admin/orders-controller.ts");
+  assert.match(controller, /adminInstapayPage\(result\.data, result\.nextCursor/u);
+  assert.match(controller, /adminInstapayAttempt\(result\.data, id\)/u);
+  assert.equal((controller.match(/new AdminSession\(/gu) ?? []).length, 1);
+  assert.ok(!readdirSync(join(sourceRoot, "admin")).includes("instapay-controller.ts"));
+});

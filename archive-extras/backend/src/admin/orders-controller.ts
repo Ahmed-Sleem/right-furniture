@@ -1,3 +1,4 @@
+import { adminInstapayAttempt, adminInstapayFilter, adminInstapayPage, type AdminInstapayFilter } from "./instapay-model.js";
 import { adminOrderAnalytics, adminAnalyticsRange, type AdminAnalyticsRange } from "./analytics-model.js";
 import { adminCustomerDetail, adminCustomersPage } from "./customers-model.js";
 import type { P5OrderAction } from "../workflows/p5-order-policy.js";
@@ -25,6 +26,7 @@ export class AdminOrdersController {
   private busy = false;
   private disposed = false;
   private query: string | undefined;
+  private instapayFilter: AdminInstapayFilter | undefined;
   private range: AdminAnalyticsRange | undefined;
   private nextCursor: string | undefined;
   private detailOrder: AdminOrderDetail | undefined;
@@ -36,6 +38,7 @@ export class AdminOrdersController {
   public constructor(root: HTMLElement, private readonly session: AdminOrdersSession = new AdminSession()) {
     this.document = root.ownerDocument;
     this.view = new AdminOrdersView(root, {
+      filterInstapay: (state, code) => { void this.filterInstapay(state, code); }, openAttempt: (id) => { void this.openAttempt(id); },
       analytics: (from, to) => { void this.analytics(from, to); },
       selectSection: (section) => { void this.selectSection(section); }, openCustomer: (id) => { void this.openCustomer(id); },
       connect: () => { void this.connect(); }, refresh: () => { void this.refresh(); },
@@ -49,7 +52,7 @@ export class AdminOrdersController {
   }
   public async connect(): Promise<void> {
     if (this.disposed || this.busy || this.document.hidden) return;
-    const generation = ++this.generation; this.busy = true; this.query = undefined; this.range = undefined; this.nextCursor = undefined;
+    const generation = ++this.generation; this.busy = true; this.query = undefined; this.range = undefined; this.instapayFilter = undefined; this.nextCursor = undefined;
     this.detailOrder = undefined; this.selectedId = undefined; this.selectedAction = undefined;
     this.view.render("loading");
     try {
@@ -64,22 +67,25 @@ export class AdminOrdersController {
   private async load(generation: number, cursor?: string): Promise<void> {
     this.nextCursor = undefined;
     if (this.view.section === "analytics" && this.range === undefined) { this.view.render("range"); return; }
-    const command: P8AdminRead = this.view.section === "analytics"
+    const command: P8AdminRead = this.view.section === "instapay"
+      ? { kind: "instapay_attempts", limit: ADMIN_RECORD_PAGE_SIZE, ...this.instapayFilter, ...(cursor === undefined ? {} : { cursor }) }
+      : this.view.section === "analytics"
       ? { kind: "order_analytics", ...this.range! }
       : { kind: this.view.section, limit: ADMIN_RECORD_PAGE_SIZE,
         ...(cursor === undefined ? {} : { cursor }), ...(this.query === undefined ? {} : { query: this.query }) };
     const result = await this.session.read(command);
     if (generation !== this.generation || this.disposed) return;
     if (result.status === 401 || result.status === 403) {
-      this.session.close(); this.query = undefined; this.range = undefined; this.view.render("denied"); return;
+      this.session.close(); this.query = undefined; this.range = undefined; this.instapayFilter = undefined; this.view.render("denied"); return;
     }
     if (result.status !== 200) throw new Error("The record read did not complete.");
     if (this.view.section === "analytics") { this.view.analytics(adminOrderAnalytics(result.data), this.range!); return; }
-    const page = this.view.section === "orders" ? adminOrdersPage(result.data) : adminCustomersPage(result.data);
+    const page = this.view.section === "instapay" ? adminInstapayPage(result.data, result.nextCursor, this.instapayFilter ?? adminInstapayFilter())
+      : this.view.section === "orders" ? adminOrdersPage(result.data) : adminCustomersPage(result.data);
     if (cursor !== undefined && page.nextCursor === cursor) throw new Error("The record continuation did not advance.");
     this.nextCursor = page.nextCursor;
-    const length = "orders" in page ? page.orders.length : page.customers.length;
-    this.view.render(length === 0 ? "empty" : "ready", page, this.query ?? "");
+    const length = "attempts" in page ? page.attempts.length : "orders" in page ? page.orders.length : page.customers.length;
+    this.view.render(length === 0 ? "empty" : "ready", page, this.query ?? "", true, undefined, this.instapayFilter);
   }
   private async read(query: string | undefined, cursor?: string): Promise<void> {
     if (this.disposed || this.busy || this.document.hidden || this.session.snapshot().kind !== "ready") return;
@@ -90,30 +96,39 @@ export class AdminOrdersController {
     catch {
       if (generation === this.generation && !this.disposed) {
         const denied = this.session.snapshot().kind === "denied";
-        this.session.close(); this.query = undefined; this.range = undefined; this.nextCursor = undefined;
+        this.session.close(); this.query = undefined; this.range = undefined; this.instapayFilter = undefined; this.nextCursor = undefined;
         this.view.render(denied ? "denied" : "error");
       }
     } finally { if (generation === this.generation) this.busy = false; }
   }
   /** One section owner: no cached records, browser history or second session lifecycle. */
   public async selectSection(section: AdminSection): Promise<void> {
-    if (this.disposed || this.busy || this.document.hidden || !["orders", "customers", "analytics"].includes(section)) return;
+    if (this.disposed || this.busy || this.document.hidden || !["orders", "customers", "analytics", "instapay"].includes(section)) return;
     this.view.section = section; this.detailOrder = undefined; this.selectedAction = undefined; this.selectedId = undefined;
-    this.query = undefined; this.range = undefined; this.nextCursor = undefined;
+    this.query = undefined; this.range = undefined; this.instapayFilter = undefined; this.nextCursor = undefined;
     if (this.session.snapshot().kind === "ready") await this.read(undefined);
     else this.view.render("idle");
   }
   public async analytics(from: string, to: string): Promise<void> {
     if (this.disposed || this.busy || this.document.hidden || this.view.section !== "analytics" || this.session.snapshot().kind !== "ready") return;
-    this.range = undefined;
+    this.range = undefined; this.instapayFilter = undefined;
     try { this.range = adminAnalyticsRange(from, to); }
     catch { this.view.render("invalid_range"); return; }
+    await this.read(undefined);
+  }
+  public async filterInstapay(state: string, code: string): Promise<void> {
+    if (this.disposed || this.busy || this.document.hidden || this.view.section !== "instapay" || this.session.snapshot().kind !== "ready") return;
+    try { this.instapayFilter = adminInstapayFilter(state, code); }
+    catch {
+      this.instapayFilter = undefined; this.nextCursor = undefined; this.selectedId = undefined;
+      this.view.render("invalid_filter"); return;
+    }
     await this.read(undefined);
   }
   public async refresh(): Promise<void> { await this.read(this.query); }
   public async search(value: string): Promise<void> {
     if (this.disposed || this.busy || this.document.hidden || this.session.snapshot().kind !== "ready") return;
-    if (this.view.section === "analytics") return;
+    if (this.view.section === "analytics" || this.view.section === "instapay") return;
     let query: string | undefined;
     try { query = parseP5Search(value); }
     catch { this.nextCursor = undefined; this.detailOrder = undefined; this.selectedId = undefined; this.selectedAction = undefined; this.view.render("invalid_search", undefined, this.query ?? ""); return; }
@@ -125,14 +140,17 @@ export class AdminOrdersController {
   }
   private denied(): void {
     this.session.close(); this.detailOrder = undefined; this.selectedId = undefined; this.selectedAction = undefined;
-    this.query = undefined; this.range = undefined; this.nextCursor = undefined; this.view.render("denied");
+    this.query = undefined; this.range = undefined; this.instapayFilter = undefined; this.nextCursor = undefined; this.view.render("denied");
   }
   private async loadDetail(generation: number, id: string): Promise<void> {
-    const result = await this.session.read(this.view.section === "orders" ? { kind: "order", orderId: id } : { kind: "customer", customerId: id });
+    const result = await this.session.read(this.view.section === "instapay" ? { kind: "instapay_attempt", attemptId: id } : this.view.section === "orders" ? { kind: "order", orderId: id } : { kind: "customer", customerId: id });
     if (generation !== this.generation || this.disposed) return;
     if (result.status === 401 || result.status === 403) { this.denied(); return; }
     if (result.status !== 200) throw new Error("The record detail did not load.");
-    if (this.view.section === "customers") {
+    if (this.view.section === "instapay") {
+      const attempt = adminInstapayAttempt(result.data, id);
+      this.selectedId = id; this.view.attemptDetail(attempt);
+    } else if (this.view.section === "customers") {
       const customer = adminCustomerDetail(result.data, id);
       this.selectedId = id; this.view.customerDetail(customer);
     } else {
@@ -141,13 +159,14 @@ export class AdminOrdersController {
     }
   }
   public async open(id: string): Promise<void> { await this.openRecord(id, "orders"); }
+  public async openAttempt(id: string): Promise<void> { await this.openRecord(id, "instapay"); }
   public async openCustomer(id: string): Promise<void> { await this.openRecord(id, "customers"); }
   private async openRecord(id: string, section: Exclude<AdminSection, "analytics">): Promise<void> {
     if (this.disposed || this.busy || this.document.hidden || this.session.snapshot().kind !== "ready") return;
     if (!adminRecordId.safeParse(id).success) return;
     this.view.section = section;
     const generation = ++this.generation; this.busy = true;
-    this.detailOrder = undefined; this.selectedAction = undefined; this.selectedId = id; this.query = undefined; this.range = undefined; this.nextCursor = undefined;
+    this.detailOrder = undefined; this.selectedAction = undefined; this.selectedId = id; this.query = undefined; this.range = undefined; this.instapayFilter = undefined; this.nextCursor = undefined;
     this.view.render("loading");
     try { await this.loadDetail(generation, id); }
     catch {
@@ -186,7 +205,7 @@ export class AdminOrdersController {
   /** Synchronous privacy clear; never an Access logout assertion or automatic resume. */
   public clear(focus = true): void {
     if (this.disposed) return;
-    this.generation++; this.busy = false; this.query = undefined; this.range = undefined; this.nextCursor = undefined;
+    this.generation++; this.busy = false; this.query = undefined; this.range = undefined; this.instapayFilter = undefined; this.nextCursor = undefined;
     this.detailOrder = undefined; this.selectedId = undefined; this.selectedAction = undefined;
     this.session.close(); this.view.render("paused", undefined, "", focus);
   }

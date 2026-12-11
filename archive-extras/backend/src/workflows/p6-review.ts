@@ -9,7 +9,8 @@ export const P6_REVIEW_STATES = ["awaiting_proof", "proof_reserved", "awaiting_m
 export type P6ReviewState = typeof P6_REVIEW_STATES[number];
 export const P6_REVIEW_MAX_LIMIT = 50;
 const stateSchema = z.enum([...P6_REVIEW_STATES, "all"]);
-const codeSchema = z.string().min(1).max(128).regex(/^[!-~]+$/u);
+export const P6_REVIEW_CODE_MAX = 128;
+const codeSchema = z.string().min(1).max(P6_REVIEW_CODE_MAX).regex(/^[!-~]+$/u);
 const cursorText = z.string().min(1).max(768).regex(/^[A-Za-z0-9_-]+$/u);
 const inputSchema = z.object({
   limit: z.number().int().min(1).max(P6_REVIEW_MAX_LIMIT).default(20),
@@ -52,8 +53,12 @@ export function parseP6ReviewQuery(params: URLSearchParams): P6ReviewInput {
   });
 }
 
+const reviewTimestampSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/u).refine((value) => {
+  try { return new Date(value).toISOString() === `${value.slice(0, 23)}Z`; } catch { return false; }
+});
+export function isP6ReviewTimestamp(value: string): boolean { return reviewTimestampSchema.safeParse(value).success; }
 const cursorSchema = z.object({
-  at: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/u),
+  at: reviewTimestampSchema,
   id: z.string(), state: stateSchema, code: codeSchema.nullable(),
 }).strict();
 type ReviewCursor = z.infer<typeof cursorSchema>;
@@ -69,7 +74,6 @@ export function decodeP6ReviewCursor(input: P6ReviewInput): ReviewCursor | undef
     const encoded = input.cursor.replaceAll("-", "+").replaceAll("_", "/");
     const cursor = validateInput(cursorSchema, JSON.parse(atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, "="))));
     if (requireUuid(cursor.id, "review cursor") !== cursor.id
-      || new Date(cursor.at).toISOString() !== `${cursor.at.slice(0, 23)}Z`
       || cursor.state !== input.state || cursor.code !== (input.code ?? null)
       || encodeP6ReviewCursor(cursor) !== input.cursor) throw new Error("invalid cursor");
     return cursor;

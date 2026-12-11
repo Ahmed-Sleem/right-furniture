@@ -14,6 +14,8 @@ import { applicationRouteOwnerForRequest } from "../src/routes.js";
 import { createSyntheticAccessFixture, TEST_ADMIN_SECURITY_INPUT } from "./support/access-fixtures.js";
 import { createL4HttpFixture } from "./support/l4-http-fixtures.js";
 
+import { p6Png } from "./support/p6-fixtures.js";
+
 const built = buildAdminSite();
 const host = TEST_ADMIN_SECURITY_INPUT.expectedAdminHost;
 function request(path = "/staff/", assertion?: string, method = "GET", origin = `https://${host}`, hostHeader = host): Request {
@@ -196,10 +198,22 @@ test("L5 served browser bundle boots native Orders against composed API without 
     root.querySelector("form")!.dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
     await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "analytics_ready");
     assert.match(root.textContent!, /EGP 35900\.00/); assert.equal(calls, 8); assert.equal(functionCalls, 0);
-    assertion = await access.issueAssertion({ email: "outsider@example.test" });
+    const instapay = await fixture.order("instapay", "synthetic-served-instapay-key-00001"); assert.equal(instapay.response.status, 201);
+    await fixture.workflow.submitProof(instapay.receipt.instapay!.proof_upload!.capability, [p6Png()]);
+    const objectsBefore = { ...fixture.calls };
+    [...root.querySelectorAll("button")].find((button) => button.textContent === "InstaPay review")!.click();
+    await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "ready");
+    assert.ok(root.textContent!.includes(instapay.receipt.instapay!.transfer_code!)); assert.equal(calls, 9);
+    root.querySelector("select")!.value = "all"; root.querySelector("input")!.value = instapay.receipt.instapay!.transfer_code!;
     root.querySelector("form")!.dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
+    await waitFor(() => calls === 10 && root.querySelector("main")?.getAttribute("data-rf-state") === "ready");
+    [...root.querySelectorAll("button")].find((button) => button.textContent?.startsWith("View attempt "))!.click();
+    await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "attempt_detail");
+    assert.match(root.textContent!, /recorded proof does not establish payment/); assert.equal(root.querySelector("img,a,form"), null); assert.equal(calls, 11); assert.equal(functionCalls, 0); assert.deepEqual(fixture.calls, objectsBefore);
+    assertion = await access.issueAssertion({ email: "outsider@example.test" });
+    [...root.querySelectorAll("button")].find((button) => button.textContent === "Reload attempt")!.click();
     await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "denied");
-    assert.ok(!root.textContent!.includes(order.receipt.reference)); assert.equal(root.querySelector("input,table"), null);
+    assert.ok(!root.textContent!.includes(instapay.receipt.reference)); assert.equal(root.querySelector("input,select,table"), null);
     dom.window.dispatchEvent(new dom.window.PageTransitionEvent("pagehide", { persisted: true })); assert.equal(root.querySelector("main")?.getAttribute("data-rf-state"), "paused");
     const before = calls; dom.window.dispatchEvent(new dom.window.PageTransitionEvent("pageshow", { persisted: true })); assert.equal(calls, before);
   } finally { dom.window.close(); await fixture.database.close(); }

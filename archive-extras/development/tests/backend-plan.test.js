@@ -309,3 +309,12 @@ test('L5 order analytics documents explicit UTC reads, truthful totals and remai
   assert.match(p8Runbook, /Requested total is not revenue or collected money/);
   assert.match(completeLaunchPlan, /No default\/operational activation; InstaPay review\/private resources, owner-authorized screens, customer checkout and real browser\/Cloudflare\/operations proof remain/);
 });
+
+
+test('L5 InstaPay read screens document exact filters and hidden resources without claiming operational readiness', () => {
+  assert.match(repositoryMap, /### 3\.19 L5 chunk7 — protected InstaPay queue and attempt details \(implemented, opt-in; design recorded before source\)/);
+  assert.match(p8Runbook, /P6 continuation lives at envelope level and is canonical, filter-bound and precision-preserving/);
+  assert.match(p8Runbook, /Proof viewing\/download and confirm\/reject controls are hidden until their complete protected lifecycle exists/);
+  assert.match(p8Runbook, /accepted private proof but zero object reads and no database writes/);
+  assert.match(completeLaunchPlan, /No default\/operational activation; private proof\/external-match\/reject, approved owner scope, website checkout and real browser\/Cloudflare\/operations proof remain/);
+});
