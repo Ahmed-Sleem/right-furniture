@@ -41,6 +41,7 @@ export interface P5OrderSubmission extends P5QuoteRequest {
 }
 
 export const P5_CART_LINE_LIMIT = 30;
+export const P5_CUSTOMER_HISTORY_LIMIT = 100;
 
 const cartLineSchema = z.object({
   product_id: z.string().regex(SAFE_ID_PATTERN),
@@ -179,12 +180,15 @@ export function parseP5BoundedLimit(value: string | undefined, fallback: number,
   return parsed;
 }
 
+export const P5_SEARCH_MIN = 2;
+export const P5_SEARCH_MAX = 80;
+
 export function parseP5Search(value: string | undefined): string | undefined {
   if (value === undefined || value.length === 0) {
     return undefined;
   }
   const normalized = value.normalize("NFC").trim();
-  if (normalized.length < 2 || normalized.length > 80 || /[\u0000-\u001F\u007F<>]/u.test(normalized)) {
+  if (normalized.length < P5_SEARCH_MIN || normalized.length > P5_SEARCH_MAX || /[\u0000-\u001F\u007F<>]/u.test(normalized)) {
     throw new P4ValidationError("P5 search is not valid.");
   }
   return normalized;

@@ -450,6 +450,8 @@ These phases replace the unsafe interpretation that existing P1–P8 test seams 
 
 **Current checkpoint (chunk4):** protected order list→detail→server-permitted review/command→fresh detail is implemented in opt-in composition (map §3.16/P8 runbook). Shared P5 policy preserves revision/paid-before-work/COD separation; explicit confirmation, bounded recent history with truncation notice,409/422 reload and uncertain/denied privacy lifecycle are covered by synthetic DOM/Fetch/database tests and actual bundle execution. No default/operational activation; next approved customer screens, remaining screens/InstaPay resources and browser/manual proof. Website/dashboard/manual InstaPay only; Paymob last.
 
+**Current checkpoint (chunk5):** Customers list/search/pagination/detail/recent histories and historical order drill-down are implemented through the same controller/session/native primitives (map §3.17/P8 runbook). Phone-only identity and immutable snapshots are verified via real composed submissions; idle switching never connects, navigation drops prior PII/reviews, and actual served bundle executes the path. No default/operational activation; approved analytics, authorized screens, InstaPay resources, customer checkout and real browser/Cloudflare/operations proof remain.
+
 **Entry gate:** L4 exit; L2 admin configuration is complete in tests; DEC-08 remains a deployment gate but synthetic identities may be used locally.
 
 **Required reread:** §§2.2, 4.2, 6.4, and 7; P3/P4/P5/P6/P8 sources/tests/runbooks; `runtime/dashboard.html`; dashboard/source-boundary tests; accessibility requirements.

@@ -67,7 +67,7 @@ test("L5 native DOM primitives render hostile text inertly with real button sema
 test("L5 Orders view uses shared presentation, accessible labels/live focus and only functioning read controls", () => {
   const { document, root, window } = dom();
   let query = ""; let connected = 0; let next = 0;
-  const view = new AdminOrdersView(root, { connect() { connected++; }, refresh() {}, search(value) { query = value; }, next() { next++; }, close() {}, open() {}, review() {}, submit() {}, cancelReview() {}, reload() {} });
+  const view = new AdminOrdersView(root, { selectSection() {}, openCustomer() {}, connect() { connected++; }, refresh() {}, search(value) { query = value; }, next() { next++; }, close() {}, open() {}, review() {}, submit() {}, cancelReview() {}, reload() {} });
   try {
     view.render("idle"); button(root, "Connect").click(); assert.equal(connected, 1);
     assert.equal(root.querySelector("h1")?.textContent, P8_VIEW_LABELS.orders);
@@ -83,7 +83,7 @@ test("L5 Orders view uses shared presentation, accessible labels/live focus and 
     const event = new window.Event("submit", { bubbles: true, cancelable: true }); root.querySelector("form")!.dispatchEvent(event);
     assert.ok(event.defaultPrevented); assert.equal(query, "RF-QUERY"); button(root, "Next page").click(); assert.equal(next, 1);
     assert.equal(root.querySelector("a,img,script,[onclick]"), null);
-    assert.doesNotMatch(root.textContent!, /Settings|Products|Customers|Confirm|Reject|Export|Login|demo|local|preview/u);
+    assert.doesNotMatch(root.textContent!, /Settings|Products|Confirm|Reject|Export|Login|demo|local|preview/u);
     view.render("loading"); assert.equal(root.querySelector("table,input"), null); assert.equal(root.querySelector("main")?.getAttribute("aria-busy"), "true");
     view.render("empty", { orders: [] }); assert.equal(root.querySelector("table"), null); assert.equal(button(root, "Next page"), undefined);
     view.destroy(); assert.equal(root.children.length, 0);

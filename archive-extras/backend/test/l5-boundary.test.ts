@@ -72,3 +72,20 @@ test("L5 order operations reuse one policy, command schema, presentation and nat
   assert.doesNotMatch(view, /document\.createElement\("(?:textarea|table|button)"\)/u);
   assert.doesNotMatch(view, /(?:paymentMethod\s*===|paymentState\s*===|status\s*===\s*"(?:new|contacted|confirmed)")/u, "no second UI eligibility policy");
 });
+
+
+test("L5 customers share one controller/session/navigation/search and server history bound without extra authority", () => {
+  const read = (name: string) => readFileSync(join(sourceRoot, name), "utf8");
+  const controller = read("admin/orders-controller.ts");
+  assert.match(controller, /adminCustomersPage\(result\.data\)/u); assert.match(controller, /adminCustomerDetail\(result\.data, id\)/u);
+  assert.match(controller, /this\.view\.section, limit: ADMIN_RECORD_PAGE_SIZE/u);
+  assert.equal((controller.match(/new AdminSession\(/gu) ?? []).length, 1);
+  assert.equal((controller.match(/addEventListener\("pagehide"/gu) ?? []).length, 1);
+  assert.equal((controller.match(/addEventListener\("visibilitychange"/gu) ?? []).length, 1);
+  const view = read("admin/orders-view.ts");
+  for (const shared of ["sectionNavigation", "recordSearchForm", "P8_VIEW_LABELS", "P5_CUSTOMER_HISTORY_LIMIT"]) assert.ok(view.includes(shared));
+  assert.doesNotMatch(view, /(?:createElement|textElement)\(\s*(?:document,\s*)?"(?:button|table|nav|input)"/u);
+  assert.match(read("admin/customers-model.ts"), /normalizeEgyptianMobile\(value\)/u);
+  assert.equal((read("workflows/p5-repository.ts").match(/\[id, P5_CUSTOMER_HISTORY_LIMIT\]/gu) ?? []).length, 2);
+  assert.ok(!readdirSync(join(sourceRoot, "admin")).includes("customers-controller.ts"), "do not fork shared privacy/session lifecycle");
+});

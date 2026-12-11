@@ -1,10 +1,11 @@
+import { adminCustomerDetail, adminCustomersPage } from "./customers-model.js";
 import type { P5OrderAction } from "../workflows/p5-order-policy.js";
 import { adminOrderDetail, adminOrderCommand, type AdminOrderDetail } from "./order-detail-model.js";
 import type { P8AdminRead, P8AdminCommand, P8HttpResponse } from "../workspace/p8-contract.js";
 import { parseP5Search } from "../workflows/p5-validation.js";
 import { AdminSession, type AdminSessionState } from "./session.js";
-import { adminOrderId, adminOrdersPage, ADMIN_ORDER_PAGE_SIZE } from "./orders-model.js";
-import { AdminOrdersView } from "./orders-view.js";
+import { adminRecordId, adminOrdersPage, ADMIN_RECORD_PAGE_SIZE } from "./orders-model.js";
+import { AdminOrdersView, type AdminSection } from "./orders-view.js";
 
 /** Narrow lifecycle port also allows native-DOM tests without a second business implementation. */
 export interface AdminOrdersSession {
@@ -15,7 +16,7 @@ export interface AdminOrdersSession {
   close(): void;
 }
 
-/** Owns one page or one detail only. Mount only after protected host/assets/CSP wiring, never on the public shell. */
+/** Legacy Orders entry now owns both sections, one page or detail only. Mount only after protected host/assets/CSP wiring, never on the public shell. */
 export class AdminOrdersController {
   private readonly view: AdminOrdersView;
   private readonly document: Document;
@@ -33,6 +34,7 @@ export class AdminOrdersController {
   public constructor(root: HTMLElement, private readonly session: AdminOrdersSession = new AdminSession()) {
     this.document = root.ownerDocument;
     this.view = new AdminOrdersView(root, {
+      selectSection: (section) => { void this.selectSection(section); }, openCustomer: (id) => { void this.openCustomer(id); },
       connect: () => { void this.connect(); }, refresh: () => { void this.refresh(); },
       search: (query) => { void this.search(query); }, next: () => { void this.next(); }, close: () => this.clear(),
       open: (id) => { void this.open(id); }, review: (kind) => this.review(kind),
@@ -58,17 +60,18 @@ export class AdminOrdersController {
   }
   private async load(generation: number, cursor?: string): Promise<void> {
     this.nextCursor = undefined;
-    const result = await this.session.read({ kind: "orders", limit: ADMIN_ORDER_PAGE_SIZE,
+    const result = await this.session.read({ kind: this.view.section, limit: ADMIN_RECORD_PAGE_SIZE,
       ...(cursor === undefined ? {} : { cursor }), ...(this.query === undefined ? {} : { query: this.query }) });
     if (generation !== this.generation || this.disposed) return;
     if (result.status === 401 || result.status === 403) {
       this.session.close(); this.query = undefined; this.view.render("denied"); return;
     }
-    if (result.status !== 200) throw new Error("The order read did not complete.");
-    const page = adminOrdersPage(result.data);
-    if (cursor !== undefined && page.nextCursor === cursor) throw new Error("The order continuation did not advance.");
+    if (result.status !== 200) throw new Error("The record read did not complete.");
+    const page = this.view.section === "orders" ? adminOrdersPage(result.data) : adminCustomersPage(result.data);
+    if (cursor !== undefined && page.nextCursor === cursor) throw new Error("The record continuation did not advance.");
     this.nextCursor = page.nextCursor;
-    this.view.render(page.orders.length === 0 ? "empty" : "ready", page, this.query ?? "");
+    const length = "orders" in page ? page.orders.length : page.customers.length;
+    this.view.render(length === 0 ? "empty" : "ready", page, this.query ?? "");
   }
   private async read(query: string | undefined, cursor?: string): Promise<void> {
     if (this.disposed || this.busy || this.document.hidden || this.session.snapshot().kind !== "ready") return;
@@ -83,6 +86,14 @@ export class AdminOrdersController {
         this.view.render(denied ? "denied" : "error");
       }
     } finally { if (generation === this.generation) this.busy = false; }
+  }
+  /** One section owner: no cached records, browser history or second session lifecycle. */
+  public async selectSection(section: AdminSection): Promise<void> {
+    if (this.disposed || this.busy || this.document.hidden || !["orders", "customers"].includes(section)) return;
+    this.view.section = section; this.detailOrder = undefined; this.selectedAction = undefined; this.selectedId = undefined;
+    this.query = undefined; this.nextCursor = undefined;
+    if (this.session.snapshot().kind === "ready") await this.read(undefined);
+    else this.view.render("idle");
   }
   public async refresh(): Promise<void> { await this.read(this.query); }
   public async search(value: string): Promise<void> {
@@ -101,16 +112,24 @@ export class AdminOrdersController {
     this.query = undefined; this.nextCursor = undefined; this.view.render("denied");
   }
   private async loadDetail(generation: number, id: string): Promise<void> {
-    const result = await this.session.read({ kind: "order", orderId: id });
+    const result = await this.session.read(this.view.section === "orders" ? { kind: "order", orderId: id } : { kind: "customer", customerId: id });
     if (generation !== this.generation || this.disposed) return;
     if (result.status === 401 || result.status === 403) { this.denied(); return; }
-    if (result.status !== 200) throw new Error("The order detail did not load.");
-    const order = adminOrderDetail(result.data, id);
-    this.detailOrder = order; this.selectedId = id; this.view.detail(order);
+    if (result.status !== 200) throw new Error("The record detail did not load.");
+    if (this.view.section === "customers") {
+      const customer = adminCustomerDetail(result.data, id);
+      this.selectedId = id; this.view.customerDetail(customer);
+    } else {
+      const order = adminOrderDetail(result.data, id);
+      this.detailOrder = order; this.selectedId = id; this.view.detail(order);
+    }
   }
-  public async open(id: string): Promise<void> {
+  public async open(id: string): Promise<void> { await this.openRecord(id, "orders"); }
+  public async openCustomer(id: string): Promise<void> { await this.openRecord(id, "customers"); }
+  private async openRecord(id: string, section: AdminSection): Promise<void> {
     if (this.disposed || this.busy || this.document.hidden || this.session.snapshot().kind !== "ready") return;
-    if (!adminOrderId.safeParse(id).success) return;
+    if (!adminRecordId.safeParse(id).success) return;
+    this.view.section = section;
     const generation = ++this.generation; this.busy = true;
     this.detailOrder = undefined; this.selectedAction = undefined; this.selectedId = id; this.query = undefined; this.nextCursor = undefined;
     this.view.render("loading");
@@ -119,7 +138,7 @@ export class AdminOrdersController {
       if (generation === this.generation && !this.disposed) { this.session.close(); this.selectedId = undefined; this.view.render("error"); }
     } finally { if (generation === this.generation) this.busy = false; }
   }
-  public async reload(): Promise<void> { if (this.selectedId !== undefined) await this.open(this.selectedId); }
+  public async reload(): Promise<void> { if (this.selectedId !== undefined) await this.openRecord(this.selectedId, this.view.section); }
   public review(kind: P5OrderAction): void {
     if (this.disposed || this.busy || this.document.hidden || this.detailOrder === undefined || !this.detailOrder.allowedActions.includes(kind)) return;
     this.selectedAction = kind; this.view.detail(this.detailOrder, kind);

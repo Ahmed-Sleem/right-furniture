@@ -1,3 +1,4 @@
+import { P5_CUSTOMER_HISTORY_LIMIT } from "./p5-validation.js";
 import { isP5OrderActionAllowed, p5AllowedOrderActions, P5_ORDER_HISTORY_LIMIT, P5_ORDER_TRANSITIONS, type P5OrderAction, type P5LifecycleAction } from "./p5-order-policy.js";
 import { withinTransaction, type SqlExecutor } from "../database-boundary.js";
 import { claimIdempotency, IdempotencyFingerprintConflictError, IdempotencyReplayExpiredError } from "../persistence/idempotency.js";
@@ -657,12 +658,12 @@ export class P5OrderRepository {
       this.database.query<OrderRow>(`
         SELECT id, public_reference, status, payment_method, payment_state, catalog_version,
           subtotal_piastres, delivery_fee_piastres, total_piastres, contact_snapshot, delivery_snapshot, revision, created_at
-        FROM orders WHERE customer_id = $1 ORDER BY created_at DESC, id DESC LIMIT 100;
-      `, [id]),
+        FROM orders WHERE customer_id = $1 ORDER BY created_at DESC, id DESC LIMIT $2;
+      `, [id, P5_CUSTOMER_HISTORY_LIMIT]),
       this.database.query<ConsultationHistoryRow>(`
         SELECT id, public_reference, lifecycle, created_at FROM consultation_requests
-        WHERE customer_id = $1 ORDER BY created_at DESC, id DESC LIMIT 100;
-      `, [id]),
+        WHERE customer_id = $1 ORDER BY created_at DESC, id DESC LIMIT $2;
+      `, [id, P5_CUSTOMER_HISTORY_LIMIT]),
     ]);
     return {
       ...asCustomerSummary(row),

@@ -1,7 +1,7 @@
 # RIGHT FURNITURE — Repository Map
 
-**Version:** 1.15 — living implementation map
-**Last manually checked:** 2026-11-29, during L5 chunk4 order detail/permitted operations verification (not the full-project audit)
+**Version:** 1.16 — living implementation map
+**Last manually checked:** 2026-11-29, during L5 chunk5 protected customer screens verification (not the full-project audit)
 **Update rule:** update this map in every implementation phase when a route owner, runtime boundary, source root, generated artifact, test seam, permanent record, or phase status changes. This is a navigation/evidence aid; current source and the [complete launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md) remain authoritative.
 
 ---
@@ -339,11 +339,28 @@ Fresh applicable rules/current records/launch L5/§§2.2/4.2/6.4, P5 transaction
 
 ---
 
+### 3.17 L5 chunk5 — protected customer screens (implemented, opt-in; design recorded before source)
+
+Reread rules/current permanent records/launch L5/§§2.2/4.2/6.4/owner gates, P5 phone-only customer identity/list/detail/history and P8 read mapping, existing Orders controller/view/shared DOM/session/theme/private build/graph/public isolation. Clean branch at362b0b2; no default or operational activation. Complete bounded slice: real Customers section→explicit session/list→name or primary-mobile search→bounded next page→detail convenience fields/recent order+consultation summaries→existing order snapshot/action chain. No customer editing/delete/bulk export, unapproved consultation action or subscriber screen, fake control, payment override or public dashboard upgrade.
+
+- Extend the existing controller/view into two real sections rather than fork lifecycle/transport/search/focus/native components. Keep legacy Orders class/module names for callers; one generation/busy/session/visibility/clear owner. Switching sections clears current page/detail/review/query/cursor, reads a fresh first page only if session already ready; idle/closed switching does not connect or read. Busy navigation disabled; clear remains available to abort. Order drill-down from customer clears customer PII and changes to Orders; return via Customers makes fresh list, no hidden cache/history/URL data.
+- Shared UUID/pagination/amount/order summary validation and new bounded customer DTO allowlist; verify normalized primary-mobile via existing normalization, timestamps via existing P8 timestamp assertion. Server's existing100-order/100-consultation limit becomes one shared constant; display explicitly says recent up to that limit, not complete history. No copies of immutable order snapshots into customer convenience fields; View opens authoritative order detail. Contact/PII stays textContent-only, never browser storage/logs, cookies or URL fragment/history.
+- Native section navigation uses `aria-current="true"` exactly once, not fake tab/tablist/tabpanel roles. MDN official aria-current blob `17a8e4ca4cf5c99709df0aa0d231f268b799f392` (`mdn/content/files/en-us/web/accessibility/aria/reference/attributes/aria-current/index.md`) distinguishes current item from selected tab; choose normal native buttons/nav for in-place sections, no custom keyboard-widget contract. Extend central theme tokens only, reuse shared search form/table/button/focus and same-origin no-store session.
+- Prove bounded malformed/unknown/id/phone/timestamp/history inputs; empty/search/cursors/no accumulation, id matching, inert hostile names/labels, field scopes, denied/error/clear/hide/generation and detached order review across section switch; real signed composed customer identity (same phone, changed latest fields, old snapshot preserved), order drilldown and denied privacy; actual served bundle/jitless/navigation. Deliberately break every new test, restore, manually double-check and centrally verify before push. No dependency/migration/production changes. Remaining authorized analytics/InstaPay proof-review/private resources/customer checkout/browser/Cloudflare/DEC/P0b/performance/final-copy/full audit remain; Paymob last.
+
+---
+
+**Implementation/proof:** `admin/customers-model.ts` owns bounded display-only customer allowlist; existing `orders-model.ts` now exposes generic UUID/page-size/continuation primitives shared by both models. Existing Orders controller/view own both sections, preserving one session/generation/busy/hide/clear owner; `dom.ts` supplies shared search/nav/detached-control guards and central theme marks current section. P5's unchanged100-order/100-consultation semantics now use one exported limit. Existing P5 search limits are shared with the native form. No dependency/migration/default/public/production change. Five customer tests plus centralized reuse guard, extended actual served bundle path,26 intended source/build regressions caught/restored;47 focused L5 pass. Final central results/manual review in implementation log. Build131586 raw JS/38655 gzip/2563 CSS within unchanged budgets; esbuild positive-output module guard replaces brittle130000-byte locale proxy (only English locale contributes). No actual Cloudflare runtime/DB/device/load claim.
+
+**Boundary/next:** GAP-L5-C01 complete in opt-in composition only. Approved aggregate analytics next bounded slice; owner-authorized screens and InstaPay queue/detail/private proof/external match/reject/finite resources, website checkout, actual browser/Cloudflare/operations/DEC/P0b/performance/final-copy and post-implementation full audit remain. No customer edit/delete/bulk export, generic paid/card override, unapproved consultation action or public dashboard upgrade. Paymob last.
+
+---
+
 ## 4. Test and verification map
 
 | Path | What it proves | Scope limit |
 |---|---|---|
-| `archive-extras/backend/src/admin/` + `src/admin-site/` | Native staff JSON/session, shared DOM/Orders list/detail/permitted operations and opt-in authenticated HTML/JS/CSS serving. | Only explicitly injected composed serving; other screens/private resources and real browser/production proof remain. |
+| `archive-extras/backend/src/admin/` + `src/admin-site/` | Native staff JSON/session, shared DOM/Orders operations and Customers list/search/detail/history with opt-in authenticated HTML/JS/CSS serving. | Only explicitly injected composed serving; other screens/private resources and real browser/production proof remain. |
 | `archive-extras/backend/scripts/build-admin.ts` | Private fingerprinted browser build/license/byte budgets; output ignored under `dist/admin-site/`. | Import generated code into Worker composition later, never public ASSETS/runtime. Build sizes are not Worker runtime/load budgets. |
 | `archive-extras/backend/test/*.test.ts` | Hono/Fetch contracts, local PGlite invariants, injection seams, host/CSRF boundaries, payment-state rules, source boundaries. | No real browser, provider, database, storage, Access, or deployment proof. |
 | `archive-extras/backend/test/support/` | Synthetic database, signed Access assertion, Turnstile, quote, proof, and fixture helpers. | Test-only inputs; never business data or production configuration. |
@@ -377,6 +394,6 @@ Fresh applicable rules/current records/launch L5/§§2.2/4.2/6.4, P5 transaction
 
 ## 7. Current next step
 
-**L4 local/synthetic exit:** §§3.7–3.12 record code/receipt/upload/review/P8 models/full fake storyboard and the prepaid-work guard. Default Worker/runtime/production remain disabled; DEC-01/02/03/11/P0b and real browser/provider/Worker/PostgreSQL/operations evidence remain separate. L5 chunks1–4 transport/session, native Orders list/detail/permitted actions and authenticated HTML/JS/CSS serving are implemented in explicit composed tests (§§3.13–3.16), not default/operationally activated. Next: fresh reread/checklist/map then approved customer screens and remaining approved screens/private resources, not an upgrade of public `runtime/dashboard.html`. L5–L11 implementation/evidence remain; no whole-project/audit completion. Paymob attached at the end per user scope, no unrelated expansion.
+**L4 local/synthetic exit:** §§3.7–3.12 record code/receipt/upload/review/P8 models/full fake storyboard and the prepaid-work guard. Default Worker/runtime/production remain disabled; DEC-01/02/03/11/P0b and real browser/provider/Worker/PostgreSQL/operations evidence remain separate. L5 chunks1–5 transport/session, native Orders operations, Customers screens and authenticated HTML/JS/CSS serving are implemented in explicit composed tests (§§3.13–3.17), not default/operationally activated. Next: fresh reread/checklist/map then approved aggregate analytics and remaining authorized screens/private resources, not an upgrade of public `runtime/dashboard.html`. L5–L11 implementation/evidence remain; no whole-project/audit completion. Paymob attached at the end per user scope, no unrelated expansion.
 
 **User-requested audit handoff:** after implementation is actually complete, prepare the full-project audit plan and complete repository/evidence map first, then review/audit part by part with the user. Do not start claiming whole-project audit completion from these chunk verifications. Continue maintaining this existing map rather than creating a competing map. Owner/provider/real PostgreSQL/browser/operations evidence remains explicitly separate.

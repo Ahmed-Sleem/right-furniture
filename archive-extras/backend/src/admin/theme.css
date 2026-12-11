@@ -32,11 +32,12 @@ header, main, noscript { max-inline-size: var(--rf-width); margin-inline: auto; 
 header { display: flex; flex-wrap: wrap; gap: var(--rf-space-2); align-items: center; color: var(--rf-muted); }
 main { background: var(--rf-surface); border-radius: var(--rf-radius); }
 h1 { font-size: var(--rf-title); margin-block: var(--rf-space-0) var(--rf-space-2); }
-main > div, form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--rf-space-2); margin-block-end: var(--rf-space-2); }
+main > div, form, nav { display: flex; flex-wrap: wrap; align-items: end; gap: var(--rf-space-2); margin-block-end: var(--rf-space-2); }
 label { display: grid; gap: var(--rf-space-1); }
 input, textarea, button { font: inherit; min-block-size: var(--rf-target); border: var(--rf-rule) solid var(--rf-border); border-radius: var(--rf-radius); padding: var(--rf-space-1) var(--rf-space-2); max-inline-size: var(--rf-fluid); }
 input:not([type="checkbox"]), textarea { inline-size: var(--rf-field); background: var(--rf-surface); color: var(--rf-ink); }
 button { cursor: pointer; background: var(--rf-action); color: var(--rf-action-ink); }
+[aria-current="true"] { outline: var(--rf-rule) solid var(--rf-ink); outline-offset: var(--rf-focus-gap); font-weight: var(--rf-strong); }
 a { color: var(--rf-action); }
 :focus-visible, section:focus { outline: var(--rf-focus-rule) solid var(--rf-focus); outline-offset: var(--rf-focus-gap); }
 section { overflow-x: auto; padding: var(--rf-space-1); }

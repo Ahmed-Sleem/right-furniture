@@ -13,7 +13,7 @@ export function buttonElement(document: Document, label: string, type: "button" 
 
 export function actionButton(document: Document, label: string, action: () => void): HTMLButtonElement {
   const button = buttonElement(document, label);
-  button.addEventListener("click", action);
+  button.addEventListener("click", () => { if (button.isConnected) action(); });
   return button;
 }
 
@@ -58,5 +58,27 @@ export function confirmedActionForm(document: Document, options: {
   checkLabel.prepend(check);
   form.append(noteLabel, checkLabel, buttonElement(document, `Submit: ${options.label}`, "submit"), actionButton(document, "Back to order", options.cancel));
   form.addEventListener("submit", (event) => { event.preventDefault(); if (form.isConnected) options.submit(note.value, check.checked); });
+  return form;
+}
+
+/** Shared named section navigation, not an ARIA tab widget. */
+export function sectionNavigation<T extends string>(document: Document, sections: readonly { readonly id: T; readonly label: string }[], current: T, busy: boolean, select: (section: T) => void): HTMLElement {
+  const nav = document.createElement("nav"); nav.setAttribute("aria-label", "Workspace sections");
+  for (const section of sections) {
+    const button = actionButton(document, section.label, () => select(section.id));
+    if (section.id === current) button.setAttribute("aria-current", "true");
+    button.disabled = busy; nav.append(button);
+  }
+  return nav;
+}
+
+/** One search form for bounded native record-list screens. */
+export function recordSearchForm(document: Document, label: string, query: string, maximum: number, search: (query: string) => void): HTMLFormElement {
+  const form = document.createElement("form");
+  const field = textElement(document, "label", label);
+  const input = document.createElement("input"); input.type = "search"; input.maxLength = maximum;
+  input.autocomplete = "off"; input.name = "query"; input.value = query; field.append(input);
+  form.append(field, buttonElement(document, "Search", "submit"));
+  form.addEventListener("submit", (event) => { event.preventDefault(); if (form.isConnected) search(input.value); });
   return form;
 }

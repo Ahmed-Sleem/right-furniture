@@ -21,7 +21,8 @@ export async function buildAdminSite() {
   const metrics = { javascriptBytes: bytes(script), gzipBytes: gzipSync(script).byteLength, cssBytes: bytes(style) };
   if (metrics.javascriptBytes > ADMIN_SITE_JS_LIMIT || metrics.gzipBytes > ADMIN_SITE_GZIP_LIMIT || metrics.cssBytes > ADMIN_SITE_CSS_LIMIT) throw new Error("The staff bundle exceeds its reviewed byte budget.");
   const asset = (body: string, extension: string) => ({ path: `${ADMIN_SITE_ASSET_PREFIX}app-${createHash("sha256").update(body).digest("hex")}.${extension}`, body });
-  return { bundle: validatedAdminSiteBundle({ script: asset(script, "js"), style: asset(style, "css") }), metrics, inputs };
+  const emittedInputs = Object.values(result.metafile.outputs).flatMap((output) => Object.entries(output.inputs).filter(([, input]) => input.bytesInOutput > 0).map(([path]) => path));
+  return { emittedInputs, bundle: validatedAdminSiteBundle({ script: asset(script, "js"), style: asset(style, "css") }), metrics, inputs };
 }
 
 async function main(): Promise<void> {

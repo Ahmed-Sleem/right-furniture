@@ -291,3 +291,12 @@ test('L5 order operations document shared server authority, explicit recovery an
   assert.match(p8Runbook, /latest100 chronological events and an explicit `eventHistoryTruncated` flag/);
   assert.match(completeLaunchPlan, /No default\/operational activation; next approved customer screens, remaining screens\/InstaPay resources and browser\/manual proof/);
 });
+
+
+test('L5 customer screens document shared lifecycle, phone identity, finite history and remaining activation gates', () => {
+  assert.match(repositoryMap, /### 3\.17 L5 chunk5 — protected customer screens \(implemented, opt-in; design recorded before source\)/);
+  assert.match(p8Runbook, /idle\/closed switching sends no request until Connect/);
+  assert.match(p8Runbook, /one customer remains, older order snapshot is unchanged/);
+  assert.match(p8Runbook, /recent orders and consultations \(up to100 each\)/);
+  assert.match(completeLaunchPlan, /No default\/operational activation; approved analytics, authorized screens, InstaPay resources, customer checkout and real browser\/Cloudflare\/operations proof remain/);
+});

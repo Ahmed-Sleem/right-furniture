@@ -36,7 +36,7 @@ test("L5 build is deterministic, fingerprinted, licensed and within native brows
     assert.equal(asset.path, `/staff/assets/app-${createHash("sha256").update(asset.body).digest("hex")}.${extension}`);
   }
   assert.ok(first.metrics.javascriptBytes <= ADMIN_SITE_JS_LIMIT); assert.ok(first.metrics.gzipBytes <= ADMIN_SITE_GZIP_LIMIT); assert.ok(first.metrics.cssBytes <= ADMIN_SITE_CSS_LIMIT);
-  assert.ok(first.metrics.javascriptBytes < 130000, "tree-shaken entry must not pull all validation locales");
+  assert.deepEqual(first.emittedInputs.filter((path) => path.includes("/locales/")), ["node_modules/zod/v4/locales/en.js"], "tree-shaken entry must not pull all validation locales");
   assert.match(first.bundle.script.body, /Zod license/); assert.match(first.bundle.script.body, /MIT License/);
   assert.doesNotMatch(first.bundle.script.body, /sourceMappingURL|node:|Cf-Access-Jwt-Assertion|createRemoteJWKSet|P5OrderRepository|jsdom/u);
   assert.ok(first.inputs.includes("src/admin/browser-validation.ts"));
@@ -175,6 +175,12 @@ test("L5 served browser bundle boots native Orders against composed API without 
     root.querySelector("button")!.click(); await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "ready");
     assert.equal(calls, 2); assert.ok(root.textContent!.includes(order.receipt.reference)); assert.equal(functionCalls, 0);
     assert.equal(root.querySelectorAll("tbody tr").length, 1); assert.equal(dom.window.document.activeElement, root.querySelector("section"));
+    [...root.querySelectorAll("button")].find((button) => button.textContent === "Customers")!.click();
+    await waitFor(() => root.querySelector("h1")?.textContent === "Customers" && root.querySelector("main")?.getAttribute("data-rf-state") === "ready");
+    assert.equal(root.querySelectorAll("tbody tr").length, 1);
+    [...root.querySelectorAll("button")].find((button) => button.textContent?.startsWith("View customer "))!.click();
+    await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "customer_detail");
+    assert.match(root.textContent!, /convenience values/); assert.equal(root.querySelector('nav [aria-current="true"]')?.textContent, "Customers");
     [...root.querySelectorAll("button")].find((button) => button.textContent === `View ${order.receipt.reference}`)!.click();
     await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "detail");
     [...root.querySelectorAll("button")].find((button) => button.textContent === "Record contact")!.click();
@@ -182,7 +188,7 @@ test("L5 served browser bundle boots native Orders against composed API without 
     root.querySelector<HTMLInputElement>('[type="checkbox"]')!.checked = true;
     root.querySelector("form")!.dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
     await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "detail");
-    assert.ok(root.textContent!.includes("contacted")); assert.equal(functionCalls, 0); assert.equal(calls, 5);
+    assert.ok(root.textContent!.includes("contacted")); assert.equal(functionCalls, 0); assert.equal(calls, 7);
     assertion = await access.issueAssertion({ email: "outsider@example.test" });
     [...root.querySelectorAll("button")].find((button) => button.textContent === "Reload order")!.click();
     await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "denied");
