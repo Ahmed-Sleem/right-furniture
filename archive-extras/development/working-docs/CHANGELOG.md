@@ -476,3 +476,11 @@
 - Added queue/exact literal code+state search/detail in existing P3/P6, one narrow response projector/shared eligibility, precise microsecond/UUID keyset/max50 and no private object calls/contact snapshots on reads. NULL legacy cannot confirm; accepted unmatched proof may reject/retain. No order lifecycle shortcut/public lookup/renewal/replacement.
 - New forward-only0009 partial queue indexes only, historical migrations and default Worker/runtime gates retained. Eight new adversarial/positive cases plus migration/reuse/privacy guards; focused39/39, central108 backend/58 static-project/TS/build/audit0/JS PASS,19 source+10 doc mutations failed/restored.
 - Updated living map v1.10 §3.11/design before code, contract v1.10 §5.1/runbooks/plan/readme/status. P8 models/full fake storyboard/L4 exit remain incomplete. Website/dashboard/manual InstaPay scope, Paymob attached last. Full-project audit plan/map then part-by-part audit after implementation; no deployment/real-payment claim.
+
+
+
+## 2026-11-29 — L4 chunk6 models/storyboard and local-only exit
+
+- Added transient P8 original-proof/pending-review/support-only models, native bounded3-part upload/fixed filename/no manual Content-Type, exact protected review reads and explicit-match schema. Extracted shared instruction/reference primitives and reused real key/query/cursor/image limits; no client signer/storage/automatic retry/paid receipt.
+- Manual trace found and fixed unpaid prepaid confirm/complete bypass in shared P5 lifecycle; COD/contact/cancel unchanged. Added seven adversarial/model/storyboard cases, shared old HTTP fixture, source/doc authority checks.19 source+9 doc mutations failed/restored; central115 backend/59 static-project/TS/build/audit0/JS PASS.
+- L4 local/synthetic exit matrix and exact remaining gates recorded in living map v1.11 §3.12, contract v1.11/runbooks/plan/readme/status. No real UI/browser/default/runtime/production activation. Next L5 protected workspace after reread. Website/dashboard/manual InstaPay only, Paymob attached last; full-project audit plan/map then part-by-part audit only after implementation.

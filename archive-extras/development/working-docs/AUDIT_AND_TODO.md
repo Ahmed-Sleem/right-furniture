@@ -445,3 +445,18 @@
 - [ ] GAP-L05/06/07 and **whole L4 remain OPEN**: truthful P8 request/receipt/pending-review models, full fake customer/staff storyboard and L4 exit proof. APIs do not make live website/dashboard operational. No L5/public/default/runtime activation. Scope: working website/dashboard/manual InstaPay, Paymob attached at the end, nothing unrelated.
 - [ ] Full-project audit deferred until actual implementation completion: full audit plan and complete repository/evidence map first, then part-by-part audit with user. Keep living map current; chunk checks are not that audit.
 - [ ] DEC/P0b, real Worker/private store/PostgreSQL multi-connection/load/browser/retention/recovery/rate/recipient proof remain separately gated/unverified; no account/payment/key/deployment action.
+
+
+## L4 chunk6 manual exit trace — prepaid work guard
+
+- [x] GAP-L07-WORK: diagnosed during chunk6 manual trace and closed with one shared guard plus non-vacuous tests/mutation proof; completion evidence below and implementation log.
+
+
+
+## 2026-11-29 — L4 chunk6 complete locally; L4 local/synthetic exit, UI still OPEN
+
+- [x] GAP-L05/06/07 L4 local implementation: existing code/receipt/upload/protected review plus truthful P8 initial-proof/pending-review/support-only models and full composed fake customer/staff paid/rejected storyboard. Native multipart, exact safe amount/code, explicit external-match/revision, separate work, no public paid/status/token renewal. DEC-01/02/03/11 affected recovery/production features explicitly disabled. Map v1.11 §3.12 contains exit matrix/runbook pointers and exact limitations, not operational completion.
+- [x] GAP-L07-WORK: shared P5 confirm/complete now require paid for prepaid methods; contacted/unpaid and confirmed/unpaid assertions prove denial without status masking, no writes, COD/contact unaffected. Code/model/source/docs checks and19 source+9 doc mutations failed/restored. Central115 backend/59 static-project/TS/build/audit0 PASS; see log.
+- [ ] L5 new protected dashboard workspace implementation is next after fresh reread/design; actual website/customer UI integration remains later implementation too. Static runtime/default Worker still unavailable, no live dashboard/payment/real-browser claim. Scope website/dashboard/manual InstaPay only, Paymob attached at end.
+- [ ] Full-project audit remains pending actual implementation completion: create full audit plan+complete repository/evidence map first, then part-by-part audit with user. Existing living map remains current; chunk tests are not this full audit.
+- [ ] DEC/P0b real recipient/risk/retention/reissue/rate/key policies, real Worker/store/PostgreSQL multi-connection/load/browser/operations evidence remain independent gates. No account/host/key/payment/deployment action authorized by local L4 exit.

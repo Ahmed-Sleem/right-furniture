@@ -1,3 +1,5 @@
+import { parseP6ReviewInput, decodeP6ReviewCursor } from "../workflows/p6-review.js";
+import { parseP6Confirmation } from "../workflows/p6-validation.js";
 import {
   assertP8ExpectedRevision,
   assertP8IsoDay,
@@ -64,6 +66,15 @@ function assertP8CurrentDateRange(from: string, to: string, label: string): void
 /** Maps only exact protected read contracts; raw arbitrary admin paths are intentionally unavailable. */
 export function p8AdminReadRequest(command: P8AdminRead): P8HttpRequest {
   switch (command.kind) {
+    case "instapay_attempts": {
+      const { kind: _kind, ...raw } = command;
+      const query = parseP6ReviewInput(raw);
+      decodeP6ReviewCursor(query);
+      return read(queryPath("/api/v1/admin/instapay/attempts", query));
+    }
+    case "instapay_attempt":
+      assertP8Uuid(command.attemptId, "payment attempt ID");
+      return read(`/api/v1/admin/instapay/attempts/${command.attemptId}`);
     case "orders":
       assertP8Pagination(command.limit, command.cursor, 50);
       return read(queryPath("/api/v1/admin/orders", { limit: command.limit, cursor: command.cursor, query: safeSearch(command.query, 2), status: command.status }));
@@ -121,9 +132,12 @@ export function p8AdminCommandRequest(command: P8AdminCommand, options: P8AdminC
     case "cod_confirm_collected":
       assertP8Uuid(command.orderId, "order ID");
       return mutation(`/api/v1/admin/orders/${command.orderId}/cod/confirm-collected`, { expected_revision: revision, collection_confirmed: true, ...safeOptionalNote(command.note) }, options.csrfToken);
-    case "instapay_confirm":
+    case "instapay_confirm": {
       assertP8Uuid(command.attemptId, "payment attempt ID");
-      return mutation(`/api/v1/admin/instapay/attempts/${command.attemptId}/confirm`, { expected_revision: revision, external_match_confirmed: true }, options.csrfToken);
+      const body = { expected_revision: revision, external_match_confirmed: command.externalMatchConfirmed };
+      parseP6Confirmation(body);
+      return mutation(`/api/v1/admin/instapay/attempts/${command.attemptId}/confirm`, body, options.csrfToken);
+    }
     case "instapay_reject":
       assertP8Uuid(command.attemptId, "payment attempt ID");
       return mutation(`/api/v1/admin/instapay/attempts/${command.attemptId}/reject`, { expected_revision: revision, rejection_reason: safePlainText(command.reason, 500, "rejection reason") }, options.csrfToken);

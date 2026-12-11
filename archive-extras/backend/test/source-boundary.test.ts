@@ -119,6 +119,11 @@ test("P1–P8 source remains secret-free while L1 stays capability-gated and L2 
   assert.doesNotMatch(p7Source, /(?:fetch\(|PAYMOB_(?:API|HMAC|SECRET|KEY)|process\.env|Deno\.env|S3Client|R2Bucket|card_number|cvv|cvc)/iu, "P7 must have injected provider fixtures only, no secret source, network client, storage, or card-field handling");
   assert.match(p7Source, /crypto\.subtle/iu, "P7 callback fixture verifier must use Web Crypto rather than a raw-body shortcut");
   assert.doesNotMatch(p8Source, /(?:fetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|localStorage|sessionStorage|indexedDB|process\.env|Deno\.env|PAYMOB_|EASYKASH|card_number|\bcvv\b|\bcvc\b)/iu, "P8 must use injected same-origin contracts only, with no runtime wiring, browser persistence, provider/client secret, or card-field handling");
+  assert.match(p8Source, /!isP6OrderReference\(reference\)/u, "P8 proof reference must reuse the issuer/upload rule");
+  assert.match(p8Source, /parseP6ReviewInput\(raw\)/u, "P8 review queries must reuse P6 validation");
+  assert.match(p8Source, /parseP6Confirmation\(body\)/u, "P8 confirmation must reuse explicit-match validation");
+  assert.match(p8Source, /body\.append\("proof", proof, "proof"\)/u, "P8 multipart must use a fixed generic filename");
+  assert.doesNotMatch(p8Source, /(?:issueUploadCapability|prepareCapability|P6ProofCapabilityService|P6ProofRepository|P5OrderRepository|crypto\.subtle)/u, "P8 cannot import or recreate signing/storage/repository authority");
   assert.match(dashboardSource, /Staff workspace/iu, "the public dashboard must be a zero-record staff-workspace shell, never the P8 workspace");
   assert.match(dashboardSource, /Secure connection required/iu, "the public dashboard must disclose that protected access is still unavailable");
   assert.match(dashboardSource, /No records are displayed or stored in this page\./u, "the public dashboard must not present browser-only records as operational data");

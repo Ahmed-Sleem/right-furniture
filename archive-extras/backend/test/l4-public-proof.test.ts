@@ -1,3 +1,6 @@
+import { P5OrderRepository } from "../src/workflows/p5-repository.js";
+import { validateP5WorkflowConfig } from "../src/workflows/p5-config.js";
+import { createL4HttpFixture as fixture } from "./support/l4-http-fixtures.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createNodeApplicationHandler } from "../src/adapters/node.js";
@@ -6,19 +9,12 @@ import { isExactHttpsHostRequest } from "../src/http-host.js";
 import { TEST_FOUNDATION_CONFIG } from "../src/config.js";
 import type { ApplicationCompositionDependencies } from "../src/composition.js";
 import { applicationRouteOwnerForRequest } from "../src/routes.js";
-import { L4InstapayReceiptService } from "../src/workflows/l4-instapay-receipt.js";
 import { createP5PublicRequestHandler } from "../src/workflows/p5-public.js";
-import { validateP5WorkflowConfig } from "../src/workflows/p5-config.js";
-import { P5OrderRepository } from "../src/workflows/p5-repository.js";
-import { P6ProofCapabilityService } from "../src/workflows/p6-capability.js";
 import { P6_MULTIPART_BODY_LIMIT } from "../src/workflows/p6-public.js";
 import { P6_MAX_PROOF_BYTES } from "../src/workflows/p6-image.js";
-import { P6ProofRepository } from "../src/workflows/p6-repository.js";
-import { P6ProofWorkflow } from "../src/workflows/p6-workflow.js";
-import { createMigratedSyntheticDatabase, pgliteExecutor } from "./support/pglite.js";
 import { TEST_ADMIN_SECURITY_INPUT } from "./support/access-fixtures.js";
-import { createP6SequenceFactory, p6Png, SyntheticPrivateObjectStore } from "./support/p6-fixtures.js";
-import { P5_NOW, TEST_P5_WORKFLOW_INPUT, createOrderReferenceFactory, createSequenceFactory, createSyntheticQuoteTokens, p5OrderBody, p5PublicRequest, p5QuoteBody } from "./support/p5-fixtures.js";
+import { p6Png } from "./support/p6-fixtures.js";
+import { TEST_P5_WORKFLOW_INPUT, p5PublicRequest, p5QuoteBody } from "./support/p5-fixtures.js";
 
 const host = TEST_P5_WORKFLOW_INPUT.expectedPublicHost;
 const key = "synthetic-http-proof-key-00000001";
@@ -66,72 +62,6 @@ async function rejected(response: Response, status: number, forbidden: string[] 
   assert.deepEqual(Object.keys(body.error).sort(), ["code", "message", "request_id"]);
 }
 
-async function fixture() {
-  const database = await createMigratedSyntheticDatabase();
-  const executor = pgliteExecutor(database);
-  let now = P5_NOW;
-  const calls = { put: 0, get: 0, delete: 0, rate: 0, turnstile: 0 };
-  const controls = { rate: "allow", turnstile: "allow", put: "allow" };
-  const capabilities = new P6ProofCapabilityService(encoder.encode("synthetic-l4-public-proof-key-0001"), { now: () => now, ttlSeconds: 60 });
-  const receiptService = new L4InstapayReceiptService({ mode: "synthetic", instructions: {
-    version: "synthetic-v1", recipientLabel: "Synthetic Recipient", recipientAddress: "receipt@synthetic.test",
-  } }, capabilities);
-  const repository = new P5OrderRepository(executor, validateP5WorkflowConfig(TEST_P5_WORKFLOW_INPUT), {
-    now: () => now, idFactory: createSequenceFactory(), publicReferenceFactory: createOrderReferenceFactory(), instapayReceipts: receiptService,
-  });
-  const proofRepository = new P6ProofRepository(executor, { now: () => now, idFactory: createP6SequenceFactory() });
-  const objects = new SyntheticPrivateObjectStore();
-  const workflow = new P6ProofWorkflow(proofRepository, capabilities, {
-    async put(input) { calls.put++; if (controls.put === "missing") throw new Error("synthetic private put unavailable"); await objects.put(input); if (controls.put === "lost") throw new Error("synthetic private response lost"); },
-    async get(objectKey) { calls.get++; return await objects.get(objectKey); },
-    async delete(objectKey) { calls.delete++; await objects.delete(objectKey); },
-  });
-  const publicDependencies = {
-    repository, quoteTokens: createSyntheticQuoteTokens(),
-    turnstileVerifier: { async verify(input: { token: string; expectedAction: string; expectedHostname: string }) {
-      calls.turnstile++;
-      if (controls.turnstile === "throw") throw new Error("synthetic secret verifier failure");
-      return { success: controls.turnstile !== "deny", action: controls.turnstile === "action" ? "wrong_action" : input.expectedAction,
-        hostname: controls.turnstile === "host" ? "wrong.synthetic.test" : input.expectedHostname };
-    } },
-    instapayProof: { mode: "synthetic" as const, workflow, rateLimiter: { async consume(input: unknown) {
-      calls.rate++;
-      assert.deepEqual(Object.keys(input as object).sort(), ["action", "requestId"]);
-      assert.equal((input as { action: string }).action, "instapay_proof");
-      if (controls.rate === "throw") throw new Error("synthetic secret rate failure");
-      return controls.rate === "allow";
-    } } },
-  };
-  const dependencies: ApplicationCompositionDependencies = {
-    admin: { config: TEST_ADMIN_SECURITY_INPUT },
-    p5: { config: TEST_P5_WORKFLOW_INPUT, publicDependencies, adminDependencies: { repository } },
-    p6: { adminDependencies: { workflow } },
-  };
-  const handler = createNodeApplicationHandler(TEST_FOUNDATION_CONFIG, dependencies);
-  async function order(method = "instapay", idempotencyKey = "synthetic-http-order-key-00000001") {
-    const quote = await handler(p5PublicRequest("/api/v1/public/checkout/quote", p5QuoteBody()));
-    assert.equal(quote.status, 200);
-    const quoteBody = await quote.json() as { data: { quote_token: string } };
-    const body = p5OrderBody(quoteBody.data.quote_token, { payment_method: method });
-    const response = await handler(p5PublicRequest("/api/v1/public/orders", body, { headers: {
-      Host: host, Origin: `https://${host}`, "Content-Type": "application/json", "Idempotency-Key": idempotencyKey,
-    } }));
-    return { response, body, receipt: (await response.json() as { data: { reference: string; status: string; payment_state: string; instapay?: {
-      kind: string; transfer_code?: string; expected_total_piastres?: number; currency?: string;
-      instructions?: { recipient_address: string }; proof_upload?: { capability: string; expires_at: string };
-    } } }).data };
-  }
-  async function state() {
-    return (await database.query(`SELECT
-      (SELECT jsonb_agg(t ORDER BY id) FROM orders t) AS orders,
-      (SELECT jsonb_agg(t ORDER BY id) FROM payment_attempts t) AS attempts,
-      (SELECT jsonb_agg(t ORDER BY id) FROM proof_objects t) AS proofs,
-      (SELECT jsonb_agg(t ORDER BY id) FROM idempotency_keys t) AS keys,
-      (SELECT jsonb_agg(t ORDER BY id) FROM order_events t) AS events,
-      (SELECT jsonb_agg(t ORDER BY id) FROM audit_events t) AS audits;`)).rows;
-  }
-  return { database, executor, repository, workflow, publicDependencies, dependencies, handler, order, calls, controls, state, advance: () => { now += 60_000; } };
-}
 
 test("L4 HTTP bundle: original receipt, browser FormData upload and Worker exact retry use one private workflow and never say paid", async () => {
   const store = await fixture();

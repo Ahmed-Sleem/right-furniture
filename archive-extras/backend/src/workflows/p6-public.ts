@@ -9,6 +9,7 @@ import type { P4TurnstileVerifier } from "./p4-repository.js";
 import { requireIdempotencyKey } from "./p4-validation.js";
 import type { P5WorkflowConfig } from "./p5-config.js";
 import { P6_MAX_PROOF_BYTES, P6ProofValidationError } from "./p6-image.js";
+import { isP6OrderReference } from "./p6-reference.js";
 import { P6DomainError } from "./p6-repository.js";
 import type { P6ProofWorkflow } from "./p6-workflow.js";
 import { applyPublicResponseHeaders } from "./public-http.js";
@@ -148,7 +149,7 @@ export function createP6PublicRequestHandler(
     const url = new URL(request.url);
     if (!isExactHttpsHostRequest(request, config.expectedPublicHost) || request.headers.get("Origin") !== config.expectedPublicOrigin) throw new ProofHttpError(404, "not_found");
     const reference = context.req.param("publicReference");
-    if (url.search !== "" || !/^RF-[A-Z0-9-]{8,128}$/u.test(reference)) throw new ProofHttpError(400);
+    if (url.search !== "" || !isP6OrderReference(reference)) throw new ProofHttpError(400);
     let key: string;
     try { key = requireIdempotencyKey(context.req.header("Idempotency-Key")); }
     catch { throw new ProofHttpError(400); }

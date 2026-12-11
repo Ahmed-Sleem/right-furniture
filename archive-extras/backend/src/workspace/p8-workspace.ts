@@ -6,6 +6,7 @@ const VIEW_LABELS: Readonly<Record<P8WorkspaceView, string>> = {
   consultations: "Custom calls",
   subscribers: "Subscribers",
   analytics: "Analytics",
+  instapay: "InstaPay review",
 };
 
 function escapeHtml(value: string): string {

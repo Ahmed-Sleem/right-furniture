@@ -1,7 +1,7 @@
 # RIGHT FURNITURE — Repository Map
 
-**Version:** 1.10 — living implementation map
-**Last manually re-audited:** 2026-11-29, during L4 protected review queue/search/detail design
+**Version:** 1.11 — living implementation map
+**Last manually checked:** 2026-11-29, during L4 models/storyboard local exit (not the full-project audit)
 **Update rule:** update this map in every implementation phase when a route owner, runtime boundary, source root, generated artifact, test seam, permanent record, or phase status changes. This is a navigation/evidence aid; current source and the [complete launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md) remain authoritative.
 
 ---
@@ -233,6 +233,40 @@ Design was recorded here before source edits. Local/remote equality `e05f107` an
 
 ---
 
+### 3.12 L4 chunk6 — truthful P8 manual-transfer models and synthetic storyboard (implemented, local/test only)
+
+Design was recorded before source. Fresh reread: rules/chunk/reuse/testing/Git, latest permanent records, L4/§§6.2–6.4/owner gates, map/contract, P5/P6 receipt/upload/review authority and P8 contracts/clients/renderer/tests. Clean local/remote `5f21b78` matched. Scope is still working website/dashboard/manual InstaPay only, Paymob attached last. No L5 workspace, public runtime wiring or full-project audit in this chunk.
+
+| Boundary | Planned reuse/implementation | Proof and remaining gate |
+|---|---|---|
+| Customer model | Extend existing P8 order input to COD/InstaPay (no card), distinguish initial awaiting-proof with exact original safe code/amount/EGP/instructions/in-memory capability, pending-review acknowledgment and support-required (missing/expired/consumed/legacy continuation). Explicit allowlists discard unrelated fields; no browser paid receipt. Extract existing synthetic instruction validator and P6 reference-shape rule to pure shared modules rather than duplicate policy or import a signer into client. | Test actual wire shapes, malformed/extra/expired/missing continuations, exact support boundary, no token/code in generic messages or URLs. Production recipient policy stays DEC-03/11; no new instructions/recipient settings. |
+| Upload request | Extend injected P8 request-body type to FormData. One explicit builder accepts the active original receipt, one bounded Blob, a fresh Turnstile token and original upload Idempotency-Key; exact existing relative reference path, exactly3 parts and fixed generic filename. Native FormData owns Content-Type boundary. Server P6 remains image/HMAC/rate/state authority. Client does not retain bodies/tokens, auto-retry, read storage, or renew claims. | FormData framing forwarded unchanged to real synthetic composed handler. Explicit retries require caller-supplied original material and fresh verification; response reference must match active upload. Expiry yields support, not another-transfer/reupload advice. Network/config/conflict/rate/rejection/error feedback never claims paid or blindly resubmits. |
+| Staff model | Add P8 typed exact-code/state review list/detail reads using existing P6 query/cursor validator, no trimmed generic search. Widen only bounded relative query capacity to fit ≤768 cursor+encoded code. Add allowed InstaPay view label to existing pure renderer; actual protected UI is L5. Require explicit externalMatchConfirmed:true in P8 confirmation command and validate with existing P6 confirmation schema rather than auto-filling true. Existing private proof/reject/revision paths retained. | Long cursor+special-code encoding, invalid params before transport, explicit false/missing external match rejected, shared authority/default/source guards. No card controls or new auth. |
+| End-to-end fake storyboard | Tests inject one real composed P5/P6 handler, PGlite, in-memory private store, local signed Access, fresh Turnstile/rate fixtures and P8 request/receipt clients. Walk quote→order→copy exact code→upload→pending-review→protected queue/exact search/detail/private proof→explicit external code+amount assertion→paid→separate contact/confirm/complete; also rejection/support and stale/denied paths. | No public status/code lookup, no post-upload paid response, no order lifecycle shortcut, no real bank/browser/Worker/store/PostgreSQL-concurrency evidence. Record handoff after complete proof, then separately reconcile L4 exit, not automatically start L5. |
+
+**Manual trace finding before exit:** P5 already required contact before order confirmation but did not require a prepaid attempt to be paid before confirm/complete. A test from status=new cannot detect this bypass. Add the prepaid-work guard once in existing `changeOrder`, keep contact/cancel allowed for support and COD unchanged, and test from contacted/unpaid and confirmed/unpaid as well as the paid storyboard. Revision compare-and-set retains concurrent payment-review protection. This is a necessary L4 begin-work invariant, not a new feature or Paymob attachment.
+
+**Research/reuse:** official MDN FormData guide (`https://github.com/mdn/content/blob/main/files/en-us/web/api/xmlhttprequest_api/using_formdata_objects/index.md`, blob `a5ca49c0f9e7c447c28ab3a9853ccb993b77d830`) says do not set multipart Content-Type manually and supports a fixed explicit filename. OWASP HTML5 cheat sheet (`https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/HTML5_Security_Cheat_Sheet.md`, blob `458649c8194a2918c9c84380fdde61bc044600e4`) warns sensitive local storage is readable/stolen through XSS. Project is stricter: no local/session storage or bearer URL at all. Existing native FormData/Blob, injected P8 transport, Zod, P6 input/confirmation/timestamp/image-byte limits and P5/P6 state machine suffice; no new dependency/framework/parser/provider or copied external code.
+
+---
+
+**Implementation/navigation:** `workspace/p8-instapay.ts` owns the explicit initial receipt/native upload model; existing `p8-public-flow.ts` owns safe customer feedback and injected calls, `p8-contract.ts` owns transient FormData/typed reads/explicit match contracts and bounded relative paths, existing admin client/renderer map review reads/actions/view. `workflows/l4-instapay-instructions.ts` is extracted unchanged policy; `p6-reference.ts` owns one shared issuer/upload/client shape; no signer/repository enters P8. P5’s single `changeOrder` owns the paid-before-prepaid-work check. `test/support/l4-http-fixtures.ts` is extracted from chunk4 so old HTTP tests and new storyboard share one synthetic harness. No dependency, manifest/composition, runtime, migration or production configuration changes.
+
+**L4 local exit matrix (not operational readiness):**
+
+| Exit requirement | Evidence and exact limitation |
+|---|---|
+| Unique code/original safe receipt/capability | Existing chunk1–4 tests + new P8 exact amount/code/initial/support/expiry allowlist cases. Existing collision/binding/atomic retry/rollback mutation evidence retained in §§3.7–3.10. No public lookup or original-token persistence. |
+| Bounded upload/private storage/recovery | Existing chunk3–4 EOF/malformed/image/host/rate/verification/one-proof/interruption/retry cases; new native FormData model is forwarded unchanged through the composed handler. Server domain authority unchanged; no replacement/reissue. |
+| Protected review/explicit match/revision | Chunk5 exact-code/state/keyset/Access/private projection tests; P8 commands now require explicit true and reuse schema. New full trace reads exact expected code+amount, rejects stale revision, proxies private proof and records paid without advancing order status. External bank record is explicitly simulated only. |
+| Begin work separately after paid | New full trace separately contacts/confirms/completes after paid with revision/evidence. Non-vacuous contacted/unpaid and confirmed/unpaid checks prove the new shared prepaid guard fails; COD/contact unaffected. |
+| Truthful customer states and rejection | Seven new model/storyboard tests distinguish proof-needed, pending-review and support-only; no paid model. Exact accepted retry stays a historical pending acknowledgment; original order replay remains support-only even after paid/rejected, no code/token redistribution. Rejection retains private proof/order new. |
+| Policy and activation status | DEC-01 recovery/reissue remains support-only; DEC-02 production proof-risk/retention, DEC-03 real recipient and DEC-11 actual entry/search/cadence remain open and production features disabled. P0b and real Worker/store/PostgreSQL/browser/operational proof not substituted by fakes. |
+
+**Verification:** central `verify_project.py` PASS:115 backend tests,59 static/project (including15 docs), TypeScript/build, audit0 vulnerabilities,2 inline/7 external JS parses.19 source +9 documentation mutations failed intended assertions and restored byte-exactly, including initial allowlist/expiry, multipart filename/type/size, acknowledgment binding/no auto retry, exact reads/query capacity/explicit match, real composed pending response, rejection wire, non-vacuous prepaid-work guard, shared key/reference and source/no-signer/remaining-scope checks. Manual source/diff review traced every changed boundary twice and compared this matrix to L4 requirements. No browser click-path or live URL exists for these injected tests; reproducible fake walkthrough is in P8 runbook. Next L5 requires its own fresh reread/design/checklist, not a full-project audit yet.
+
+---
+
 ## 4. Test and verification map
 
 | Path | What it proves | Scope limit |
@@ -269,6 +303,6 @@ Design was recorded here before source edits. Local/remote equality `e05f107` an
 
 ## 7. Current next step
 
-**L4 chunk5 implemented locally:** §§3.10–3.11 complete the explicitly injected synthetic receipt/upload bundle and protected bounded review queue/exact-code/state search/detail using existing P3/P6 authority; default Worker/runtime remain disabled. Next bounded chunk: fresh reread/map, then truthful P8 pending-review request/receipt/review models and complete fake customer/staff storyboard. P8 pending-review models and whole fake customer/staff storyboard remain L4 work; no L4 exit/L5 or operational/P0b activation is claimed.
+**L4 local/synthetic exit:** §§3.7–3.12 record code/receipt/upload/review/P8 models/full fake storyboard and the prepaid-work guard. Default Worker/runtime/production remain disabled; DEC-01/02/03/11/P0b and real browser/provider/Worker/PostgreSQL/operations evidence remain separate. Next: fresh reread/checklist/map then L5 new protected workspace UI, not an upgrade of public `runtime/dashboard.html`. L5–L11 implementation/evidence remain; no whole-project/audit completion. Paymob attached at the end per user scope, no unrelated expansion.
 
 **User-requested audit handoff:** after implementation is actually complete, prepare the full-project audit plan and complete repository/evidence map first, then review/audit part by part with the user. Do not start claiming whole-project audit completion from these chunk verifications. Continue maintaining this existing map rather than creating a competing map. Owner/provider/real PostgreSQL/browser/operations evidence remains explicitly separate.

@@ -1,7 +1,8 @@
+import type { P6ReviewInput } from "../workflows/p6-review.js";
 import { parseStrictExplicitOffsetTimestamp } from "../timestamp.js";
 
 /** P8 is an unmounted local UI contract; it does not own authorization or money. */
-export const P8_WORKSPACE_VIEWS = ["orders", "customers", "consultations", "subscribers", "analytics"] as const;
+export const P8_WORKSPACE_VIEWS = ["orders", "customers", "consultations", "subscribers", "analytics", "instapay"] as const;
 export type P8WorkspaceView = typeof P8_WORKSPACE_VIEWS[number];
 export type P8LoadState = "loading" | "ready" | "empty" | "error" | "conflict" | "denied";
 
@@ -32,7 +33,9 @@ export type P8SafeProblemCode =
   | "service_unavailable"
   | "quote_stale"
   | "payment_method_unavailable"
-  | "internal_error";
+  | "internal_error"
+  | "payload_too_large"
+  | "too_many_requests";
 
 export interface P8SafeProblem {
   readonly code: P8SafeProblemCode;
@@ -43,6 +46,7 @@ export interface P8SafeProblem {
 export interface P8HttpResponse {
   readonly status: number;
   readonly data?: unknown;
+  readonly nextCursor?: string;
   readonly problem?: P8SafeProblem;
 }
 
@@ -50,7 +54,7 @@ export interface P8HttpRequest {
   readonly method: "GET" | "POST";
   readonly path: string;
   readonly headers: Readonly<Record<string, string>>;
-  readonly body?: Readonly<Record<string, unknown>>;
+  readonly body?: Readonly<Record<string, unknown>> | FormData;
 }
 
 /** Injected only by local tests/future reviewed host wiring; it has no fetch implementation. */
@@ -64,7 +68,7 @@ export type P8AdminCommand =
   | ({ readonly kind: "order_contact" | "order_confirm" | "order_complete"; readonly orderId: string; readonly expectedRevision: number } & P8OptionalNote)
   | { readonly kind: "order_cancel"; readonly orderId: string; readonly expectedRevision: number; readonly reason: string }
   | ({ readonly kind: "cod_confirm_collected"; readonly orderId: string; readonly expectedRevision: number } & P8OptionalNote)
-  | { readonly kind: "instapay_confirm"; readonly attemptId: string; readonly expectedRevision: number }
+  | { readonly kind: "instapay_confirm"; readonly attemptId: string; readonly expectedRevision: number; readonly externalMatchConfirmed: true }
   | { readonly kind: "instapay_reject"; readonly attemptId: string; readonly expectedRevision: number; readonly reason: string }
   | ({ readonly kind: "consultation_contact" | "consultation_complete"; readonly consultationId: string; readonly expectedRevision: number } & P8OptionalNote)
   | { readonly kind: "consultation_note"; readonly consultationId: string; readonly expectedRevision: number; readonly note: string }
@@ -74,6 +78,8 @@ export type P8AdminCommand =
   | ({ readonly kind: "consultation_close"; readonly consultationId: string; readonly expectedRevision: number; readonly outcome: "won" | "lost" } & P8OptionalNote);
 
 export type P8AdminRead =
+  | ({ readonly kind: "instapay_attempts" } & Partial<P6ReviewInput>)
+  | { readonly kind: "instapay_attempt"; readonly attemptId: string }
   | { readonly kind: "orders"; readonly limit?: number; readonly cursor?: string; readonly query?: string; readonly status?: "new" | "contacted" | "confirmed" | "completed" | "cancelled" }
   | { readonly kind: "order"; readonly orderId: string }
   | { readonly kind: "customers"; readonly limit?: number; readonly cursor?: string; readonly query?: string }
@@ -100,7 +106,7 @@ export function assertP8ExpectedRevision(value: number): void {
 
 /** Allows only a bounded, encoded same-origin API path; no host, fragment, traversal, or protocol is valid. */
 export function assertP8RelativeApiPath(path: string): void {
-  if (!/^\/api\/v1\/(?:admin|public)\/[A-Za-z0-9_./-]{1,512}(?:\?[A-Za-z0-9_.~%=&+\-]{1,512})?$/u.test(path) || path.includes("//") || path.includes("..") || path.includes("://") || path.includes("#")) {
+  if (!/^\/api\/v1\/(?:admin|public)\/[A-Za-z0-9_./-]{1,512}(?:\?[A-Za-z0-9_.~%=&+\-]{1,1536})?$/u.test(path) || path.includes("//") || path.includes("..") || path.includes("://") || path.includes("#")) {
     throw new Error("P8 API paths must be bounded same-origin relative API paths.");
   }
 }

@@ -21,7 +21,7 @@ const p8Runbook = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/P8_WOR
 
 test('backend plan preserves the reviewed minimal scope and separates code from launch activation', () => {
   assert.match(checklist, /\*\*Version:\*\* 3\.3 — repository-first, final-launch-account execution plan/);
-  assert.match(contract, /\*\*Version:\*\* 1\.10 — repository-first target contract, L4 protected review boundary reconciled/);
+  assert.match(contract, /\*\*Version:\*\* 1\.11 — repository-first target contract, L4 models and synthetic exit reconciled/);
   assert.match(checklist, /P0a authorizes repository-local\/test-only implementation/);
   assert.match(checklist, /all P1–P8 code-only phases were completed and merged before beginning any P0b account, credential, Cloudflare, payment-provider, database, DNS, storage, or deployment task/);
   assert.match(checklist, /temporary noindex Cloudflare Pages \*\*static\*\* review host/);
@@ -215,7 +215,7 @@ test('L4 proof retry remains library-only, non-renewing and non-destructive rath
   assert.match(p6Runbook, /exact reserved retry \*\*never puts, deletes or abandons\*\*/);
   assert.match(p6Runbook, /does not read\/write\/delete the private object/);
   assert.match(p6Runbook, /P5 order-receipt retry after consumption still returns `support_required`/);
-  assert.match(completeLaunchPlan, /L4 exit is \*\*not\*\* claimed/);
+  assert.match(completeLaunchPlan, /L4 local\/synthetic exit is recorded/);
   assert.match(repositoryMap, /not simultaneous multi-connection PostgreSQL contention/);
 });
 
@@ -228,7 +228,7 @@ test('L4 synthetic HTTP bundle documents parser limits and protected pairing wit
   assert.match(p6Runbook, /through EOF and `finish\(\)` precedes/);
   assert.match(p6Runbook, /not a production per-IP policy/);
   assert.match(contract, /No route is activated in the default Worker\/runtime/);
-  assert.match(completeLaunchPlan, /P8 models and full fake storyboard remain incomplete/);
+  assert.match(completeLaunchPlan, /L4 local\/synthetic exit is recorded/);
   assert.match(repositoryMap, /full-project audit plan and complete repository\/evidence map first/);
 });
 
@@ -240,6 +240,17 @@ test('L4 protected review contract preserves bounded private reconciliation and 
   assert.match(contract, /PostgreSQL microseconds preserved/);
   assert.match(p6Runbook, /List\/detail never read private objects/);
   assert.match(p6Runbook, /NULL\/empty legacy codes cannot confirm/);
-  assert.match(p6Runbook, /P8 models and full fake storyboard remain incomplete/);
+  assert.match(p6Runbook, /L4 local\/synthetic exit is recorded/);
   assert.match(repositoryMap, /Paymob attached at the end, nothing unrelated/);
+});
+
+
+test('L4 models and local exit preserve native multipart, explicit match and deferred real workspace/operations', () => {
+  assert.match(repositoryMap, /### 3\.12 L4 chunk6 — truthful P8 manual-transfer models and synthetic storyboard \(implemented, local\/test only\)/);
+  assert.match(p8Runbook, /no multipart Content-Type override/);
+  assert.match(p8Runbook, /same query\/cursor validator/);
+  assert.match(p8Runbook, /externalMatchConfirmed:true/);
+  assert.match(p8Runbook, /contacted\/unpaid and confirmed\/unpaid/);
+  assert.match(p8Runbook, /L4 local\/synthetic exit only/);
+  assert.match(p8Runbook, /Full-project audit plan\/complete map and part-by-part audit come after implementation/);
 });

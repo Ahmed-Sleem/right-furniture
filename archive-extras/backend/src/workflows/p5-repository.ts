@@ -747,6 +747,10 @@ export class P5OrderRepository {
       if (!allowed.includes(current.status)) {
         throw new P5DomainError("invalid_transition");
       }
+      // Contact/cancel remain available for support; prepaid work never starts or completes on an unpaid attempt.
+      if ((next === "confirmed" || next === "completed") && current.paymentMethod !== "cod" && current.paymentState !== "paid") {
+        throw new P5DomainError("invalid_transition");
+      }
       const timestamp = new Date(this.now()).toISOString();
       const updated = await this.database.query<OrderRow>(`
         UPDATE orders SET status = $1, revision = revision + 1, updated_at = $2
