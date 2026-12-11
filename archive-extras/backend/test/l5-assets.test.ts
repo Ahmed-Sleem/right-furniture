@@ -189,8 +189,15 @@ test("L5 served browser bundle boots native Orders against composed API without 
     root.querySelector("form")!.dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
     await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "detail");
     assert.ok(root.textContent!.includes("contacted")); assert.equal(functionCalls, 0); assert.equal(calls, 7);
+    [...root.querySelectorAll("button")].find((button) => button.textContent === "Analytics")!.click();
+    await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "range"); assert.equal(calls, 7);
+    root.querySelector<HTMLInputElement>('[name="from"]')!.value = "2027-04-15";
+    root.querySelector<HTMLInputElement>('[name="to"]')!.value = "2027-04-15";
+    root.querySelector("form")!.dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
+    await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "analytics_ready");
+    assert.match(root.textContent!, /EGP 35900\.00/); assert.equal(calls, 8); assert.equal(functionCalls, 0);
     assertion = await access.issueAssertion({ email: "outsider@example.test" });
-    [...root.querySelectorAll("button")].find((button) => button.textContent === "Reload order")!.click();
+    root.querySelector("form")!.dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
     await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "denied");
     assert.ok(!root.textContent!.includes(order.receipt.reference)); assert.equal(root.querySelector("input,table"), null);
     dom.window.dispatchEvent(new dom.window.PageTransitionEvent("pagehide", { persisted: true })); assert.equal(root.querySelector("main")?.getAttribute("data-rf-state"), "paused");

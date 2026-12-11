@@ -452,6 +452,8 @@ These phases replace the unsafe interpretation that existing P1–P8 test seams 
 
 **Current checkpoint (chunk5):** Customers list/search/pagination/detail/recent histories and historical order drill-down are implemented through the same controller/session/native primitives (map §3.17/P8 runbook). Phone-only identity and immutable snapshots are verified via real composed submissions; idle switching never connects, navigation drops prior PII/reviews, and actual served bundle executes the path. No default/operational activation; approved analytics, authorized screens, InstaPay resources, customer checkout and real browser/Cloudflare/operations proof remain.
 
+**Current checkpoint (chunk6):** protected order analytics now requires an explicit1–31-day inclusive UTC native form and reuses the existing P8 calendar/range rule/P5 aggregate authority (map §3.18/P8 runbook). Safe counts/integer requested totals are read-only, explicitly not revenue or collection-period accounting; selected ranges/old metrics/reviews clear on navigation/denial/hide/errors. Six synthetic analytics tests plus actual served bundle execution prove semantics and lifecycle. No default/operational activation; InstaPay review/private resources, owner-authorized screens, customer checkout and real browser/Cloudflare/operations proof remain.
+
 **Entry gate:** L4 exit; L2 admin configuration is complete in tests; DEC-08 remains a deployment gate but synthetic identities may be used locally.
 
 **Required reread:** §§2.2, 4.2, 6.4, and 7; P3/P4/P5/P6/P8 sources/tests/runbooks; `runtime/dashboard.html`; dashboard/source-boundary tests; accessibility requirements.

@@ -300,3 +300,12 @@ test('L5 customer screens document shared lifecycle, phone identity, finite hist
   assert.match(p8Runbook, /recent orders and consultations \(up to100 each\)/);
   assert.match(completeLaunchPlan, /No default\/operational activation; approved analytics, authorized screens, InstaPay resources, customer checkout and real browser\/Cloudflare\/operations proof remain/);
 });
+
+
+test('L5 order analytics documents explicit UTC reads, truthful totals and remaining readiness boundaries', () => {
+  assert.match(repositoryMap, /### 3\.18 L5 chunk6 — bounded protected order analytics \(implemented, opt-in; design recorded before source\)/);
+  assert.match(p8Runbook, /No aggregate read until valid range submission/);
+  assert.match(p8Runbook, /user explicitly submits1–31 inclusive UTC calendar days/);
+  assert.match(p8Runbook, /Requested total is not revenue or collected money/);
+  assert.match(completeLaunchPlan, /No default\/operational activation; InstaPay review\/private resources, owner-authorized screens, customer checkout and real browser\/Cloudflare\/operations proof remain/);
+});

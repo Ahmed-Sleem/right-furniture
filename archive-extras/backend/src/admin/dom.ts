@@ -82,3 +82,16 @@ export function recordSearchForm(document: Document, label: string, query: strin
   form.addEventListener("submit", (event) => { event.preventDefault(); if (form.isConnected) search(input.value); });
   return form;
 }
+
+/** Native calendar-day range, not local timestamps; callers validate the shared domain range. */
+export function dateRangeForm(document: Document, from: string, to: string, submit: (from: string, to: string) => void): HTMLFormElement {
+  const form = document.createElement("form"); form.setAttribute("aria-label", "Order analytics UTC date range");
+  const fields = ([ ["from", "From (UTC, inclusive)", from], ["to", "To (UTC, inclusive)", to] ] as const).map(([name, label, value]) => {
+    const field = textElement(document, "label", label);
+    const input = document.createElement("input"); input.type = "date"; input.name = name;
+    input.required = true; input.autocomplete = "off"; input.value = value; field.append(input); form.append(field); return input;
+  });
+  form.append(buttonElement(document, "Load order analytics", "submit"));
+  form.addEventListener("submit", (event) => { event.preventDefault(); if (form.isConnected) submit(fields[0]!.value, fields[1]!.value); });
+  return form;
+}

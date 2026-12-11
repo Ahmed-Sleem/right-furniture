@@ -89,3 +89,18 @@ test("L5 customers share one controller/session/navigation/search and server his
   assert.equal((read("workflows/p5-repository.ts").match(/\[id, P5_CUSTOMER_HISTORY_LIMIT\]/gu) ?? []).length, 2);
   assert.ok(!readdirSync(join(sourceRoot, "admin")).includes("customers-controller.ts"), "do not fork shared privacy/session lifecycle");
 });
+
+
+test("L5 analytics shares date validation, integer display and native lifecycle without a chart/data authority fork", () => {
+  const read = (file: string) => readFileSync(join(sourceRoot, file), "utf8");
+  const model = read("admin/analytics-model.ts");
+  assert.match(model, /assertP8CurrentDateRange\(from, to, "order analytics"\)/u);
+  assert.match(model, /adminNonnegativeInteger as integer/u); assert.doesNotMatch(model, /Date\.parse|new Date|\.reduce\(/u);
+  const view = read("admin/orders-view.ts"); assert.match(view, /P8_CURRENT_DATE_RANGE_MAX_DAYS/u); assert.match(view, /dateRangeForm\(/u);
+  assert.match(view, /adminEgp\(data\.requestedTotalPiastres\)/u);
+  assert.doesNotMatch(view, /(?:createElement|textElement)\(\s*(?:document,\s*)?"(?:button|table|nav|input|form)"/u);
+  const controller = read("admin/orders-controller.ts");
+  assert.match(controller, /this\.view\.analytics\(adminOrderAnalytics\(result\.data\)/u);
+  assert.equal((controller.match(/new AdminSession\(/gu) ?? []).length, 1);
+  assert.ok(!readdirSync(join(sourceRoot, "admin")).includes("analytics-controller.ts"));
+});

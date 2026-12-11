@@ -1,14 +1,17 @@
+import { P8_CURRENT_DATE_RANGE_MAX_DAYS } from "../workspace/p8-admin-client.js";
+import type { AdminAnalyticsRange, AdminOrderAnalytics } from "./analytics-model.js";
 import type { AdminCustomersPage, AdminCustomerDetail } from "./customers-model.js";
 import { P5_SEARCH_MIN, P5_SEARCH_MAX, P5_CUSTOMER_HISTORY_LIMIT, P5_STAFF_NOTE_MAX, P5_CANCELLATION_REASON_MAX } from "../workflows/p5-validation.js";
 import { P8_STATE_MESSAGES, P8_VIEW_LABELS, p8PaymentStatusLabel, P8_ORDER_ACTION_LABELS } from "../workspace/p8-presentation.js";
-import { actionButton, recordSearchForm, sectionNavigation, confirmedActionForm, focusContent, tableElement, textElement } from "./dom.js";
+import { actionButton, dateRangeForm, recordSearchForm, sectionNavigation, confirmedActionForm, focusContent, tableElement, textElement } from "./dom.js";
 import type { AdminOrderDetail } from "./order-detail-model.js";
 import type { P5OrderAction } from "../workflows/p5-order-policy.js";
 import { adminEgp, type AdminOrdersPage } from "./orders-model.js";
 
-export type AdminSection = "orders" | "customers";
-export type AdminOrdersViewState = "idle" | "loading" | "ready" | "empty" | "error" | "denied" | "paused" | "invalid_search" | "conflict" | "uncertain" | "rejected";
+export type AdminSection = "orders" | "customers" | "analytics";
+export type AdminOrdersViewState = "idle" | "loading" | "ready" | "empty" | "error" | "denied" | "paused" | "invalid_search" | "conflict" | "uncertain" | "rejected" | "range" | "invalid_range";
 export interface AdminOrdersViewActions {
+  readonly analytics: (from: string, to: string) => void;
   readonly selectSection: (section: AdminSection) => void;
   readonly openCustomer: (id: string) => void;
   readonly connect: () => void;
@@ -44,7 +47,7 @@ export class AdminOrdersView {
     this.main.append(this.heading, this.status, this.controls, this.content);
     root.replaceChildren(this.main);
   }
-  public render(state: AdminOrdersViewState, page?: AdminOrdersPage | AdminCustomersPage, query = "", focus = true): void {
+  public render(state: AdminOrdersViewState, page?: AdminOrdersPage | AdminCustomersPage, query = "", focus = true, range?: AdminAnalyticsRange): void {
     const document = this.document;
     this.heading.textContent = P8_VIEW_LABELS[this.section];
     this.content.setAttribute("aria-label", `${P8_VIEW_LABELS[this.section]} results`);
@@ -53,6 +56,8 @@ export class AdminOrdersView {
     this.main.setAttribute("aria-busy", String(state === "loading"));
     this.status.textContent = state === "idle" ? `Connect to the protected workspace to load ${this.section}.`
       : state === "paused" ? `Workspace cleared. Reconnect to load ${this.section}.`
+      : state === "range" ? `Select 1–${P8_CURRENT_DATE_RANGE_MAX_DAYS} inclusive UTC calendar days to load order analytics.`
+      : state === "invalid_range" ? `Enter valid dates spanning 1–${P8_CURRENT_DATE_RANGE_MAX_DAYS} inclusive UTC calendar days. Nothing was sent.`
       : state === "invalid_search" ? `Search must be empty or contain ${P5_SEARCH_MIN}–${P5_SEARCH_MAX} plain-text characters.`
       : state === "uncertain" ? "The action outcome could not be confirmed. Reconnect and check the latest order before trying another action."
       : state === "rejected" ? "The action was not accepted. Reload the order before another action."
@@ -67,9 +72,10 @@ export class AdminOrdersView {
       this.controls.append(recordSearchForm(document, this.section === "orders" ? "Search reference or primary mobile" : "Search name or primary mobile", query, P5_SEARCH_MAX, this.actions.search), actionButton(document, "Refresh first page", this.actions.refresh));
       if (page?.nextCursor !== undefined) this.controls.append(actionButton(document, "Next page", this.actions.next));
     }
+    if (state === "range" || state === "invalid_range") this.controls.append(dateRangeForm(document, range?.from ?? "", range?.to ?? "", this.actions.analytics));
     if (state !== "idle" && state !== "paused") this.controls.append(actionButton(document, "Clear workspace", this.actions.close));
     this.controls.append(sectionNavigation(document, [
-      { id: "orders", label: P8_VIEW_LABELS.orders }, { id: "customers", label: P8_VIEW_LABELS.customers },
+      { id: "orders", label: P8_VIEW_LABELS.orders }, { id: "customers", label: P8_VIEW_LABELS.customers }, { id: "analytics", label: P8_VIEW_LABELS.analytics },
     ], this.section, state === "loading", this.actions.selectSection));
     if (state === "ready" && page !== undefined && "orders" in page) {
       this.content.append(tableElement(document, "Orders — payment status is read-only",
@@ -81,6 +87,19 @@ export class AdminOrdersView {
         page.customers.map((customer) => [customer.primaryMobile, customer.latestName, customer.latestEmail ?? "", customer.lastActivityAt, actionButton(document, `View customer ${customer.primaryMobile}`, () => this.actions.openCustomer(customer.id))])));
     }
     if (focus) focusContent(this.content);
+  }
+  public analytics(data: AdminOrderAnalytics, range: AdminAnalyticsRange): void {
+    this.render("range", undefined, "", false, range);
+    this.main.dataset.rfState = "analytics_ready";
+    this.status.textContent = `Order analytics for ${range.from} through ${range.to}, inclusive UTC calendar days.`;
+    const document = this.document;
+    this.content.append(textElement(document, "p", "Current states of orders created in these UTC days. Requested totals include unpaid and cancelled orders and delivery charges; they are not revenue or collected money. These metrics are not an atomic accounting snapshot."),
+      tableElement(document, "Order counts by current status", ["Order status", "Count"], Object.entries(data.orderCounts).map(([status, count]) => [status, String(count)])),
+      tableElement(document, "Order request and COD metrics", ["Metric", "Server aggregate"], [
+        ["Requested order total (not revenue)", adminEgp(data.requestedTotalPiastres)],
+        ["Orders with COD recorded collected", String(data.codCollectedCount)],
+      ]), textElement(document, "p", "The COD count is for orders created in the selected days that are currently recorded as COD paid. It is not a COD amount or collections occurring during that period."));
+    focusContent(this.content);
   }
   private finishDetail(state: "customer_detail" | "detail" | "review"): void {
     this.main.dataset.rfState = state; this.main.setAttribute("aria-busy", "false");

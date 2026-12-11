@@ -1,7 +1,7 @@
 # RIGHT FURNITURE — Repository Map
 
-**Version:** 1.16 — living implementation map
-**Last manually checked:** 2026-11-29, during L5 chunk5 protected customer screens verification (not the full-project audit)
+**Version:** 1.17 — living implementation map
+**Last manually checked:** 2026-11-29, during L5 chunk6 bounded order analytics verification (not the full-project audit)
 **Update rule:** update this map in every implementation phase when a route owner, runtime boundary, source root, generated artifact, test seam, permanent record, or phase status changes. This is a navigation/evidence aid; current source and the [complete launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md) remain authoritative.
 
 ---
@@ -356,11 +356,29 @@ Reread rules/current permanent records/launch L5/§§2.2/4.2/6.4/owner gates, P5
 
 ---
 
+### 3.18 L5 chunk6 — bounded protected order analytics (implemented, opt-in; design recorded before source)
+
+Reread applicable rules/current records/launch L5/§§2.2/4.2/6.4/7/owner gates, P5 date/range/config/query and P8 read/date/presentation, existing native section/session/DOM/privacy/build/graph tests. Clean branch/remote5617428 matched. Implement only approved bounded order aggregate screen through existing one controller/session/view, not a chart library/new API/data export/payment authority or default/public/production activation.
+
+- Native labeled required From/To date form, explicitly inclusive UTC calendar days. Analytics section/Connect loads no aggregate automatically: user must submit valid range. Reuse existing P8 calendar/range validator (client safety cap31 days, server configuration remains authoritative); expose shared max constant for text instead of a second date/range rule. Blank/rollover/reversed/overlong ranges rejected before fetch and old metrics removed. No guessed default dates/timezone, URL/browser storage, polling or automatic retries. Existing controller's busy/generation/clear/hide/destroy/denied/error logic owns the new section too; section switch clears ranges/old order review and data.
+- Strict finite display allowlist: five known status counts, requestedTotalPiastres and codCollectedCount, all nonnegative safe integers; unknown fields stripped, malformed/fractional/unsafe values fail closed. Show zeros as valid results, no fake "empty" business metrics. Reuse shared table/native form/buttons/nav/focus/theme and integer EGP formatter, no floats/chart dependency. Selected validated range stays visibly attached to results; changed form inputs cannot relabel old results.
+- **Metric meaning:** current states of orders created from start UTC midnight through end+1 UTC midnight (exclusive); includes unpaid/cancelled orders and delivery charges in requested totals. Requested total is not revenue/collected money. COD count means those orders currently recorded COD paid, not collections occurring within that period, not a COD amount. Existing three scoped aggregate queries are not an atomic accounting snapshot. No raw order/customer rows/references/contact fields/export or workflow analytics (unapproved P4 surfaces).
+- **Research:** official MDN native date input blob `b82829504b594f344ad7cd770de56e073c782ea9` (`mdn/content/files/en-us/web/html/reference/elements/input/date/index.md`) says displayed picker format is locale/browser-dependent but value is yyyy-mm-dd with no time. Use native date strings plus explicit UTC labels and existing server calendar validation, never infer Cairo/local timezone from picker or rely only on native required checks.
+- Prove1/31/32-day/leap/invalid/range inputs, native required labels/focus/no implicit reads/detached form/selected-range caption/zeros, read-only projection/no unsafe counts, all denied/error/malformed/no replay/privacy/busy/stale generations, signed session/P3/P5/PGlite date inclusion/exclusion and truthful counts vs unpaid/cancelled/COD paid orders, actual served bundle under blocked Function. Mutation checks/manual double-check/central verification before push. No dependency/migration/production/runtime changes. Remaining authorized screens/InstaPay private resources/customer checkout/browser/Cloudflare/DEC/P0b/performance/final-copy/full audit remain; Paymob last.
+
+---
+
+**Implementation/proof:** `admin/analytics-model.ts` safe aggregate/range projection, existing controller/view third section, shared native `dateRangeForm`, one exported existing P8 range validator/cap and shared nonnegative safe-integer display schema (Orders/detail/analytics). No dependency/migration/backend aggregate query/public/default activation changes. Six analytics tests plus shared-rule guard/extended actual served bundle path;54 focused L5 pass,23 intended source/query/served regressions caught/restored. Boundary tests prove next-day midnight exclusion and inclusion of unpaid/cancelled requests vs separate recorded COD; UI explicitly says not revenue/accounting/collection-period totals. Manual traces/central evidence in implementation log. Build134516 raw JS/39490 gzip/2563 CSS within unchanged budgets, not measured Worker/DB/device/load performance.
+
+**Boundary/next:** GAP-L5-AN01 complete in opt-in composition, not L5 exit/full project/production. Next protected InstaPay queue/detail/native resource lifecycle; never offer proof/external-match/reject controls before complete protected finite resource/authority chain. Custom-call/subscriber UI only with actual owner scope/DEC-09, not opportunistic expansion. Website checkout, full browser/Cloudflare/operational DEC/P0b/performance/final-copy/full audit remain; Paymob last.
+
+---
+
 ## 4. Test and verification map
 
 | Path | What it proves | Scope limit |
 |---|---|---|
-| `archive-extras/backend/src/admin/` + `src/admin-site/` | Native staff JSON/session, shared DOM/Orders operations and Customers list/search/detail/history with opt-in authenticated HTML/JS/CSS serving. | Only explicitly injected composed serving; other screens/private resources and real browser/production proof remain. |
+| `archive-extras/backend/src/admin/` + `src/admin-site/` | Native staff JSON/session, shared DOM/Orders operations, Customers screens and bounded order analytics with opt-in authenticated HTML/JS/CSS serving. | Only explicitly injected composed serving; other screens/private resources and real browser/production proof remain. |
 | `archive-extras/backend/scripts/build-admin.ts` | Private fingerprinted browser build/license/byte budgets; output ignored under `dist/admin-site/`. | Import generated code into Worker composition later, never public ASSETS/runtime. Build sizes are not Worker runtime/load budgets. |
 | `archive-extras/backend/test/*.test.ts` | Hono/Fetch contracts, local PGlite invariants, injection seams, host/CSRF boundaries, payment-state rules, source boundaries. | No real browser, provider, database, storage, Access, or deployment proof. |
 | `archive-extras/backend/test/support/` | Synthetic database, signed Access assertion, Turnstile, quote, proof, and fixture helpers. | Test-only inputs; never business data or production configuration. |
@@ -394,6 +412,6 @@ Reread rules/current permanent records/launch L5/§§2.2/4.2/6.4/owner gates, P5
 
 ## 7. Current next step
 
-**L4 local/synthetic exit:** §§3.7–3.12 record code/receipt/upload/review/P8 models/full fake storyboard and the prepaid-work guard. Default Worker/runtime/production remain disabled; DEC-01/02/03/11/P0b and real browser/provider/Worker/PostgreSQL/operations evidence remain separate. L5 chunks1–5 transport/session, native Orders operations, Customers screens and authenticated HTML/JS/CSS serving are implemented in explicit composed tests (§§3.13–3.17), not default/operationally activated. Next: fresh reread/checklist/map then approved aggregate analytics and remaining authorized screens/private resources, not an upgrade of public `runtime/dashboard.html`. L5–L11 implementation/evidence remain; no whole-project/audit completion. Paymob attached at the end per user scope, no unrelated expansion.
+**L4 local/synthetic exit:** §§3.7–3.12 record code/receipt/upload/review/P8 models/full fake storyboard and the prepaid-work guard. Default Worker/runtime/production remain disabled; DEC-01/02/03/11/P0b and real browser/provider/Worker/PostgreSQL/operations evidence remain separate. L5 chunks1–6 transport/session, native Orders/Customers/bounded analytics and authenticated HTML/JS/CSS serving are implemented in explicit composed tests (§§3.13–3.18), not default/operationally activated. Next: fresh reread/checklist/map then protected InstaPay review/private resource lifecycle and remaining owner-authorized screens, not an upgrade of public `runtime/dashboard.html`. L5–L11 implementation/evidence remain; no whole-project/audit completion. Paymob attached at the end per user scope, no unrelated expansion.
 
 **User-requested audit handoff:** after implementation is actually complete, prepare the full-project audit plan and complete repository/evidence map first, then review/audit part by part with the user. Do not start claiming whole-project audit completion from these chunk verifications. Continue maintaining this existing map rather than creating a competing map. Owner/provider/real PostgreSQL/browser/operations evidence remains explicitly separate.

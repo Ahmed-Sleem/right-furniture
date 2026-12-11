@@ -3,10 +3,9 @@ import * as z from "zod";
 import { P5_ORDER_ACTIONS, P5_ORDER_HISTORY_LIMIT, type P5OrderAction } from "../workflows/p5-order-policy.js";
 import { parseP5ExpectedRevision, P5_CART_LINE_LIMIT } from "../workflows/p5-validation.js";
 import type { P8AdminCommand } from "../workspace/p8-contract.js";
-import { summarySchema } from "./orders-model.js";
+import { summarySchema, adminNonnegativeInteger as amount } from "./orders-model.js";
 
 const text = z.string().max(4000);
-const amount = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const detailSchema = summarySchema.extend({
   allowedActions: z.array(z.enum(P5_ORDER_ACTIONS)).max(P5_ORDER_ACTIONS.length).refine((values) => new Set(values).size === values.length),
   eventHistoryTruncated: z.boolean(),

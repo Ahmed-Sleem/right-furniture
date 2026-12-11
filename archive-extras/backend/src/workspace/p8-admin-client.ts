@@ -57,11 +57,12 @@ function safeSearch(value: string | undefined, minimum: number): string | undefi
 }
 
 /** The local P4/P5 synthetic configurations cap exports and aggregate reads at 31 calendar days. */
-function assertP8CurrentDateRange(from: string, to: string, label: string): void {
+export const P8_CURRENT_DATE_RANGE_MAX_DAYS = 31;
+export function assertP8CurrentDateRange(from: string, to: string, label: string): void {
   assertP8IsoDay(from, `${label} start`);
   assertP8IsoDay(to, `${label} end`);
   const days = Math.floor((Date.parse(`${to}T00:00:00.000Z`) - Date.parse(`${from}T00:00:00.000Z`)) / 86_400_000) + 1;
-  if (days < 1 || days > 31) throw new Error(`P8 ${label} must span one through 31 calendar days.`);
+  if (days < 1 || days > P8_CURRENT_DATE_RANGE_MAX_DAYS) throw new Error(`P8 ${label} must span one through ${P8_CURRENT_DATE_RANGE_MAX_DAYS} calendar days.`);
 }
 
 /** Maps only exact protected read contracts; raw arbitrary admin paths are intentionally unavailable. */

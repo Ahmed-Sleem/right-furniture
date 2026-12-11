@@ -6,13 +6,14 @@ import { P8_READ_ONLY_PAYMENT_STATES, assertP8Pagination, assertP8Uuid, assertP8
 
 export const ADMIN_RECORD_PAGE_SIZE = 20;
 export const adminRecordId = z.string().refine((value) => { try { assertP8Uuid(value, "record ID"); return true; } catch { return false; } });
+export const adminNonnegativeInteger = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const revision = z.number().refine((value) => { try { assertP8ExpectedRevision(value); return true; } catch { return false; } });
 export const summarySchema = z.object({
   id: adminRecordId, revision,
   reference: z.string().refine(isP6OrderReference),
   status: z.string().refine((value) => { try { return parseP5OrderStatus(value) !== undefined; } catch { return false; } }),
   paymentState: z.enum(P8_READ_ONLY_PAYMENT_STATES),
-  totalPiastres: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+  totalPiastres: adminNonnegativeInteger,
 });
 const pageSchema = z.object({ orders: z.array(summarySchema).max(ADMIN_RECORD_PAGE_SIZE), next_cursor: z.string().optional() });
 export type AdminOrderSummary = z.infer<typeof summarySchema>;
