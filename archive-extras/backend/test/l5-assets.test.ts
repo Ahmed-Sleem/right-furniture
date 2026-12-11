@@ -166,6 +166,7 @@ test("L5 served browser bundle boots native Orders against composed API without 
     dom.window.fetch = async (input, init) => {
       calls++; const headers = new Headers(init?.headers); assert.equal(headers.has("Cf-Access-Jwt-Assertion"), false);
       headers.set("Host", host); headers.set("Cf-Access-Jwt-Assertion", assertion); if (dom.window.document.cookie) headers.set("Cookie", dom.window.document.cookie);
+      if (init?.method === "POST") { headers.set("Origin", `https://${host}`); headers.set("Sec-Fetch-Site", "same-origin"); }
       const response = await app(new Request(`https://${host}${String(input)}`, { ...init, headers }));
       const cookie = response.headers.get("Set-Cookie"); if (cookie) dom.window.document.cookie = cookie; return response;
     };
@@ -174,8 +175,16 @@ test("L5 served browser bundle boots native Orders against composed API without 
     root.querySelector("button")!.click(); await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "ready");
     assert.equal(calls, 2); assert.ok(root.textContent!.includes(order.receipt.reference)); assert.equal(functionCalls, 0);
     assert.equal(root.querySelectorAll("tbody tr").length, 1); assert.equal(dom.window.document.activeElement, root.querySelector("section"));
+    [...root.querySelectorAll("button")].find((button) => button.textContent === `View ${order.receipt.reference}`)!.click();
+    await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "detail");
+    [...root.querySelectorAll("button")].find((button) => button.textContent === "Record contact")!.click();
+    assert.equal(root.querySelector("main")?.getAttribute("data-rf-state"), "review");
+    root.querySelector<HTMLInputElement>('[type="checkbox"]')!.checked = true;
+    root.querySelector("form")!.dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
+    await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "detail");
+    assert.ok(root.textContent!.includes("contacted")); assert.equal(functionCalls, 0); assert.equal(calls, 5);
     assertion = await access.issueAssertion({ email: "outsider@example.test" });
-    [...root.querySelectorAll("button")].find((button) => button.textContent === "Refresh first page")!.click();
+    [...root.querySelectorAll("button")].find((button) => button.textContent === "Reload order")!.click();
     await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "denied");
     assert.ok(!root.textContent!.includes(order.receipt.reference)); assert.equal(root.querySelector("input,table"), null);
     dom.window.dispatchEvent(new dom.window.PageTransitionEvent("pagehide", { persisted: true })); assert.equal(root.querySelector("main")?.getAttribute("data-rf-state"), "paused");

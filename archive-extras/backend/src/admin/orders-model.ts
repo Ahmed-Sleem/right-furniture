@@ -2,10 +2,13 @@
 import * as z from "zod";
 import { parseP5OrderStatus } from "../workflows/p5-validation.js";
 import { isP6OrderReference } from "../workflows/p6-reference.js";
-import { P8_READ_ONLY_PAYMENT_STATES, assertP8Pagination } from "../workspace/p8-contract.js";
+import { P8_READ_ONLY_PAYMENT_STATES, assertP8Pagination, assertP8Uuid, assertP8ExpectedRevision } from "../workspace/p8-contract.js";
 
 export const ADMIN_ORDER_PAGE_SIZE = 20;
-const summarySchema = z.object({
+export const adminOrderId = z.string().refine((value) => { try { assertP8Uuid(value, "order ID"); return true; } catch { return false; } });
+const revision = z.number().refine((value) => { try { assertP8ExpectedRevision(value); return true; } catch { return false; } });
+export const summarySchema = z.object({
+  id: adminOrderId, revision,
   reference: z.string().refine(isP6OrderReference),
   status: z.string().refine((value) => { try { return parseP5OrderStatus(value) !== undefined; } catch { return false; } }),
   paymentState: z.enum(P8_READ_ONLY_PAYMENT_STATES),

@@ -448,6 +448,8 @@ These phases replace the unsafe interpretation that existing P1–P8 test seams 
 
 **Current checkpoint (chunk3):** opt-in composed serving of protected Orders HTML/fingerprinted JS/CSS now exists at `/staff/` with P3 Access/strict host/no-store and distinct workspace CSP (map §3.15). Private generated bundle stays outside public ASSETS; worker-first/host routing is required at later deployment. No default/operational activation; next order details/actions and remaining approved screens/private resources/browser proof.
 
+**Current checkpoint (chunk4):** protected order list→detail→server-permitted review/command→fresh detail is implemented in opt-in composition (map §3.16/P8 runbook). Shared P5 policy preserves revision/paid-before-work/COD separation; explicit confirmation, bounded recent history with truncation notice,409/422 reload and uncertain/denied privacy lifecycle are covered by synthetic DOM/Fetch/database tests and actual bundle execution. No default/operational activation; next approved customer screens, remaining screens/InstaPay resources and browser/manual proof. Website/dashboard/manual InstaPay only; Paymob last.
+
 **Entry gate:** L4 exit; L2 admin configuration is complete in tests; DEC-08 remains a deployment gate but synthetic identities may be used locally.
 
 **Required reread:** §§2.2, 4.2, 6.4, and 7; P3/P4/P5/P6/P8 sources/tests/runbooks; `runtime/dashboard.html`; dashboard/source-boundary tests; accessibility requirements.

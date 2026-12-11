@@ -1,3 +1,4 @@
+import { isP5OrderActionAllowed, p5AllowedOrderActions, P5_ORDER_HISTORY_LIMIT, P5_ORDER_TRANSITIONS, type P5OrderAction, type P5LifecycleAction } from "./p5-order-policy.js";
 import { withinTransaction, type SqlExecutor } from "../database-boundary.js";
 import { claimIdempotency, IdempotencyFingerprintConflictError, IdempotencyReplayExpiredError } from "../persistence/idempotency.js";
 import type { P5CatalogLine } from "./p5-catalog.js";
@@ -84,6 +85,8 @@ export interface P5OrderSummary {
 }
 
 export interface P5OrderDetail extends P5OrderSummary {
+  readonly allowedActions: readonly P5OrderAction[];
+  readonly eventHistoryTruncated: boolean;
   readonly catalogVersion: string;
   readonly subtotalPiastres: number;
   readonly deliveryFeePiastres: 100000;
@@ -526,13 +529,14 @@ export class P5OrderRepository {
       `, [id]),
       this.database.query<OrderEventRow>(`
         SELECT event_type, actor_id, safe_note, created_at
-        FROM order_events WHERE order_id = $1 ORDER BY created_at ASC, id ASC;
-      `, [id]),
+        FROM order_events WHERE order_id = $1 ORDER BY created_at DESC, id DESC LIMIT $2;
+      `, [id, P5_ORDER_HISTORY_LIMIT + 1]),
     ]);
     const contact = asObject(row.contact_snapshot);
     const delivery = asObject(row.delivery_snapshot);
     return {
       ...asOrderSummary(row),
+      allowedActions: p5AllowedOrderActions(asOrderSummary(row)),
       catalogVersion: row.catalog_version,
       subtotalPiastres: Number(row.subtotal_piastres),
       deliveryFeePiastres: 100000,
@@ -556,7 +560,8 @@ export class P5OrderRepository {
         unitPricePiastres: Number(line.unit_price_piastres),
         quantity: Number(line.quantity),
       })),
-      events: events.rows.map((event) => ({
+      eventHistoryTruncated: events.rows.length > P5_ORDER_HISTORY_LIMIT,
+      events: events.rows.slice(0, P5_ORDER_HISTORY_LIMIT).reverse().map((event) => ({
         type: event.event_type,
         actorId: event.actor_id,
         note: event.safe_note,
@@ -566,26 +571,26 @@ export class P5OrderRepository {
   }
 
   public async contactOrder(id: string, expectedRevision: number, note: string | undefined, context: P5MutationContext): Promise<P5OrderSummary> {
-    return this.changeOrder(id, expectedRevision, ["new"], "contacted", "order_contacted", note, context);
+    return this.changeOrder(id, expectedRevision, "order_contact", note, context);
   }
 
   public async confirmOrder(id: string, expectedRevision: number, note: string | undefined, context: P5MutationContext): Promise<P5OrderSummary> {
-    return this.changeOrder(id, expectedRevision, ["contacted"], "confirmed", "order_confirmed", note, context);
+    return this.changeOrder(id, expectedRevision, "order_confirm", note, context);
   }
 
   public async completeOrder(id: string, expectedRevision: number, note: string | undefined, context: P5MutationContext): Promise<P5OrderSummary> {
-    return this.changeOrder(id, expectedRevision, ["confirmed"], "completed", "order_completed", note, context);
+    return this.changeOrder(id, expectedRevision, "order_complete", note, context);
   }
 
   public async cancelOrder(id: string, expectedRevision: number, reason: string, context: P5MutationContext): Promise<P5OrderSummary> {
-    return this.changeOrder(id, expectedRevision, ["new", "contacted", "confirmed"], "cancelled", "order_cancelled", reason, context);
+    return this.changeOrder(id, expectedRevision, "order_cancel", reason, context);
   }
 
   public async confirmCodCollection(id: string, expectedRevision: number, note: string | undefined, context: P5MutationContext): Promise<P5OrderSummary> {
     return withinTransaction(this.database, async () => {
       const current = await this.requireOrder(id);
       this.assertExpectedRevision(current, expectedRevision);
-      if (current.paymentMethod !== "cod" || current.paymentState !== "pay_on_delivery" || !["confirmed", "completed"].includes(current.status)) {
+      if (!isP5OrderActionAllowed(current, "cod_confirm_collected")) {
         throw new P5DomainError("invalid_transition");
       }
       const timestamp = new Date(this.now()).toISOString();
@@ -735,22 +740,15 @@ export class P5OrderRepository {
   private async changeOrder(
     id: string,
     expectedRevision: number,
-    allowed: readonly P5OrderStatus[],
-    next: P5OrderStatus,
-    event: string,
+    action: P5LifecycleAction,
     note: string | undefined,
     context: P5MutationContext,
   ): Promise<P5OrderSummary> {
     return withinTransaction(this.database, async () => {
       const current = await this.requireOrder(id);
       this.assertExpectedRevision(current, expectedRevision);
-      if (!allowed.includes(current.status)) {
-        throw new P5DomainError("invalid_transition");
-      }
-      // Contact/cancel remain available for support; prepaid work never starts or completes on an unpaid attempt.
-      if ((next === "confirmed" || next === "completed") && current.paymentMethod !== "cod" && current.paymentState !== "paid") {
-        throw new P5DomainError("invalid_transition");
-      }
+      if (!isP5OrderActionAllowed(current, action)) throw new P5DomainError("invalid_transition");
+      const { next, event } = P5_ORDER_TRANSITIONS[action];
       const timestamp = new Date(this.now()).toISOString();
       const updated = await this.database.query<OrderRow>(`
         UPDATE orders SET status = $1, revision = revision + 1, updated_at = $2

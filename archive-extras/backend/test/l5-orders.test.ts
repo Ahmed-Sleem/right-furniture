@@ -13,7 +13,7 @@ import { createSyntheticAccessFixture, TEST_ADMIN_SECURITY_INPUT } from "./suppo
 import { createL4HttpFixture } from "./support/l4-http-fixtures.js";
 
 const reference = "RF-SYNTHETIC-00001";
-const row = { reference, status: "new", paymentState: "awaiting_manual_check" as const, totalPiastres: 100001 };
+const row = { id: "00000000-0000-4000-8000-000000000001", revision: 0, reference, status: "new", paymentState: "awaiting_manual_check" as const, totalPiastres: 100001 };
 const cursor = "synthetic_cursor_000001";
 const response = (orders: unknown[] = [row], next_cursor?: string): P8HttpResponse => ({ status: 200, data: { orders, ...(next_cursor === undefined ? {} : { next_cursor }) } });
 function dom() {
@@ -28,6 +28,7 @@ class Session implements AdminOrdersSession {
   reply: () => Promise<P8HttpResponse> = async () => response();
   connectReply = true;
   async connect() { this.connects++; this.state = this.connectReply ? { kind: "ready", actor: { id: "staff", capability: "staff" } } : { kind: "denied" }; return this.connectReply; }
+  async command(): Promise<P8HttpResponse> { throw new Error("Read-only fixture must not send a command."); }
   snapshot() { return this.state; }
   async read(command: P8AdminRead) { this.calls.push(command); return await this.reply(); }
   close() { this.closes++; this.state = { kind: "closed" }; }
@@ -38,7 +39,7 @@ const button = (root: HTMLElement, label: string) => [...root.querySelectorAll("
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>((done) => { resolve = done; }); return { promise, resolve }; }
 
 test("L5 Orders projection rejects malformed/oversized pages and strips records to display-only fields", () => {
-  const original = { orders: [{ ...row, contact: { email: "SECRET" }, id: "SECRET", revision: 99 }], next_cursor: cursor, token: "SECRET" };
+  const original = { orders: [{ ...row, contact: { email: "SECRET" }, objectKey: "SECRET" }], next_cursor: cursor, token: "SECRET" };
   const page = adminOrdersPage(original);
   assert.deepEqual(page, { orders: [row], nextCursor: cursor });
   original.orders[0]!.reference = "RF-CHANGED-00001"; assert.equal(page.orders[0]?.reference, reference);
@@ -66,7 +67,7 @@ test("L5 native DOM primitives render hostile text inertly with real button sema
 test("L5 Orders view uses shared presentation, accessible labels/live focus and only functioning read controls", () => {
   const { document, root, window } = dom();
   let query = ""; let connected = 0; let next = 0;
-  const view = new AdminOrdersView(root, { connect() { connected++; }, refresh() {}, search(value) { query = value; }, next() { next++; }, close() {} });
+  const view = new AdminOrdersView(root, { connect() { connected++; }, refresh() {}, search(value) { query = value; }, next() { next++; }, close() {}, open() {}, review() {}, submit() {}, cancelReview() {}, reload() {} });
   try {
     view.render("idle"); button(root, "Connect").click(); assert.equal(connected, 1);
     assert.equal(root.querySelector("h1")?.textContent, P8_VIEW_LABELS.orders);
@@ -74,7 +75,7 @@ test("L5 Orders view uses shared presentation, accessible labels/live focus and 
     assert.equal(root.querySelector("[role=status]")?.textContent, P8_STATE_MESSAGES.ready);
     assert.equal(root.querySelector("[role=status]")?.getAttribute("aria-live"), "polite");
     assert.equal(document.activeElement, root.querySelector("section"));
-    assert.equal(root.querySelectorAll("th[scope=col]").length, 4); assert.match(root.querySelector("caption")!.textContent!, /read-only/);
+    assert.equal(root.querySelectorAll("th[scope=col]").length, 5); assert.match(root.querySelector("caption")!.textContent!, /read-only/);
     assert.ok(root.textContent!.includes(p8PaymentStatusLabel("awaiting_manual_check")));
     assert.ok(renderP8ReadOnlyPaymentStatus("awaiting_manual_check").includes(p8PaymentStatusLabel("awaiting_manual_check")));
     const input = root.querySelector("input")!; assert.equal(input.closest("label")?.textContent, "Search reference or primary mobile"); assert.equal(input.maxLength, 80); assert.equal(input.autocomplete, "off");

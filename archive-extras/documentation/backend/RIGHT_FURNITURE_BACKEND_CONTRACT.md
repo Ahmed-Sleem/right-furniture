@@ -323,3 +323,8 @@ The following **P0b** items are deliberately deferred until the final P9 owner-a
 - Owner decision on public zero-record dashboard-shell reachability before protected-admin launch and separate explicit staging/production launch authorization.
 
 The flat EGP 1,000 delivery decision is complete. P0b blocks real-world activation, not source/test code; local fixtures may never be mistaken for records or launch evidence.
+
+
+### L5 protected order detail/action projection checkpoint
+
+Opt-in native order operations reuse the existing protected P5 routes, P3 CSRF/session and expected revision. Protected detail additionally projects `allowedActions` from the same pure policy enforced inside the mutation transaction. This is presentation, never a substitute for per-request server checks. Order event display is bounded to the latest100 chronological events with `eventHistoryTruncated`; older append-only events remain in protected records. No order/customer bulk export, generic payment override, public lookup or default activation is introduced. See living map §3.16 and P8 runbook chunk4 for synthetic proof and remaining browser/operations gates.

@@ -1,3 +1,4 @@
+import type { P5OrderAction } from "../workflows/p5-order-policy.js";
 import { P8_READ_ONLY_PAYMENT_STATES, type P8ReadOnlyPaymentState, type P8WorkspaceView, type P8LoadState } from "./p8-contract.js";
 
 export const P8_VIEW_LABELS: Readonly<Record<P8WorkspaceView, string>> = {
@@ -38,3 +39,11 @@ export function p8PaymentStatusLabel(paymentState: P8ReadOnlyPaymentState): stri
   if (!(P8_READ_ONLY_PAYMENT_STATES as readonly string[]).includes(paymentState)) throw new Error("P8 payment state is not displayable.");
   return PAYMENT_LABELS[paymentState];
 }
+
+export const P8_ORDER_ACTION_LABELS: Readonly<Record<P5OrderAction, string>> = {
+  order_contact: "Record contact",
+  order_confirm: "Confirm order",
+  order_complete: "Complete order",
+  order_cancel: "Cancel order",
+  cod_confirm_collected: "Record COD collected",
+};

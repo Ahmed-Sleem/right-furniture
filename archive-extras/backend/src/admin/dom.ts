@@ -23,7 +23,7 @@ export function focusContent(element: HTMLElement): void {
 }
 
 /** One semantic read-only table primitive for protected record screens. */
-export function tableElement(document: Document, caption: string, columns: readonly string[], rows: readonly (readonly string[])[]): HTMLTableElement {
+export function tableElement(document: Document, caption: string, columns: readonly string[], rows: readonly (readonly (string | Node)[])[]): HTMLTableElement {
   const table = document.createElement("table");
   table.append(textElement(document, "caption", caption));
   const head = document.createElement("thead"); const header = document.createElement("tr");
@@ -33,9 +33,30 @@ export function tableElement(document: Document, caption: string, columns: reado
   head.append(header); const body = document.createElement("tbody");
   for (const values of rows) {
     const row = document.createElement("tr");
-    for (const value of values) row.append(textElement(document, "td", value));
+    for (const value of values) {
+      const cell = document.createElement("td");
+      if (typeof value === "string") cell.textContent = value; else cell.append(value);
+      row.append(cell);
+    }
     body.append(row);
   }
   table.append(head, body);
   return table;
+}
+
+/** Native, non-modal review: no role impersonation or browser confirm dialog. */
+export function confirmedActionForm(document: Document, options: {
+  readonly label: string; readonly textLabel: string; readonly requiredText: boolean; readonly maxLength: number;
+  readonly submit: (value: string, confirmed: boolean) => void; readonly cancel: () => void;
+}): HTMLFormElement {
+  const form = document.createElement("form");
+  const noteLabel = textElement(document, "label", options.textLabel);
+  const note = document.createElement("textarea"); note.name = "note"; note.maxLength = options.maxLength;
+  note.required = options.requiredText; note.autocomplete = "off"; noteLabel.append(note);
+  const checkLabel = textElement(document, "label", `I have reviewed this order and confirm: ${options.label}`);
+  const check = document.createElement("input"); check.type = "checkbox"; check.required = true; check.name = "confirmed";
+  checkLabel.prepend(check);
+  form.append(noteLabel, checkLabel, buttonElement(document, `Submit: ${options.label}`, "submit"), actionButton(document, "Back to order", options.cancel));
+  form.addEventListener("submit", (event) => { event.preventDefault(); if (form.isConnected) options.submit(note.value, check.checked); });
+  return form;
 }

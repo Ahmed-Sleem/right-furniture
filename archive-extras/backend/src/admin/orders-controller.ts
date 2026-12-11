@@ -1,18 +1,21 @@
-import type { P8AdminRead, P8HttpResponse } from "../workspace/p8-contract.js";
+import type { P5OrderAction } from "../workflows/p5-order-policy.js";
+import { adminOrderDetail, adminOrderCommand, type AdminOrderDetail } from "./order-detail-model.js";
+import type { P8AdminRead, P8AdminCommand, P8HttpResponse } from "../workspace/p8-contract.js";
 import { parseP5Search } from "../workflows/p5-validation.js";
 import { AdminSession, type AdminSessionState } from "./session.js";
-import { adminOrdersPage, ADMIN_ORDER_PAGE_SIZE } from "./orders-model.js";
+import { adminOrderId, adminOrdersPage, ADMIN_ORDER_PAGE_SIZE } from "./orders-model.js";
 import { AdminOrdersView } from "./orders-view.js";
 
 /** Narrow lifecycle port also allows native-DOM tests without a second business implementation. */
 export interface AdminOrdersSession {
   connect(): Promise<boolean>;
   read(command: P8AdminRead): Promise<P8HttpResponse>;
+  command(command: P8AdminCommand): Promise<P8HttpResponse>;
   snapshot(): AdminSessionState;
   close(): void;
 }
 
-/** Owns one page only. Mount only after protected host/assets/CSP wiring, never on the public shell. */
+/** Owns one page or one detail only. Mount only after protected host/assets/CSP wiring, never on the public shell. */
 export class AdminOrdersController {
   private readonly view: AdminOrdersView;
   private readonly document: Document;
@@ -21,6 +24,9 @@ export class AdminOrdersController {
   private disposed = false;
   private query: string | undefined;
   private nextCursor: string | undefined;
+  private detailOrder: AdminOrderDetail | undefined;
+  private selectedId: string | undefined;
+  private selectedAction: P5OrderAction | undefined;
   private readonly onPageHide = () => this.clear(false);
   private readonly onVisibility = () => { if (this.document.hidden) this.clear(false); };
 
@@ -29,6 +35,8 @@ export class AdminOrdersController {
     this.view = new AdminOrdersView(root, {
       connect: () => { void this.connect(); }, refresh: () => { void this.refresh(); },
       search: (query) => { void this.search(query); }, next: () => { void this.next(); }, close: () => this.clear(),
+      open: (id) => { void this.open(id); }, review: (kind) => this.review(kind),
+      submit: (value, confirmed) => { void this.submit(value, confirmed); }, cancelReview: () => this.cancelReview(), reload: () => { void this.reload(); },
     });
     this.document.defaultView?.addEventListener("pagehide", this.onPageHide);
     this.document.addEventListener("visibilitychange", this.onVisibility);
@@ -37,6 +45,7 @@ export class AdminOrdersController {
   public async connect(): Promise<void> {
     if (this.disposed || this.busy || this.document.hidden) return;
     const generation = ++this.generation; this.busy = true; this.query = undefined; this.nextCursor = undefined;
+    this.detailOrder = undefined; this.selectedId = undefined; this.selectedAction = undefined;
     this.view.render("loading");
     try {
       const connected = await this.session.connect();
@@ -64,6 +73,7 @@ export class AdminOrdersController {
   private async read(query: string | undefined, cursor?: string): Promise<void> {
     if (this.disposed || this.busy || this.document.hidden || this.session.snapshot().kind !== "ready") return;
     const generation = ++this.generation; this.busy = true; this.query = query; this.nextCursor = undefined;
+    this.detailOrder = undefined; this.selectedId = undefined; this.selectedAction = undefined;
     this.view.render("loading");
     try { await this.load(generation, cursor); }
     catch {
@@ -79,17 +89,70 @@ export class AdminOrdersController {
     if (this.disposed || this.busy || this.document.hidden || this.session.snapshot().kind !== "ready") return;
     let query: string | undefined;
     try { query = parseP5Search(value); }
-    catch { this.nextCursor = undefined; this.view.render("invalid_search", undefined, this.query ?? ""); return; }
+    catch { this.nextCursor = undefined; this.detailOrder = undefined; this.selectedId = undefined; this.selectedAction = undefined; this.view.render("invalid_search", undefined, this.query ?? ""); return; }
     await this.read(query);
   }
   public async next(): Promise<void> {
     const cursor = this.nextCursor;
     if (cursor !== undefined) await this.read(this.query, cursor);
   }
+  private denied(): void {
+    this.session.close(); this.detailOrder = undefined; this.selectedId = undefined; this.selectedAction = undefined;
+    this.query = undefined; this.nextCursor = undefined; this.view.render("denied");
+  }
+  private async loadDetail(generation: number, id: string): Promise<void> {
+    const result = await this.session.read({ kind: "order", orderId: id });
+    if (generation !== this.generation || this.disposed) return;
+    if (result.status === 401 || result.status === 403) { this.denied(); return; }
+    if (result.status !== 200) throw new Error("The order detail did not load.");
+    const order = adminOrderDetail(result.data, id);
+    this.detailOrder = order; this.selectedId = id; this.view.detail(order);
+  }
+  public async open(id: string): Promise<void> {
+    if (this.disposed || this.busy || this.document.hidden || this.session.snapshot().kind !== "ready") return;
+    if (!adminOrderId.safeParse(id).success) return;
+    const generation = ++this.generation; this.busy = true;
+    this.detailOrder = undefined; this.selectedAction = undefined; this.selectedId = id; this.query = undefined; this.nextCursor = undefined;
+    this.view.render("loading");
+    try { await this.loadDetail(generation, id); }
+    catch {
+      if (generation === this.generation && !this.disposed) { this.session.close(); this.selectedId = undefined; this.view.render("error"); }
+    } finally { if (generation === this.generation) this.busy = false; }
+  }
+  public async reload(): Promise<void> { if (this.selectedId !== undefined) await this.open(this.selectedId); }
+  public review(kind: P5OrderAction): void {
+    if (this.disposed || this.busy || this.document.hidden || this.detailOrder === undefined || !this.detailOrder.allowedActions.includes(kind)) return;
+    this.selectedAction = kind; this.view.detail(this.detailOrder, kind);
+  }
+  public cancelReview(): void {
+    if (this.disposed || this.busy || this.detailOrder === undefined) return;
+    this.selectedAction = undefined; this.view.detail(this.detailOrder);
+  }
+  public async submit(value: string, confirmed: boolean): Promise<void> {
+    const order = this.detailOrder; const kind = this.selectedAction;
+    if (this.disposed || this.busy || this.document.hidden || order === undefined || kind === undefined) return;
+    let command: P8AdminCommand;
+    try { command = adminOrderCommand(order, kind, value, confirmed); }
+    catch { this.view.detail(order, kind, true); return; }
+    const generation = ++this.generation; this.busy = true;
+    this.detailOrder = undefined; this.selectedAction = undefined;
+    this.view.render("loading");
+    try {
+      const result = await this.session.command(command);
+      if (generation !== this.generation || this.disposed) return;
+      if (result.status === 401 || result.status === 403) { this.denied(); return; }
+      if (result.status === 409 || result.status === 422) { this.view.render(result.status === 409 ? "conflict" : "rejected"); return; }
+      if (result.status !== 200) throw new Error("The action outcome is not confirmed.");
+      await this.loadDetail(generation, order.id);
+    } catch {
+      if (generation === this.generation && !this.disposed) { this.session.close(); this.detailOrder = undefined; this.selectedId = undefined; this.view.render("uncertain"); }
+    } finally { if (generation === this.generation) this.busy = false; }
+  }
   /** Synchronous privacy clear; never an Access logout assertion or automatic resume. */
   public clear(focus = true): void {
     if (this.disposed) return;
     this.generation++; this.busy = false; this.query = undefined; this.nextCursor = undefined;
+    this.detailOrder = undefined; this.selectedId = undefined; this.selectedAction = undefined;
     this.session.close(); this.view.render("paused", undefined, "", focus);
   }
   public destroy(): void {

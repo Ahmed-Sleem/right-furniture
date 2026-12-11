@@ -282,3 +282,12 @@ test('L5 protected serving documents opt-in authority and private bundle without
   assert.match(p8Runbook, /This is not actual browser CSP enforcement\/layout\/tab\/assistive-tech or deployment proof/);
   assert.match(completeLaunchPlan, /No default\/operational activation; next order details\/actions and remaining approved screens\/private resources\/browser proof/);
 });
+
+
+test('L5 order operations document shared server authority, explicit recovery and remaining integration gates', () => {
+  assert.match(repositoryMap, /### 3\.16 L5 chunk4 — protected order detail and permitted operations \(implemented, opt-in; design recorded before source\)/);
+  assert.match(p8Runbook, /One P5 action policy supplies both repository transaction enforcement and detail `allowedActions`/);
+  assert.match(p8Runbook, /no automatic mutation replay/);
+  assert.match(p8Runbook, /latest100 chronological events and an explicit `eventHistoryTruncated` flag/);
+  assert.match(completeLaunchPlan, /No default\/operational activation; next approved customer screens, remaining screens\/InstaPay resources and browser\/manual proof/);
+});

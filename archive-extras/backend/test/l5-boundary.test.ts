@@ -8,7 +8,7 @@ const sourceRoot = resolve(import.meta.dirname, "../src");
 
 test("L5 browser runtime import graph excludes server identity/database/provider and persistent browser state", () => {
   const visited = new Set<string>();
-  const allowedWorkflows = new Set(["p4-validation.ts", "p5-validation.ts", "p6-review.ts", "p6-validation.ts", "p6-reference.ts"]);
+  const allowedWorkflows = new Set(["p4-validation.ts", "p5-validation.ts", "p6-review.ts", "p6-validation.ts", "p6-reference.ts", "p5-order-policy.ts"]);
   function visit(path: string): void {
     if (visited.has(path)) return; visited.add(path);
     const name = relative(sourceRoot, path).replaceAll("\\", "/");
@@ -55,4 +55,20 @@ test("L5 shared view labels and DOM testing dependencies stay centralized and ou
   assert.equal(pkg.dependencies.jsdom, undefined);
   assert.equal(pkg.dependencies["@types/jsdom"], undefined);
   assert.equal(pkg.devDependencies.jsdom, "26.1.0");
+});
+
+
+test("L5 order operations reuse one policy, command schema, presentation and native confirmation primitive", () => {
+  const read = (file: string) => readFileSync(join(sourceRoot, file), "utf8");
+  const repository = read("workflows/p5-repository.ts");
+  assert.match(repository, /p5AllowedOrderActions\(asOrderSummary\(row\)\)/u);
+  assert.match(repository, /isP5OrderActionAllowed\(current, action\)/u);
+  assert.match(repository, /isP5OrderActionAllowed\(current, "cod_confirm_collected"\)/u);
+  assert.doesNotMatch(repository, /current\.paymentMethod\s*!==?\s*"cod"/u, "paid-before-work is not forked outside shared policy");
+  const model = read("admin/order-detail-model.ts");
+  assert.match(model, /parseP5ExpectedRevision\(/u); assert.match(model, /P5_ORDER_HISTORY_LIMIT/u); assert.match(model, /P5_CART_LINE_LIMIT/u);
+  const view = read("admin/orders-view.ts");
+  for (const shared of ["P8_ORDER_ACTION_LABELS", "P5_STAFF_NOTE_MAX", "P5_CANCELLATION_REASON_MAX", "confirmedActionForm"]) assert.ok(view.includes(shared));
+  assert.doesNotMatch(view, /document\.createElement\("(?:textarea|table|button)"\)/u);
+  assert.doesNotMatch(view, /(?:paymentMethod\s*===|paymentState\s*===|status\s*===\s*"(?:new|contacted|confirmed)")/u, "no second UI eligibility policy");
 });

@@ -40,6 +40,8 @@ export interface P5OrderSubmission extends P5QuoteRequest {
   readonly turnstileToken: string;
 }
 
+export const P5_CART_LINE_LIMIT = 30;
+
 const cartLineSchema = z.object({
   product_id: z.string().regex(SAFE_ID_PATTERN),
   variant_id: z.string().regex(SAFE_ID_PATTERN),
@@ -47,7 +49,7 @@ const cartLineSchema = z.object({
 }).strict();
 
 const quoteSchema = z.object({
-  items: z.array(cartLineSchema).min(1).max(30),
+  items: z.array(cartLineSchema).min(1).max(P5_CART_LINE_LIMIT),
   governorate_city: z.string(),
   district: z.string(),
   address: z.string(),
@@ -137,6 +139,9 @@ export function parseP5OrderSubmission(input: unknown): P5OrderSubmission {
   };
 }
 
+export const P5_STAFF_NOTE_MAX = 1000;
+export const P5_CANCELLATION_REASON_MAX = 500;
+
 export function parseP5ExpectedRevision(input: unknown, options: { readonly cancellationReasonRequired?: boolean; readonly codConfirmationRequired?: boolean } = {}): {
   readonly expectedRevision: number;
   readonly note?: string;
@@ -157,8 +162,8 @@ export function parseP5ExpectedRevision(input: unknown, options: { readonly canc
   }
   return {
     expectedRevision: parsed.expected_revision,
-    ...(parsed.note === undefined ? {} : { note: normalizeBoundedPlainText(parsed.note, 1, 1000, "staff note") }),
-    ...(parsed.reason === undefined ? {} : { reason: normalizeBoundedPlainText(parsed.reason, 1, 500, "cancellation reason") }),
+    ...(parsed.note === undefined ? {} : { note: normalizeBoundedPlainText(parsed.note, 1, P5_STAFF_NOTE_MAX, "staff note") }),
+    ...(parsed.reason === undefined ? {} : { reason: normalizeBoundedPlainText(parsed.reason, 1, P5_CANCELLATION_REASON_MAX, "cancellation reason") }),
     ...(parsed.collection_confirmed === true ? { collectionConfirmed: true as const } : {}),
   };
 }
