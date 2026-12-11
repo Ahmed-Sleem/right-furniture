@@ -2,7 +2,7 @@ import { withinTransaction, type SqlExecutor } from "../database-boundary.js";
 import { claimIdempotency, IdempotencyFingerprintConflictError, IdempotencyReplayExpiredError } from "../persistence/idempotency.js";
 import { requireIdempotencyKey } from "./p4-validation.js";
 import type { P6ProofCapabilityClaims } from "./p6-capability.js";
-import type { P6ProofMetadata } from "./p6-image.js";
+import { isP6ProofMediaType, type P6ProofMediaType, type P6ProofMetadata } from "./p6-image.js";
 import { requireUuid } from "./p5-validation.js";
 import { decodeP6ReviewCursor, encodeP6ReviewCursor, isP6ReviewCode, parseP6ReviewInput, p6ReviewEligibility, P6_REVIEW_STATES, type P6ReviewInput, type P6ReviewState, type P6ReviewSummary } from "./p6-review.js";
 
@@ -79,7 +79,7 @@ interface ProofRow extends Record<string, unknown> {
   readonly id: string;
   readonly payment_attempt_id: string;
   readonly object_key: string;
-  readonly media_type: "image/jpeg" | "image/png" | "image/webp";
+  readonly media_type: P6ProofMediaType;
   readonly byte_size: number | string;
   readonly width: number | string;
   readonly height: number | string;
@@ -168,7 +168,7 @@ function sameMetadata(left: P6ProofMetadata, right: P6ProofMetadata): boolean {
 
 function assertProofMetadata(metadata: P6ProofMetadata): void {
   if (
-    !["image/jpeg", "image/png", "image/webp"].includes(metadata.mediaType)
+    !isP6ProofMediaType(metadata.mediaType)
     || !Number.isSafeInteger(metadata.byteSize) || metadata.byteSize < 1 || metadata.byteSize > 2 * 1024 * 1024
     || !Number.isSafeInteger(metadata.width) || metadata.width < 1 || metadata.width > 4096
     || !Number.isSafeInteger(metadata.height) || metadata.height < 1 || metadata.height > 4096

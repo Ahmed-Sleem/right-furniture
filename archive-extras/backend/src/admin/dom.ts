@@ -102,3 +102,13 @@ export function dateRangeForm(document: Document, from: string, to: string, subm
   form.addEventListener("submit", (event) => { event.preventDefault(); if (form.isConnected) submit(fields[0]!.value, fields[1]!.value); });
   return form;
 }
+
+
+/** Only an application-created transient Blob URL, never a server path, markup, data URI or external image. */
+export function privateProofImage(document: Document, url: string, alt: string, failed: () => void): HTMLImageElement {
+  if (!url.startsWith(`blob:${document.location.origin}/`)) throw new Error("The private image URL is invalid.");
+  const image = document.createElement("img"); image.alt = alt; image.referrerPolicy = "no-referrer";
+  image.addEventListener("error", () => { if (image.isConnected) failed(); }, { once: true });
+  image.src = url;
+  return image;
+}

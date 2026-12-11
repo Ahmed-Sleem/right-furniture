@@ -1,4 +1,9 @@
-export type P6ProofMediaType = "image/jpeg" | "image/png" | "image/webp";
+/** Shared detected-image authority for uploads, private storage and bounded staff viewing. */
+export const P6_PROOF_MEDIA_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export type P6ProofMediaType = typeof P6_PROOF_MEDIA_TYPES[number];
+export function isP6ProofMediaType(value: unknown): value is P6ProofMediaType {
+  return P6_PROOF_MEDIA_TYPES.some((type) => type === value);
+}
 
 export interface P6ProofMetadata {
   readonly mediaType: P6ProofMediaType;

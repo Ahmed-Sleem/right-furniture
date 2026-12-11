@@ -45,3 +45,5 @@ table { border-collapse: collapse; inline-size: var(--rf-fluid); }
 caption { text-align: start; font-weight: var(--rf-strong); padding-block: var(--rf-space-2); }
 th, td { text-align: start; padding: var(--rf-space-1) var(--rf-space-2); border-block-end: var(--rf-rule) solid var(--rf-border); overflow-wrap: anywhere; }
 [role="status"] { color: var(--rf-muted); margin-block: var(--rf-space-2); }
+
+img { max-inline-size: var(--rf-fluid); block-size: auto; }

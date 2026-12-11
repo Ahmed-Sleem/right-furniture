@@ -1,9 +1,12 @@
-/** Real same-origin staff JSON transport. No authorization, persistent data, binary resource handling or retries. */
+/** Real same-origin staff JSON transport. One bounded engine for JSON and explicit private image reads; no persistence or retries. */
+import { p8AdminPrivateProofRequest } from "../workspace/p8-admin-client.js";
+import { P6_MAX_PROOF_BYTES, isP6ProofMediaType, validateSingleP6ProofImage } from "../workflows/p6-image.js";
 import { SAFE_ERROR_CODES, type SafeErrorCode } from "../errors.js";
 import { isRequestId, requestIdFromHeader } from "../request-id.js";
 import { ADMIN_CSRF_HEADER, isAdminCsrfToken } from "../security/admin-contract.js";
 import { assertP8RelativeApiPath, type P8HttpRequest, type P8HttpResponse, type P8SameOriginTransport } from "../workspace/p8-contract.js";
 
+const PRIVATE_REQUEST_OPTIONS = { mode: "same-origin", credentials: "same-origin", cache: "no-store", redirect: "error", referrerPolicy: "no-referrer" } as const;
 export const ADMIN_JSON_RESPONSE_LIMIT = 1024 * 1024;
 export const ADMIN_JSON_REQUEST_LIMIT = 16 * 1024;
 export const ADMIN_MAX_ACTIVE_REQUESTS = 4;
@@ -39,14 +42,14 @@ function jsonRequest(input: P8HttpRequest): RequestInit {
     } else if (input.body !== undefined || headers.has("Content-Type") || headers.has(ADMIN_CSRF_HEADER)) throw new Error();
     headers.set("Accept", "application/json"); headers.set("Cache-Control", "no-store");
     return { method: input.method, headers, ...(body === undefined ? {} : { body }),
-      mode: "same-origin", credentials: "same-origin", cache: "no-store", redirect: "error", referrerPolicy: "no-referrer" };
+      ...PRIVATE_REQUEST_OPTIONS };
   } catch { throw new AdminConnectionError("invalid_request"); }
 }
 
 /** Decoded response bytes are bounded even when a wire Content-Length describes a compressed body. */
-async function boundedJson(response: Response, signal: AbortSignal): Promise<unknown> {
+async function boundedBytes(response: Response, signal: AbortSignal, maximum: number): Promise<Uint8Array<ArrayBuffer>> {
   const length = response.headers.get("Content-Length");
-  if (length !== null && (!/^\d{1,10}$/u.test(length) || Number(length) > ADMIN_JSON_RESPONSE_LIMIT)) {
+  if (length !== null && (!/^\d{1,10}$/u.test(length) || Number(length) > maximum)) {
     await cancel(response); throw new AdminConnectionError("too_large");
   }
   if (response.body === null) throw new AdminConnectionError("invalid_response");
@@ -63,15 +66,14 @@ async function boundedJson(response: Response, signal: AbortSignal): Promise<unk
       if (signal.aborted) throw abortError(signal);
       if (next.done) { finished = true; break; }
       const size = used + next.value.byteLength;
-      if (size > ADMIN_JSON_RESPONSE_LIMIT) throw new AdminConnectionError("too_large");
+      if (size > maximum) throw new AdminConnectionError("too_large");
       if (size > buffer.length) {
-        const grown = new Uint8Array(Math.min(ADMIN_JSON_RESPONSE_LIMIT, Math.max(size, buffer.length * 2)));
+        const grown = new Uint8Array(Math.min(maximum, Math.max(size, buffer.length * 2)));
         grown.set(buffer.subarray(0, used)); buffer = grown;
       }
       buffer.set(next.value, used); used = size;
     }
-    try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(0, used))) as unknown; }
-    catch { throw new AdminConnectionError("invalid_response"); }
+    return buffer.slice(0, used);
   } finally {
     signal.removeEventListener("abort", onAbort);
     if (!finished) { try { await reader.cancel(); } catch { /* Best-effort cleanup, no raw diagnostic. */ } }
@@ -93,7 +95,10 @@ async function responseValue(response: Response, signal: AbortSignal): Promise<P
     || !response.headers.get("Cache-Control")?.split(",").some((part) => part.trim().toLowerCase() === "no-store")) {
     await cancel(response); throw new AdminConnectionError("invalid_response");
   }
-  const value = await boundedJson(response, signal);
+  const bytes = await boundedBytes(response, signal, ADMIN_JSON_RESPONSE_LIMIT);
+  let value: unknown;
+  try { value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) as unknown; }
+  catch { throw new AdminConnectionError("invalid_response"); }
   if (signal.aborted) throw abortError(signal);
   if (!record(value)) throw new AdminConnectionError("invalid_response");
   if (response.ok) {
@@ -105,6 +110,25 @@ async function responseValue(response: Response, signal: AbortSignal): Promise<P
   if (!record(error) || typeof error.code !== "string" || !(SAFE_ERROR_CODES as readonly string[]).includes(error.code)
     || !isRequestId(error.request_id)) throw new AdminConnectionError("invalid_response");
   return { status: response.status, problem: { code: error.code as SafeErrorCode, requestId: error.request_id } };
+}
+
+export interface AdminProofResponse { readonly status: number; readonly image?: Blob }
+
+async function proofValue(response: Response, signal: AbortSignal): Promise<AdminProofResponse> {
+  if (response.status !== 200) return { status: (await responseValue(response, signal)).status };
+  const mediaType = response.headers.get("Content-Type");
+  if (response.redirected || response.type === "opaque" || response.type === "opaqueredirect"
+    || !isP6ProofMediaType(mediaType)
+    || !response.headers.get("Cache-Control")?.split(",").some((value) => value.trim().toLowerCase() === "no-store")
+    || response.headers.get("X-Content-Type-Options") !== "nosniff"
+    || response.headers.get("Content-Disposition") !== "attachment; filename=private-payment-proof") {
+    await cancel(response); throw new AdminConnectionError("invalid_response");
+  }
+  const bytes = await boundedBytes(response, signal, P6_MAX_PROOF_BYTES);
+  const image = await validateSingleP6ProofImage([bytes]);
+  if (signal.aborted) throw abortError(signal);
+  if (image.mediaType !== mediaType) throw new AdminConnectionError("invalid_response");
+  return { status: 200, image: new Blob([bytes], { type: image.mediaType }) };
 }
 
 export interface AdminJsonTransportOptions { readonly fetcher?: AdminFetch; readonly timeoutMs?: number }
@@ -123,16 +147,25 @@ export class AdminJsonTransport implements P8SameOriginTransport {
 
   public async send(input: P8HttpRequest): Promise<P8HttpResponse> {
     if (this.closed) throw new AdminConnectionError("closed");
-    const init = jsonRequest(input);
+    return await this.perform(input.path, jsonRequest(input), responseValue);
+  }
+  /** No arbitrary binary URL/headers: callers supply only the selected attempt UUID. */
+  public async readProof(attemptId: string): Promise<AdminProofResponse> {
+    if (this.closed) throw new AdminConnectionError("closed");
+    let request: P8HttpRequest;
+    try { request = p8AdminPrivateProofRequest(attemptId); } catch { throw new AdminConnectionError("invalid_request"); }
+    return await this.perform(request.path, { method: "GET", headers: request.headers, ...PRIVATE_REQUEST_OPTIONS }, proofValue);
+  }
+  private async perform<T>(path: string, init: RequestInit, parse: (response: Response, signal: AbortSignal) => Promise<T>): Promise<T> {
     if (this.active.size >= ADMIN_MAX_ACTIVE_REQUESTS) throw new AdminConnectionError("busy");
     const controller = new AbortController(); this.active.add(controller);
     const timer = setTimeout(() => controller.abort("timeout"), this.timeoutMs);
     let onAbort: () => void = () => undefined;
     const aborted = new Promise<never>((_resolve, reject) => { onAbort = () => reject(abortError(controller.signal)); controller.signal.addEventListener("abort", onAbort, { once: true }); });
     try {
-      const work = this.fetcher(input.path, { ...init, signal: controller.signal }).then(async (response) => {
+      const work = this.fetcher(path, { ...init, signal: controller.signal }).then(async (response) => {
         if (controller.signal.aborted) { await cancel(response); throw abortError(controller.signal); }
-        return await responseValue(response, controller.signal);
+        return await parse(response, controller.signal);
       });
       return await Promise.race([work, aborted]);
     } catch (error) {

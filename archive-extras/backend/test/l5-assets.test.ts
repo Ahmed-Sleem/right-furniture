@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { createHash, webcrypto } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { JSDOM } from "jsdom";
@@ -164,6 +164,10 @@ test("L5 served browser bundle boots native Orders against composed API without 
     const order = await fixture.order("cod"); assert.equal(order.response.status, 201);
     let calls = 0; let functionCalls = 0;
     Object.assign(dom.window, { TextEncoder, TextDecoder, AbortController, Headers, FormData });
+    Object.defineProperty(dom.window, "crypto", { value: webcrypto });
+    const liveProofs = new Set<string>(); let proofUrls = 0; let proofRevoked = 0;
+    dom.window.URL.createObjectURL = (image: Blob) => { assert.equal(image.type, "image/png"); assert.equal(image.size, p6Png().length); const url = `blob:https://${host}/served-proof-${++proofUrls}`; liveProofs.add(url); return url; };
+    dom.window.URL.revokeObjectURL = (url: string) => { assert.equal(dom.window.document.querySelector("img"), null); assert.ok(liveProofs.delete(url)); proofRevoked++; };
     dom.window.Function = function () { functionCalls++; throw new Error("Dynamic compilation blocked by test CSP model"); } as unknown as FunctionConstructor;
     dom.window.fetch = async (input, init) => {
       calls++; const headers = new Headers(init?.headers); assert.equal(headers.has("Cf-Access-Jwt-Assertion"), false);
@@ -210,10 +214,15 @@ test("L5 served browser bundle boots native Orders against composed API without 
     [...root.querySelectorAll("button")].find((button) => button.textContent?.startsWith("View attempt "))!.click();
     await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "attempt_detail");
     assert.match(root.textContent!, /recorded proof does not establish payment/); assert.equal(root.querySelector("img,a,form"), null); assert.equal(calls, 11); assert.equal(functionCalls, 0); assert.deepEqual(fixture.calls, objectsBefore);
+    [...root.querySelectorAll("button")].find((button) => button.textContent === "View private proof")!.click();
+    await waitFor(() => liveProofs.size === 1 && root.querySelector("img") !== null);
+    assert.equal(calls, 12); assert.equal(fixture.calls.get, objectsBefore.get + 1); assert.equal(proofUrls, 1); assert.equal(functionCalls, 0);
+    assert.equal(root.querySelector("img")!.src, [...liveProofs][0]); assert.match(root.querySelector("img")!.alt, /not confirmation of payment/);
+    [...root.querySelectorAll("button")].find((button) => button.textContent === "Hide private proof")!.click(); assert.equal(liveProofs.size, 0); assert.equal(proofRevoked, 1);
     assertion = await access.issueAssertion({ email: "outsider@example.test" });
-    [...root.querySelectorAll("button")].find((button) => button.textContent === "Reload attempt")!.click();
+    [...root.querySelectorAll("button")].find((button) => button.textContent === "View private proof")!.click();
     await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "denied");
-    assert.ok(!root.textContent!.includes(instapay.receipt.reference)); assert.equal(root.querySelector("input,select,table"), null);
+    assert.ok(!root.textContent!.includes(instapay.receipt.reference)); assert.equal(root.querySelector("img,input,select,table"), null); assert.equal(liveProofs.size, 0); assert.equal(proofUrls, 1);
     dom.window.dispatchEvent(new dom.window.PageTransitionEvent("pagehide", { persisted: true })); assert.equal(root.querySelector("main")?.getAttribute("data-rf-state"), "paused");
     const before = calls; dom.window.dispatchEvent(new dom.window.PageTransitionEvent("pageshow", { persisted: true })); assert.equal(calls, before);
   } finally { dom.window.close(); await fixture.database.close(); }

@@ -1,3 +1,4 @@
+import { P6_PROOF_MEDIA_TYPES } from "../workflows/p6-image.js";
 import { ADMIN_CSRF_HEADER, isAdminCsrfToken } from "../security/admin-contract.js";
 import { parseP6ReviewInput, decodeP6ReviewCursor } from "../workflows/p6-review.js";
 import { parseP6Confirmation } from "../workflows/p6-validation.js";
@@ -173,6 +174,12 @@ export function p8AdminCommandRequest(command: P8AdminCommand, options: P8AdminC
   }
 }
 
+/** Exact protected binary intent shared by the contract client and native transport. */
+export function p8AdminPrivateProofRequest(attemptId: string): P8HttpRequest {
+  assertP8Uuid(attemptId, "payment attempt ID");
+  return read(`/api/v1/admin/instapay/attempts/${attemptId}/proof`, { Accept: P6_PROOF_MEDIA_TYPES.join(", ") });
+}
+
 export class P8AdminClient {
   public constructor(private readonly transport: P8SameOriginTransport, private readonly options: P8AdminClientOptions) {}
 
@@ -186,7 +193,6 @@ export class P8AdminClient {
 
   /** Private proof bytes are never cached or persisted by this contract; this only asks the protected path. */
   public async requestPrivateProof(attemptId: string): Promise<P8HttpResponse> {
-    assertP8Uuid(attemptId, "payment attempt ID");
-    return await this.transport.send(read(`/api/v1/admin/instapay/attempts/${attemptId}/proof`, { Accept: "image/jpeg, image/png, image/webp" }));
+    return await this.transport.send(p8AdminPrivateProofRequest(attemptId));
   }
 }

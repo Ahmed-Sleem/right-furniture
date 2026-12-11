@@ -5,7 +5,7 @@ import type { AdminAnalyticsRange, AdminOrderAnalytics } from "./analytics-model
 import type { AdminCustomersPage, AdminCustomerDetail } from "./customers-model.js";
 import { P5_SEARCH_MIN, P5_SEARCH_MAX, P5_CUSTOMER_HISTORY_LIMIT, P5_STAFF_NOTE_MAX, P5_CANCELLATION_REASON_MAX } from "../workflows/p5-validation.js";
 import { P8_STATE_MESSAGES, P8_VIEW_LABELS, p8PaymentStatusLabel, P8_ORDER_ACTION_LABELS } from "../workspace/p8-presentation.js";
-import { actionButton, dateRangeForm, recordSearchForm, sectionNavigation, confirmedActionForm, focusContent, tableElement, textElement } from "./dom.js";
+import { actionButton, privateProofImage, dateRangeForm, recordSearchForm, sectionNavigation, confirmedActionForm, focusContent, tableElement, textElement } from "./dom.js";
 import type { AdminOrderDetail } from "./order-detail-model.js";
 import type { P5OrderAction } from "../workflows/p5-order-policy.js";
 import { adminEgp, type AdminOrdersPage } from "./orders-model.js";
@@ -13,6 +13,9 @@ import { adminEgp, type AdminOrdersPage } from "./orders-model.js";
 export type AdminSection = "orders" | "customers" | "analytics" | "instapay";
 export type AdminOrdersViewState = "idle" | "loading" | "ready" | "empty" | "error" | "denied" | "paused" | "invalid_search" | "conflict" | "uncertain" | "rejected" | "range" | "invalid_range" | "invalid_filter";
 export interface AdminOrdersViewActions {
+  readonly showProof: () => void;
+  readonly hideProof: () => void;
+  readonly proofError: () => void;
   readonly filterInstapay: (state: string, code: string) => void;
   readonly openAttempt: (id: string) => void;
   readonly analytics: (from: string, to: string) => void;
@@ -119,9 +122,10 @@ export class AdminOrdersView {
     this.main.dataset.rfState = state; this.main.setAttribute("aria-busy", "false");
     for (const button of this.controls.querySelectorAll<HTMLButtonElement>("nav button")) button.disabled = false;
   }
-  public attemptDetail(attempt: AdminInstapayAttempt): void {
+  public removeProof(): void { for (const image of this.content.querySelectorAll("img")) { image.removeAttribute("src"); image.remove(); } }
+  public attemptDetail(attempt: AdminInstapayAttempt, proofUrl?: string, failed = false): void {
     this.render("loading", undefined, "", false); this.finishDetail("attempt_detail");
-    this.status.textContent = `InstaPay attempt for ${attempt.reference}. Payment status is read-only; a recorded proof does not establish payment.`;
+    this.status.textContent = failed ? "The private image could not be displayed. It was cleared; reload the attempt or explicitly retry viewing." : `InstaPay attempt for ${attempt.reference}. Payment status is read-only; a recorded proof does not establish payment.`;
     const document = this.document;
     this.controls.prepend(actionButton(document, "Back to InstaPay queue", this.actions.refresh), actionButton(document, "Reload attempt", this.actions.reload));
     this.content.append(tableElement(document, "InstaPay attempt record", ["Field", "Server record"], [
@@ -129,6 +133,8 @@ export class AdminOrdersView {
       ["Transfer code", attempt.transfer_code ?? "Not recorded"], ["Expected amount", adminEgp(attempt.expected_amount_piastres)],
       ["Payment status", p8PaymentStatusLabel(attempt.payment_state)], ["Proof recorded", attempt.has_proof ? "Yes" : "No"], ["Created at", attempt.created_at],
     ]), actionButton(document, `View ${attempt.reference}`, () => this.actions.open(attempt.order_id)));
+    if (attempt.has_proof) this.controls.append(actionButton(document, proofUrl === undefined ? "View private proof" : "Hide private proof", proofUrl === undefined ? this.actions.showProof : this.actions.hideProof));
+    if (proofUrl !== undefined) this.content.append(privateProofImage(document, proofUrl, `Private receipt image for ${attempt.reference}; not confirmation of payment.`, this.actions.proofError));
     focusContent(this.content);
   }
   public customerDetail(customer: AdminCustomerDetail): void {

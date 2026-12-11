@@ -2,7 +2,7 @@
 import { isAdminActorId, readAdminCsrfCookie } from "../security/admin-contract.js";
 import { p8AdminCommandRequest, p8AdminReadRequest } from "../workspace/p8-admin-client.js";
 import type { P8AdminCommand, P8AdminRead, P8HttpRequest, P8HttpResponse } from "../workspace/p8-contract.js";
-import { AdminConnectionError, AdminJsonTransport, type AdminJsonTransportOptions } from "./json-transport.js";
+import { AdminConnectionError, AdminJsonTransport, type AdminJsonTransportOptions, type AdminProofResponse } from "./json-transport.js";
 
 export type AdminSessionState =
   | { readonly kind: "idle" | "connecting" | "denied" | "error" | "closed" }
@@ -44,12 +44,12 @@ export class AdminSession {
       return false;
     }
   }
-  private async request(input: P8HttpRequest): Promise<P8HttpResponse> {
+  private async request<T extends { readonly status: number }>(operation: (transport: AdminJsonTransport) => Promise<T>): Promise<T> {
     const transport = this.transport;
     const generation = this.generation;
     if (this.state.kind !== "ready" || transport === undefined) throw new AdminConnectionError("closed");
     try {
-      const response = await transport.send(input);
+      const response = await operation(transport);
       if (generation !== this.generation) throw new AdminConnectionError("closed");
       if (response.status === 401 || response.status === 403) this.retire("denied");
       return response;
@@ -61,7 +61,10 @@ export class AdminSession {
   public async read(command: P8AdminRead): Promise<P8HttpResponse> {
     let input: P8HttpRequest;
     try { input = p8AdminReadRequest(command); } catch { throw new AdminConnectionError("invalid_request"); }
-    return await this.request(input);
+    return await this.request((transport) => transport.send(input));
+  }
+  public async proof(attemptId: string): Promise<AdminProofResponse> {
+    return await this.request((transport) => transport.readProof(attemptId));
   }
   public async command(command: P8AdminCommand): Promise<P8HttpResponse> {
     if (this.state.kind !== "ready") throw new AdminConnectionError("closed");
@@ -70,7 +73,7 @@ export class AdminSession {
     if (csrfToken === undefined) { this.retire("error"); throw new AdminConnectionError("invalid_request"); }
     let input: P8HttpRequest;
     try { input = p8AdminCommandRequest(command, { csrfToken }); } catch { throw new AdminConnectionError("invalid_request"); }
-    return await this.request(input);
+    return await this.request((transport) => transport.send(input));
   }
   /** Connection teardown, not an Access logout/revocation claim. Controllers must also clear their own DOM/data. */
   public close(): void { this.retire("closed"); }

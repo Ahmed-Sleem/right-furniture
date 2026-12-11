@@ -3,7 +3,7 @@ import { normalizeExpectedDnsHost } from "../http-host.js";
 import { Client } from "pg";
 
 import type { FutureDatabaseAdapter, SqlExecutor, SqlQueryResult } from "../database-boundary.js";
-import type { P6ProofMediaType } from "../workflows/p6-image.js";
+import { isP6ProofMediaType, type P6ProofMediaType } from "../workflows/p6-image.js";
 import type { P6PrivateObjectStore } from "../workflows/p6-store.js";
 import type { P4TurnstileVerification, P4TurnstileVerifier } from "../workflows/p4-repository.js";
 import type {
@@ -122,10 +122,6 @@ export function createHyperdrivePgDatabaseAdapter(
   };
 }
 
-function isProofMediaType(value: string | undefined): value is P6ProofMediaType {
-  return value === "image/jpeg" || value === "image/png" || value === "image/webp";
-}
-
 /**
  * Adapts a private R2 capability to the existing P6 three-operation contract.
  * It intentionally does not expose object enumeration, URL generation, signed
@@ -138,7 +134,7 @@ export function createR2PrivateObjectStore(bucket: WorkerPrivateObjectBinding): 
     },
     async get(objectKey: string): Promise<{ readonly bytes: Uint8Array; readonly mediaType: P6ProofMediaType } | undefined> {
       const object = await bucket.get(objectKey);
-      if (object === undefined || !isProofMediaType(object.httpMetadata?.contentType)) return undefined;
+      if (object === undefined || !isP6ProofMediaType(object.httpMetadata?.contentType)) return undefined;
       return {
         bytes: new Uint8Array(await object.arrayBuffer()),
         mediaType: object.httpMetadata.contentType,

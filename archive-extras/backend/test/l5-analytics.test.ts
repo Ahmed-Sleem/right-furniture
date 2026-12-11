@@ -18,6 +18,7 @@ const state = (root: HTMLElement) => root.querySelector("main")?.getAttribute("d
 const tick = async () => { await new Promise((resolve) => setImmediate(resolve)); };
 async function waitFor(done: () => boolean) { const deadline = Date.now() + 5000; while (!done()) { assert.ok(Date.now() < deadline); await new Promise((resolve) => setTimeout(resolve, 10)); } }
 class Session implements AdminOrdersSession {
+  async proof(): Promise<never> { throw new Error("This test does not request private proof"); }
   state: AdminSessionState = { kind: "idle" }; reads: P8AdminRead[] = []; writes: P8AdminCommand[] = []; connects = 0; closes = 0;
   reply: (read: P8AdminRead) => Promise<P8HttpResponse> = async (read) => read.kind === "order_analytics" ? response() : { status: 200, data: { customers: [] } };
   async connect() { this.connects++; this.state = { kind: "ready", actor: { id: "staff", capability: "staff" } }; return true; }

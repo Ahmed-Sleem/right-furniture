@@ -8,7 +8,7 @@ const sourceRoot = resolve(import.meta.dirname, "../src");
 
 test("L5 browser runtime import graph excludes server identity/database/provider and persistent browser state", () => {
   const visited = new Set<string>();
-  const allowedWorkflows = new Set(["p4-validation.ts", "p5-validation.ts", "p6-review.ts", "p6-validation.ts", "p6-reference.ts", "p5-order-policy.ts"]);
+  const allowedWorkflows = new Set(["p4-validation.ts", "p5-validation.ts", "p6-review.ts", "p6-validation.ts", "p6-reference.ts", "p6-image.ts", "p5-order-policy.ts"]);
   function visit(path: string): void {
     if (visited.has(path)) return; visited.add(path);
     const name = relative(sourceRoot, path).replaceAll("\\", "/");
@@ -121,4 +121,22 @@ test("L5 InstaPay native reads share P6 exact filters/cursors/time/limits and om
   assert.match(controller, /adminInstapayAttempt\(result\.data, id\)/u);
   assert.equal((controller.match(/new AdminSession\(/gu) ?? []).length, 1);
   assert.ok(!readdirSync(join(sourceRoot, "admin")).includes("instapay-controller.ts"));
+});
+
+
+test("L5 proof viewing shares request, byte/image/session authority and confines temporary URLs and image CSP", () => {
+  const read = (file: string) => readFileSync(join(sourceRoot, file), "utf8");
+  const transport = read("admin/json-transport.ts");
+  for (const shared of ["p8AdminPrivateProofRequest", "isP6ProofMediaType(mediaType)", "P6_MAX_PROOF_BYTES", "validateSingleP6ProofImage([bytes])", "PRIVATE_REQUEST_OPTIONS", "boundedBytes(response, signal, P6_MAX_PROOF_BYTES)"]) assert.ok(transport.includes(shared));
+  assert.equal((transport.match(/this\.fetcher\(/gu) ?? []).length, 1); assert.equal((transport.match(/new AbortController\(/gu) ?? []).length, 1);
+  assert.doesNotMatch(transport, /createObjectURL|readAsDataURL|arrayBuffer\(\)/u);
+  assert.match(read("workspace/p8-admin-client.ts"), /P6_PROOF_MEDIA_TYPES\.join/u);
+  assert.match(read("workflows/p6-repository.ts"), /isP6ProofMediaType\(metadata\.mediaType\)/u);
+  assert.match(read("adapters/worker-production.ts"), /isP6ProofMediaType\(object\.httpMetadata\?\.contentType\)/u);
+  const session = read("admin/session.ts"); assert.match(session, /this\.request\(\(transport\) => transport\.readProof\(attemptId\)\)/u);
+  const controller = read("admin/orders-controller.ts"); assert.equal((controller.match(/createObjectURL\(/gu) ?? []).length, 1); assert.equal((controller.match(/revokeObjectURL\(/gu) ?? []).length, 1);
+  const dom = read("admin/dom.ts"); assert.match(dom, /image\.alt = alt/u); assert.match(dom, /if \(image\.isConnected\) failed\(\)/u);
+  assert.match(read("admin/orders-view.ts"), /privateProofImage\(document, proofUrl/u);
+  const theme = read("admin/theme.css"); assert.match(theme, /img \{ max-inline-size: var\(--rf-fluid\); block-size: auto; \}/u);
+  const policy = read("security/admin-headers.ts"); assert.match(policy, /img-src blob:;/u); assert.doesNotMatch(policy, /img-src (?:'self'|data:|https:|\*)/u);
 });

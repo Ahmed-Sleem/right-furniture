@@ -318,3 +318,12 @@ test('L5 InstaPay read screens document exact filters and hidden resources witho
   assert.match(p8Runbook, /accepted private proof but zero object reads and no database writes/);
   assert.match(completeLaunchPlan, /No default\/operational activation; private proof\/external-match\/reject, approved owner scope, website checkout and real browser\/Cloudflare\/operations proof remain/);
 });
+
+
+test('L5 private proof viewing documents bounded transient resources and keeps payment/browser/launch gates truthful', () => {
+  assert.match(repositoryMap, /### 3\.20 L5 chunk8 — bounded protected proof viewing \(implemented, opt-in; design recorded before source\)/);
+  assert.match(p8Runbook, /Remove-before-revoke runs on hide\/reload\/refresh\/navigation\/invalid filter\/denial\/error\/clear\/hidden document\/pagehide\/destroy/);
+  assert.match(p8Runbook, /Workspace CSP adds only `img-src blob:`; API sandbox and private proof attachment remain unchanged/);
+  assert.match(p8Runbook, /Confirm\/reject controls remain hidden until the full external code\+amount match\/CSRF\/revision flow is implemented/);
+  assert.match(completeLaunchPlan, /Actual browser decoder\/CSP\/layout\/AT\/bfcache, Cloudflare\/storage\/DEC\/P0b\/operations and website checkout remain separate unverified gates/);
+});

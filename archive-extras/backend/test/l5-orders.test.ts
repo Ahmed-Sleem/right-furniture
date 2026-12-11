@@ -21,6 +21,7 @@ function dom() {
   return { window, document: window.document, root: window.document.getElementById("app")! };
 }
 class Session implements AdminOrdersSession {
+  async proof(): Promise<never> { throw new Error("This test does not request private proof"); }
   state: AdminSessionState = { kind: "idle" };
   calls: P8AdminRead[] = [];
   closes = 0;
@@ -67,7 +68,7 @@ test("L5 native DOM primitives render hostile text inertly with real button sema
 test("L5 Orders view uses shared presentation, accessible labels/live focus and only functioning read controls", () => {
   const { document, root, window } = dom();
   let query = ""; let connected = 0; let next = 0;
-  const view = new AdminOrdersView(root, { filterInstapay() {}, openAttempt() {}, analytics() {}, selectSection() {}, openCustomer() {}, connect() { connected++; }, refresh() {}, search(value) { query = value; }, next() { next++; }, close() {}, open() {}, review() {}, submit() {}, cancelReview() {}, reload() {} });
+  const view = new AdminOrdersView(root, { showProof() {}, hideProof() {}, proofError() {}, filterInstapay() {}, openAttempt() {}, analytics() {}, selectSection() {}, openCustomer() {}, connect() { connected++; }, refresh() {}, search(value) { query = value; }, next() { next++; }, close() {}, open() {}, review() {}, submit() {}, cancelReview() {}, reload() {} });
   try {
     view.render("idle"); button(root, "Connect").click(); assert.equal(connected, 1);
     assert.equal(root.querySelector("h1")?.textContent, P8_VIEW_LABELS.orders);

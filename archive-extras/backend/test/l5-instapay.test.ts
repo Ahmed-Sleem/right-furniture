@@ -24,6 +24,7 @@ async function waitFor(done: () => boolean) { const deadline = Date.now() + 5000
 function setup() { const window = new JSDOM("<div id=app></div>", { url: "https://admin.synthetic.test/staff/", pretendToBeVisual: true }).window; return { window, root: window.document.getElementById("app")! }; }
 function button(root: HTMLElement, label: string) { const button = [...root.querySelectorAll("button")].find((item) => item.textContent === label); assert.ok(button, label); return button; }
 class Session implements AdminOrdersSession {
+  async proof(): Promise<never> { throw new Error("This test does not request private proof"); }
   state: AdminSessionState = { kind: "idle" }; reads: P8AdminRead[] = []; writes: P8AdminCommand[] = []; closes = 0; connects = 0;
   reply: (read: P8AdminRead) => Promise<P8HttpResponse> = async (read) => read.kind === "instapay_attempt" ? response(row()) : read.kind === "instapay_attempts" ? response() : response({ customers: [] });
   async connect() { this.connects++; this.state = { kind: "ready", actor: { id: "staff", capability: "staff" } }; return true; }

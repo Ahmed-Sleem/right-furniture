@@ -29,6 +29,7 @@ const state = (root: HTMLElement) => root.querySelector("main")?.getAttribute("d
 function click(root: HTMLElement, label: string) { const button = [...root.querySelectorAll("button")].find((button) => button.textContent === label); assert.ok(button, label); button.click(); }
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>((done) => { resolve = done; }); return { promise, resolve }; }
 class Session implements AdminOrdersSession {
+  async proof(): Promise<never> { throw new Error("This test does not request private proof"); }
   order = dto(); reads: P8AdminRead[] = []; commands: P8AdminCommand[] = []; closes = 0;
   state: AdminSessionState = { kind: "idle" };
   reply: (command: P8AdminCommand) => Promise<P8HttpResponse> = async () => ({ status: 200, data: { order: { paymentState: "paid", status: "completed" } } });
