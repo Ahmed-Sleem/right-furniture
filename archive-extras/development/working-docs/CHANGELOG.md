@@ -469,3 +469,10 @@
 - Pinned portable @remix-run/multipart-parser1.1.3 after native/older/Node-parser comparison; updated dependency inventory and map/contract v1.9/runbooks/navigation/launch card. No migration/history/runtime/UI/infrastructure changed.
 - Added nine HTTP cases; backend100/100/TS/build/audit0, focused25/25, docs13/13. Sixteen source +four docs mutations failed/restored; manual boundary review fixed generic no-referrer and strengthened protected identity pairing. Final post-coalescing full central PASS:100 backend/57 static-project tests,13 docs,TS/build/audit0/JS. Diff/credential check and current-branch push/equality close the handoff; no deployment is claimed.
 - L4 remains open: protected queue/search/detail, P8 models and full fake storyboard next, not L5. Recorded user's requested full-project audit plan/map then part-by-part audit **after implementation completion**, not prematurely now. All real recipient/limiter/policy/Worker-store/PostgreSQL/browser/operations/P0b evidence remains separate.
+
+
+## 2026-11-29 — L4 chunk5 protected bounded InstaPay review reads
+
+- Added queue/exact literal code+state search/detail in existing P3/P6, one narrow response projector/shared eligibility, precise microsecond/UUID keyset/max50 and no private object calls/contact snapshots on reads. NULL legacy cannot confirm; accepted unmatched proof may reject/retain. No order lifecycle shortcut/public lookup/renewal/replacement.
+- New forward-only0009 partial queue indexes only, historical migrations and default Worker/runtime gates retained. Eight new adversarial/positive cases plus migration/reuse/privacy guards; focused39/39, central108 backend/58 static-project/TS/build/audit0/JS PASS,19 source+10 doc mutations failed/restored.
+- Updated living map v1.10 §3.11/design before code, contract v1.10 §5.1/runbooks/plan/readme/status. P8 models/full fake storyboard/L4 exit remain incomplete. Website/dashboard/manual InstaPay scope, Paymob attached last. Full-project audit plan/map then part-by-part audit after implementation; no deployment/real-payment claim.

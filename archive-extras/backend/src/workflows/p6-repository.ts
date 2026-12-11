@@ -3,6 +3,8 @@ import { claimIdempotency, IdempotencyFingerprintConflictError, IdempotencyRepla
 import { requireIdempotencyKey } from "./p4-validation.js";
 import type { P6ProofCapabilityClaims } from "./p6-capability.js";
 import type { P6ProofMetadata } from "./p6-image.js";
+import { requireUuid } from "./p5-validation.js";
+import { decodeP6ReviewCursor, encodeP6ReviewCursor, isP6ReviewCode, parseP6ReviewInput, p6ReviewEligibility, P6_REVIEW_STATES, type P6ReviewInput, type P6ReviewState, type P6ReviewSummary } from "./p6-review.js";
 
 export class P6DomainError extends Error {
   public constructor(
@@ -85,6 +87,41 @@ interface ProofRow extends Record<string, unknown> {
   readonly state: "reserved" | "accepted" | "abandoned";
   readonly order_id: string;
   readonly payment_state: string;
+}
+
+interface ReviewRow extends Record<string, unknown> {
+  readonly id: string; readonly order_id: string; readonly public_reference: string;
+  readonly order_status: P6ReviewSummary["orderStatus"]; readonly revision: number | string;
+  readonly manual_reference: string | null; readonly amount_piastres: number | string;
+  readonly total_piastres: number | string; readonly currency: string; readonly state: string;
+  readonly payment_state: string; readonly attempt_method: string; readonly payment_method: string;
+  readonly created_at: string; readonly has_proof: boolean;
+}
+
+// A single narrow SELECT shared by list/detail. Preserve PostgreSQL microseconds for keyset cursors.
+const REVIEW_SELECT = `
+  SELECT a.id, a.order_id, o.public_reference, o.status AS order_status, o.revision,
+    a.manual_reference, a.amount_piastres, o.total_piastres, a.currency, a.state, o.payment_state,
+    a.method AS attempt_method, o.payment_method,
+    to_char(a.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS created_at,
+    EXISTS (SELECT 1 FROM proof_objects p WHERE p.payment_attempt_id = a.id AND p.state = 'accepted') AS has_proof
+  FROM payment_attempts a JOIN orders o ON o.id = a.order_id
+`;
+
+function reviewSummary(row: ReviewRow): P6ReviewSummary {
+  const amount = Number(row.amount_piastres);
+  const revision = Number(row.revision);
+  if (row.attempt_method !== "instapay" || row.payment_method !== "instapay"
+    || !P6_REVIEW_STATES.includes(row.state as P6ReviewState) || row.state !== row.payment_state
+    || row.currency !== "EGP" || !Number.isSafeInteger(amount) || amount <= 0 || amount !== Number(row.total_piastres)
+    || !Number.isSafeInteger(revision) || revision < 0 || typeof row.has_proof !== "boolean"
+    || (row.manual_reference !== null && !isP6ReviewCode(row.manual_reference))) throw new P6DomainError("service_unavailable");
+  return {
+    attemptId: row.id, orderId: row.order_id, reference: row.public_reference, orderStatus: row.order_status,
+    revision, transferCode: row.manual_reference, expectedAmountPiastres: amount, currency: "EGP",
+    paymentState: row.state as P6ReviewState, createdAt: row.created_at, hasProof: row.has_proof,
+    ...p6ReviewEligibility(row.state, row.payment_state, row.has_proof, row.manual_reference),
+  };
 }
 
 function iso(value: string | Date): string {
@@ -343,6 +380,39 @@ export class P6ProofRepository {
     return result.rows.map((row) => ({ proofId: row.id, attemptId: row.payment_attempt_id, orderId: row.order_id, objectKey: row.object_key, ...metadataFrom(row) }));
   }
 
+  /** Protected-only keyset queue. No customer join, broad snapshots, COUNT or object-store access. */
+  public async listReviewAttempts(input: P6ReviewInput): Promise<{ readonly items: readonly P6ReviewSummary[]; readonly nextCursor?: string }> {
+    const query = parseP6ReviewInput(input);
+    const cursor = decodeP6ReviewCursor(query);
+    const clauses = ["a.method = 'instapay'", "o.payment_method = 'instapay'"];
+    const values: unknown[] = [];
+    if (query.state !== "all") { values.push(query.state); clauses.push(`a.state = $${values.length}`); }
+    if (query.code !== undefined) { values.push(query.code); clauses.push(`a.manual_reference = $${values.length}`); }
+    if (cursor !== undefined) {
+      values.push(cursor.at, cursor.id);
+      clauses.push(`(a.created_at, a.id) < ($${values.length - 1}::timestamptz, $${values.length}::uuid)`);
+    }
+    values.push(query.limit + 1);
+    const result = await this.database.query<ReviewRow>(`${REVIEW_SELECT}
+      WHERE ${clauses.join(" AND ")}
+      ORDER BY a.created_at DESC, a.id DESC LIMIT $${values.length};
+    `, values);
+    const items = result.rows.slice(0, query.limit).map(reviewSummary);
+    const last = items.at(-1);
+    return { items, ...(result.rows.length > query.limit && last !== undefined ? {
+      nextCursor: encodeP6ReviewCursor({ at: last.createdAt, id: last.attemptId, state: query.state, code: query.code ?? null }),
+    } : {}) };
+  }
+
+  public async getReviewAttempt(attemptId: string): Promise<P6ReviewSummary> {
+    const id = requireUuid(attemptId, "payment attempt ID");
+    const result = await this.database.query<ReviewRow>(`${REVIEW_SELECT}
+      WHERE a.id = $1 AND a.method = 'instapay' AND o.payment_method = 'instapay' LIMIT 1;
+    `, [id]);
+    if (result.rows[0] === undefined) throw new P6DomainError("not_found");
+    return reviewSummary(result.rows[0]);
+  }
+
   public async getPrivateProof(attemptId: string): Promise<P6PrivateProofRecord> {
     const result = await this.database.query<ProofRow>(`
       SELECT p.id, p.payment_attempt_id, p.object_key, p.media_type, p.byte_size, p.width, p.height, p.checksum_sha256, p.state,
@@ -375,12 +445,13 @@ export class P6ProofRepository {
     const timestamp = new Date(this.now()).toISOString();
     return await withinTransaction(this.database, async () => {
       const attempt = await this.requireAttempt(attemptId);
-      if (attempt.payment_method !== "instapay" || attempt.state !== "awaiting_manual_check" || attempt.payment_state !== "awaiting_manual_check") throw new P6DomainError("invalid_transition");
-      if (Number(attempt.revision) !== expectedRevision) throw new P6DomainError("revision_conflict");
+      if (attempt.payment_method !== "instapay") throw new P6DomainError("invalid_transition");
       const proof = await this.database.query<{ id: string }>(`
         SELECT id FROM proof_objects WHERE payment_attempt_id = $1 AND state = 'accepted' LIMIT 1;
       `, [attemptId]);
-      if (proof.rows[0] === undefined) throw new P6DomainError("invalid_transition");
+      const eligibility = p6ReviewEligibility(attempt.state, attempt.payment_state, proof.rows[0] !== undefined, attempt.manual_reference);
+      if (nextState === "paid" ? !eligibility.canConfirm : !eligibility.canReject) throw new P6DomainError("invalid_transition");
+      if (Number(attempt.revision) !== expectedRevision) throw new P6DomainError("revision_conflict");
       const payment = await this.database.query<{ id: string }>(`
         UPDATE payment_attempts SET state = $1, updated_at = $2
         WHERE id = $3 AND method = 'instapay' AND state = 'awaiting_manual_check' RETURNING id;

@@ -1,6 +1,7 @@
 import { P6ProofCapabilityService } from "./p6-capability.js";
 import { P6DomainError, P6ProofRepository, type P6MutationContext, type P6PrivateProofRecord, type P6ProofReservation, type P6ProofSubmissionContext } from "./p6-repository.js";
 import { validateSingleP6ProofImage, type P6ProofMetadata } from "./p6-image.js";
+import type { P6ReviewInput, P6ReviewSummary } from "./p6-review.js";
 import type { P6PrivateObjectStore } from "./p6-store.js";
 
 function sameMetadata(left: P6ProofMetadata, right: P6ProofMetadata): boolean {
@@ -65,6 +66,14 @@ export class P6ProofWorkflow {
       }
     }
     return { finalized, abandoned, deferred };
+  }
+
+  public async listReviewAttempts(input: P6ReviewInput): Promise<{ readonly items: readonly P6ReviewSummary[]; readonly nextCursor?: string }> {
+    return await this.repository.listReviewAttempts(input);
+  }
+
+  public async getReviewAttempt(attemptId: string): Promise<P6ReviewSummary> {
+    return await this.repository.getReviewAttempt(attemptId);
   }
 
   public async readPrivateProof(attemptId: string): Promise<{ readonly bytes: Uint8Array; readonly mediaType: "image/jpeg" | "image/png" | "image/webp" }> {

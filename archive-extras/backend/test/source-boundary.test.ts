@@ -27,6 +27,9 @@ test("P1–P8 source remains secret-free while L1 stays capability-gated and L2 
   const l3Source = await readFile(path.join(sourceRoot, "workflows/l3-catalog.ts"), "utf8");
   const p5Source = (await Promise.all(files.filter((file) => file.includes(`${path.sep}p5-`)).map(async (file) => await readFile(file, "utf8")))).join("\n");
   const p6PrivateSource = (await Promise.all(files.filter((file) => file.includes(`${path.sep}p6-`) && !file.endsWith("p6-public.ts")).map(async (file) => await readFile(file, "utf8")))).join("\n");
+  const p6ReviewSource = await readFile(path.join(sourceRoot, "workflows/p6-review.ts"), "utf8");
+  const p6RepositorySource = await readFile(path.join(sourceRoot, "workflows/p6-repository.ts"), "utf8");
+  const p6AdminSource = await readFile(path.join(sourceRoot, "workflows/p6-admin.ts"), "utf8");
   const p6PublicSource = await readFile(path.join(sourceRoot, "workflows/p6-public.ts"), "utf8");
   const p7Source = (await Promise.all(files.filter((file) => file.includes(`${path.sep}p7-`)).map(async (file) => await readFile(file, "utf8")))).join("\n");
   const p8Source = (await Promise.all(files.filter((file) => file.includes(`${path.sep}workspace${path.sep}p8-`)).map(async (file) => await readFile(file, "utf8")))).join("\n");
@@ -101,6 +104,11 @@ test("P1–P8 source remains secret-free while L1 stays capability-gated and L2 
   assert.doesNotMatch(p5Source, /(?:fetch\([^)]*paymob|paymob.*fetch\(|siteverify|campaign|newsletter-subscribers\/send|instapay-proof)/iu, "P5 must not add provider, campaign, or proof implementation routes");
   assert.doesNotMatch(p6PrivateSource, /(?:api\/v1\/public|presign|listObjects|publicUrl|R2Bucket|S3Client|PAYMOB|fetch\()/iu, "P6 domain/protected code stays private-store/provider-free, with HTTP upload isolated");
   assert.doesNotMatch(p6PublicSource, /(?:presign|listObjects|publicUrl|R2Bucket|S3Client|PAYMOB|process\.env|console\.|(?<!\.)\bfetch\s*\(|objects\.(?:put|get|delete)|prepareCapability\(|issueUploadCapability\()/iu, "P6 HTTP must not access providers/storage directly, log sensitive material or renew claims");
+  assert.match(p6RepositorySource, /p6ReviewEligibility\(row\.state/u, "review projection must use shared domain eligibility");
+  assert.match(p6RepositorySource, /p6ReviewEligibility\(attempt\.state/u, "review mutation must use the same eligibility rule");
+  assert.match(p6AdminSource, /page\.items\.map\(projectP6Review\)/u, "queue must use shared explicit payment projection");
+  assert.match(p6AdminSource, /\.\.\.projectP6Review\(detail\)/u, "detail must use the same payment projection");
+  assert.doesNotMatch(p6AdminSource + p6ReviewSource, /(?:objects\.(?:get|put|delete)|object_key|checksum_sha256|contact_snapshot|delivery_snapshot|console\.|process\.env|Deno\.env)/u, "protected review HTTP/query code must not own storage, contact snapshots or logging");
   assert.match(p6PublicSource, /@remix-run\/multipart-parser/u);
   assert.match(p6PublicSource, /parser\.finish\(\)/u);
   assert.match(p6PublicSource, /maxParts: 3/u);

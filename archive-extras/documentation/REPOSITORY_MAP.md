@@ -1,7 +1,7 @@
 # RIGHT FURNITURE — Repository Map
 
-**Version:** 1.9 — living implementation map
-**Last manually re-audited:** 2026-11-29, during L4 synthetic HTTP proof/receipt bundle design
+**Version:** 1.10 — living implementation map
+**Last manually re-audited:** 2026-11-29, during L4 protected review queue/search/detail design
 **Update rule:** update this map in every implementation phase when a route owner, runtime boundary, source root, generated artifact, test seam, permanent record, or phase status changes. This is a navigation/evidence aid; current source and the [complete launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md) remain authoritative.
 
 ---
@@ -212,6 +212,27 @@ Required rules/plan §§6.2–6.4/L4, map/current records and P2/P5/P6/default/r
 
 ---
 
+### 3.11 L4 chunk5 — bounded protected reconciliation reads (implemented, local/test only)
+
+Design was recorded here before source edits. Local/remote equality `e05f107` and applicable rules/plan §6.4/L4/map/permanent records, P2/P5/P6/P3/P8/owner evidence were rechecked. User clarified the deliverable: **working website, working dashboard and manual InstaPay; Paymob attached at the end, nothing unrelated**. This chunk builds the dashboard's required protected review API, not a fake live dashboard or new business feature. P8/browser integration and the full fake storyboard still follow before L4 exit; default/runtime/P0b activation stays disabled. Full audit plan/map/part-by-part audit follows actual implementation completion.
+
+| Boundary | Exact design and reused authority | Verification / scope |
+|---|---|---|
+| Routes/security | Extend P6 protected manifest only: `GET /api/v1/admin/instapay/attempts` and `GET /api/v1/admin/instapay/attempts/:attemptId`. Reuse existing protected P3 host/Access/no-store/CSP/redacted logs and P6 private proof/confirm/reject, no second auth/repository/admin pipeline. Composition completeness must require both new workflow methods, so partial bundles return generic503. | Missing/forged/unapproved/expired identity/wrong host/default/parity checks; query code never enters log/error payload. Public read/lookup remains404, no public transfer code search. |
+| Queue/search | Default `state=awaiting_manual_check`; explicit `all` or one of the five InstaPay states, exact literal `code` (bounded printable ASCII, no trim/case/wildcard normalization), decimal limit1–50 default20, bounded cursor. Reject unknown/repeated query keys. Repository validates its typed input too. Both attempt and order must be InstaPay; no COD/card. Parameterized `manual_reference = ...`, never LIKE/ILIKE/fuzzy/substring/phone search. | State/exact-code/case/wildcard/SQL-like literals, direct/HTTP input bounds and no broad PII projection. No exports/global counts/bank records/secondary settings. |
+| Pagination | Reuse existing P5 keyset + limit+1 concept, not its private decoder verbatim: the new cursor needs length/canonical/filter checks and PostgreSQL microsecond fidelity. Immutable attempt `created_at DESC,id DESC`, six-digit UTC SQL timestamp text (not JS Date truncation), bounded base64url JSON cursor bound to state/code. Fetch≤51, return≤50, next cursor only if an extra row exists. No OFFSET/unbounded reads. | Equal timestamp ties, sub-millisecond timestamps, page end/empty/no repeats or skips, malformed/filter-mismatched cursor and read-only proof. Cursor is position only, not authentication or a stable snapshot; state transitions between pages may remove rows and a refresh finds newly eligible rows. |
+| Safe detail/proof | One shared narrow summary/HTTP allowlist for queue/detail: attempt ID, order ID/reference/status/revision, code or NULL, authoritative amount/EGP, attempt/payment state, created time, accepted-proof presence and derived confirm/reject eligibility. Detail adds only the relative existing protected proof route when accepted; no store read occurs until that explicit authorized proof request. Validate consistent method/state/amount/currency; fail closed on corrupt projection data. No contact/delivery/instructions/raw capability/object key/checksum/bank or provider data. | Exact response/nested key assertions, no object calls on list/detail, accepted-only proof including retained rejected proof, not-found COD/card/missing UUID, safe errors, no state/evidence writes. |
+| Review authority | Reuse one eligibility predicate across projection and mutation. Confirmation needs awaiting-manual-check on order/attempt, accepted proof and a non-NULL/nonempty code; rejection may reject an accepted unmatched legacy proof even without a code. Existing expected revision, external_match_confirmed:true HTTP guard, reason bounds, atomic events/audit and independent order lifecycle remain. | Confirm/reject after locating exact expected code/amount; stale/false-match/NULL-code guard failures; no auto-paid, no public status claim or replacement. |
+| Schema/query support | Justified new forward-only0009 adds only two small partial queue indexes (state+time+UUID and all-InstaPay time+UUID); existing unique manual-reference index already owns exact lookup. No new table/column/data rewrite or edits to0001–0008. Existing migration runner/checksum/upgrade/recovery harness reused. | Fresh/upgrade/index definition/idempotent migration checks, restored history. No production database/migration/load claim. |
+
+**Reuse research:** existing P3 shell/logging, P5 keyset/bounds/UUID concepts, P6 repository/workflow/state/confirmation/validation and Zod/SQL primitives cover the feature. No new dependency/auth/search framework, copied external code or infrastructure action is needed. Official PostgreSQL17 `queries.sgml` (`https://github.com/postgres/postgres/blob/REL_17_STABLE/doc/src/sgml/queries.sgml`, blob `a326960ff4dfb714daa30644a94f1a1774601a8d`) was reread: LIMIT needs a unique ORDER BY for predictable subsets and large OFFSET still computes skipped rows. Preserve exact DB precision and UUID tie-break rather than install a generic paginator that loses filter/precision semantics.
+
+---
+
+**Implementation/navigation:** `src/workflows/p6-review.ts` owns strict query/cursor parsing, canonical filter binding, shared eligibility and HTTP item projection. P6 repository owns shared narrow precision-preserving SQL list/detail and state transitions; workflow delegates without storage access; P6 admin reuses P3 and the item projector. `routes.ts` exact manifest and composition completeness expand together; neither default adapter nor `runtime/` changes. `0009_l4_instapay_review_queue.sql` adds the two query indexes only. `test/l4-review.test.ts` contains eight positive/adversarial cases; migration/recovery and source-boundary tests guard history, reuse and private authority. P6 runbook/contract §5.1 document the exact wire shape, pagination semantics and deferred operational work. Post-restoration central verification PASS:108 backend/58 static-project (including14 docs)/TypeScript/build/audit0/2 inline+7 external JS parse; focused review/P6/submission/composition/HTTP/migration/source39/39.19 source/migration +10 documentation mutations failed intended assertions and restored byte-exactly. Manual reread/diff traced input→P3→repository→projection, parameter scopes/precision/ties, no object/material/log leakage, complete pairing/default gates and atomic review. Not real Worker/browser/provider/PostgreSQL load/operations or the deferred full-project audit.
+
+---
+
 ## 4. Test and verification map
 
 | Path | What it proves | Scope limit |
@@ -248,6 +269,6 @@ Required rules/plan §§6.2–6.4/L4, map/current records and P2/P5/P6/default/r
 
 ## 7. Current next step
 
-**L4 chunk 4 implemented locally:** §3.10 completes the explicitly injected synthetic receipt/upload HTTP bundle; default Worker/runtime remain disabled. Next bounded chunk: fresh reread/map, then protected bounded review list/exact-code/payment-state search/detail using existing P3/P6 authority. P8 pending-review models and whole fake customer/staff storyboard remain L4 work; no L4 exit/L5 or operational/P0b activation is claimed.
+**L4 chunk5 implemented locally:** §§3.10–3.11 complete the explicitly injected synthetic receipt/upload bundle and protected bounded review queue/exact-code/state search/detail using existing P3/P6 authority; default Worker/runtime remain disabled. Next bounded chunk: fresh reread/map, then truthful P8 pending-review request/receipt/review models and complete fake customer/staff storyboard. P8 pending-review models and whole fake customer/staff storyboard remain L4 work; no L4 exit/L5 or operational/P0b activation is claimed.
 
 **User-requested audit handoff:** after implementation is actually complete, prepare the full-project audit plan and complete repository/evidence map first, then review/audit part by part with the user. Do not start claiming whole-project audit completion from these chunk verifications. Continue maintaining this existing map rather than creating a competing map. Owner/provider/real PostgreSQL/browser/operations evidence remains explicitly separate.

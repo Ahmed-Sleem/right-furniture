@@ -21,7 +21,7 @@ const p8Runbook = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/P8_WOR
 
 test('backend plan preserves the reviewed minimal scope and separates code from launch activation', () => {
   assert.match(checklist, /\*\*Version:\*\* 3\.3 — repository-first, final-launch-account execution plan/);
-  assert.match(contract, /\*\*Version:\*\* 1\.9 — repository-first target contract, L4 synthetic HTTP proof\/receipt boundary reconciled/);
+  assert.match(contract, /\*\*Version:\*\* 1\.10 — repository-first target contract, L4 protected review boundary reconciled/);
   assert.match(checklist, /P0a authorizes repository-local\/test-only implementation/);
   assert.match(checklist, /all P1–P8 code-only phases were completed and merged before beginning any P0b account, credential, Cloudflare, payment-provider, database, DNS, storage, or deployment task/);
   assert.match(checklist, /temporary noindex Cloudflare Pages \*\*static\*\* review host/);
@@ -228,6 +228,18 @@ test('L4 synthetic HTTP bundle documents parser limits and protected pairing wit
   assert.match(p6Runbook, /through EOF and `finish\(\)` precedes/);
   assert.match(p6Runbook, /not a production per-IP policy/);
   assert.match(contract, /No route is activated in the default Worker\/runtime/);
-  assert.match(completeLaunchPlan, /Protected queue\/search\/detail, P8 models and full fake storyboard remain incomplete/);
+  assert.match(completeLaunchPlan, /P8 models and full fake storyboard remain incomplete/);
   assert.match(repositoryMap, /full-project audit plan and complete repository\/evidence map first/);
+});
+
+
+test('L4 protected review contract preserves bounded private reconciliation and the remaining implementation scope', () => {
+  assert.match(repositoryMap, /### 3\.11 L4 chunk5 — bounded protected reconciliation reads \(implemented, local\/test only\)/);
+  assert.match(contract, /maximum51 fetched\/50 returned/);
+  assert.match(contract, /exact literal, case-sensitive1–128/);
+  assert.match(contract, /PostgreSQL microseconds preserved/);
+  assert.match(p6Runbook, /List\/detail never read private objects/);
+  assert.match(p6Runbook, /NULL\/empty legacy codes cannot confirm/);
+  assert.match(p6Runbook, /P8 models and full fake storyboard remain incomplete/);
+  assert.match(repositoryMap, /Paymob attached at the end, nothing unrelated/);
 });

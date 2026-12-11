@@ -169,6 +169,8 @@ function isP5CapabilityComplete(capability: ApplicationP5Capability): boolean {
 function isP6CapabilityComplete(capability: ApplicationP6Capability): boolean {
   const workflow = isRecord(capability) && isRecord(capability.adminDependencies) ? capability.adminDependencies.workflow : undefined;
   return isRecord(workflow)
+    && typeof workflow.listReviewAttempts === "function"
+    && typeof workflow.getReviewAttempt === "function"
     && typeof workflow.readPrivateProof === "function"
     && typeof workflow.confirmInstapay === "function"
     && typeof workflow.rejectInstapay === "function";

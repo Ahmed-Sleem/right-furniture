@@ -30,6 +30,7 @@ test("P2 applies checked SQL migrations once and rejects an edited migration his
       "0006_p7_card_gateway_invariants.sql",
       "0007_l4_transfer_reference_immutable.sql",
       "0008_l4_manual_instructions_snapshot.sql",
+      "0009_l4_instapay_review_queue.sql",
     ]);
     const tables = await executor.query<{ table_name: string }>(`
       SELECT table_name FROM information_schema.tables
@@ -183,7 +184,7 @@ test("L4 forward migration preserves historical references and freezes binding w
     await database.exec("UPDATE payment_attempts SET capability_version = 1;");
     await assert.rejects(() => database.exec("UPDATE payment_attempts SET manual_reference = 'RF-CHANGED';"), /transfer reference is immutable/);
     const applied = await database.query<{ count: number | string }>("SELECT count(*) AS count FROM schema_migrations;");
-    assert.equal(Number(applied.rows[0]?.count), 8);
+    assert.equal(Number(applied.rows[0]?.count), 9);
   } finally {
     await database.close();
     await rm(directory, { recursive: true, force: true });

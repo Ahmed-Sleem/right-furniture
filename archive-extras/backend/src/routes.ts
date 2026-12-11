@@ -166,6 +166,8 @@ export const P6_PUBLIC_ROUTE_MANIFEST = [
 ] as const;
 
 export const P6_ADMIN_ROUTE_MANIFEST = [
+  { method: "GET", path: "/api/v1/admin/instapay/attempts", purpose: "Protected bounded exact-code/state reconciliation queue." },
+  { method: "GET", path: "/api/v1/admin/instapay/attempts/:attemptId", purpose: "Protected safe expected amount/code and proof-presence detail." },
   { method: "GET", path: "/api/v1/admin/instapay/attempts/:attemptId/proof", purpose: "Protected no-store private proof read." },
   { method: "POST", path: "/api/v1/admin/instapay/attempts/:attemptId/confirm", purpose: "Protected external-reconciliation payment confirmation." },
   { method: "POST", path: "/api/v1/admin/instapay/attempts/:attemptId/reject", purpose: "Protected reconciliation rejection with reason." },
@@ -174,6 +176,8 @@ export const P6_ADMIN_ROUTE_MANIFEST = [
 /** Exact upload plus finite protected review/read seams; never public reads or lookup. */
 export function assertP6RouteManifestIsScoped(): void {
   const expectedAdmin = new Set([
+    "GET /api/v1/admin/instapay/attempts",
+    "GET /api/v1/admin/instapay/attempts/:attemptId",
     "GET /api/v1/admin/instapay/attempts/:attemptId/proof",
     "POST /api/v1/admin/instapay/attempts/:attemptId/confirm",
     "POST /api/v1/admin/instapay/attempts/:attemptId/reject",
