@@ -3,6 +3,8 @@ import * as z from "zod";
 import { validateInput } from "../validation.js";
 import { normalizeBoundedPlainText } from "./p4-validation.js";
 
+export const P6_REJECTION_REASON_MAX = 500;
+
 const confirmationSchema = z.object({
   expected_revision: z.number().int().min(0),
   external_match_confirmed: z.literal(true),
@@ -22,6 +24,6 @@ export function parseP6Rejection(input: unknown): { readonly expectedRevision: n
   const parsed = validateInput(rejectionSchema, input);
   return {
     expectedRevision: parsed.expected_revision,
-    reason: normalizeBoundedPlainText(parsed.rejection_reason, 1, 500, "InstaPay reconciliation rejection reason"),
+    reason: normalizeBoundedPlainText(parsed.rejection_reason, 1, P6_REJECTION_REASON_MAX, "InstaPay reconciliation rejection reason"),
   };
 }

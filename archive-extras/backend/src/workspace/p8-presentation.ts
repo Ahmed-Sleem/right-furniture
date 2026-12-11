@@ -47,3 +47,9 @@ export const P8_ORDER_ACTION_LABELS: Readonly<Record<P5OrderAction, string>> = {
   order_cancel: "Cancel order",
   cod_confirm_collected: "Record COD collected",
 };
+
+
+export const P8_INSTAPAY_ACTION_LABELS = {
+  instapay_confirm: "Record external payment match",
+  instapay_reject: "Reject InstaPay payment",
+} as const;

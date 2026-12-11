@@ -1,10 +1,11 @@
-import { adminInstapayFilter, type AdminInstapayFilter, type AdminInstapayAttempt, type AdminInstapayPage } from "./instapay-model.js";
+import { adminInstapayFilter, type AdminInstapayFilter, type AdminInstapayDetail, type AdminInstapayAction, type AdminInstapayPage } from "./instapay-model.js";
+import { P6_REJECTION_REASON_MAX } from "../workflows/p6-validation.js";
 import { P6_REVIEW_CODE_MAX, P6_REVIEW_STATES } from "../workflows/p6-review.js";
 import { P8_CURRENT_DATE_RANGE_MAX_DAYS } from "../workspace/p8-admin-client.js";
 import type { AdminAnalyticsRange, AdminOrderAnalytics } from "./analytics-model.js";
 import type { AdminCustomersPage, AdminCustomerDetail } from "./customers-model.js";
 import { P5_SEARCH_MIN, P5_SEARCH_MAX, P5_CUSTOMER_HISTORY_LIMIT, P5_STAFF_NOTE_MAX, P5_CANCELLATION_REASON_MAX } from "../workflows/p5-validation.js";
-import { P8_STATE_MESSAGES, P8_VIEW_LABELS, p8PaymentStatusLabel, P8_ORDER_ACTION_LABELS } from "../workspace/p8-presentation.js";
+import { P8_STATE_MESSAGES, P8_VIEW_LABELS, p8PaymentStatusLabel, P8_ORDER_ACTION_LABELS, P8_INSTAPAY_ACTION_LABELS } from "../workspace/p8-presentation.js";
 import { actionButton, privateProofImage, dateRangeForm, recordSearchForm, sectionNavigation, confirmedActionForm, focusContent, tableElement, textElement } from "./dom.js";
 import type { AdminOrderDetail } from "./order-detail-model.js";
 import type { P5OrderAction } from "../workflows/p5-order-policy.js";
@@ -27,7 +28,7 @@ export interface AdminOrdersViewActions {
   readonly next: () => void;
   readonly close: () => void;
   readonly open: (id: string) => void;
-  readonly review: (kind: P5OrderAction) => void;
+  readonly review: (kind: P5OrderAction | AdminInstapayAction) => void;
   readonly submit: (value: string, confirmed: boolean) => void;
   readonly cancelReview: () => void;
   readonly reload: () => void;
@@ -67,15 +68,15 @@ export class AdminOrdersView {
       : state === "invalid_range" ? `Enter valid dates spanning 1–${P8_CURRENT_DATE_RANGE_MAX_DAYS} inclusive UTC calendar days. Nothing was sent.`
       : state === "invalid_filter" ? `Choose a review state and an empty or exact 1–${P6_REVIEW_CODE_MAX} printable ASCII transfer code. Nothing was sent.`
       : state === "invalid_search" ? `Search must be empty or contain ${P5_SEARCH_MIN}–${P5_SEARCH_MAX} plain-text characters.`
-      : state === "uncertain" ? "The action outcome could not be confirmed. Reconnect and check the latest order before trying another action."
-      : state === "rejected" ? "The action was not accepted. Reload the order before another action."
+      : state === "uncertain" ? `The action outcome could not be confirmed. Reconnect and check the latest ${this.section === "instapay" ? "attempt" : "order"} before trying another action.`
+      : state === "rejected" ? `The action was not accepted. Reload the ${this.section === "instapay" ? "attempt" : "order"} before another action.`
       : P8_STATE_MESSAGES[state];
     if (state === "idle" || state === "paused" || state === "denied") {
       this.controls.append(actionButton(document, state === "idle" ? "Connect" : "Reconnect", this.actions.connect));
     } else if (state === "error" || state === "uncertain") {
       this.controls.append(actionButton(document, "Retry connection", this.actions.connect));
     } else if (state === "conflict" || state === "rejected") {
-      this.controls.append(actionButton(document, "Reload order", this.actions.reload), actionButton(document, "Back to orders", this.actions.refresh));
+      this.controls.append(actionButton(document, this.section === "instapay" ? "Reload attempt" : "Reload order", this.actions.reload), actionButton(document, this.section === "instapay" ? "Back to InstaPay queue" : "Back to orders", this.actions.refresh));
     } else if (state === "ready" || state === "empty" || state === "invalid_search" || state === "invalid_filter") {
       if (this.section === "instapay") this.controls.append(recordSearchForm(document, "Exact transfer code (optional)", filter.code ?? "", P6_REVIEW_CODE_MAX,
         (code, state) => this.actions.filterInstapay(state ?? "", code), { label: "Payment review state", value: filter.state,
@@ -123,8 +124,8 @@ export class AdminOrdersView {
     for (const button of this.controls.querySelectorAll<HTMLButtonElement>("nav button")) button.disabled = false;
   }
   public removeProof(): void { for (const image of this.content.querySelectorAll("img")) { image.removeAttribute("src"); image.remove(); } }
-  public attemptDetail(attempt: AdminInstapayAttempt, proofUrl?: string, failed = false): void {
-    this.render("loading", undefined, "", false); this.finishDetail("attempt_detail");
+  public attemptDetail(attempt: AdminInstapayDetail, proofUrl?: string, failed = false, review?: AdminInstapayAction, invalid = false): void {
+    this.render("loading", undefined, "", false); this.finishDetail(review === undefined ? "attempt_detail" : "review");
     this.status.textContent = failed ? "The private image could not be displayed. It was cleared; reload the attempt or explicitly retry viewing." : `InstaPay attempt for ${attempt.reference}. Payment status is read-only; a recorded proof does not establish payment.`;
     const document = this.document;
     this.controls.prepend(actionButton(document, "Back to InstaPay queue", this.actions.refresh), actionButton(document, "Reload attempt", this.actions.reload));
@@ -133,9 +134,22 @@ export class AdminOrdersView {
       ["Transfer code", attempt.transfer_code ?? "Not recorded"], ["Expected amount", adminEgp(attempt.expected_amount_piastres)],
       ["Payment status", p8PaymentStatusLabel(attempt.payment_state)], ["Proof recorded", attempt.has_proof ? "Yes" : "No"], ["Created at", attempt.created_at],
     ]), actionButton(document, `View ${attempt.reference}`, () => this.actions.open(attempt.order_id)));
-    if (attempt.has_proof) this.controls.append(actionButton(document, proofUrl === undefined ? "View private proof" : "Hide private proof", proofUrl === undefined ? this.actions.showProof : this.actions.hideProof));
+    if (review === undefined && attempt.has_proof) this.controls.append(actionButton(document, proofUrl === undefined ? "View private proof" : "Hide private proof", proofUrl === undefined ? this.actions.showProof : this.actions.hideProof));
     if (proofUrl !== undefined) this.content.append(privateProofImage(document, proofUrl, `Private receipt image for ${attempt.reference}; not confirmation of payment.`, this.actions.proofError));
-    focusContent(this.content);
+    if (review === undefined) {
+      for (const kind of attempt.allowedActions) this.controls.append(actionButton(document, P8_INSTAPAY_ACTION_LABELS[kind], () => this.actions.review(kind)));
+      focusContent(this.content);
+    } else {
+      const match = `transfer code ${attempt.transfer_code ?? "not recorded"} and exact expected amount ${adminEgp(attempt.expected_amount_piastres)}`;
+      this.status.textContent = invalid ? "Check the required acknowledgment and bounded plain-text rejection reason. Nothing was sent."
+        : `Review ${P8_INSTAPAY_ACTION_LABELS[review]} for ${attempt.reference}, revision ${attempt.revision}. Check external collected-payment records for ${match}. A screenshot is not a payment match. This decision does not change the order status.`;
+      const form = confirmedActionForm(document, { label: P8_INSTAPAY_ACTION_LABELS[review],
+        ...(review === "instapay_reject" ? { textLabel: "Rejection reason (required, no bank-account or private transfer details)" } : {}),
+        confirmationLabel: review === "instapay_confirm" ? `I checked the external collected-payment records and confirmed ${match} match this order.` : "I reviewed this attempt and confirm rejection with the stated reason.",
+        cancelLabel: "Back to attempt", requiredText: review === "instapay_reject", maxLength: P6_REJECTION_REASON_MAX,
+        submit: this.actions.submit, cancel: this.actions.cancelReview });
+      this.content.prepend(form); form.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus();
+    }
   }
   public customerDetail(customer: AdminCustomerDetail): void {
     this.render("loading", undefined, "", false);

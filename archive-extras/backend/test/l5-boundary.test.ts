@@ -106,15 +106,15 @@ test("L5 analytics shares date validation, integer display and native lifecycle 
 });
 
 
-test("L5 InstaPay native reads share P6 exact filters/cursors/time/limits and omit unfinished proof/payment authority", () => {
+test("L5 InstaPay native reads share P6 exact filters/cursors/time/limits and omit private storage/local payment authority", () => {
   const read = (file: string) => readFileSync(join(sourceRoot, file), "utf8");
   const model = read("admin/instapay-model.ts");
   for (const shared of ["parseP6ReviewInput", "decodeP6ReviewCursor", "isP6ReviewCode", "isP6ReviewTimestamp", "ADMIN_RECORD_PAGE_SIZE", "adminNonnegativeInteger", "adminRecordId", "summarySchema"]) assert.ok(model.includes(shared));
   assert.match(model, /\.refine\(isP6ReviewTimestamp\)/u);
-  assert.doesNotMatch(model, /can_confirm:|can_reject:|proof_path:|object_key:|p6ReviewEligibility|new Date|\.trim\(|\.normalize\(/u);
+  assert.doesNotMatch(model, /proof_path:|object_key:|p6ReviewEligibility|new Date|\.trim\(|\.normalize\(/u);
   const view = read("admin/orders-view.ts");
   for (const shared of ["P6_REVIEW_CODE_MAX", "P6_REVIEW_STATES", "recordSearchForm", "tableElement", "p8PaymentStatusLabel", "adminEgp"]) assert.ok(view.includes(shared));
-  assert.doesNotMatch(view, /instapay_confirm|instapay_reject|createObjectURL|\/proof|createElement\("(?:select|form|input|button|table)"/u);
+  assert.doesNotMatch(view, /createObjectURL|\/proof|createElement\("(?:select|form|input|button|table)"/u);
   assert.match(read("admin/theme.css"), /input, select, textarea, button/u);
   const controller = read("admin/orders-controller.ts");
   assert.match(controller, /adminInstapayPage\(result\.data, result\.nextCursor/u);
@@ -139,4 +139,23 @@ test("L5 proof viewing shares request, byte/image/session authority and confines
   assert.match(read("admin/orders-view.ts"), /privateProofImage\(document, proofUrl/u);
   const theme = read("admin/theme.css"); assert.match(theme, /img \{ max-inline-size: var\(--rf-fluid\); block-size: auto; \}/u);
   const policy = read("security/admin-headers.ts"); assert.match(policy, /img-src blob:;/u); assert.doesNotMatch(policy, /img-src (?:'self'|data:|https:|\*)/u);
+});
+
+
+test("L5 decisions reuse protected command, form, validation and state owners without a second controller or business rule", () => {
+  const read = (file: string) => readFileSync(join(sourceRoot, file), "utf8");
+  const model = read("admin/instapay-model.ts");
+  for (const shared of ["parseP6Confirmation", "parseP6Rejection", "assertP8ExpectedRevision"]) assert.ok(model.includes(shared));
+  assert.match(model, /can_confirm: z\.boolean\(\), can_reject: z\.boolean\(\)/u);
+  assert.doesNotMatch(model, /p6ReviewEligibility|awaiting_manual_check.*&&|safePlainText|normalizeBoundedPlainText/u);
+  const view = read("admin/orders-view.ts");
+  for (const shared of ["P6_REJECTION_REASON_MAX", "P8_INSTAPAY_ACTION_LABELS", "confirmedActionForm", "confirmationLabel", "cancelLabel"]) assert.ok(view.includes(shared));
+  assert.doesNotMatch(view, /createElement\("(?:form|textarea|input|button)"|maxLength: 500/u);
+  const controller = read("admin/orders-controller.ts");
+  assert.equal((controller.match(/this\.session\.command\(/gu) ?? []).length, 1);
+  assert.match(controller, /adminInstapayCommand\(attempt, kind, value, confirmed\)/u);
+  assert.match(read("workspace/p8-admin-client.ts"), /parseP6Rejection\(\{ expected_revision: revision, rejection_reason: command\.reason \}\)/u);
+  assert.match(read("workflows/p6-validation.ts"), /parsed\.rejection_reason, 1, P6_REJECTION_REASON_MAX/u);
+  const dom = read("admin/dom.ts"); assert.match(dom, /options\.confirmationLabel \?\?/u); assert.match(dom, /options\.cancelLabel \?\?/u);
+  assert.ok(!readdirSync(join(sourceRoot, "admin")).includes("instapay-controller.ts"));
 });

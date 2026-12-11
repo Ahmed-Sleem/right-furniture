@@ -162,7 +162,7 @@ test("L5 served browser bundle boots native Orders against composed API without 
   const dom = new JSDOM(html, { url: `https://${host}/staff/`, runScripts: "outside-only", pretendToBeVisual: true });
   try {
     const order = await fixture.order("cod"); assert.equal(order.response.status, 201);
-    let calls = 0; let functionCalls = 0;
+    let calls = 0; let functionCalls = 0; let loseNextWrite = false; let decisionWrites = 0;
     Object.assign(dom.window, { TextEncoder, TextDecoder, AbortController, Headers, FormData });
     Object.defineProperty(dom.window, "crypto", { value: webcrypto });
     const liveProofs = new Set<string>(); let proofUrls = 0; let proofRevoked = 0;
@@ -170,11 +170,12 @@ test("L5 served browser bundle boots native Orders against composed API without 
     dom.window.URL.revokeObjectURL = (url: string) => { assert.equal(dom.window.document.querySelector("img"), null); assert.ok(liveProofs.delete(url)); proofRevoked++; };
     dom.window.Function = function () { functionCalls++; throw new Error("Dynamic compilation blocked by test CSP model"); } as unknown as FunctionConstructor;
     dom.window.fetch = async (input, init) => {
-      calls++; const headers = new Headers(init?.headers); assert.equal(headers.has("Cf-Access-Jwt-Assertion"), false);
+      calls++; if (init?.method === "POST" && String(input).includes("/instapay/")) decisionWrites++; const headers = new Headers(init?.headers); assert.equal(headers.has("Cf-Access-Jwt-Assertion"), false);
       headers.set("Host", host); headers.set("Cf-Access-Jwt-Assertion", assertion); if (dom.window.document.cookie) headers.set("Cookie", dom.window.document.cookie);
       if (init?.method === "POST") { headers.set("Origin", `https://${host}`); headers.set("Sec-Fetch-Site", "same-origin"); }
       const response = await app(new Request(`https://${host}${String(input)}`, { ...init, headers }));
-      const cookie = response.headers.get("Set-Cookie"); if (cookie) dom.window.document.cookie = cookie; return response;
+      const cookie = response.headers.get("Set-Cookie"); if (cookie) dom.window.document.cookie = cookie;
+      if (loseNextWrite && init?.method === "POST") { loseNextWrite = false; throw new Error("synthetic lost response"); } return response;
     };
     dom.window.eval(js); const root = dom.window.document.getElementById("rf-admin-app")!;
     assert.equal(calls, 0); assert.equal(root.querySelector("main")?.getAttribute("data-rf-state"), "idle");
@@ -219,6 +220,33 @@ test("L5 served browser bundle boots native Orders against composed API without 
     assert.equal(calls, 12); assert.equal(fixture.calls.get, objectsBefore.get + 1); assert.equal(proofUrls, 1); assert.equal(functionCalls, 0);
     assert.equal(root.querySelector("img")!.src, [...liveProofs][0]); assert.match(root.querySelector("img")!.alt, /not confirmation of payment/);
     [...root.querySelectorAll("button")].find((button) => button.textContent === "Hide private proof")!.click(); assert.equal(liveProofs.size, 0); assert.equal(proofRevoked, 1);
+    const click = (label: string) => { const button = [...root.querySelectorAll("button")].find((item) => item.textContent === label); assert.ok(button, label); button.click(); };
+    const submit = () => root.querySelector("form")!.dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
+    click("Record external payment match"); assert.equal(root.querySelector("textarea,img"), null);
+    assert.match(root.textContent!, /external collected-payment records.*EGP 35900\.00/);
+    submit(); await new Promise((resolve) => setImmediate(resolve)); assert.equal(decisionWrites, 0);
+    root.querySelector<HTMLInputElement>('[name="confirmed"]')!.checked = true; submit();
+    await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "attempt_detail");
+    assert.match(root.textContent!, /Payment recorded by an authorized server workflow/); assert.equal(decisionWrites, 1);
+    assert.ok(![...root.querySelectorAll("button")].some((item) => item.textContent === "Record external payment match"));
+    const rejected = await fixture.order("instapay", "synthetic-served-reject-key-000001"); await fixture.workflow.submitProof(rejected.receipt.instapay!.proof_upload!.capability, [p6Png()]);
+    click("Back to InstaPay queue"); await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "ready");
+    root.querySelector("select")!.value = "all"; root.querySelector("input")!.value = rejected.receipt.instapay!.transfer_code!; submit();
+    await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "ready");
+    [...root.querySelectorAll("button")].find((item) => item.textContent?.startsWith("View attempt "))!.click();
+    await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "attempt_detail");
+    click("Reject InstaPay payment"); root.querySelector("textarea")!.value = "No external match";
+    root.querySelector<HTMLInputElement>('[name="confirmed"]')!.checked = true; loseNextWrite = true; submit();
+    await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "uncertain");
+    assert.equal(decisionWrites, 2); assert.equal(root.querySelector("table,form,img"), null); assert.match(root.textContent!, /latest attempt/);
+    const failedCalls = calls; await new Promise((resolve) => setImmediate(resolve)); assert.equal(calls, failedCalls);
+    click("Retry connection"); await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "empty");
+    root.querySelector("select")!.value = "all"; root.querySelector("input")!.value = rejected.receipt.instapay!.transfer_code!; submit();
+    await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "ready");
+    [...root.querySelectorAll("button")].find((item) => item.textContent?.startsWith("View attempt "))!.click();
+    await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "attempt_detail");
+    assert.match(root.textContent!, /Payment review rejected/); assert.equal(decisionWrites, 2); assert.equal(functionCalls, 0);
+    assert.ok(![...root.querySelectorAll("button")].some((item) => item.textContent === "Reject InstaPay payment"));
     assertion = await access.issueAssertion({ email: "outsider@example.test" });
     [...root.querySelectorAll("button")].find((button) => button.textContent === "View private proof")!.click();
     await waitFor(() => root.querySelector("main")?.getAttribute("data-rf-state") === "denied");

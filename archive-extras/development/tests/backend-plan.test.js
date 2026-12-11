@@ -327,3 +327,13 @@ test('L5 private proof viewing documents bounded transient resources and keeps p
   assert.match(p8Runbook, /Confirm\/reject controls remain hidden until the full external code\+amount match\/CSRF\/revision flow is implemented/);
   assert.match(completeLaunchPlan, /Actual browser decoder\/CSP\/layout\/AT\/bfcache, Cloudflare\/storage\/DEC\/P0b\/operations and website checkout remain separate unverified gates/);
 });
+
+
+test('L5 InstaPay decisions document explicit external matching, authoritative recovery and remaining browser gates', () => {
+  assert.match(repositoryMap, /### 3\.21 L5 chunk9 — explicit InstaPay reconciliation decisions \(implemented, opt-in; design recorded before source\)/);
+  assert.match(p8Runbook, /Staff must search external collected-payment records and verify the exact transfer code and expected EGP amount/);
+  assert.match(p8Runbook, /Reconnect resets the queue to awaiting manual review, so recovery of paid\/rejected records requires All review states plus exact code/);
+  assert.match(completeLaunchPlan, /No default\/operational activation; L5 real-browser\/manual staff evidence and owner-authorized scope reconciliation remain before L6 entry/);
+  const readme = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/README.md'), 'utf8');
+  assert.match(readme, /L5 chunk9 adds server-eligible explicit InstaPay external-code\+amount acknowledgment and bounded rejection through the shared native form\/controller\/session\/P6 authority/);
+});

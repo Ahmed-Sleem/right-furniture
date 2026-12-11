@@ -12,7 +12,7 @@ import { createL4HttpFixture } from "./support/l4-http-fixtures.js";
 import { p6Png } from "./support/p6-fixtures.js";
 
 const id = "30000000-0000-7000-8000-000000000001";
-const row = () => ({ attempt_id: id, order_id: id, reference: "RF-PROOF-SYNTHETIC", order_status: "new", revision: 0, transfer_code: "RF-EXACT-CODE", expected_amount_piastres: 3590000, currency: "EGP", payment_state: "awaiting_manual_check", created_at: "2027-04-15T09:00:00.123456Z", has_proof: true });
+const row = () => ({ attempt_id: id, order_id: id, reference: "RF-PROOF-SYNTHETIC", order_status: "new", revision: 0, transfer_code: "RF-EXACT-CODE", expected_amount_piastres: 3590000, currency: "EGP", payment_state: "awaiting_manual_check", created_at: "2027-04-15T09:00:00.123456Z", has_proof: true, can_confirm: true, can_reject: true });
 const state = (root: HTMLElement) => root.querySelector("main")?.getAttribute("data-rf-state");
 const tick = async () => { await new Promise((resolve) => setImmediate(resolve)); };
 async function waitFor(done: () => boolean) { const deadline = Date.now() + 5000; while (!done()) { assert.ok(Date.now() < deadline); await new Promise((resolve) => setTimeout(resolve, 10)); } }

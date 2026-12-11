@@ -1,5 +1,5 @@
 import type { AdminProofResponse } from "./json-transport.js";
-import { adminInstapayAttempt, adminInstapayFilter, adminInstapayPage, type AdminInstapayFilter, type AdminInstapayAttempt } from "./instapay-model.js";
+import { adminInstapayCommand, isAdminInstapayAction, adminInstapayAttempt, adminInstapayFilter, adminInstapayPage, type AdminInstapayAction, type AdminInstapayFilter, type AdminInstapayDetail } from "./instapay-model.js";
 import { adminOrderAnalytics, adminAnalyticsRange, type AdminAnalyticsRange } from "./analytics-model.js";
 import { adminCustomerDetail, adminCustomersPage } from "./customers-model.js";
 import type { P5OrderAction } from "../workflows/p5-order-policy.js";
@@ -31,11 +31,11 @@ export class AdminOrdersController {
   private instapayFilter: AdminInstapayFilter | undefined;
   private range: AdminAnalyticsRange | undefined;
   private nextCursor: string | undefined;
-  private detailAttempt: AdminInstapayAttempt | undefined;
+  private detailAttempt: AdminInstapayDetail | undefined;
   private proofUrl: string | undefined;
   private detailOrder: AdminOrderDetail | undefined;
   private selectedId: string | undefined;
-  private selectedAction: P5OrderAction | undefined;
+  private selectedAction: P5OrderAction | AdminInstapayAction | undefined;
   private readonly onPageHide = () => this.clear(false);
   private readonly onVisibility = () => { if (this.document.hidden) this.clear(false); };
 
@@ -122,7 +122,7 @@ export class AdminOrdersController {
     await this.read(undefined);
   }
   public async filterInstapay(state: string, code: string): Promise<void> {
-    if (this.disposed || this.busy || this.document.hidden || this.view.section !== "instapay" || this.session.snapshot().kind !== "ready") return;
+    if (this.disposed || this.busy || this.selectedAction !== undefined || this.document.hidden || this.view.section !== "instapay" || this.session.snapshot().kind !== "ready") return;
     try { this.instapayFilter = adminInstapayFilter(state, code); }
     catch {
       this.releaseProof(); this.detailAttempt = undefined; this.instapayFilter = undefined; this.nextCursor = undefined; this.selectedId = undefined;
@@ -137,12 +137,12 @@ export class AdminOrdersController {
     this.proofUrl = undefined;
   }
   public hideProof(failed = false): void {
-    if (this.disposed || this.busy || this.detailAttempt === undefined) return;
+    if (this.disposed || this.busy || this.selectedAction !== undefined || this.detailAttempt === undefined) return;
     this.releaseProof(); this.view.attemptDetail(this.detailAttempt, undefined, failed);
   }
   public async showProof(): Promise<void> {
     const attempt = this.detailAttempt;
-    if (this.disposed || this.busy || this.document.hidden || this.view.section !== "instapay" || this.session.snapshot().kind !== "ready" || attempt === undefined || !attempt.has_proof || this.proofUrl !== undefined) return;
+    if (this.disposed || this.busy || this.selectedAction !== undefined || this.document.hidden || this.view.section !== "instapay" || this.session.snapshot().kind !== "ready" || attempt === undefined || !attempt.has_proof || this.proofUrl !== undefined) return;
     const generation = ++this.generation; this.busy = true; this.releaseProof(); this.view.render("loading");
     try {
       const result = await this.session.proof(attempt.attempt_id);
@@ -206,20 +206,37 @@ export class AdminOrdersController {
     } finally { if (generation === this.generation) this.busy = false; }
   }
   public async reload(): Promise<void> { if (this.selectedId !== undefined && this.view.section !== "analytics") await this.openRecord(this.selectedId, this.view.section); }
-  public review(kind: P5OrderAction): void {
-    if (this.disposed || this.busy || this.document.hidden || this.detailOrder === undefined || !this.detailOrder.allowedActions.includes(kind)) return;
-    this.selectedAction = kind; this.view.detail(this.detailOrder, kind);
+  public review(kind: P5OrderAction | AdminInstapayAction): void {
+    if (this.disposed || this.busy || this.document.hidden || this.session.snapshot().kind !== "ready") return;
+    if (isAdminInstapayAction(kind)) {
+      if (this.view.section !== "instapay" || this.detailAttempt === undefined || !this.detailAttempt.allowedActions.includes(kind)) return;
+      this.releaseProof(); this.selectedAction = kind; this.view.attemptDetail(this.detailAttempt, undefined, false, kind);
+    } else {
+      if (this.view.section !== "orders" || this.detailOrder === undefined || !this.detailOrder.allowedActions.includes(kind)) return;
+      this.selectedAction = kind; this.view.detail(this.detailOrder, kind);
+    }
   }
   public cancelReview(): void {
-    if (this.disposed || this.busy || this.detailOrder === undefined) return;
-    this.selectedAction = undefined; this.view.detail(this.detailOrder);
+    if (this.disposed || this.busy || this.document.hidden) return;
+    this.releaseProof(); this.selectedAction = undefined;
+    if (this.view.section === "instapay" && this.detailAttempt !== undefined) this.view.attemptDetail(this.detailAttempt);
+    else if (this.view.section === "orders" && this.detailOrder !== undefined) this.view.detail(this.detailOrder);
   }
   public async submit(value: string, confirmed: boolean): Promise<void> {
-    const order = this.detailOrder; const kind = this.selectedAction;
-    if (this.disposed || this.busy || this.document.hidden || order === undefined || kind === undefined) return;
-    let command: P8AdminCommand;
-    try { command = adminOrderCommand(order, kind, value, confirmed); }
-    catch { this.view.detail(order, kind, true); return; }
+    const order = this.detailOrder; const attempt = this.detailAttempt; const kind = this.selectedAction;
+    if (this.disposed || this.busy || this.document.hidden || kind === undefined || this.session.snapshot().kind !== "ready") return;
+    let command: P8AdminCommand; let id: string;
+    if (isAdminInstapayAction(kind)) {
+      if (this.view.section !== "instapay" || attempt === undefined) return;
+      id = attempt.attempt_id;
+      try { command = adminInstapayCommand(attempt, kind, value, confirmed); }
+      catch { this.view.attemptDetail(attempt, undefined, false, kind, true); return; }
+    } else {
+      if (this.view.section !== "orders" || order === undefined) return;
+      id = order.id;
+      try { command = adminOrderCommand(order, kind, value, confirmed); }
+      catch { this.view.detail(order, kind, true); return; }
+    }
     const generation = ++this.generation; this.busy = true;
     this.releaseProof(); this.detailAttempt = undefined; this.detailOrder = undefined; this.selectedAction = undefined;
     this.view.render("loading");
@@ -229,7 +246,7 @@ export class AdminOrdersController {
       if (result.status === 401 || result.status === 403) { this.denied(); return; }
       if (result.status === 409 || result.status === 422) { this.view.render(result.status === 409 ? "conflict" : "rejected"); return; }
       if (result.status !== 200) throw new Error("The action outcome is not confirmed.");
-      await this.loadDetail(generation, order.id);
+      await this.loadDetail(generation, id);
     } catch {
       if (generation === this.generation && !this.disposed) { this.session.close(); this.releaseProof(); this.detailAttempt = undefined; this.detailOrder = undefined; this.selectedId = undefined; this.view.render("uncertain"); }
     } finally { if (generation === this.generation) this.busy = false; }

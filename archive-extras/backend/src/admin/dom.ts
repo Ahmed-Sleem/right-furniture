@@ -46,17 +46,18 @@ export function tableElement(document: Document, caption: string, columns: reado
 
 /** Native, non-modal review: no role impersonation or browser confirm dialog. */
 export function confirmedActionForm(document: Document, options: {
-  readonly label: string; readonly textLabel: string; readonly requiredText: boolean; readonly maxLength: number;
+  readonly label: string; readonly textLabel?: string; readonly confirmationLabel?: string; readonly cancelLabel?: string; readonly requiredText: boolean; readonly maxLength: number;
   readonly submit: (value: string, confirmed: boolean) => void; readonly cancel: () => void;
 }): HTMLFormElement {
   const form = document.createElement("form");
-  const noteLabel = textElement(document, "label", options.textLabel);
+  const noteLabel = textElement(document, "label", options.textLabel ?? "");
   const note = document.createElement("textarea"); note.name = "note"; note.maxLength = options.maxLength;
   note.required = options.requiredText; note.autocomplete = "off"; noteLabel.append(note);
-  const checkLabel = textElement(document, "label", `I have reviewed this order and confirm: ${options.label}`);
+  const checkLabel = textElement(document, "label", options.confirmationLabel ?? `I have reviewed this order and confirm: ${options.label}`);
   const check = document.createElement("input"); check.type = "checkbox"; check.required = true; check.name = "confirmed";
   checkLabel.prepend(check);
-  form.append(noteLabel, checkLabel, buttonElement(document, `Submit: ${options.label}`, "submit"), actionButton(document, "Back to order", options.cancel));
+  if (options.textLabel !== undefined) form.append(noteLabel);
+  form.append(checkLabel, buttonElement(document, `Submit: ${options.label}`, "submit"), actionButton(document, options.cancelLabel ?? "Back to order", options.cancel));
   form.addEventListener("submit", (event) => { event.preventDefault(); if (form.isConnected) options.submit(note.value, check.checked); });
   return form;
 }

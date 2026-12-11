@@ -1,4 +1,6 @@
-/** Finite protected read projection only; P6 owns review authority and exact filter/cursor rules. */
+/** Finite protected display/action projection; P6 owns review authority and exact filter/cursor rules. */
+import { parseP6Confirmation, parseP6Rejection } from "../workflows/p6-validation.js";
+import { assertP8ExpectedRevision, type P8AdminCommand } from "../workspace/p8-contract.js";
 import * as z from "zod";
 import { decodeP6ReviewCursor, isP6ReviewCode, isP6ReviewTimestamp, parseP6ReviewInput, P6_REVIEW_STATES, type P6ReviewInput } from "../workflows/p6-review.js";
 import { adminNonnegativeInteger, adminRecordId, ADMIN_RECORD_PAGE_SIZE, summarySchema } from "./orders-model.js";
@@ -16,6 +18,9 @@ const attemptSchema = z.object({
   created_at: z.string().refine(isP6ReviewTimestamp),
   has_proof: z.boolean(),
 });
+export type AdminInstapayAction = "instapay_confirm" | "instapay_reject";
+export function isAdminInstapayAction(kind: string): kind is AdminInstapayAction { return kind === "instapay_confirm" || kind === "instapay_reject"; }
+export interface AdminInstapayDetail extends AdminInstapayAttempt { readonly allowedActions: readonly AdminInstapayAction[] }
 export type AdminInstapayAttempt = z.infer<typeof attemptSchema>;
 export interface AdminInstapayPage { readonly attempts: readonly AdminInstapayAttempt[]; readonly nextCursor?: string }
 
@@ -27,8 +32,24 @@ export function adminInstapayPage(value: unknown, nextCursor: string | undefined
   if (attempts.length === 0 && nextCursor !== undefined) throw new Error("An empty review page cannot continue.");
   return { attempts, ...(nextCursor === undefined ? {} : { nextCursor }) };
 }
-export function adminInstapayAttempt(value: unknown, id: string): AdminInstapayAttempt {
+export function adminInstapayAttempt(value: unknown, id: string): AdminInstapayDetail {
   const attempt = attemptSchema.parse(value);
+  const flags = z.object({ can_confirm: z.boolean(), can_reject: z.boolean() }).parse(value);
   if (attempt.attempt_id !== id) throw new Error("The review detail does not match the selection.");
-  return attempt;
+  const allowedActions: AdminInstapayAction[] = [];
+  if (flags.can_confirm) allowedActions.push("instapay_confirm");
+  if (flags.can_reject) allowedActions.push("instapay_reject");
+  return { ...attempt, allowedActions };
+}
+
+/** Explicit checked intent only, never a browser payment authority; P6/P8 validate again server-side. */
+export function adminInstapayCommand(attempt: AdminInstapayDetail, kind: AdminInstapayAction, value: string, confirmed: boolean): P8AdminCommand {
+  if (!confirmed || !attempt.allowedActions.includes(kind)) throw new Error("Review and acknowledge an available decision first.");
+  assertP8ExpectedRevision(attempt.revision);
+  if (kind === "instapay_confirm") {
+    const parsed = parseP6Confirmation({ expected_revision: attempt.revision, external_match_confirmed: confirmed });
+    return { kind, attemptId: attempt.attempt_id, expectedRevision: parsed.expectedRevision, externalMatchConfirmed: true };
+  }
+  const parsed = parseP6Rejection({ expected_revision: attempt.revision, rejection_reason: value });
+  return { kind, attemptId: attempt.attempt_id, expectedRevision: parsed.expectedRevision, reason: parsed.reason };
 }

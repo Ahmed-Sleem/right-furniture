@@ -1,7 +1,7 @@
 import { P6_PROOF_MEDIA_TYPES } from "../workflows/p6-image.js";
 import { ADMIN_CSRF_HEADER, isAdminCsrfToken } from "../security/admin-contract.js";
 import { parseP6ReviewInput, decodeP6ReviewCursor } from "../workflows/p6-review.js";
-import { parseP6Confirmation } from "../workflows/p6-validation.js";
+import { parseP6Confirmation, parseP6Rejection } from "../workflows/p6-validation.js";
 import {
   assertP8ExpectedRevision,
   assertP8IsoDay,
@@ -141,9 +141,11 @@ export function p8AdminCommandRequest(command: P8AdminCommand, options: P8AdminC
       parseP6Confirmation(body);
       return mutation(`/api/v1/admin/instapay/attempts/${command.attemptId}/confirm`, body, options.csrfToken);
     }
-    case "instapay_reject":
+    case "instapay_reject": {
       assertP8Uuid(command.attemptId, "payment attempt ID");
-      return mutation(`/api/v1/admin/instapay/attempts/${command.attemptId}/reject`, { expected_revision: revision, rejection_reason: safePlainText(command.reason, 500, "rejection reason") }, options.csrfToken);
+      const parsed = parseP6Rejection({ expected_revision: revision, rejection_reason: command.reason });
+      return mutation(`/api/v1/admin/instapay/attempts/${command.attemptId}/reject`, { expected_revision: parsed.expectedRevision, rejection_reason: parsed.reason }, options.csrfToken);
+    }
     case "consultation_contact": case "consultation_complete": {
       assertP8Uuid(command.consultationId, "consultation ID");
       const suffix = command.kind.replace("consultation_", "");
