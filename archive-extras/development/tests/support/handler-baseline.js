@@ -5,7 +5,9 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const ROOT = path.resolve(__dirname, '../../../..');
 const extraction = JSON.parse(fs.readFileSync(path.join(ROOT, 'archive-extras/frontend/handler-extraction.json'), 'utf8'));
+const { presentationBaseline } = require('./presentation-baseline');
 function handlerBaseline(file, source) {
+  source = presentationBaseline(file, source);
   const record = extraction.files.find((item) => item.path === file);
   assert.ok(record, 'Unknown handler baseline file');
   if (file.endsWith('.js')) {

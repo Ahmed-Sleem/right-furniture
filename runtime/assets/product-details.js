@@ -47,7 +47,7 @@ window.RF_PRODUCT_DETAILS = {
     dimLabels: ["Width", "Length", "Headboard"],
     extraMetric: "Frame height · 33 cm",
     profile: [
-      { label: "Joinery system", value: "Zero-tools Japanese", pct: 98, note: "Precision interlocking timber joints assemble cleanly without metal hardware or tools." },
+      { label: "Joinery system", value: "Japanese timber joints", pct: 98, note: "Precision interlocking timber joints give the bed frame a clean, minimal finish." },
       { label: "Timber frame", value: "Premium beechwood", pct: 93, note: "Natural solid beechwood rails and tapered legs keep the platform calm and grounded." },
       { label: "Mattress support", value: "Natural solid wood slats", pct: 90, note: "Natural solid wood slats distribute weight evenly while promoting airflow beneath the mattress." },
       { label: "Headboard comfort", value: "Removable pillow board", pct: 88, note: "Soft upholstered off-white pillow board offers cushioned upright support." }

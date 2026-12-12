@@ -1,4 +1,4 @@
-/** Real static public documents. Staged script/style-element/font CSP ONLY; not full script CSP or customer checkout evidence. */
+/** Real static public documents. Full static candidate CSP in this fixture only; not deployed policy or customer checkout evidence. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createServer } from 'node:http';
@@ -11,7 +11,9 @@ import chromium, { inflate } from '@sparticuz/chromium';
 import { chromium as playwright, type Browser } from 'playwright-core';
 
 const runtime = fileURLToPath(new URL('../../../runtime/', import.meta.url));
-const STAGED_POLICY = "script-src 'self'; script-src-attr 'none'; style-src-elem 'self'; font-src 'self'";
+const policy = JSON.parse(await readFile(new URL('../../frontend/public-csp.json', import.meta.url), 'utf8')) as { status: string; directives: Record<string, string[]> };
+assert.equal(policy.status, 'local-static-candidate-not-deployed');
+const STAGED_POLICY = Object.entries(policy.directives).map(([key, values]) => `${key} ${values.join(' ')}`).join('; ');
 const manifest = JSON.parse(await readFile(new URL('../../frontend/fonts.json', import.meta.url), 'utf8')) as { faces: { family: string; style: string; weight: string }[] };
 
 test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font fallback and unchanged cart/policies', { timeout: 90000 }, async () => {
@@ -57,13 +59,21 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
         else await route.continue();
       });
       const page = await context.newPage();
+      const assertCrop = async (selector: string) => {
+        const crop = await page.locator(selector).first().evaluate((el) => {
+          const source = (window as unknown as {RF_PRODUCT_GALLERIES: Record<string,{thumbPos:string}>}).RF_PRODUCT_GALLERIES[el.dataset.rfCrop!];
+          return {position:el.style.getPropertyValue('--fp'),scale:el.style.getPropertyValue('--fs'),expected:source?.thumbPos};
+        });
+        assert.equal(crop.position, crop.expected || '50% 60%', `Typed CSSOM crop: ${selector}`);
+        assert.ok(Number(crop.scale) > 0, `Typed CSSOM scale: ${selector}`);
+      };
       page.on('pageerror', (error) => errors.push(error.message));
       page.on('response', (response) => { if (['font', 'stylesheet', 'script'].includes(response.request().resourceType())) { assert.equal(response.status(), 200); assets.push(response.url()); } });
       await page.exposeFunction('recordStyleViolation', (directive: string) => violations.push(directive));
       await page.addInitScript(() => {
         const host = window as unknown as { styleViolations: string[]; recordStyleViolation: (directive: string) => Promise<void> };
         host.styleViolations = [];
-        document.addEventListener('securitypolicyviolation', (event) => { host.styleViolations.push(event.effectiveDirective); void host.recordStyleViolation(event.effectiveDirective); });
+        document.addEventListener('securitypolicyviolation', (event) => { host.styleViolations.push(event.effectiveDirective); void host.recordStyleViolation(event.effectiveDirective+":"+event.blockedURI.slice(0,80)); });
       });
       const response = await page.goto(`${origin}/store/`); assert.equal(response!.status(), 200); assert.equal(response!.headers()['content-security-policy'], STAGED_POLICY);
       await page.waitForFunction(() => !document.body.classList.contains('ld'));
@@ -84,6 +94,10 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       assert.equal(assets.filter((url) => url.endsWith('.css')).length, 5);
       assert.equal(assets.filter((url) => url.endsWith('.woff2')).length, blocked ? 0 : 6);
+      await assertCrop('#gd img[data-rf-crop]');
+      assert.equal(await page.locator('#rm [data-rf-room]').first().evaluate((el) => el.style.getPropertyValue('--fp')), '50% 68%', 'Room crop uses typed CSSOM');
+      assert.equal(await page.locator('.rf-cutout-measure').evaluate((el) => getComputedStyle(el).visibility), 'hidden', 'Measurement class stays hidden');
+      assert.equal(await page.locator('.rf-cutout-measure').evaluate((el) => getComputedStyle(el).fontSize), '100px', 'Measurement font class preserves intro sizing');
       assert.equal(assets.filter((url) => url.endsWith('.js')).length, 7, 'Six classic dependencies then the extracted storefront');
       assert.equal(assets.some((url) => url.endsWith('/vendor/three-bundle.js')), false, '3D stays lazy');
       assert.equal(await page.evaluate(() => typeof (window as unknown as { openD: unknown }).openD), 'function', 'Classic global handlers remain reachable');
@@ -104,11 +118,15 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('#searchResults').getAttribute('aria-hidden'), 'true');
       const variantQuery = await page.evaluate(() => (window as unknown as { RF_PRODUCT_CATALOG: {n:string;v:unknown[]}[] }).RF_PRODUCT_CATALOG.find((item) => item.v.length > 1)?.n);
+      assert.equal(variantQuery, 'RIGHT BED', 'Bed-only description proof uses the actual bed');
       assert.ok(variantQuery, 'Real catalogue must provide a multi-variant product for this proof');
       await page.locator('#sbtn2').click();
       await page.locator('#sin2').fill(variantQuery);
+      await assertCrop('#searchResults img[data-rf-crop]');
       await page.locator('#searchResults button').first().click();
       assert.equal(await page.locator('#ov').getAttribute('aria-hidden'), 'false', 'Generated search-result action opens the product');
+      assert.match(await page.locator('#rfDetailsCard .rf-detail-description').first().innerText(), /zero-tools platform bed/i, 'Bed description remains specific');
+      assert.doesNotMatch(await page.locator('#rfProfList').innerText(), /zero.tools|without.*tools/i);
       assert.ok(await page.locator('.rf-variant-row button').count() > 1, 'Multi-variant proof cannot silently skip');
       const alternative = page.locator('.rf-variant-row button[aria-pressed="false"]').first();
       const variantId = await alternative.getAttribute('data-variant-id');
@@ -122,11 +140,18 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       assert.equal(await page.locator('#chs .on').innerText(), 'Seating', 'Delegated category chip');
       await page.locator('#chs [data-rf-category="All"]').click();
       await page.locator('#gd .pa-main').first().click();
+      assert.doesNotMatch(await page.locator('#rfDetailsCard').innerText(), /zero.tools|without.*tools|zero.tools assembly/i, 'Non-bed product has no assembly promise');
+      const bar = await page.locator('#rfDimBars [data-rf-bar]').first().evaluate((el) => ({declared:el.dataset.rfBar, applied:el.style.getPropertyValue('--w')}));
+      assert.equal(bar.applied, bar.declared+'%', 'Dimension bars use typed CSSOM');
+      const profile = await page.locator('#rfProfList [data-rf-bar]').first().evaluate((el) => ({declared:el.dataset.rfBar,applied:el.style.getPropertyValue('--w')}));
+      assert.equal(profile.applied, profile.declared+'%', 'Profile bars use typed CSSOM');
       await page.screenshot({ path: `/tmp/rf-public-product-${width}-${blocked}.png`, animations: 'disabled' });
       await page.locator('#rfStageToggle [data-stage-mode="3d"]').click();
       await page.waitForFunction(() => Boolean((window as unknown as { THREE?: unknown }).THREE));
       assert.equal(assets.filter((url) => url.endsWith('/vendor/three-bundle.js')).length, 1, 'Vendor is fetched once only after explicit 3D');
       assert.equal(await page.locator('#rfMainStage').getAttribute('data-stage-mode'), '3d');
+      await page.waitForFunction(() => document.getElementById('rf3dSplash')?.getAttribute('aria-busy') === 'false');
+      assert.equal(await page.locator('#rfModelFallback').evaluate((el) => (el as HTMLElement).hidden), true, 'Local model and embedded textures render under the full candidate policy');
       await page.locator('#rfStageToggle [data-stage-mode="photo"]').click();
       const variants = page.locator('.rf-variant-row button');
       if (await variants.count() > 1) {
@@ -146,6 +171,7 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       await page.keyboard.press('Enter'); // Native keyboard activation routes through the same delegated click.
       assert.equal(await page.locator('#dr').getAttribute('aria-hidden'), 'false');
       assert.equal(await page.locator('#ci > .it').count(), 1);
+      await assertCrop('#ci img[data-rf-crop]');
       assert.equal(await page.locator('#ci .qt > b').innerText(), '1');
       await page.locator('#ci [data-rf-action="chg"][data-rf-delta="1"]').click();
       assert.equal(await page.locator('#ci .qt > b').innerText(), '2', 'Delegated drawer quantity after regeneration');
@@ -161,26 +187,34 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       await page.locator('#gd .pa-main').first().click();
       await page.locator('#rfBuyNow').click();
       assert.equal(await page.locator('#coView').isVisible(), true, 'Buy now routes to existing cart review, not a payment');
+      await assertCrop('#items img[data-rf-crop]');
       assert.equal(await page.locator('#items .co-qty > span').innerText(), '2', 'Buy uses then-current variant and quantity');
       await page.locator('#coBackBtn').click();
       assert.equal(await page.locator('#coView').isVisible(), false, 'Delegated back closes cart review');
       assert.equal(external.length, 0, 'No foreign requests, including CSP probes'); assert.equal(errors.length, 0, errors.join("; ")); assert.equal(violations.length, 0, violations.join("; "));
       const handlerCount = await page.evaluate(() => [...document.querySelectorAll('*')].flatMap((el) => [...el.attributes]).filter((attr) => /^on/i.test(attr.name)).length);
       assert.equal(handlerCount, 0, 'No executable event attributes in real static/generated DOM');
-      // Explicit negative enforcement probes; not app content and not a script/style-attribute CSP claim.
+      await page.locator('#why').scrollIntoViewIfNeeded();
+      await page.screenshot({path:`/tmp/rf-public-footer-${width}-${blocked}.png`,animations:'disabled'});
+      assert.equal(await page.locator('#why .wc').count(), 2, 'Only warranty and natural-wood footer features remain');
+      assert.doesNotMatch(await page.locator('#why').innerText(), /tools|assembly|بدون أدوات/i);
+      assert.doesNotMatch(await page.locator('#dr').innerText(), /tools|assembly|بدون أدوات/i);
+      // Explicit script/style/attribute/font denial probes; fixture evidence, not deployed policy.
       const probe = await page.evaluate(async () => {
+        const attr = document.createElement('div'); document.body.append(attr); attr.setAttribute('style','position:fixed;--rf-attr-probe:blocked');
+        const attrApplied = getComputedStyle(attr).getPropertyValue('--rf-attr-probe'); attr.remove();
         const style = document.createElement('style'); style.textContent = 'body{--rf-policy-probe:blocked}'; document.head.append(style);
         const script = document.createElement('script'); script.textContent = 'window.rfInlineScriptProbe=true'; document.head.append(script);
         const handler = document.createElement('button'); handler.setAttribute('onclick', 'window.rfHandlerProbe=true'); document.body.append(handler); handler.click(); handler.remove();
         const foreign = document.createElement('script'); foreign.src = 'https://blocked.invalid/probe.js'; document.head.append(foreign);
         const font = new FontFace('BlockedProbe', 'url(https://blocked.invalid/probe.woff2)');
         let rejected = false; try { await font.load(); } catch { rejected = true; }
-        return { rejected, inlineApplied: getComputedStyle(document.body).getPropertyValue('--rf-policy-probe'), inlineScriptRan: Boolean((window as unknown as { rfInlineScriptProbe?: boolean }).rfInlineScriptProbe), inlineHandlerRan: Boolean((window as unknown as { rfHandlerProbe?: boolean }).rfHandlerProbe) };
+        return { rejected, attrApplied, inlineApplied: getComputedStyle(document.body).getPropertyValue('--rf-policy-probe'), inlineScriptRan: Boolean((window as unknown as { rfInlineScriptProbe?: boolean }).rfInlineScriptProbe), inlineHandlerRan: Boolean((window as unknown as { rfHandlerProbe?: boolean }).rfHandlerProbe) };
       });
-      assert.deepEqual(probe, { rejected: true, inlineApplied: '', inlineScriptRan: false, inlineHandlerRan: false });
+      assert.deepEqual(probe, { rejected: true, attrApplied: '', inlineApplied: '', inlineScriptRan: false, inlineHandlerRan: false });
       await page.waitForFunction(() => {
         const directives = (window as unknown as { styleViolations: string[] }).styleViolations;
-        return directives.includes('style-src-elem') && directives.includes('font-src') && directives.includes('script-src-elem') && directives.includes('script-src-attr');
+        return directives.includes('style-src-elem') && directives.includes('font-src') && directives.includes('script-src-elem') && directives.includes('script-src-attr') && directives.includes('style-src-attr');
       });
       assert.equal(external.length, 0, 'No foreign requests, including CSP probes');
       await page.screenshot({ path: `/tmp/rf-public-${width}-${blocked ? 'fallback' : 'local'}.png`, fullPage: false, animations: 'disabled' });

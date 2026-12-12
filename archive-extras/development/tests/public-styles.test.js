@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
+const { presentationBaseline } = require('./support/presentation-baseline');
 const { publicDocument } = require('./support/public-document');
 const { ROOT, FRONT, run, fixture, write, modify } = require('./support/public-assets');
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, `${FRONT}/fonts.json`), 'utf8'));
@@ -21,7 +22,7 @@ test('public stylesheet artifacts are byte-exact, deterministic, offline and dep
   const baseline = JSON.parse(fs.readFileSync(path.join(ROOT, `${FRONT}/extraction.json`), 'utf8'));
   assert.equal(baseline.commit, '55a38d1c939f831b5865a35074ebdd36a4525ed7');
   for (const [key, info] of Object.entries(baseline.styles)) {
-    const bytes = fs.readFileSync(path.join(ROOT, `${FRONT}/styles/${key}.css`));
+    const bytes = Buffer.from(presentationBaseline(`${FRONT}/styles/${key}.css`, fs.readFileSync(path.join(ROOT, `${FRONT}/styles/${key}.css`), 'utf8')));
     assert.equal(bytes.length, info.bytes);
     assert.equal(createHash('sha256').update(bytes).digest('hex'), info.sha256);
     if (key === 'dashboard') {
@@ -75,11 +76,11 @@ test('L6 public assets documentation keeps offline ownership, staged-only CSP an
     ['archive-extras/README.md', 'L6 chunk6', 'not deployed/full CSP', 'Checkout remains disabled'],
     ['archive-extras/backend/README.md', 'L6 chunk6', 'not deployed/full CSP', 'cart write-back'],
     ['archive-extras/backend/P8_WORKSPACE_PUBLIC_FLOW_RUNBOOK.md', 'L6 chunk6', 'Not deployed/full CSP', 'All22 owner checks pending'],
-    ['archive-extras/documentation/README.md', 'Now: L6 chunk8', 'not deployed/full CSP', 'remain unfinished'],
-    ['archive-extras/documentation/REPOSITORY_MAP.md', 'Version:** 1.29', '3.28 L6 chunk6', 'checkout disabled/all22 owner checks pending'],
+    ['archive-extras/documentation/README.md', 'Now: L6 chunk9', 'not deployed/full CSP', 'remain unfinished'],
+    ['archive-extras/documentation/REPOSITORY_MAP.md', 'Version:** 1.30', '3.28 L6 chunk6', 'checkout disabled/all22 owner checks pending'],
     ['archive-extras/documentation/CLOUDFLARE_PAGES_STAGING_RUNBOOK.md', 'L6 chunk6', 'not a deployed/full CSP', 'Checkout remains disabled'],
     ['archive-extras/documentation/COMPLETE_APPLICATION_LAUNCH_PLAN.md', 'checkpoint (L6 chunk6', 'full/deployed CSP', 'revision/CAS'],
-    ['archive-extras/documentation/OWNER_REVIEW_CHECKLIST.md', 'not full CSP or customer acceptance', 'All your review items remain pending'],
+    ['archive-extras/documentation/OWNER_REVIEW_CHECKLIST.md', 'not deployed CSP or customer acceptance', 'All your review items remain pending'],
     ...['IMPLEMENTATION_LOG', 'CHANGELOG', 'AUDIT_AND_TODO', 'NEXT_SESSIONS_ROADMAP'].map((name) => [`archive-extras/development/working-docs/${name}.md`, 'L6 chunk6 public styles', 'Test-only style-element/font CSP', 'All22 owner checks pending']),
   ];
   for (const [file, ...markers] of required) {

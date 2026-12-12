@@ -64,14 +64,14 @@
     },
     {
       "src": "assets/product-details.js",
-      "bytes": 7680,
-      "sha256": "c27ba50f7f47387c18f1b3c30bbb2e2f1840071a951c69aac8d767aab61f2ec8",
+      "bytes": 7677,
+      "sha256": "65eb338ff80905a4335fde11cc52039914c7ddfdd5842329ca59fd34f21bbfe4",
       "load": "parser"
     },
     {
       "src": "assets/product-tags.js",
-      "bytes": 10230,
-      "sha256": "e240a4ae96c08801c78c6fdcef6d3445c286b92dc158dc62d0d8cdadac2f28a6",
+      "bytes": 9750,
+      "sha256": "a0d76c8259c7b0c6307899ffef0dff384c97ae76790093930b85b1c77ba074b3",
       "load": "parser"
     },
     {

@@ -48,7 +48,7 @@ test('staging SEO and footer-opened policy dialog stay non-indexable, concise, a
   const html = publicDocument();
   const checkout = fs.readFileSync(path.join(RUNTIME, 'checkout.html'), 'utf8');
   const robots = fs.readFileSync(path.join(RUNTIME, 'robots.txt'), 'utf8');
-  assert.match(html, /<meta name="description" content="Explore RIGHT FURNITURE premium solid natural wood furniture, with a 3-year warranty and zero-tools assembly\.">/);
+  assert.match(html, /<meta name="description" content="Explore RIGHT FURNITURE premium solid natural wood furniture, with a 3-year warranty\.">/);
   assert.match(html, /<meta name="robots" content="noindex,nofollow,noarchive">/);
   assert.match(checkout, /<meta name="robots" content="noindex,nofollow,noarchive">/);
   assert.doesNotMatch(html, /<link rel="canonical"/);

@@ -2,9 +2,9 @@
 
 **Status:** Pending your review after implementation. You asked us to continue building now and collect your checks here for the end. Nothing below is marked approved or tested on your behalf.
 
-This is the single owner-facing list. Technical progress and evidence live in the [repository map](REPOSITORY_MAP.md) and [launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md). We will update this file as features are finished. **No action or account setup is needed from you now.**
+This is the single owner-facing list. Technical progress and evidence live in the [repository map](REPOSITORY_MAP.md) and [launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md). We will update this file as features are finished. **You may review the completed catalogue/copy/style changes in the current-branch preview. No account setup is needed; checkout testing must wait for its completed implementation.**
 
-**Implementation progress:** receipt messages, native transport/controller and the unmounted native form/cart handoff and operation-aware verification adapter have synthetic test coverage. Public styles, self-hosted fonts, external classic scripts and native action delegation also have static desktop/narrow/fallback browser evidence, not full CSP or customer acceptance. The mounted checkout/cart and complete customer browser flow are not finished; this is not a request to test an incomplete checkout. All your review items remain pending.
+**Implementation progress:** receipt messages, native transport/controller and the unmounted native form/cart handoff and operation-aware verification adapter have synthetic test coverage. Public styles, self-hosted fonts, external classic scripts and native action delegation also have static desktop/narrow/fallback browser evidence, not deployed CSP or customer acceptance. The mounted checkout/cart and complete customer browser flow are not finished; this is not a request to test an incomplete checkout. Universal assembly marketing is removed; the bed-specific description remains. All your review items remain pending.
 
 ## 1. Website and checkout walkthrough — after implementation
 

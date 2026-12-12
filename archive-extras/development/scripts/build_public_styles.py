@@ -12,6 +12,7 @@ class PublicActions(HTMLParser):
     """Repository guard, not a general JS parser/sanitizer; real DOM and CSP also tested."""
     def handle_starttag(self, tag, attrs):
         for name, value in attrs:
+            assert name.lower() != 'style', 'Inline public style attribute'
             assert not re.fullmatch(r'on[a-z]+', name.lower()), 'Inline public event attribute'
             if name.lower() in ('href', 'src', 'action', 'formaction'):
                 assert not re.sub(r'[\x00-\x20]', '', value or '').lower().startswith('javascript:'), 'Executable public URL'
@@ -109,6 +110,7 @@ def build_scripts(check):
     emitted = {}
     for key in registry['scripts']:
         data = (SOURCE / 'scripts' / f'{key}.js').read_bytes()
+        assert not re.search(r'\.cssText\s*=|setAttribute\s*\(\s*[\"\']style[\"\']', data.decode(), re.I), 'Public style-string sink'
         PublicActions().feed(data.decode())
         emitted[key] = (f'{key}.{sha256(data)}.js', data)
     emit_assets(RUNTIME / 'assets/scripts', emitted, check, 'scripts')
@@ -136,7 +138,7 @@ def build_scripts(check):
                     html = html.replace(match.group(0), desired, 1)
         if not check:
             path.write_text(html)
-    print(f'Public scripts {"verified" if check else "built"}: 2 classic scripts, 7 unchanged dependencies; offline.')
+    print(f'Public scripts {"verified" if check else "built"}: 2 classic scripts, 7 registered dependencies; offline.')
 
 
 def build(check=False):
@@ -201,6 +203,12 @@ def build(check=False):
                 html = html.replace(link, desired, 1)
         if not check:
             path.write_text(html)
+    policy = json.loads((SOURCE / 'public-csp.json').read_text())
+    assert policy['status'] == 'local-static-candidate-not-deployed', 'Public CSP activation boundary'
+    expected_policy = {key: [value] for key, value in [('default-src', "'none'"), ('script-src', "'self'"), ('script-src-attr', "'none'"), ('style-src', "'self'"), ('style-src-attr', "'none'"), ('font-src', "'self'"), ('connect-src', "'self'"), ('worker-src', "'none'"), ('object-src', "'none'"), ('base-uri', "'none'"), ('frame-ancestors', "'none'"), ('form-action', "'self'")]}
+    expected_policy['connect-src'] = ["'self'", 'blob:']
+    expected_policy['img-src'] = ["'self'", 'data:', 'blob:']
+    assert policy['directives'] == expected_policy, 'Public CSP capability allowlist'
     build_scripts(check)
     print(f'Public styles {"verified" if check else "built"}: {len(emitted)} CSS, {len(faces)} pinned WOFF2, 2 OFL licenses; offline.')
 

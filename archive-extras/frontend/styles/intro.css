@@ -105,3 +105,7 @@
   #intro .rf-cutout-controls button { transition:none!important; }
   #intro .rf-cutout-progress i { animation:none; transform:scaleX(1); }
 }
+
+/* Public presentation: measurement is private, noninteractive and never visible. */
+.rf-cutout-measure{position:absolute;visibility:hidden;white-space:nowrap;font:800 100px Inter,system-ui,sans-serif;letter-spacing:-.055em}
+/* End public presentation. */

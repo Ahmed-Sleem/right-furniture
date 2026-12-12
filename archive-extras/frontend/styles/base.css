@@ -213,3 +213,7 @@ body.allp #shop{margin-top:0;padding-top:calc(110px + 96px)}
 }
 
 #rfArCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:9998;display:none;touch-action:none}#rfXrHud{position:fixed;inset:0;z-index:9999;padding:calc(env(safe-area-inset-top) + 16px) 18px 22px;color:#fff;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;font:500 14px/1.4 inherit;text-shadow:0 1px 8px #000}#rfXrHud[hidden]{display:none}#rfXrHud button{pointer-events:auto;border:1px solid #fff9;background:#0a0a0acc;color:white;border-radius:999px;padding:12px 18px;align-self:flex-end}#rfXrHud p{margin:auto 0 14px;padding:10px 16px;border-radius:999px;background:#0a0a0abb}body.rf-ar-mode #rfArCanvas{display:block}body.rf-ar-mode #rfXrHud{display:flex}body.rf-ar-mode #ov{visibility:hidden}
+
+/* Public presentation: static declarations formerly in markup. */
+.fv .wc:nth-child(1){--dl:0s}.fv .wc:nth-child(2){--dl:.12s}#dr>.btn{width:100%}
+/* End public presentation. */

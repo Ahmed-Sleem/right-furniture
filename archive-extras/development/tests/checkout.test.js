@@ -1,3 +1,4 @@
+const { runWithPresentation } = require('./support/public-presentation');
 const { publicDocument } = require('./support/public-document');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -223,9 +224,9 @@ test('single-page cart review shares live cart state, resolves productId/variant
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(galleryJs, ctx);
-  vm.runInContext(catalogJs, ctx);
-  vm.runInContext(`
+  runWithPresentation(galleryJs, ctx);
+  runWithPresentation(catalogJs, ctx);
+  runWithPresentation(`
     const POSTER = Object.fromEntries(Object.entries(window.RF_PRODUCT_GALLERIES || {}).map(([id, g]) => [id, g.hero]));
     const ITEMS = window.RF_PRODUCT_CATALOG.map(x => {
       x.v = x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }];

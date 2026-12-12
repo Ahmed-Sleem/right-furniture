@@ -355,7 +355,7 @@ test('L6 code-only continuation keeps one pending owner review queue without wai
   assert.match(completeLaunchPlan, /Outstanding L5 human\/device\/AT\/bfcache acceptance and final public wording\/operating-policy review remain release blockers/);
   assert.match(repositoryMap, /### 3\.23 L6 chunk1 — customer receipts and deferred owner review/);
   assert.match(p8Runbook, /Only an accepted server proof acknowledgment produces “Proof received—payment awaiting staff verification,”/);
-  assert.match(review, /\*\*No action or account setup is needed from you now\.\*\*/);
+  assert.match(review, /You may review the completed catalogue\/copy\/style changes[\s\S]*checkout testing must wait/);
   assert.match(review, /Paymob comes last/);
   assert.doesNotMatch(review, /^- \[x\]/im, 'owner acceptance must not be pre-ticked');
 });
@@ -368,9 +368,9 @@ test('L6 native transport records one IO owner and unknown outcomes without clai
   assert.match(p8Runbook, /No dependency, public runtime\/default adapter, route\/security\/header\/migration\/domain or deployed configuration changed/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
   assert.match(review, /The mounted checkout\/cart and complete customer browser flow are not finished/);
-  assert.match(documentationReadme, /Now: L6 chunk8, native action delegation after public script\/style extraction/);
+  assert.match(documentationReadme, /Now: L6 chunk9, bed-only assembly copy and typed public presentation/);
   const readme = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/README.md'), 'utf8');
-  assert.match(readme, /Public storefront mounting\/cart write-back, production widget wiring, style-attribute extraction\/full CSP and complete customer browser flow are not finished/);
+  assert.match(readme, /Public storefront mounting\/cart write-back, production widget wiring, deployed CSP and complete customer browser flow are not finished/);
 });
 
 

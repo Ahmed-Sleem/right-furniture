@@ -374,7 +374,7 @@ def main() -> None:
     policy_contract = (
         policy_dialog
         and '<section id="policies"' not in html
-        and '<meta name="description" content="Explore RIGHT FURNITURE premium solid natural wood furniture, with a 3-year warranty and zero-tools assembly.">' in html
+        and '<meta name="description" content="Explore RIGHT FURNITURE premium solid natural wood furniture, with a 3-year warranty.">' in html
         and '<meta name="robots" content="noindex,nofollow,noarchive">' in html
         and '<meta name="robots" content="noindex,nofollow,noarchive">' in checkout_html
         and '<link rel="canonical"' not in html
@@ -787,6 +787,7 @@ def main() -> None:
         DEVELOPMENT / "tests/public-styles.test.js",
         DEVELOPMENT / "tests/public-scripts.test.js",
         DEVELOPMENT / "tests/public-actions.test.js",
+        DEVELOPMENT / "tests/public-presentation.test.js",
         DEVELOPMENT / "tests/repository-layout.test.js",
         DEVELOPMENT / "tests/search.test.js",
         DEVELOPMENT / "tests/navigation.test.js",

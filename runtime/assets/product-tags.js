@@ -35,9 +35,7 @@ window.RF_PRODUCT_TAGS = {
           "modern",
           "kanaba",
           "premium solid natural wood",
-          "natural wood",
-          "zero tools",
-          "tool-free"
+          "natural wood"
         ],
         "ar": [
           "رايت صوفا",
@@ -66,8 +64,7 @@ window.RF_PRODUCT_TAGS = {
           "بيج",
           "رمادي",
           "خشب طبيعي صلب",
-          "خشب طبيعي",
-          "بدون أدوات"
+          "خشب طبيعي"
         ]
       }
     },
@@ -98,9 +95,7 @@ window.RF_PRODUCT_TAGS = {
           "brown",
           "kursi",
           "premium solid natural wood",
-          "natural wood",
-          "zero tools",
-          "tool-free"
+          "natural wood"
         ],
         "ar": [
           "فليك",
@@ -123,8 +118,7 @@ window.RF_PRODUCT_TAGS = {
           "كتان",
           "خشب زان",
           "خشب طبيعي صلب",
-          "خشب طبيعي",
-          "بدون أدوات"
+          "خشب طبيعي"
         ]
       }
     },
@@ -218,9 +212,7 @@ window.RF_PRODUCT_TAGS = {
           "200 cm",
           "kanaba",
           "premium solid natural wood",
-          "natural wood",
-          "zero tools",
-          "tool-free"
+          "natural wood"
         ],
         "ar": [
           "كاوتشي",
@@ -248,8 +240,7 @@ window.RF_PRODUCT_TAGS = {
           "180 سم",
           "200 سم",
           "خشب طبيعي صلب",
-          "خشب طبيعي",
-          "بدون أدوات"
+          "خشب طبيعي"
         ]
       }
     },
@@ -278,9 +269,7 @@ window.RF_PRODUCT_TAGS = {
           "sofra",
           "tarabeza",
           "premium solid natural wood",
-          "natural wood",
-          "zero tools",
-          "tool-free"
+          "natural wood"
         ],
         "ar": [
           "إيتي",
@@ -302,8 +291,7 @@ window.RF_PRODUCT_TAGS = {
           "خشب طبيعي",
           "اسكندنافي",
           "بني طبيعي",
-          "خشب طبيعي صلب",
-          "بدون أدوات"
+          "خشب طبيعي صلب"
         ]
       }
     },
@@ -335,9 +323,7 @@ window.RF_PRODUCT_TAGS = {
           "doulab",
           "premium solid natural wood",
           "solid wood",
-          "natural wood",
-          "zero tools",
-          "tool-free"
+          "natural wood"
         ],
         "ar": [
           "دروب 3",
@@ -361,8 +347,7 @@ window.RF_PRODUCT_TAGS = {
           "160 سم",
           "180 سم",
           "خشب طبيعي صلب",
-          "خشب طبيعي",
-          "بدون أدوات"
+          "خشب طبيعي"
         ]
       }
     },
@@ -397,9 +382,7 @@ window.RF_PRODUCT_TAGS = {
           "burgundy",
           "kursi",
           "premium solid natural wood",
-          "natural wood",
-          "zero tools",
-          "tool-free"
+          "natural wood"
         ],
         "ar": [
           "تراي",
@@ -430,8 +413,7 @@ window.RF_PRODUCT_TAGS = {
           "عنابي",
           "مارون",
           "خشب طبيعي صلب",
-          "خشب طبيعي",
-          "بدون أدوات"
+          "خشب طبيعي"
         ]
       }
     }
