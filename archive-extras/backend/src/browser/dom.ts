@@ -43,4 +43,3 @@ export function tableElement(document: Document, caption: string, columns: reado
   table.append(head, body);
   return table;
 }
-
