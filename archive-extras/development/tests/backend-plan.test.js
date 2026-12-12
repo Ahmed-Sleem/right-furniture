@@ -337,3 +337,13 @@ test('L5 InstaPay decisions document explicit external matching, authoritative r
   const readme = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/README.md'), 'utf8');
   assert.match(readme, /L5 chunk9 adds server-eligible explicit InstaPay external-code\+amount acknowledgment and bounded rejection through the shared native form\/controller\/session\/P6 authority/);
 });
+
+
+test('L5 real browser evidence distinguishes native enforcement and transport retries from remaining acceptance gates', () => {
+  assert.match(repositoryMap, /### 3\.22 L5 chunk10 — real headless browser evidence \(implemented; design recorded before source\)/);
+  assert.match(p8Runbook, /Native history traversal did not produce a persisted pageshow\/bfcache hit/);
+  assert.match(p8Runbook, /Early connection closure before response headers may cause Chromium to retry POST below fetch/);
+  assert.match(completeLaunchPlan, /Headless Chromium is not staff\/AT\/bfcache\/Cloudflare approval/);
+  const inventory = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/DEPENDENCIES.md'), 'utf8');
+  assert.match(inventory, /Do not use chromium.args or bypassCSP for security evidence/);
+});

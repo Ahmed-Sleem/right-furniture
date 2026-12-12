@@ -159,3 +159,19 @@ test("L5 decisions reuse protected command, form, validation and state owners wi
   const dom = read("admin/dom.ts"); assert.match(dom, /options\.confirmationLabel \?\?/u); assert.match(dom, /options\.cancelLabel \?\?/u);
   assert.ok(!readdirSync(join(sourceRoot, "admin")).includes("instapay-controller.ts"));
 });
+
+
+test("L5 browser evidence stays real, reproducible and development-only within the central runner", () => {
+  const read = (file: string) => readFileSync(resolve(sourceRoot, "..", file), "utf8");
+  const pkg = JSON.parse(read("package.json"));
+  for (const [name, version] of [["playwright-core", "1.65.0"], ["@sparticuz/chromium", "158.0.1"]]) {
+    assert.equal(pkg.devDependencies[name!], version); assert.equal(pkg.dependencies[name!], undefined);
+  }
+  assert.match(pkg.scripts.test, /test\/\*\.test\.ts/u); assert.match(pkg.scripts["test:browser"], /test\/l5-browser\.test\.ts/u);
+  for (const path of ts.sys.readDirectory(sourceRoot, [".ts"])) assert.doesNotMatch(readFileSync(path, "utf8"), /playwright|@sparticuz\/chromium/u, "browser tooling never enters product source");
+  const fixture = read("test/support/l5-browser-fixture.ts");
+  for (const shared of ["buildAdminSite", "createL4HttpFixture", "createSyntheticAccessFixture", "createNodeApplicationHandler", "createServer", "server.listen(0, \"0.0.0.0\")", "Browser.getBrowserCommandLine"]) assert.ok(fixture.includes(shared), shared);
+  assert.doesNotMatch(fixture, /args:\s*chromium\.args|bypassCSP:\s*true|skip\(/u);
+  const tests = read("test/l5-browser.test.ts"); assert.doesNotMatch(tests, /(?:page|context)\.(?:route|setContent)|dispatchEvent|test\.skip/u);
+  assert.match(tests, /keyboard\.press\("Tab"\)/u); assert.match(tests, /image\.naturalWidth === 2/u);
+});

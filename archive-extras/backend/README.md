@@ -12,6 +12,10 @@ npm --prefix archive-extras/backend run verify
 
 `backend/.env` is ignored. The P1 code does not read a production secret and `.env.example` contains only fail-closed, non-secret values.
 
+## Real-browser verification
+
+`npm run test:browser --prefix archive-extras/backend` executes the actual protected bundle over synthetic HTTPS in real headless Chromium158. Linux x64, OpenSSL and Node22.17+ on supported22/24/26+ lines are required; `npm ci` includes pinned development-only browser packages. No browser CDN download, real service credentials, public listener or production dependencies are added. The same four cases run in central verification. See DEPENDENCIES.md/P8 runbook/map§3.22 for resource cleanup, self-signed-test TLS/container sandbox limits and the early-close browser retry versus application no-replay distinction. Headless evidence does not replace manual staff/AT/physical-device/actual bfcache/Cloudflare approval.
+
 ## Current behaviour
 
 - `GET /api/v1/health` is the sole route and returns a safe, read-only health response plus request ID.
@@ -32,6 +36,7 @@ L5 entries below are incremental historical checkpoints; the latest supersedes p
 
 - L5 chunk2 adds shared native DOM primitives and a real read-only Orders list/search/pagination/controller with explicit session bootstrap and privacy teardown, plus test-only DOM verification. It is unmounted: protected bundle/HTML/CSP/theme wiring and remaining operations/resources/browser proof are still open. P8 HTML/DOM share one presentation authority; no runtime UI dependency.
 
+- L5 chunk10 adds real headless-browser HTTPS/keyboard/native form/focus/1280+320-layout/CSP/PNG decoder/identity/CSRF/navigation evidence and fixes shared first-column label word wrapping. No production authority change; human/manual/cross-browser/bfcache/operational exit gates remain.
 - L5 chunk9 adds server-eligible explicit InstaPay external-code+amount acknowledgment and bounded rejection through the shared native form/controller/session/P6 authority. Proof clears on review; fresh authoritative detail after success, explicit conflict reload and uncertain-outcome reconnect with no automatic write replay. Payment and order lifecycle stay separate; map §3.21/P8 runbook hold synthetic evidence. No default/operational activation; real-browser/manual staff/Cloudflare gates and website checkout remain, Paymob last.
 - L5 chunk8 adds explicit private in-page proof viewing/hide with the same session/request engine, P6 byte/type/framing/dimension authority, one transient Blob URL and privacy/navigation cleanup. Workspace images are Blob-only; API sandbox unchanged. No downloads or payment decisions; actual browser decoder/CSP/operations/DEC/P0b gates remain. See map §3.20/P8 runbook for synthetic evidence.
 - L5 chunk7 adds protected InstaPay queue/state+exact-code filters/pagination/detail/reload and historical-order drill-down via the shared controller/session and P6 exact code/cursor/microsecond rules. Safe projections retain no private proof path; proof viewing/download and payment decisions remain hidden until their full protected resource/action chain exists. See map §3.19/P8 runbook for synthetic proof and remaining real-browser/operational gates. No public/default activation.
