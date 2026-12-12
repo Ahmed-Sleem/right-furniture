@@ -47,7 +47,7 @@ export interface P8HttpRequest {
   readonly body?: Readonly<Record<string, unknown>> | FormData;
 }
 
-/** Pure request seam; native browser JSON implementation lives separately in admin/, never in this contract. */
+/** Pure request seam; native staff/checkout codecs share browser/http.ts, never put IO in this contract. */
 export interface P8SameOriginTransport {
   send(request: P8HttpRequest): Promise<P8HttpResponse>;
 }

@@ -565,3 +565,13 @@
 - Checkout native transport/controller/quote/idempotency, form/cart/CSP/fonts and end-to-end browser proof remain next. Owner checklist stays pending; Paymob last and final full audit sequence unchanged.
 
 - Final verification:204 backend+70 project(26 docs)/TS/build/audit0 PASS; focused16/16. Unchanged staff bundle148847raw/43037gzip/CSS2699; two manual reviews and credential/intended-diff scans PASS.22 owner checks still pending; current-branch publication follows verified final diff, no live activation.
+
+
+## 2026-11-29 — L6 chunk2 native checkout transport foundation
+
+- Reused admin native IO by extracting one browser/http engine, preserving staff policy/session/proof owners and compatibility exports. Added unmounted exact-scoped checkout JSON/multipart transport, one active request and shared P8 canonical proof form. No new dependency, default/runtime/public/payment/domain activation.
+- Nine native/composed cases and two graph/source guards plus updated L5 guards: focused52/52, protected Chromium4/4, TS/build PASS.46 runtime/boundary+seven docs intended failures caught/restored; corrected finite stream fixture/legitimate private read-back expectations, reran primary42 mutants. Staff JS149240raw/43158gzip/CSS2699 within unchanged budgets, not Cloudflare performance proof.
+- Lost committed order/proof reply is unknown; no automatic application replay. Explicit same-key/fresh-verification recovery returns original transaction without duplicate order/private put. Controller/recovery UX is not implemented by transport.
+- Current READMEs/map/runbook/launch reflect actual L6 status; single owner-review list remains pending. Controller/quote/idempotency/form/cart/public CSP/fonts/customer browser flow next. Paymob last; final copy cleanup/measured efficiency and full audit after implementation remain. Publication follows final central verification/current-branch push; no deployment.
+
+- Final central215 backend+71 project(27 docs)/TS/build/audit0, focused52/52 and protected Chromium4/4 PASS;46 runtime/boundary+seven docs failures restored, two manual reviews and credential/intended-diff scans PASS.22 owner reviews pending; validated for current-branch publication, no deployment or full checkout/L6 completion claim.

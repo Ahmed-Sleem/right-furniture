@@ -4,6 +4,8 @@
 
 This is the single owner-facing list. Technical progress and evidence live in the [repository map](REPOSITORY_MAP.md) and [launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md). We will update this file as features are finished. **No action or account setup is needed from you now.**
 
+**Implementation progress:** receipt messages and native checkout transport have synthetic test coverage. The checkout controller/form and complete customer browser flow are not finished; this is not a request to test an incomplete checkout. All your review items remain pending.
+
 ## 1. Website and checkout walkthrough — after implementation
 
 Use synthetic names, mobile numbers, addresses and proof images during review. Do not send real money for a code-only test. A testable checkout URL and exact walkthrough will be supplied when that implementation is complete; the current static cart is not the completed checkout.

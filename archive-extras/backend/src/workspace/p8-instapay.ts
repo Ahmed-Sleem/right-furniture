@@ -19,11 +19,13 @@ export interface P8AwaitingProofReceipt {
   readonly proofUpload: { readonly capability: string; readonly expiresAt: string };
 }
 export interface P8TransferSupportReceipt { readonly kind: "manual_transfer_support_required"; readonly reference: string }
+const PROOF_CAPABILITY_MAX = 4096;
+const PROOF_VERIFICATION_MAX = 2048;
 const continuationSchema = z.object({
   kind: z.literal("awaiting_proof"), transfer_code: z.string().refine(isP6ReviewCode),
   expected_total_piastres: z.number().int().positive().max(Number.MAX_SAFE_INTEGER), currency: z.literal("EGP"),
   instructions: z.object({ version: z.string(), recipient_label: z.string(), recipient_address: z.string() }),
-  proof_upload: z.object({ capability: z.string().min(1).max(4096).regex(/^[!-~]+$/u), expires_at: z.string().max(64) }),
+  proof_upload: z.object({ capability: z.string().min(1).max(PROOF_CAPABILITY_MAX).regex(/^[!-~]+$/u), expires_at: z.string().max(64) }),
 });
 
 /** Only the original safe continuation is kept; unrelated server fields never enter the client model. */
@@ -57,15 +59,35 @@ export function p8ProofUploadRequest(receipt: P8AwaitingProofReceipt, proof: Blo
     proof_upload: { capability: receipt.proofUpload.capability, expires_at: receipt.proofUpload.expiresAt },
   }, now);
   if (active?.kind !== "manual_transfer_awaiting_proof") throw new Error("P8 transfer needs phone support; no replacement upload is available.");
-  if (!(proof instanceof Blob) || proof.size < 1 || proof.size > P6_MAX_PROOF_BYTES) throw new Error("P8 proof must be one bounded file.");
-  if (typeof turnstileToken !== "string" || turnstileToken.length < 1 || turnstileToken.length > 2048) throw new Error("P8 proof requires fresh verification.");
+  const body = proofForm(active.proofUpload.capability, proof, turnstileToken);
   requireIdempotencyKey(idempotencyKey);
   const path = `/api/v1/public/orders/${active.reference}/instapay-proof`;
   assertP8RelativeApiPath(path);
-  const body = new FormData();
-  body.append("capability", active.proofUpload.capability);
-  body.append("turnstile_token", turnstileToken);
-  body.append("proof", proof, "proof");
   // Native FormData must set its own multipart boundary; never supply Content-Type here.
   return { method: "POST", path, headers: { "Idempotency-Key": idempotencyKey, "Cache-Control": "no-store" }, body };
+}
+
+
+/** Shared canonical multipart owner: never forward an original filename/type or unknown/duplicate field. */
+function proofForm(capability: unknown, proof: unknown, token: unknown): FormData {
+  if (typeof capability !== "string" || capability.length < 1 || capability.length > PROOF_CAPABILITY_MAX || !/^[!-~]+$/u.test(capability)) throw new Error("P8 proof requires a bounded capability.");
+  if (!(proof instanceof Blob) || proof.size < 1 || proof.size > P6_MAX_PROOF_BYTES) throw new Error("P8 proof must be one bounded file.");
+  if (typeof token !== "string" || token.length < 1 || new TextEncoder().encode(token).byteLength > PROOF_VERIFICATION_MAX) throw new Error("P8 proof requires fresh verification.");
+  const body = new FormData();
+  body.append("capability", capability);
+  body.append("turnstile_token", token);
+  body.append("proof", proof.slice(0, proof.size, "application/octet-stream"), "proof");
+  return body;
+}
+
+/** Snapshot and validate an existing P8 multipart request before dispatch; no file decoding or persistence. */
+export function copyP8ProofUploadBody(input: FormData): FormData {
+  const expected = ["capability", "turnstile_token", "proof"];
+  const seen = new Set<string>();
+  for (const name of input.keys()) {
+    if (!expected.includes(name) || seen.has(name)) throw new Error("P8 proof requires exactly three fields.");
+    seen.add(name);
+  }
+  if (seen.size !== expected.length) throw new Error("P8 proof requires exactly three fields.");
+  return proofForm(input.get("capability"), input.get("proof"), input.get("turnstile_token"));
 }

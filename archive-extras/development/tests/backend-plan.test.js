@@ -359,3 +359,16 @@ test('L6 code-only continuation keeps one pending owner review queue without wai
   assert.match(review, /Paymob comes last/);
   assert.doesNotMatch(review, /^- \[x\]/im, 'owner acceptance must not be pre-ticked');
 });
+
+
+test('L6 native transport records one IO owner and unknown outcomes without claiming checkout activation or owner acceptance', () => {
+  assert.match(repositoryMap, /### 3\.24 L6 chunk2 — shared bounded HTTP and native checkout transport/);
+  assert.match(p8Runbook, /`browser\/http\.ts` is now the one native fetch\/active-controller\/timer\/abort\/streamed-byte\/UTF8\/JSON-envelope owner/);
+  assert.match(p8Runbook, /Lost\/aborted mutation replies are unknown outcomes, not proof that a server transaction failed/);
+  assert.match(p8Runbook, /No dependency, public runtime\/default adapter, route\/security\/header\/migration\/domain or deployed configuration changed/);
+  const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
+  assert.match(review, /The checkout controller\/form and complete customer browser flow are not finished/);
+  assert.match(documentationReadme, /Now: L6 chunk2, checkout transport foundation/);
+  const readme = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/README.md'), 'utf8');
+  assert.match(readme, /The customer controller\/quote\/idempotency state machine, form\/cart integration, public immutable assets\/CSP\/fonts and complete customer browser flow are not finished/);
+});

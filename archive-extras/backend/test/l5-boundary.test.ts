@@ -18,7 +18,7 @@ test("L5 browser runtime import graph excludes server identity/database/provider
     assert.doesNotMatch(name, /(?:persistence|adapters|composition|repositories|repository|config|logging)/u);
     const source = readFileSync(path, "utf8");
     assert.doesNotMatch(source, /(?:console\.|localStorage|sessionStorage|indexedDB|caches\.|process\.|Deno\.|innerHTML|outerHTML|insertAdjacentHTML|sendBeacon|WebSocket|EventSource|Authorization|Bearer\s|Cf-Access-Jwt-Assertion)/u, `no browser authority/persistence/sinks: ${name}`);
-    if (!name.startsWith("admin/")) assert.doesNotMatch(source, /(?:globalThis\.fetch|\bfetch\s*\()/u, "pure shared modules remain network-free");
+    if (name !== "browser/http.ts") assert.doesNotMatch(source, /(?:globalThis\.fetch|\bfetch\s*\()/u, "pure shared modules remain network-free");
     const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 } }).outputText;
     const file = ts.createSourceFile(name, js, ts.ScriptTarget.ES2022, true, ts.ScriptKind.JS);
     for (const statement of file.statements) {
@@ -127,8 +127,10 @@ test("L5 InstaPay native reads share P6 exact filters/cursors/time/limits and om
 test("L5 proof viewing shares request, byte/image/session authority and confines temporary URLs and image CSP", () => {
   const read = (file: string) => readFileSync(join(sourceRoot, file), "utf8");
   const transport = read("admin/json-transport.ts");
-  for (const shared of ["p8AdminPrivateProofRequest", "isP6ProofMediaType(mediaType)", "P6_MAX_PROOF_BYTES", "validateSingleP6ProofImage([bytes])", "PRIVATE_REQUEST_OPTIONS", "boundedBytes(response, signal, P6_MAX_PROOF_BYTES)"]) assert.ok(transport.includes(shared));
-  assert.equal((transport.match(/this\.fetcher\(/gu) ?? []).length, 1); assert.equal((transport.match(/new AbortController\(/gu) ?? []).length, 1);
+  for (const shared of ["p8AdminPrivateProofRequest", "isP6ProofMediaType(mediaType)", "P6_MAX_PROOF_BYTES", "validateSingleP6ProofImage([bytes])", "NativeHttpTransport", "boundedBytes(response, signal, P6_MAX_PROOF_BYTES)"]) assert.ok(transport.includes(shared));
+  const http = read("browser/http.ts");
+  assert.equal((http.match(/this\.fetcher\(/gu) ?? []).length, 1); assert.equal((http.match(/new AbortController\(/gu) ?? []).length, 1);
+  assert.doesNotMatch(transport, /globalThis\.fetch|this\.fetcher|new AbortController/u);
   assert.doesNotMatch(transport, /createObjectURL|readAsDataURL|arrayBuffer\(\)/u);
   assert.match(read("workspace/p8-admin-client.ts"), /P6_PROOF_MEDIA_TYPES\.join/u);
   assert.match(read("workflows/p6-repository.ts"), /isP6ProofMediaType\(metadata\.mediaType\)/u);

@@ -483,6 +483,8 @@ These phases replace the unsafe interpretation that existing P1–P8 test seams 
 
 **L6 chunk1 scope:** shared P8 receipt wording and composed state regressions plus the owner-review handoff, not a working checkout UI. Native public transport/controller/quote/idempotency, accessible form, cart integration, immutable public assets/CSP/fonts and full synthetic browser flow remain implementation work. All approval checkboxes in the owner list start unchecked.
 
+**L6 chunk2:** unmounted checkout transport now reuses one `browser/http.ts` engine with staff JSON/proof, plus canonical P8 multipart. Quote/order/proof are native bounded same-origin requests without automatic application replay; lost committed replies remain unknown until explicit safe recovery. Server/domain/default/runtime activation is unchanged. Controller/per-intention idempotency/quote lifecycle, form/cart/public CSP/fonts and full customer browser proof remain next; owner list stays pending.
+
 **Required reread:** §§2, 4, 6.1–6.5; current `runtime/index.html` cart/checkout logic; checkout/navigation/product-details tests; public handler contracts; SEO/accessibility guidance.
 
 **Build only:**

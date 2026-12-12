@@ -122,7 +122,7 @@ test("P1–P8 source remains secret-free while L1 stays capability-gated and L2 
   assert.match(p8Source, /!isP6OrderReference\(reference\)/u, "P8 proof reference must reuse the issuer/upload rule");
   assert.match(p8Source, /parseP6ReviewInput\(raw\)/u, "P8 review queries must reuse P6 validation");
   assert.match(p8Source, /parseP6Confirmation\(body\)/u, "P8 confirmation must reuse explicit-match validation");
-  assert.match(p8Source, /body\.append\("proof", proof, "proof"\)/u, "P8 multipart must use a fixed generic filename");
+  assert.match(p8Source, /body\.append\("proof", proof\.slice\(0, proof\.size, "application\/octet-stream"\), "proof"\)/u, "P8 multipart must use a fixed generic filename");
   assert.doesNotMatch(p8Source, /(?:issueUploadCapability|prepareCapability|P6ProofCapabilityService|P6ProofRepository|P5OrderRepository|crypto\.subtle)/u, "P8 cannot import or recreate signing/storage/repository authority");
   assert.match(dashboardSource, /Staff workspace/iu, "the public dashboard must be a zero-record staff-workspace shell, never the P8 workspace");
   assert.match(dashboardSource, /Secure connection required/iu, "the public dashboard must disclose that protected access is still unavailable");
