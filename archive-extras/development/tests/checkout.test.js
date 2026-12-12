@@ -1,3 +1,4 @@
+const { publicDocument } = require('./support/public-document');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -8,9 +9,9 @@ const path = require('node:path');
 const RUNTIME = path.resolve(__dirname, '../../../runtime');
 process.chdir(RUNTIME);
 
-const indexHtml = fs.readFileSync('index.html', 'utf8');
-const checkoutBridgeHtml = fs.readFileSync('checkout.html', 'utf8');
-const dashboardHtml = fs.readFileSync('dashboard.html', 'utf8');
+const indexHtml = publicDocument();
+const checkoutBridgeHtml = publicDocument('checkout.html');
+const dashboardHtml = publicDocument('dashboard.html');
 const catalogJs = fs.readFileSync('assets/product-catalog.js', 'utf8');
 const galleryJs = fs.readFileSync('assets/product-images/gallery.js', 'utf8');
 

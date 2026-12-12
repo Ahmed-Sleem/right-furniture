@@ -147,7 +147,8 @@ def main() -> None:
             raw_snap = snap_file.read_bytes()
             if len(raw_snap) != entry["bytes"] or hashlib.sha256(raw_snap).hexdigest() != entry["sha256"]:
                 fail(f"archived snapshot integrity mismatch: {snap_file.relative_to(ROOT)}")
-    html = index.read_text(encoding="utf-8")
+    subprocess.run([sys.executable, str(DEVELOPMENT / "scripts/build_public_styles.py"), "--check"], check=True)
+    html = subprocess.check_output(["node", str(DEVELOPMENT / "tests/support/public-document.js"), "index.html"], text=True)
     for page in (index, checkout, dashboard):
         page_html = page.read_text(encoding="utf-8")
         for href in (
@@ -709,7 +710,7 @@ def main() -> None:
 
     style_match = re.search(r"<style>(.*?)</style>", html, re.S)
     if not style_match:
-        fail("inline application stylesheet not found")
+        fail("linked application stylesheet projection not found")
     css = style_match.group(1)
     nl_rules = re.findall(r"\.nl\s*\{([^{}]*)\}", css)
     footer_rules = re.findall(r"footer\s*\{([^{}]*)\}", css)
@@ -780,6 +781,7 @@ def main() -> None:
     print(f"PASS: {len(executable)} inline and {len(external_scripts)} external JavaScript blocks parse successfully")
     subprocess.run([sys.executable, str(SOURCE_REFERENCE / "scripts/verify_inventory.py")], check=True)
     test_files = [
+        DEVELOPMENT / "tests/public-styles.test.js",
         DEVELOPMENT / "tests/repository-layout.test.js",
         DEVELOPMENT / "tests/search.test.js",
         DEVELOPMENT / "tests/navigation.test.js",
@@ -791,6 +793,7 @@ def main() -> None:
     ]
     subprocess.run(["node", "--test", *(str(path.relative_to(ROOT)) for path in test_files)], cwd=ROOT, check=True)
     subprocess.run(["npm", "--prefix", str(BACKEND.relative_to(ROOT)), "run", "verify"], cwd=ROOT, check=True)
+    subprocess.run(["npm", "--prefix", str(BACKEND.relative_to(ROOT)), "run", "test:public-browser"], cwd=ROOT, check=True)
     print("PASS: runtime, archive, storefront, and local backend-contract project checks complete")
 
 

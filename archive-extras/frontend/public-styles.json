@@ -1,0 +1,45 @@
+{
+  "styles": [
+    {
+      "key": "fonts",
+      "id": "rf-fonts"
+    },
+    {
+      "key": "intro",
+      "id": "rf-intro-styles"
+    },
+    {
+      "key": "product-checkout",
+      "id": "rf-product-checkout"
+    },
+    {
+      "key": "shared-menu-search",
+      "id": "rf-shared-menu-search"
+    },
+    {
+      "key": "base"
+    },
+    {
+      "key": "dashboard"
+    },
+    {
+      "key": "bridge"
+    }
+  ],
+  "pages": {
+    "index.html": [
+      "fonts",
+      "base",
+      "shared-menu-search",
+      "product-checkout",
+      "intro"
+    ],
+    "dashboard.html": [
+      "fonts",
+      "dashboard"
+    ],
+    "checkout.html": [
+      "bridge"
+    ]
+  }
+}

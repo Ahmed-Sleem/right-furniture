@@ -1,0 +1,107 @@
+
+/* Product-cutout intro: all foreground composition is centered inside measured safe bounds. */
+#intro {
+  --cutout-paper:#fafafa;
+  --cutout-ink:#0a0a0a;
+  --cutout-ink2:#575757;
+  --cutout-ink3:#919191;
+  --cutout-line:#e5e5e5;
+  --cutout-pad:clamp(18px,4vw,56px);
+  --cutout-inset-block-start:max(var(--cutout-pad),env(safe-area-inset-top,0px));
+  --cutout-inset-inline-end:max(var(--cutout-pad),env(safe-area-inset-right,0px));
+  --cutout-inset-block-end:max(var(--cutout-pad),env(safe-area-inset-bottom,0px));
+  --cutout-inset-inline-start:max(var(--cutout-pad),env(safe-area-inset-left,0px));
+  --cutout-stage-header:clamp(88px,13svh,136px);
+  --cutout-stage-footer:clamp(86px,13svh,136px);
+  --cutout-rail-size:clamp(36px,3vw,42px);
+  --cutout-rail-gap:clamp(6px,.7vw,9px);
+  position:relative;
+  z-index:1;
+  height:100vh;
+  height:100svh;
+  min-height:min(560px,100svh);
+  overflow:hidden;
+  isolation:isolate;
+  background-color:var(--cutout-tone,var(--cutout-paper));
+  color:var(--cutout-ink);
+  transition:background-color 1.4s;
+  touch-action:pan-y;
+  user-select:none;
+  -webkit-user-select:none;
+}
+/* Deliberately no light haze: the wordmark and product silhouettes stay crisp. */
+#intro::before { content:none; }
+#intro .rf-cutout-words,
+#intro .rf-cutout-products { position:absolute; inset:0; pointer-events:none; }
+#intro .rf-cutout-words { z-index:1; }
+#intro .rf-cutout-products { z-index:2; }
+#intro .rf-cutout-word { position:absolute; left:0; right:0; display:flex; justify-content:center; font:800 var(--rf-cutout-fs)/.8 Inter,system-ui,sans-serif; letter-spacing:-.055em; white-space:nowrap; }
+#intro .rf-cutout-letter-line { display:block; overflow:hidden; padding:.08em .06em .14em; }
+#intro .rf-cutout-word b { display:inline-block; font-weight:inherit; transform:translateY(-118%); transition:transform .8s cubic-bezier(.6,0,.9,.4); }
+#intro .rf-cutout-word.is-prepared b { transform:translateY(118%); transition:none; }
+#intro .rf-cutout-word.is-active b { transform:none; transition:transform 1.25s cubic-bezier(.2,.8,.2,1) calc(.35s + var(--rf-cutout-letter)*.05s); }
+#intro .rf-cutout-product { position:absolute; inset:0; opacity:0; transform:translateX(80px) scale(.97); pointer-events:none; }
+#intro .rf-cutout-product.is-leaving { opacity:0; transform:translateX(-80px) scale(.98); transition:opacity .7s,transform 1s cubic-bezier(.5,0,.8,.3); }
+#intro .rf-cutout-product.is-active { opacity:1; transform:none; transition:opacity 1.2s .3s,transform 1.5s .3s cubic-bezier(.2,.8,.2,1); }
+#intro.is-reversing .rf-cutout-product { transform:translateX(-80px) scale(.97); }
+#intro.is-reversing .rf-cutout-product.is-leaving { transform:translateX(80px) scale(.98); }
+#intro.is-reversing .rf-cutout-product.is-active { transform:none; }
+#intro .rf-cutout-picture { position:absolute; will-change:transform; }
+#intro .rf-cutout-picture img { width:100%; height:100%; display:block; -webkit-user-drag:none; user-select:none; }
+#intro .rf-cutout-shadow { position:absolute; -webkit-mask-image:radial-gradient(circle var(--rf-cutout-light-radius,0px) at var(--rf-cutout-light-x,0px) var(--rf-cutout-light-y,0px),rgba(0,0,0,calc(1 - var(--rf-cutout-light-keep,0))),#000); mask-image:radial-gradient(circle var(--rf-cutout-light-radius,0px) at var(--rf-cutout-light-x,0px) var(--rf-cutout-light-y,0px),rgba(0,0,0,calc(1 - var(--rf-cutout-light-keep,0))),#000); }
+#intro .rf-cutout-shadow i { position:absolute; left:50%; top:50%; border-radius:50%; will-change:transform; }
+#intro .rf-cutout-shadow-primary { background:radial-gradient(closest-side,rgba(48,34,18,.26),rgba(48,34,18,.1) 60%,transparent); }
+#intro .rf-cutout-shadow-contact { background:radial-gradient(closest-side,rgba(0,0,0,.58),rgba(0,0,0,.22) 55%,transparent); }
+#intro .rf-cutout-ui { position:absolute; inset:0; z-index:5; pointer-events:none; }
+#intro .rf-cutout-info-list { position:absolute; left:var(--cutout-inset-inline-start); bottom:var(--cutout-inset-block-end); width:min(340px,30vw); display:grid; }
+#intro .rf-cutout-info { grid-area:1/1; align-self:end; opacity:0; transform:translateY(10px); transition:opacity .5s,transform .5s; }
+#intro .rf-cutout-info.is-active { opacity:1; transform:none; pointer-events:auto; transition:opacity .9s .6s,transform .9s .6s; }
+#intro .rf-cutout-info p { max-width:30ch; margin:0 0 20px; color:var(--cutout-ink2); font-size:15px; line-height:1.55; }
+#intro .rf-cutout-info-footer { display:flex; align-items:center; gap:18px; }
+#intro .rf-cutout-info em { font:600 13px Inter,system-ui,sans-serif; font-style:normal; }
+#intro .rf-cutout-shop { display:inline-flex; align-items:center; gap:10px; padding:13px 22px; border-radius:99px; background:var(--cutout-ink); color:#fff; font:600 13px Inter,system-ui,sans-serif; letter-spacing:0; text-decoration:none; transition:gap .4s cubic-bezier(.2,.8,.2,1),background .25s; }
+#intro .rf-cutout-shop:hover { gap:16px; background:var(--acc); }
+#intro .rf-cutout-shop:focus-visible,
+#intro .rf-cutout-thumbnails button:focus-visible,
+#intro .rf-cutout-controls button:focus-visible { outline:2px solid var(--acc); outline-offset:3px; }
+/* The rail is intentionally quiet: selected is clearer, never fully opaque. */
+#intro .rf-cutout-thumbnails { position:absolute; top:50%; right:var(--cutout-inset-inline-end); display:flex; flex-direction:column; align-items:center; gap:var(--cutout-rail-gap); padding:3px; border-radius:12px; background:rgba(250,250,250,.08); transform:translateY(-50%); pointer-events:auto; }
+#intro .rf-cutout-thumbnails button { width:var(--cutout-rail-size); height:var(--cutout-rail-size); padding:5px; border:1px solid rgba(0,0,0,.07); border-radius:9px; background:rgba(0,0,0,.035); cursor:pointer; opacity:.30; filter:saturate(.72) contrast(.94); transition:opacity .32s,filter .32s,background .32s,border-color .32s,box-shadow .32s; }
+#intro .rf-cutout-thumbnails img { display:block; width:100%; height:100%; object-fit:contain; }
+#intro .rf-cutout-thumbnails button:hover { opacity:.72; filter:saturate(.88) contrast(.98); background:rgba(250,250,250,.28); }
+#intro .rf-cutout-thumbnails button[aria-current="true"] { opacity:.62; filter:saturate(.88) contrast(.98); background:rgba(250,250,250,.42); border-color:rgba(0,0,0,.16); box-shadow:0 5px 14px -12px rgba(0,0,0,.42); }
+#intro .rf-cutout-controls { position:absolute; bottom:var(--cutout-inset-block-end); left:50%; display:flex; align-items:center; justify-content:center; gap:14px; transform:translateX(-50%); pointer-events:auto; font:600 12px Inter,system-ui,sans-serif; letter-spacing:.14em; font-variant-numeric:tabular-nums; }
+#intro .rf-cutout-progress { position:relative; width:64px; height:1px; overflow:hidden; background:var(--cutout-line); }
+#intro .rf-cutout-progress i { position:absolute; inset:0; transform:scaleX(0); transform-origin:left; background:var(--cutout-ink); animation:rf-cutout-progress 6.5s linear forwards; }
+@keyframes rf-cutout-progress { to { transform:none; } }
+#intro .rf-cutout-controls button { width:34px; height:34px; border:1px solid var(--cutout-ink3); border-radius:50%; background:none; color:var(--cutout-ink); cursor:pointer; font:400 16px Inter,system-ui,sans-serif; transition:background .3s,color .3s,border-color .3s; }
+#intro .rf-cutout-controls button:hover { border-color:var(--cutout-ink); background:var(--cutout-ink); color:#fff; }
+#intro .rf-cutout-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; }
+@media (max-aspect-ratio:9/10) {
+  #intro { --cutout-stage-header:clamp(74px,11svh,112px); --cutout-stage-footer:clamp(194px,27svh,246px); --cutout-rail-size:38px; --cutout-rail-gap:6px; }
+  #intro .rf-cutout-info-list { right:var(--cutout-inset-inline-end); bottom:calc(var(--cutout-inset-block-end) + 118px); width:auto; left:var(--cutout-inset-inline-start); }
+  #intro .rf-cutout-thumbnails { right:auto; bottom:calc(var(--cutout-inset-block-end) + 48px); left:50%; flex-direction:row; transform:translateX(-50%); }
+  #intro .rf-cutout-controls { right:auto; bottom:var(--cutout-inset-block-end); left:50%; width:max-content; transform:translateX(-50%); justify-content:center; }
+}
+/* Phone layouts retain swipe and previous/next controls; hide the visual thumbnail rail so it cannot compete with the information panel. */
+@media (max-width:700px) {
+  #intro .rf-cutout-thumbnails { display:none; }
+}
+@media (max-width:480px) {
+  #intro { --cutout-rail-size:34px; --cutout-rail-gap:5px; }
+  #intro .rf-cutout-info-list { bottom:calc(var(--cutout-inset-block-end) + 112px); }
+  #intro .rf-cutout-info p { max-width:31ch; margin-bottom:14px; font-size:14px; }
+  #intro .rf-cutout-info-footer { gap:12px; }
+  #intro .rf-cutout-shop { padding:11px 17px; }
+  #intro .rf-cutout-info em { font-size:12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #intro,
+  #intro .rf-cutout-word b,
+  #intro .rf-cutout-product,
+  #intro .rf-cutout-info,
+  #intro .rf-cutout-shop,
+  #intro .rf-cutout-thumbnails button,
+  #intro .rf-cutout-controls button { transition:none!important; }
+  #intro .rf-cutout-progress i { animation:none; transform:scaleX(1); }
+}

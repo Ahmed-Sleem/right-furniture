@@ -13,7 +13,8 @@
     "test": "tsx --test test/*.test.ts",
     "audit": "npm audit --audit-level=high",
     "verify": "npm run check && npm run test && npm run build && npm run audit",
-    "test:browser": "tsx --test test/l5-browser.test.ts"
+    "test:browser": "tsx --test test/l5-browser.test.ts",
+    "test:public-browser": "tsx --test test/public-assets.browser.ts"
   },
   "dependencies": {
     "@remix-run/multipart-parser": "1.1.3",

@@ -1,3 +1,4 @@
+const { publicDocument } = require('./support/public-document');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -7,7 +8,7 @@ const path = require('node:path');
 const RUNTIME = path.resolve(__dirname, '../../../runtime');
 process.chdir(RUNTIME);
 
-const html = fs.readFileSync('index.html', 'utf8');
+const html = publicDocument();
 const start = html.indexOf('let searchQuery="",activeSearch=null;');
 const end = html.indexOf('function openSearch(){', start);
 if (start < 0 || end < 0) throw new Error('Could not locate the production shared-search controller');

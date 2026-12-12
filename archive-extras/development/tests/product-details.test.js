@@ -1,3 +1,4 @@
+const { publicDocument } = require('./support/public-document');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -8,7 +9,7 @@ const RUNTIME = path.resolve(__dirname, '../../../runtime');
 const SOURCE_REFERENCE = path.resolve(__dirname, '../../source-reference/legacy-site');
 process.chdir(RUNTIME);
 
-const html = fs.readFileSync('index.html', 'utf8');
+const html = publicDocument();
 const details = fs.readFileSync('assets/product-details.js', 'utf8');
 const catalogJs = fs.readFileSync('assets/product-catalog.js', 'utf8');
 const modelJs = fs.readFileSync('assets/models/catalog.js', 'utf8');
@@ -103,7 +104,7 @@ test('AR controls have their DOM elements, navigation has no guessed hamburger g
 });
 
 test('dedicated pre-scaled variant GLBs use 1:1 X scale in 3D viewer and WebXR AR while fallback variants preserve sx', async () => {
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const modelVarMatch = currentHtml.match(/function modelVariant\(id,vi\)\{[^\n]+\}/);
   const scaleMatch = currentHtml.match(/function variantScaleX\(p,vi,files\)\{[^\n]+\}/);
   const selVMatch = currentHtml.match(/function selV\(j\)\{[^\n]+\}/);
@@ -235,7 +236,7 @@ test('dedicated pre-scaled variant GLBs use 1:1 X scale in 3D viewer and WebXR A
 });
 
 test('Right Bed uses styled mattress-front photo as hero/thumbnail and cards crop thumbnails edge-to-edge', () => {
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const currentGalleries = JSON.parse(fs.readFileSync('assets/product-images/gallery.json', 'utf8'));
   assert.equal(currentGalleries['right-bed'].hero, 'assets/product-images/right-bed/right-bed-mattress-front.jpeg');
   assert.equal(currentGalleries['right-bed'].images[0].src, 'assets/product-images/right-bed/right-bed-mattress-front.jpeg');
@@ -252,7 +253,7 @@ test('Right Bed uses styled mattress-front photo as hero/thumbnail and cards cro
 });
 
 test('scoped #intro omits Drag to rotate hint, shop cards omit 3D badge, and #rm renders systematic Living/Bedroom/Dining room covers', () => {
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const heroMatch = currentHtml.match(/<main id="intro"[\s\S]*?<\/main>/);
   assert.ok(heroMatch, 'expected <main id="intro">');
   assert.doesNotMatch(heroMatch[0], /Drag to rotate|id="hint"|class="hint"/);
@@ -306,7 +307,7 @@ test('scoped #intro omits Drag to rotate hint, shop cards omit 3D badge, and #rm
 });
 
 test('resizable 2-column product page resets split to 60% on every openP, maximizes adaptive Photo & 3D stage across drag, and syncs right-column widths', async () => {
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const styleMatch = currentHtml.match(/<style id="rf-product-checkout">([\s\S]*?)<\/style>/);
   assert.ok(styleMatch, 'expected #rf-product-checkout style block');
   const productCss = styleMatch[1];
@@ -599,7 +600,7 @@ test('resizable 2-column product page resets split to 60% on every openP, maximi
 });
 
 test('horizontal thumbnail filmstrip and full-width right details card render Dimensions & 4-bar Craft profile across all 7 products', () => {
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const currentDetailsJs = fs.readFileSync('assets/product-details.js', 'utf8');
   const galleryJsRaw = fs.readFileSync('assets/product-images/gallery.js', 'utf8');
 
@@ -738,7 +739,7 @@ test('horizontal thumbnail filmstrip and full-width right details card render Di
 });
 
 test('storefront cart stores backend-ready productId/variantId, resolves shifted indices, and enforces 1..20 qty cap', () => {
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const fnNames = ['resolveCartLine', 'add', 'chg'];
   const extracted = fnNames.map((name) => {
     const m = currentHtml.match(new RegExp(`function ${name}\\([^)]*\\)\\{[^\\n]+\\}`));
@@ -849,7 +850,7 @@ test('external three-bundle.js parses reverted original couchy & right-sofa GLBs
     });
   }
 
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const fitMatch = currentHtml.match(/function fitProductPhoto\(meta\)\{[^\n]+\}/);
   assert.ok(fitMatch, 'expected fitProductPhoto in index.html');
   const currentGalleries = JSON.parse(fs.readFileSync('assets/product-images/gallery.json', 'utf8'));
@@ -898,7 +899,7 @@ test('external three-bundle.js parses reverted original couchy & right-sofa GLBs
 });
 
 test('three-bundle.js stays lazy until a 3D or AR request while product 3D/AR models auto-bust cache via RF_MODEL_HASHES', async () => {
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const hashesJs = fs.readFileSync('assets/models/hashes.js', 'utf8');
   assert.doesNotMatch(currentHtml, /<script src="assets\/vendor\/three-bundle\.js"><\/script>/, 'three-bundle.js must not block initial page load');
   const ensureThreeMatch = currentHtml.match(/function ensureThree\(\)\{[^\n]+\}/);
@@ -960,7 +961,7 @@ test('three-bundle.js stays lazy until a 3D or AR request while product 3D/AR mo
 });
 
 test('PDP serves the light WebP first, then sequentially promotes only fully loaded higher-quality candidates and safely recovers to JPEG', async () => {
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const progressionMatch = currentHtml.match(/function productImageProgression\(image\)\{[^\n]+\}/);
   const renderMatch = currentHtml.match(/function renderProductGallery\(p\)\{[^\n]+\}/);
   assert.ok(progressionMatch && renderMatch, 'expected progressive-image and gallery renderer helpers');

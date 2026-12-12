@@ -1,3 +1,4 @@
+const { publicDocument } = require('./support/public-document');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -24,7 +25,7 @@ test('runtime is the only static document root and archive-extras holds non-runt
 
 test('Pages publishes runtime only, checkout stays hidden, and the scoped footer owns its dark geometry', () => {
   const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/pages.yml'), 'utf8');
-  const html = fs.readFileSync(path.join(RUNTIME, 'index.html'), 'utf8');
+  const html = publicDocument();
   assert.match(workflow, /cp -R runtime\/\. _site\//);
   assert.match(workflow, /archive-extras\/ is never published/);
   assert.match(html, /#coView\[hidden\]\{display:none!important\}/);
@@ -44,7 +45,7 @@ test('Pages publishes runtime only, checkout stays hidden, and the scoped footer
 
 
 test('staging SEO and footer-opened policy dialog stay non-indexable, concise, and linked from public surfaces', () => {
-  const html = fs.readFileSync(path.join(RUNTIME, 'index.html'), 'utf8');
+  const html = publicDocument();
   const checkout = fs.readFileSync(path.join(RUNTIME, 'checkout.html'), 'utf8');
   const robots = fs.readFileSync(path.join(RUNTIME, 'robots.txt'), 'utf8');
   assert.match(html, /<meta name="description" content="Explore RIGHT FURNITURE premium solid natural wood furniture, with a 3-year warranty and zero-tools assembly\.">/);
@@ -72,7 +73,7 @@ test('staging SEO and footer-opened policy dialog stay non-indexable, concise, a
 
 
 test('policy dialog opens the requested article, closes on Escape/cancel, and restores the footer trigger', () => {
-  const html = fs.readFileSync(path.join(RUNTIME, 'index.html'), 'utf8');
+  const html = publicDocument();
   const start = html.indexOf('const RF_POLICY_IDS=');
   const end = html.indexOf('let customFocusReturn=null;', start);
   assert.ok(start >= 0 && end > start, 'expected the policy-dialog runtime seam');

@@ -1,0 +1,143 @@
+/** Real static public documents. Staged style/font CSP ONLY; not full script CSP or customer checkout evidence. */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { readFile, mkdtemp, rm } from 'node:fs/promises';
+import { join, extname, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import chromium, { inflate } from '@sparticuz/chromium';
+import { chromium as playwright, type Browser } from 'playwright-core';
+
+const runtime = fileURLToPath(new URL('../../../runtime/', import.meta.url));
+const STAGED_POLICY = "style-src-elem 'self'; font-src 'self'";
+const manifest = JSON.parse(await readFile(new URL('../../frontend/fonts.json', import.meta.url), 'utf8')) as { faces: { family: string; style: string; weight: string }[] };
+
+test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font fallback and unchanged cart/policies', { timeout: 90000 }, async () => {
+  const temporary = await mkdtemp(join(tmpdir(), 'rf-public-browser-'));
+  const wire: { method: string; path: string; status: number }[] = [];
+  const server = createServer((req, res) => { void (async () => {
+    const path = new URL(req.url ?? '/', 'http://fixture.test').pathname;
+    let status = 200;
+    try {
+      assert.equal(req.method, 'GET');
+      assert.ok(path.startsWith('/store/'));
+      const relative = decodeURIComponent(path.slice('/store/'.length)) || 'index.html';
+      const file = resolve(runtime, relative);
+      assert.ok(file.startsWith(runtime));
+      const data = await readFile(file);
+      const contentType: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json' };
+      res.writeHead(200, { 'Content-Type': contentType[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store', ...(file.endsWith('.html') ? { 'Content-Security-Policy': STAGED_POLICY } : {}) });
+      res.end(data);
+    } catch { status = 404; res.writeHead(status); res.end(); }
+    wire.push({ method: req.method ?? '', path, status });
+  })(); });
+  server.listen(0, '0.0.0.0'); await once(server, 'listening'); const address = server.address(); assert.ok(address && typeof address !== 'string');
+  const origin = `http://127.0.0.1:${address.port}`;
+  let browser: Browser | undefined;
+  try {
+    const libraries = await inflate(fileURLToPath(new URL('../bin/al2023.tar.br', import.meta.resolve('@sparticuz/chromium'))));
+    browser = await playwright.launch({ executablePath: await chromium.executablePath(), headless: true,
+      env: { PATH: process.env.PATH ?? '/usr/bin:/bin', HOME: temporary, TMPDIR: tmpdir(), LD_LIBRARY_PATH: join(libraries, 'lib'), FONTCONFIG_PATH: join(tmpdir(), 'fonts') },
+      args: ['--no-proxy-server', '--enable-automation'] });
+    assert.match(browser.version(), /^158\./u);
+    const session = await browser.newBrowserCDPSession();
+    const args = (await session.send('Browser.getBrowserCommandLine')).arguments;
+    for (const unsafe of ['--disable-web-security', '--allow-running-insecure-content', '--disable-site-isolation-trials']) assert.ok(!args.includes(unsafe));
+    await session.detach();
+    for (const [width, blocked] of [[1280, false], [390, false], [390, true]] as const) {
+      const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+      context.setDefaultTimeout(10000);
+      const external: string[] = []; const violations: string[] = []; const errors: string[] = []; const assets: string[] = [];
+      await context.route('**/*', async (route) => {
+        const request = route.request(); const url = new URL(request.url());
+        if (url.origin !== origin) { external.push(`${request.resourceType()}:${url.host}`); await route.abort(); }
+        else if (blocked && request.resourceType() === 'font') await route.abort();
+        else await route.continue();
+      });
+      const page = await context.newPage();
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('response', (response) => { if (['font', 'stylesheet'].includes(response.request().resourceType())) { assert.equal(response.status(), 200); assets.push(response.url()); } });
+      await page.exposeFunction('recordStyleViolation', (directive: string) => violations.push(directive));
+      await page.addInitScript(() => {
+        const host = window as unknown as { styleViolations: string[]; recordStyleViolation: (directive: string) => Promise<void> };
+        host.styleViolations = [];
+        document.addEventListener('securitypolicyviolation', (event) => { host.styleViolations.push(event.effectiveDirective); void host.recordStyleViolation(event.effectiveDirective); });
+      });
+      const response = await page.goto(`${origin}/store/`); assert.equal(response!.status(), 200); assert.equal(response!.headers()['content-security-policy'], STAGED_POLICY);
+      await page.waitForFunction(() => !document.body.classList.contains('ld'));
+      await page.locator('#gd > *').first().waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const automatic = await page.evaluate(() => performance.getEntriesByType('resource').filter((entry) => /\.(css|woff2)$/.test(entry.name)).map((entry) => ({ file: new URL(entry.name).pathname.split('/').pop(), bytes: (entry as PerformanceResourceTiming).encodedBodySize })));
+      await page.screenshot({ path: `/tmp/rf-public-hero-${width}-${blocked}.png`, animations: 'disabled' });
+      const fonts = await page.evaluate(async (faces) => {
+        for (const face of faces) await document.fonts.load(`${face.style} ${face.weight.split(' ')[0]} 24px "${face.family}"`, 'English à Ł').catch(() => []);
+        await document.fonts.ready;
+        return [...document.fonts].map((font) => ({ family: font.family, style: font.style, weight: font.weight, status: font.status }));
+      }, manifest.faces);
+      assert.equal(fonts.length, 6);
+      assert.ok(fonts.every((font) => font.status === (blocked ? 'error' : 'loaded')), JSON.stringify(fonts));
+      assert.match(await page.locator('body').evaluate((el) => getComputedStyle(el).fontFamily), /^Inter,/);
+      assert.equal(fonts.filter((font) => font.family === 'Cormorant Garamond').length, 4); // Existing CSS uses Inter; Cormorant stays available, not a redesign.
+      assert.equal(await page.locator('#shop').evaluate((el) => getComputedStyle(el).display), 'block');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      assert.equal(assets.filter((url) => url.endsWith('.css')).length, 5);
+      assert.equal(assets.filter((url) => url.endsWith('.woff2')).length, blocked ? 0 : 6);
+      await page.locator('#gd .pa-main').first().click();
+      await page.screenshot({ path: `/tmp/rf-public-product-${width}-${blocked}.png`, animations: 'disabled' });
+      await page.locator('#rfAddToCart').click();
+      await page.locator('#ov .cl').click();
+      await page.locator('.ht .cb').click();
+      assert.equal(await page.locator('#dr').getAttribute('aria-hidden'), 'false');
+      assert.equal(await page.locator('#ci > .it').count(), 1);
+      assert.equal(await page.locator('#ci .qt > b').innerText(), '1');
+      await page.locator('#dr .cart-policy a').click();
+      assert.equal(await page.locator('#rfPolicyDialog').evaluate((el) => (el as HTMLDialogElement).open), true);
+      assert.equal(await page.locator('#returns-policy').evaluate((el) => document.activeElement === el), true);
+      await page.screenshot({ path: `/tmp/rf-public-policy-${width}-${blocked}.png`, animations: 'disabled' });
+      await page.getByRole('button', { name: 'Close policies', exact: true }).click();
+      if (width < 700) await page.locator('.ht [data-rf-mob-toggle]').click();
+      await page.locator('.ht > nav > a[href="#shop"]').click();
+      assert.equal(new URL(page.url()).hash, '#shop');
+      assert.equal(external.length, 0); assert.equal(errors.length, 0, errors.join("; ")); assert.equal(violations.length, 0, violations.join("; "));
+      // Explicit negative enforcement probes; not app content and not a script/style-attribute CSP claim.
+      const probe = await page.evaluate(async () => {
+        const style = document.createElement('style'); style.textContent = 'body{--rf-policy-probe:blocked}'; document.head.append(style);
+        const font = new FontFace('BlockedProbe', 'url(https://blocked.invalid/probe.woff2)');
+        let rejected = false; try { await font.load(); } catch { rejected = true; }
+        return { rejected, inlineApplied: getComputedStyle(document.body).getPropertyValue('--rf-policy-probe') };
+      });
+      assert.deepEqual(probe, { rejected: true, inlineApplied: '' });
+      await page.waitForFunction(() => {
+        const directives = (window as unknown as { styleViolations: string[] }).styleViolations;
+        return directives.includes('style-src-elem') && directives.includes('font-src');
+      });
+      assert.equal(external.length, 0);
+      await page.screenshot({ path: `/tmp/rf-public-${width}-${blocked ? 'fallback' : 'local'}.png`, fullPage: false, animations: 'disabled' });
+      console.log(JSON.stringify({ width, blocked, faces: fonts.length, styles: 5, stagedCsp: true, cartPolicyNavigation: true, automatic }));
+      await context.close();
+    }
+    // The bridge has a classic immediate redirect; disable JS only to inspect its real fallback CSS.
+    const shells = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    const shell = await shells.newPage();
+    await shell.goto(`${origin}/store/checkout.html`);
+    assert.equal(await shell.locator('body').evaluate((el) => getComputedStyle(el).display), 'grid');
+    assert.equal(await shell.locator('a').innerText(), 'Continue to your cart →');
+    await shell.goto(`${origin}/store/dashboard.html`);
+    await shell.evaluate(() => document.fonts.ready);
+    assert.equal(await shell.locator('#workspace-title').innerText(), 'Staff workspace');
+    assert.match(await shell.locator('body').evaluate((el) => getComputedStyle(el).fontFamily), /^Inter,/);
+    assert.equal(await shell.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await shells.close();
+    assert.ok(wire.every((request) => request.method === 'GET' && request.status === 200 && !request.path.includes('/api/')), JSON.stringify(wire.filter((r) => r.status !== 200)));
+  } finally {
+    const failures: unknown[] = [];
+    for (const cleanup of [
+      async () => { await browser?.close(); },
+      async () => { server.closeAllConnections(); await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve())); },
+      async () => { await rm(temporary, { recursive: true, force: true }); },
+    ]) { try { await cleanup(); } catch (error) { failures.push(error); } }
+    if (failures.length > 0) throw new AggregateError(failures, 'Public browser cleanup failed.');
+  }
+});

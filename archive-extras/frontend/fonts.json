@@ -1,0 +1,88 @@
+{
+  "packages": [
+    {
+      "name": "@fontsource-variable/inter",
+      "version": "5.3.2",
+      "url": "https://registry.npmjs.org/@fontsource-variable/inter/-/inter-5.3.2.tgz",
+      "integrity": "sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==",
+      "license": "LICENSE-inter.txt",
+      "licenseSha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+    },
+    {
+      "name": "@fontsource/cormorant-garamond",
+      "version": "5.3.1",
+      "url": "https://registry.npmjs.org/@fontsource/cormorant-garamond/-/cormorant-garamond-5.3.1.tgz",
+      "integrity": "sha512-p4s1hwOL1LRi3yttsa53gytDm1PwcBI7ImJ5K/IRtLOxajZCCaQKLsNPE6VBs4e2YL3WkB6vEMon5ocHqPeO6w==",
+      "license": "LICENSE-cormorant.txt",
+      "licenseSha256": "732f37009943e7f4378cf37113c9bcc4716af002a8583511aa91ed5d37683e73"
+    }
+  ],
+  "faces": [
+    {
+      "file": "inter-latin-ext-wght-normal.8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110.woff2",
+      "sha256": "8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110",
+      "bytes": 85164,
+      "upstreamFile": "files/inter-latin-ext-wght-normal.woff2",
+      "package": "@fontsource-variable/inter",
+      "family": "Inter",
+      "style": "normal",
+      "weight": "400 800",
+      "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF"
+    },
+    {
+      "file": "inter-latin-wght-normal.7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90.woff2",
+      "sha256": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90",
+      "bytes": 48368,
+      "upstreamFile": "files/inter-latin-wght-normal.woff2",
+      "package": "@fontsource-variable/inter",
+      "family": "Inter",
+      "style": "normal",
+      "weight": "400 800",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+    },
+    {
+      "file": "cormorant-garamond-latin-ext-400-normal.375a088756d1cb10eb91a9a7de18ad5e9858689abe76496dd78e560fef0bbebb.woff2",
+      "sha256": "375a088756d1cb10eb91a9a7de18ad5e9858689abe76496dd78e560fef0bbebb",
+      "bytes": 19888,
+      "upstreamFile": "files/cormorant-garamond-latin-ext-400-normal.woff2",
+      "package": "@fontsource/cormorant-garamond",
+      "family": "Cormorant Garamond",
+      "style": "normal",
+      "weight": "400",
+      "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+    },
+    {
+      "file": "cormorant-garamond-latin-400-normal.8048ac209bec741e1c29cd0cfac5aac1c0c2ba8c3ddbd4a58fa9bd92ef5c63c2.woff2",
+      "sha256": "8048ac209bec741e1c29cd0cfac5aac1c0c2ba8c3ddbd4a58fa9bd92ef5c63c2",
+      "bytes": 22876,
+      "upstreamFile": "files/cormorant-garamond-latin-400-normal.woff2",
+      "package": "@fontsource/cormorant-garamond",
+      "family": "Cormorant Garamond",
+      "style": "normal",
+      "weight": "400",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+    },
+    {
+      "file": "cormorant-garamond-latin-ext-400-italic.96ec6109d044a8f2b279937499923fc0435db3e6bd91ce4cb1fd806d566378b9.woff2",
+      "sha256": "96ec6109d044a8f2b279937499923fc0435db3e6bd91ce4cb1fd806d566378b9",
+      "bytes": 20284,
+      "upstreamFile": "files/cormorant-garamond-latin-ext-400-italic.woff2",
+      "package": "@fontsource/cormorant-garamond",
+      "family": "Cormorant Garamond",
+      "style": "italic",
+      "weight": "400",
+      "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+    },
+    {
+      "file": "cormorant-garamond-latin-400-italic.e48e58027030df56869b795ca6f19b7012158275f7ad7cde1900b4a0b68d02e2.woff2",
+      "sha256": "e48e58027030df56869b795ca6f19b7012158275f7ad7cde1900b4a0b68d02e2",
+      "bytes": 23660,
+      "upstreamFile": "files/cormorant-garamond-latin-400-italic.woff2",
+      "package": "@fontsource/cormorant-garamond",
+      "family": "Cormorant Garamond",
+      "style": "italic",
+      "weight": "400",
+      "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+    }
+  ]
+}
