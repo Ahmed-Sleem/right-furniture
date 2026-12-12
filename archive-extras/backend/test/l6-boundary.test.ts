@@ -9,7 +9,7 @@ const root = resolve(import.meta.dirname, "..");
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");
 
 test("L6 checkout graph excludes staff/server/provider/storage and has no mounted public surface or new dependency", async () => {
-  const result = await build({ absWorkingDir: root, entryPoints: ["src/checkout/controller.ts"], bundle: true, write: false, platform: "browser", format: "esm", target: "es2022", metafile: true });
+  const result = await build({ absWorkingDir: root, entryPoints: ["src/checkout/view.ts"], bundle: true, write: false, platform: "browser", format: "esm", target: "es2022", metafile: true });
   const allowedWorkflows = new Set(["p4-validation.ts", "p5-validation.ts", "p5-quote-token.ts", "p6-image.ts", "p6-reference.ts", "p6-review.ts", "p6-validation.ts", "l4-instapay-instructions.ts"]);
   for (const input of Object.keys(result.metafile!.inputs)) {
     if (input.startsWith("node_modules/")) { assert.ok(input.startsWith("node_modules/zod/"), input); continue; }
@@ -23,9 +23,10 @@ test("L6 checkout graph excludes staff/server/provider/storage and has no mounte
   assert.ok(result.metafile!.inputs["src/workspace/p8-instapay.ts"]);
   assert.ok(result.metafile!.inputs["src/checkout/controller.ts"]);
   assert.ok(result.metafile!.inputs["src/checkout/model.ts"]);
+  for (const shared of ["browser/dom.ts", "browser/money.ts", "browser/validation.ts", "checkout/cart.ts"]) assert.ok(result.metafile!.inputs[`src/${shared}`]);
   assert.equal(result.outputFiles.length, 1); assert.ok(Object.values(result.metafile!.outputs).every((out) => out.imports.length === 0));
   for (const file of ["src/adapters/worker.ts", "src/adapters/node.ts", "src/composition.ts", "src/admin/entry.ts", "../../runtime/index.html"]) {
-    assert.doesNotMatch(read(file), /CheckoutTransport|CheckoutController|checkout\/(?:transport|controller)/u, "no hidden/default public checkout activation");
+    assert.doesNotMatch(read(file), /CheckoutTransport|CheckoutController|CheckoutView|checkout\/(?:transport|controller|view)/u, "no hidden/default public checkout activation");
   }
   const pkg = JSON.parse(read("package.json")); assert.deepEqual(Object.keys(pkg.dependencies).sort(), ["@remix-run/multipart-parser", "hono", "jose", "pg", "zod"]);
 });
@@ -56,4 +57,20 @@ test("L6 controller/projection reuse quote/order/proof and native transport owne
   for (const owner of ["parseP5OrderSubmission", "parseP5QuoteRequest", "sameP5CartLines", "p8PublicReceipt", "parseStrictExplicitOffsetTimestamp", "isP8CheckoutPaymentMethod"]) assert.ok(projection.includes(owner), owner);
   for (const source of [controller, projection]) assert.doesNotMatch(source, /P8PublicFlowClient|new FormData|new AbortController|JSON\.parse|new TextDecoder|\.arrayBuffer\(|localStorage|sessionStorage|indexedDB|sendBeacon|setInterval|fetch\(/u);
   const flow = read("src/workspace/p8-public-flow.ts"); assert.match(flow, /!isP8CheckoutPaymentMethod\(submission\.body\.payment_method\)/u);
+});
+
+
+test("L6 native form uses shared DOM, EGP, browser validation and cart/controller authority without fake verification or price storage", () => {
+  const view = read("src/checkout/view.ts"); const cart = read("src/checkout/cart.ts");
+  for (const owner of ["../browser/dom.js", "../browser/money.js", "../browser/validation.js", "CheckoutController", "P5_PUBLIC_TEXT_LIMITS", "p8PublicReceiptMessage", "P6_MAX_PROOF_BYTES", "checkoutCartRequest", "sameP5CartLines", "reportValidity()", "takeToken()"] ) assert.ok(view.includes(owner), owner);
+  assert.doesNotMatch(view, /(?:createElement|textElement)\([^)]*"(?:button|table)"|new FormData|fetch\(|new CheckoutTransport|localStorage|sessionStorage|innerHTML|createObjectURL|readAsDataURL/u);
+  assert.match(cart, /parseP5CartLines\(cartWireItems\(cart\)\)/u); assert.match(cart, /parseP5QuoteRequest\(/u);
+  assert.doesNotMatch(cart, /localStorage|sessionStorage|JSON\.|parseFloat|Math\.|\.price|\.label|\.i\b|\.vi\b/u);
+  const staff = read("src/admin/dom.ts"); const shared = read("src/browser/dom.ts");
+  assert.match(staff, /export \{ textElement, buttonElement, actionButton, focusContent, tableElement \} from "\.\.\/browser\/dom.js"/u);
+  assert.doesNotMatch(staff, /export function (?:textElement|buttonElement|actionButton|focusContent|tableElement)/u);
+  assert.match(shared, /element\.textContent = text/u);
+  assert.match(read("src/admin/orders-model.ts"), /formatEgp as adminEgp/u);
+  assert.match(read("src/admin/browser-validation.ts"), /import "\.\.\/browser\/validation.js"/u);
+  assert.match(read("src/browser/validation.ts"), /config\(\{ jitless: true \}\)/u);
 });

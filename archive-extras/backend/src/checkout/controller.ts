@@ -109,6 +109,12 @@ export class CheckoutController extends EventTarget {
     this.cart = cart; this.quoteValue = value; this.setState({ kind: "ready", quote: value.display });
   }
 
+  /** Only an unsubmitted quote may be invalidated by an external cart edit. Never resets an unknown intention. */
+  public invalidateQuote(): void {
+    if (!this.available() || this.state.kind !== "ready" || this.intent !== undefined || this.unresolved) return;
+    this.erase(); this.setState({ kind: "idle" });
+  }
+
   public async submit(details: unknown, verification: string): Promise<void> {
     if (!this.available() || this.state.kind !== "ready" || this.quoteValue === undefined || this.cart === undefined) return;
     let intent: OrderIntent;

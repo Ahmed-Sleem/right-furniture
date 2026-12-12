@@ -351,3 +351,15 @@ test("L6 controller byte ceiling preflights initial intent and explicit recovery
     const recovery = h.controller.snapshot(); assert.equal(recovery.kind, "uncertain"); if (recovery.kind === "uncertain") assert.equal(recovery.issue, "verification_required"); assert.equal(h.attempts(), 2); assert.equal(h.wire.length, 2);
   } finally { h.controller.destroy(); }
 });
+
+
+test("L6 controller cart invalidation clears only an unsubmitted quote, never original unknown recovery", async () => {
+  const h = harness();
+  try {
+    await h.controller.quote(p5QuoteBody()); h.controller.invalidateQuote(); assert.deepEqual(h.controller.snapshot(), { kind: "idle" }); privateCleared(h.controller); assert.equal(h.wire.length, 1);
+    await h.controller.quote(p5QuoteBody()); h.control.respond = async () => { throw new Error("lost"); }; await h.controller.submit(details(), token);
+    h.controller.invalidateQuote(); assert.equal(h.controller.snapshot().kind, "uncertain"); assert.equal(h.keys(), 1);
+    h.control.respond = async () => envelope({ reference, status: "new", payment_state: "pay_on_delivery" }); await h.controller.retryOrder(token + "fresh"); assert.equal(h.controller.snapshot().kind, "receipt"); assert.equal(h.wire.length, 4);
+    h.controller.invalidateQuote(); assert.equal(h.controller.snapshot().kind, "receipt");
+  } finally { h.controller.destroy(); }
+});

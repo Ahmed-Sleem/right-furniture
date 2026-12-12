@@ -367,10 +367,10 @@ test('L6 native transport records one IO owner and unknown outcomes without clai
   assert.match(p8Runbook, /Lost\/aborted mutation replies are unknown outcomes, not proof that a server transaction failed/);
   assert.match(p8Runbook, /No dependency, public runtime\/default adapter, route\/security\/header\/migration\/domain or deployed configuration changed/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
-  assert.match(review, /The checkout form\/cart and complete customer browser flow are not finished/);
-  assert.match(documentationReadme, /Now: L6 chunk3, unmounted checkout controller/);
+  assert.match(review, /The mounted checkout\/cart and complete customer browser flow are not finished/);
+  assert.match(documentationReadme, /Now: L6 chunk4, unmounted native checkout form\/cart handoff/);
   const readme = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/README.md'), 'utf8');
-  assert.match(readme, /The checkout form\/cart integration, public immutable assets\/CSP\/fonts and complete customer browser flow are not finished/);
+  assert.match(readme, /Public storefront mounting\/cart write-back, production widget wiring, public immutable assets\/CSP\/fonts and complete customer browser flow are not finished/);
 });
 
 
@@ -384,4 +384,16 @@ test('L6 controller records bounded original-intent recovery, mobile continuatio
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
   assert.match(review, /the finished view must warn and direct support, never imply that starting another order or transfer is automatically safe/);
   assert.doesNotMatch(review, /^- \[x\]/im, 'owner acceptance must remain pending');
+});
+
+
+test('L6 native form documents unmounted cart handoff, verification lifecycle and remaining customer browser gates', () => {
+  assert.match(repositoryMap, /### 3\.26 L6 chunk4 — native checkout form and resolved-cart handoff/);
+  assert.match(p8Runbook, /Verification is an injected widget lifecycle port, not a token textbox or CAPTCHA bypass/);
+  assert.match(p8Runbook, /No cart storage, automatic clear or purchased-quantity write-back is added/);
+  assert.match(p8Runbook, /Test-only injected FileList cannot satisfy jsdom's internal file validity/);
+  assert.match(p8Runbook, /never treats a new page as permission for another order\/transfer/);
+  assert.match(completeLaunchPlan, /Public storefront mounting\/cart write-back, production widget wiring, public immutable assets\/CSP\/fonts and complete customer browser flow remain unfinished/);
+  const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
+  assert.doesNotMatch(review, /^- \[x\]/im, 'owner checks remain pending');
 });

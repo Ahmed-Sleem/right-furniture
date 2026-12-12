@@ -27,10 +27,7 @@ export function adminOrdersPage(value: unknown): AdminOrdersPage {
 }
 
 /** Integer-only display conversion; never a quote/payment authority or float calculation. */
-export function adminEgp(piastres: number): string {
-  if (!Number.isSafeInteger(piastres) || piastres < 0) throw new Error("The amount is not displayable.");
-  return `EGP ${Math.floor(piastres / 100)}.${String(piastres % 100).padStart(2, "0")}`;
-}
+export { formatEgp as adminEgp } from "../browser/money.js";
 
 /** One continuation rule for finite staff list pages; no empty-page cursors. */
 export function adminPageCursor(length: number, cursor: string | undefined): void {
