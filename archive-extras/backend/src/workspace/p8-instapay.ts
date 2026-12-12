@@ -20,7 +20,7 @@ export interface P8AwaitingProofReceipt {
 }
 export interface P8TransferSupportReceipt { readonly kind: "manual_transfer_support_required"; readonly reference: string }
 const PROOF_CAPABILITY_MAX = 4096;
-const PROOF_VERIFICATION_MAX = 2048;
+export const P8_PROOF_VERIFICATION_MAX_BYTES = 2048;
 const continuationSchema = z.object({
   kind: z.literal("awaiting_proof"), transfer_code: z.string().refine(isP6ReviewCode),
   expected_total_piastres: z.number().int().positive().max(Number.MAX_SAFE_INTEGER), currency: z.literal("EGP"),
@@ -72,7 +72,7 @@ export function p8ProofUploadRequest(receipt: P8AwaitingProofReceipt, proof: Blo
 function proofForm(capability: unknown, proof: unknown, token: unknown): FormData {
   if (typeof capability !== "string" || capability.length < 1 || capability.length > PROOF_CAPABILITY_MAX || !/^[!-~]+$/u.test(capability)) throw new Error("P8 proof requires a bounded capability.");
   if (!(proof instanceof Blob) || proof.size < 1 || proof.size > P6_MAX_PROOF_BYTES) throw new Error("P8 proof must be one bounded file.");
-  if (typeof token !== "string" || token.length < 1 || new TextEncoder().encode(token).byteLength > PROOF_VERIFICATION_MAX) throw new Error("P8 proof requires fresh verification.");
+  if (typeof token !== "string" || token.length < 1 || new TextEncoder().encode(token).byteLength > P8_PROOF_VERIFICATION_MAX_BYTES) throw new Error("P8 proof requires fresh verification.");
   const body = new FormData();
   body.append("capability", capability);
   body.append("turnstile_token", token);

@@ -4,7 +4,7 @@
 
 This is the single owner-facing list. Technical progress and evidence live in the [repository map](REPOSITORY_MAP.md) and [launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md). We will update this file as features are finished. **No action or account setup is needed from you now.**
 
-**Implementation progress:** receipt messages, native transport/controller and the unmounted native form/cart handoff have synthetic test coverage. The mounted checkout/cart and complete customer browser flow are not finished; this is not a request to test an incomplete checkout. All your review items remain pending.
+**Implementation progress:** receipt messages, native transport/controller and the unmounted native form/cart handoff and operation-aware verification adapter have synthetic test coverage. The mounted checkout/cart and complete customer browser flow are not finished; this is not a request to test an incomplete checkout. All your review items remain pending.
 
 ## 1. Website and checkout walkthrough — after implementation
 
@@ -14,7 +14,7 @@ Use synthetic names, mobile numbers, addresses and proof images during review. D
 - [ ] Check that shipping is EGP 1,000 once per order and that the server quote, cart review and final order total agree. Check the out-of-date-price/quote message and refresh flow.
 - [ ] Place a COD order: enter customer details, submit once, see a clear order reference and “Order received” with payment due on delivery. Find the same order in the staff dashboard. Staff calling the customer and arranging fulfilment stays outside the website automation.
 - [ ] Place an InstaPay order: see the correct amount, recipient instructions and exact transfer-note code; upload one valid proof. Find that order, code and proof in the staff dashboard. Uploading proof must show payment awaiting staff verification, never “paid.”
-- [ ] Check missing/invalid fields, invalid/oversized images, expired upload and unavailable payment methods. Messages must explain the next safe step without promising delivery times or payment success.
+- [ ] Check missing/invalid fields, invalid/oversized images, expired upload and unavailable payment methods. Check expired, unavailable or interrupted security verification for both order and proof; it must block submission without losing the safe recovery rules. Messages must explain the next safe step without promising delivery times or payment success.
 - [ ] Check slow/lost responses, repeated clicks, refresh, back/forward and stale quotes. There must be no accidental second order, repeat transfer instruction or automatic retry of a payment decision. Unknown outcomes must not claim success or failure without evidence. Check explicit same-intent recovery while valid, and switching to the payment app then returning to the original code/upload. Whole-document reload loses transient recovery details: the finished view must warn and direct support, never imply that starting another order or transfer is automatically safe.
 - [ ] Review the final public wording: delivery, inspection, returns/issues, warranty, privacy, terms and phone-only contact. Existing approved policy claims stay unchanged; no additional delivery coverage/window, review deadline or legal/privacy promise is assumed approved.
 

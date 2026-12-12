@@ -14,7 +14,8 @@ import { P6DomainError } from "./p6-repository.js";
 import type { P6ProofWorkflow } from "./p6-workflow.js";
 import { applyPublicResponseHeaders } from "./public-http.js";
 
-export const P6_PROOF_ACTION = "instapay_proof" as const;
+import { P6_PROOF_ACTION } from "./p6-proof-contract.js";
+export { P6_PROOF_ACTION } from "./p6-proof-contract.js";
 export const P6_MULTIPART_BODY_LIMIT = P6_MAX_PROOF_BYTES + 16 * 1024;
 
 /** Injected policy seam only. No client-selected identity, raw request, or credential is sent to it. */

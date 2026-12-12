@@ -9,8 +9,8 @@ const root = resolve(import.meta.dirname, "..");
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");
 
 test("L6 checkout graph excludes staff/server/provider/storage and has no mounted public surface or new dependency", async () => {
-  const result = await build({ absWorkingDir: root, entryPoints: ["src/checkout/view.ts"], bundle: true, write: false, platform: "browser", format: "esm", target: "es2022", metafile: true });
-  const allowedWorkflows = new Set(["p4-validation.ts", "p5-validation.ts", "p5-quote-token.ts", "p6-image.ts", "p6-reference.ts", "p6-review.ts", "p6-validation.ts", "l4-instapay-instructions.ts"]);
+  const result = await build({ absWorkingDir: root, entryPoints: ["src/checkout/view.ts", "src/checkout/verification.ts"], outdir: "dist/boundary-only", bundle: true, write: false, platform: "browser", format: "esm", target: "es2022", metafile: true });
+  const allowedWorkflows = new Set(["p4-validation.ts", "p5-validation.ts", "p5-quote-token.ts", "p6-image.ts", "p6-reference.ts", "p6-proof-contract.ts", "p6-review.ts", "p6-validation.ts", "l4-instapay-instructions.ts"]);
   for (const input of Object.keys(result.metafile!.inputs)) {
     if (input.startsWith("node_modules/")) { assert.ok(input.startsWith("node_modules/zod/"), input); continue; }
     assert.ok(input.startsWith("src/")); assert.doesNotMatch(input, /(?:admin\/|security\/|adapters\/|persistence\/|repository|composition|config)/u);
@@ -23,8 +23,8 @@ test("L6 checkout graph excludes staff/server/provider/storage and has no mounte
   assert.ok(result.metafile!.inputs["src/workspace/p8-instapay.ts"]);
   assert.ok(result.metafile!.inputs["src/checkout/controller.ts"]);
   assert.ok(result.metafile!.inputs["src/checkout/model.ts"]);
-  for (const shared of ["browser/dom.ts", "browser/money.ts", "browser/validation.ts", "checkout/cart.ts"]) assert.ok(result.metafile!.inputs[`src/${shared}`]);
-  assert.equal(result.outputFiles.length, 1); assert.ok(Object.values(result.metafile!.outputs).every((out) => out.imports.length === 0));
+  for (const shared of ["browser/dom.ts", "browser/money.ts", "browser/validation.ts", "checkout/cart.ts", "workflows/p6-proof-contract.ts"]) assert.ok(result.metafile!.inputs[`src/${shared}`]);
+  assert.equal(result.outputFiles.length, 2); assert.ok(Object.values(result.metafile!.outputs).every((out) => out.imports.length === 0));
   for (const file of ["src/adapters/worker.ts", "src/adapters/node.ts", "src/composition.ts", "src/admin/entry.ts", "../../runtime/index.html"]) {
     assert.doesNotMatch(read(file), /CheckoutTransport|CheckoutController|CheckoutView|checkout\/(?:transport|controller|view)/u, "no hidden/default public checkout activation");
   }
@@ -73,4 +73,15 @@ test("L6 native form uses shared DOM, EGP, browser validation and cart/controlle
   assert.match(read("src/admin/orders-model.ts"), /formatEgp as adminEgp/u);
   assert.match(read("src/admin/browser-validation.ts"), /import "\.\.\/browser\/validation.js"/u);
   assert.match(read("src/browser/validation.ts"), /config\(\{ jitless: true \}\)/u);
+});
+
+
+test("L6 explicit widget adapter shares proof action/token bound and cannot load a script, verify payment or mount by default", () => {
+  const adapter = read("src/checkout/verification.ts"); const view = read("src/checkout/view.ts");
+  for (const owner of ["P6_PROOF_ACTION", "../workflows/p6-proof-contract.js", "P8_PROOF_VERIFICATION_MAX_BYTES", "WeakSet<HTMLElement>", "api.getResponse(widgetId)", "api.remove(id)"]) assert.ok(adapter.includes(owner), owner);
+  assert.doesNotMatch(adapter, /fetch\(|createElement|localStorage|sessionStorage|innerHTML|console\.|process\.|P6Public|p6-public|["']https:\/\//u);
+  assert.match(view, /verification\.mount\(host, operation\)/u);
+  assert.match(view, /"Recover this original submission only", state\.operation/u);
+  assert.match(read("src/workflows/p6-public.ts"), /export \{ P6_PROOF_ACTION \} from "\.\/p6-proof-contract.js"/u);
+  for (const path of ["src/adapters/worker.ts", "src/adapters/node.ts", "src/composition.ts", "../../runtime/index.html"]) assert.doesNotMatch(read(path), /TurnstileCheckoutVerification|checkout\/verification/u);
 });

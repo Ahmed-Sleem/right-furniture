@@ -9,9 +9,9 @@ import { P6_MAX_PROOF_BYTES } from "../workflows/p6-image.js";
 import { CheckoutController, type CheckoutControllerOptions, type CheckoutState } from "./controller.js";
 import { checkoutCartItems, checkoutCartRequest, type CheckoutCartSource } from "./cart.js";
 
-/** Future Turnstile adapter must disable response fields; no token input/storage in application DOM. Server verifies freshness. */
+/** Explicit adapter disables response fields; no token input/storage in application DOM. Server verifies freshness. */
 export interface CheckoutVerification {
-  mount(container: HTMLElement): { takeToken(): string | undefined; reset(): void; destroy(): void };
+  mount(container: HTMLElement, operation: "order" | "proof"): { takeToken(): string | undefined; reset(): void; destroy(): void };
 }
 export interface CheckoutViewOptions {
   readonly cart: CheckoutCartSource;
@@ -28,6 +28,7 @@ export class CheckoutView {
   private readonly status: HTMLParagraphElement;
   private readonly content: HTMLElement;
   private readonly heading: HTMLHeadingElement;
+  private verificationOperation: "order" | "proof" | undefined;
   private widget: ReturnType<CheckoutVerification["mount"]> | undefined;
   private form: HTMLFormElement | undefined;
   private mode: "delivery" | "order" | "proof" | "recovery" | undefined;
@@ -61,7 +62,7 @@ export class CheckoutView {
       if (input.tagName === "INPUT") { const field = input as HTMLInputElement; field.value = ""; field.defaultValue = ""; field.checked = false; field.defaultChecked = false; }
       else { const field = input as HTMLTextAreaElement; field.value = ""; field.defaultValue = ""; }
     }
-    this.form = undefined; this.mode = undefined; this.content.replaceChildren();
+    this.form = undefined; this.mode = undefined; this.verificationOperation = undefined; this.content.replaceChildren();
   }
   private field(form: HTMLElement, name: string, label: string, type = "text", purpose = "off", limit?: number, required = true): HTMLInputElement {
     const field = this.document.createElement("input"); field.name = name; field.type = type; field.required = required; field.setAttribute("autocomplete", purpose);
@@ -86,11 +87,11 @@ export class CheckoutView {
     const fieldset = this.form?.querySelector("fieldset"); if (fieldset !== null && fieldset !== undefined) fieldset.disabled = value;
     if (value) this.disposeWidget();
   }
-  private verification(form: HTMLFormElement, fields: HTMLFieldSetElement, label: string, action: (token: string) => void): void {
+  private verification(form: HTMLFormElement, fields: HTMLFieldSetElement, label: string, operation: "order" | "proof", action: (token: string) => void): void {
     this.field(fields, "confirmed", label, "checkbox").setAttribute("autocomplete", "off");
     const host = this.document.createElement("div"); host.dataset.checkoutVerification = ""; host.setAttribute("aria-label", "Security verification"); fields.append(host);
     fields.append(buttonElement(this.document, label, "submit"));
-    this.mountWidget(host);
+    this.verificationOperation = operation; this.mountWidget(host, operation);
     this.submit(form, () => {
       const widget = this.widget; let token: string | undefined;
       try { token = widget?.takeToken(); widget?.reset(); } catch { token = undefined; }
@@ -98,15 +99,15 @@ export class CheckoutView {
       action(token);
     });
   }
-  private mountWidget(host: HTMLElement): void {
+  private mountWidget(host: HTMLElement, operation: "order" | "proof"): void {
     if (this.widget !== undefined) return;
     host.replaceChildren();
-    try { this.widget = this.options.verification.mount(host); }
-    catch { this.widget = undefined; host.replaceChildren(actionButton(this.document, "Retry security verification", () => this.mountWidget(host))); this.message("Security verification is unavailable. Nothing was sent. Call us for help."); }
+    try { this.widget = this.options.verification.mount(host, operation); }
+    catch { this.widget = undefined; host.replaceChildren(actionButton(this.document, "Retry security verification", () => this.mountWidget(host, operation))); this.message("Security verification is unavailable. Nothing was sent. Call us for help."); }
   }
   private remountWidget(): void {
     const host = this.content.querySelector<HTMLElement>("[data-checkout-verification]");
-    if (this.widget === undefined && host !== null) this.mountWidget(host);
+    if (this.widget === undefined && host !== null && this.verificationOperation !== undefined) this.mountWidget(host, this.verificationOperation);
   }
   private delivery(): void {
     const { form, fields } = this.newForm("delivery", "Delivery address for your quote"); const limits = P5_PUBLIC_TEXT_LIMITS;
@@ -141,7 +142,7 @@ export class CheckoutView {
     for (const [value, text] of [["", "Choose a payment method"], ["cod", "Cash on delivery"], ["instapay", "InstaPay — staff-checked transfer"]] as const) { const option = textElement(d, "option", text); option.value = value; method.append(option); }
     label.append(method);
     fields.append(label, textElement(d, "p", "COD: order received, then staff calls. InstaPay: transfer with the exact code, upload proof, then staff verifies the external payment. Proof alone is not payment confirmation."));
-    this.verification(form, fields, "Confirm and place this order", (token) => {
+    this.verification(form, fields, "Confirm and place this order", "order", (token) => {
       if (!this.cartUnchanged()) return;
       this.run(this.controller.submit({ name: name.value, primary_mobile: mobile.value, email: email.value, spare_mobiles: [spare1.value, spare2.value].filter((value) => value.trim() !== ""), payment_method: method.value,
         ...(notes.value.trim() === "" ? {} : { delivery_notes: notes.value }) }, token));
@@ -152,7 +153,7 @@ export class CheckoutView {
     const { form, fields } = this.newForm("proof", "Upload proof for this transfer");
     const file = this.field(fields, "proof", "Transfer proof (JPEG, PNG or WebP)", "file"); file.accept = "image/jpeg,image/png,image/webp";
     fields.append(textElement(this.document, "p", `Choose one image up to ${P6_MAX_PROOF_BYTES / (1024 * 1024)} MiB. The server checks the actual image; proof is not payment verification.`));
-    this.verification(form, fields, "Confirm and upload this proof", (token) => {
+    this.verification(form, fields, "Confirm and upload this proof", "proof", (token) => {
       const selected = file.files;
       if (selected === null || selected.length !== 1) { this.message("Choose exactly one proof image. Nothing was sent."); return; }
       // File bounds/canonicalization are owned by the existing controller/P8 helper, image authority by P6.
@@ -187,7 +188,7 @@ export class CheckoutView {
       case "uncertain": {
         this.quotedItems = undefined; this.message("We cannot confirm the result. Do not start another order or transfer. You may recover only this original submission while it remains valid, using fresh verification.");
         if (this.mode !== "recovery") { const { form, fields } = this.newForm("recovery", state.operation === "order" ? "Recover original order" : "Recover original proof upload");
-          this.verification(form, fields, "Recover this original submission only", (token) => this.run(state.operation === "order" ? this.controller.retryOrder(token) : this.controller.retryProof(token)));
+          this.verification(form, fields, "Recover this original submission only", state.operation, (token) => this.run(state.operation === "order" ? this.controller.retryOrder(token) : this.controller.retryProof(token)));
         } else this.remountWidget();
         break;
       }

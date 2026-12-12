@@ -368,7 +368,7 @@ test('L6 native transport records one IO owner and unknown outcomes without clai
   assert.match(p8Runbook, /No dependency, public runtime\/default adapter, route\/security\/header\/migration\/domain or deployed configuration changed/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
   assert.match(review, /The mounted checkout\/cart and complete customer browser flow are not finished/);
-  assert.match(documentationReadme, /Now: L6 chunk4, unmounted native checkout form\/cart handoff/);
+  assert.match(documentationReadme, /Now: L6 chunk5, operation-aware verification adapter/);
   const readme = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/README.md'), 'utf8');
   assert.match(readme, /Public storefront mounting\/cart write-back, production widget wiring, public immutable assets\/CSP\/fonts and complete customer browser flow are not finished/);
 });
@@ -396,4 +396,14 @@ test('L6 native form documents unmounted cart handoff, verification lifecycle an
   assert.match(completeLaunchPlan, /Public storefront mounting\/cart write-back, production widget wiring, public immutable assets\/CSP\/fonts and complete customer browser flow remain unfinished/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
   assert.doesNotMatch(review, /^- \[x\]/im, 'owner checks remain pending');
+});
+
+
+test('L6 widget adapter records operation-bound single consumption and no provider or storefront activation', () => {
+  assert.match(repositoryMap, /### 3\.27 L6 chunk5 — operation-aware explicit Turnstile adapter/);
+  assert.match(p8Runbook, /Callback alone cannot authorize an order or confirm payment; server Siteverify still validates success, action and hostname/);
+  assert.match(p8Runbook, /old success\/error callbacks cannot revive or invalidate the new challenge/);
+  assert.match(p8Runbook, /poison that container against unsafe remount/);
+  assert.match(p8Runbook, /Provider fake invokes callbacks and returns synthetic tokens/);
+  assert.match(completeLaunchPlan, /official script bootstrap\/config, storefront mount\/current-cart revision\/CAS purchased-quantity write-back and actual customer browser flow remain unfinished/);
 });
