@@ -367,8 +367,21 @@ test('L6 native transport records one IO owner and unknown outcomes without clai
   assert.match(p8Runbook, /Lost\/aborted mutation replies are unknown outcomes, not proof that a server transaction failed/);
   assert.match(p8Runbook, /No dependency, public runtime\/default adapter, route\/security\/header\/migration\/domain or deployed configuration changed/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
-  assert.match(review, /The checkout controller\/form and complete customer browser flow are not finished/);
-  assert.match(documentationReadme, /Now: L6 chunk2, checkout transport foundation/);
+  assert.match(review, /The checkout form\/cart and complete customer browser flow are not finished/);
+  assert.match(documentationReadme, /Now: L6 chunk3, unmounted checkout controller/);
   const readme = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/README.md'), 'utf8');
-  assert.match(readme, /The customer controller\/quote\/idempotency state machine, form\/cart integration, public immutable assets\/CSP\/fonts and complete customer browser flow are not finished/);
+  assert.match(readme, /The checkout form\/cart integration, public immutable assets\/CSP\/fonts and complete customer browser flow are not finished/);
+});
+
+
+test('L6 controller records bounded original-intent recovery, mobile continuation and pending UI/reload gates', () => {
+  assert.match(repositoryMap, /### 3\.25 L6 chunk3 — per-intention checkout controller/);
+  assert.match(p8Runbook, /only explicit fresh-verification same-key\/same-business recovery while the original quote is valid/);
+  assert.match(p8Runbook, /Unknown upload permits only explicit same-key\/same-file recovery while the original capability is valid/);
+  assert.match(p8Runbook, /Explicit visible resume restores the same instructions\/capability without a request or renewal/);
+  assert.match(p8Runbook, /Whole-document reload loses recovery continuity; no public lookup or persistent customer storage was added/);
+  assert.match(completeLaunchPlan, /Form\/cart\/public immutable assets\+CSP\/fonts and complete customer browser flow remain unfinished/);
+  const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
+  assert.match(review, /the finished view must warn and direct support, never imply that starting another order or transfer is automatically safe/);
+  assert.doesNotMatch(review, /^- \[x\]/im, 'owner acceptance must remain pending');
 });

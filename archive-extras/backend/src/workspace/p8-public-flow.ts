@@ -3,6 +3,11 @@ import { requireIdempotencyKey } from "../workflows/p4-validation.js";
 import { p8InstapayContinuation, p8ProofUploadRequest, type P8AwaitingProofReceipt, type P8TransferSupportReceipt } from "./p8-instapay.js";
 import { assertP8RelativeApiPath, type P8HttpRequest, type P8HttpResponse, type P8SameOriginTransport } from "./p8-contract.js";
 
+export const P8_CHECKOUT_PAYMENT_METHODS = ["cod", "instapay"] as const;
+export function isP8CheckoutPaymentMethod(value: unknown): value is typeof P8_CHECKOUT_PAYMENT_METHODS[number] {
+  return P8_CHECKOUT_PAYMENT_METHODS.some((method) => method === value);
+}
+
 export type P8PublicSubmission =
   | { readonly kind: "quote"; readonly body: Readonly<Record<string, unknown>> }
   | { readonly kind: "order"; readonly body: Readonly<Record<string, unknown>> & { readonly payment_method: "cod" | "instapay" }; readonly idempotencyKey: string }
@@ -32,7 +37,7 @@ const PUBLIC_ENDPOINTS: Readonly<Record<P8PublicSubmission["kind"], string>> = {
  * provider URL, or browser payment authority. Proof uses the separate native multipart builder.
  */
 export function p8PublicRequest(submission: P8PublicSubmission): P8HttpRequest {
-  if (submission.kind === "order" && !["cod", "instapay"].includes(submission.body.payment_method)) throw new Error("P8 payment method is unavailable.");
+  if (submission.kind === "order" && !isP8CheckoutPaymentMethod(submission.body.payment_method)) throw new Error("P8 payment method is unavailable.");
   const path = PUBLIC_ENDPOINTS[submission.kind];
   assertP8RelativeApiPath(path);
   const headers: Record<string, string> = { "Content-Type": "application/json", "Cache-Control": "no-store" };
