@@ -1,8 +1,11 @@
+import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+
+const { publicDocument } = createRequire(import.meta.url)("../../development/tests/support/public-document.js") as { publicDocument: (page?: string) => string };
 
 const backendRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repositoryRoot = path.resolve(backendRoot, "..", "..");
@@ -41,7 +44,7 @@ test("P1–P8 source remains secret-free while L1 stays capability-gated and L2 
   const adminLoggingSource = await readFile(path.join(sourceRoot, "security/admin-logging.ts"), "utf8");
   const accessSource = await readFile(path.join(sourceRoot, "security/admin-security.ts"), "utf8");
   const dashboardSource = await readFile(path.join(runtimeRoot, "dashboard.html"), "utf8");
-  const publicRuntimeSource = (await Promise.all(["index.html", "checkout.html", "dashboard.html"].map(async (file) => await readFile(path.join(runtimeRoot, file), "utf8")))).join("\n");
+  const publicRuntimeSource = ["index.html", "checkout.html", "dashboard.html"].map((file) => publicDocument(file)).join("\n");
 
   assert.equal(files.some((file) => file.endsWith("adapters/node.ts")), true);
   assert.equal(files.some((file) => file.endsWith("adapters/worker.ts")), true);

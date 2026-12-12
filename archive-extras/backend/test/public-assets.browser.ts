@@ -1,4 +1,4 @@
-/** Real static public documents. Staged style/font CSP ONLY; not full script CSP or customer checkout evidence. */
+/** Real static public documents. Staged script/style-element/font CSP ONLY; not full script CSP or customer checkout evidence. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createServer } from 'node:http';
@@ -11,7 +11,7 @@ import chromium, { inflate } from '@sparticuz/chromium';
 import { chromium as playwright, type Browser } from 'playwright-core';
 
 const runtime = fileURLToPath(new URL('../../../runtime/', import.meta.url));
-const STAGED_POLICY = "style-src-elem 'self'; font-src 'self'";
+const STAGED_POLICY = "script-src-elem 'self'; style-src-elem 'self'; font-src 'self'";
 const manifest = JSON.parse(await readFile(new URL('../../frontend/fonts.json', import.meta.url), 'utf8')) as { faces: { family: string; style: string; weight: string }[] };
 
 test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font fallback and unchanged cart/policies', { timeout: 90000 }, async () => {
@@ -58,7 +58,7 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       });
       const page = await context.newPage();
       page.on('pageerror', (error) => errors.push(error.message));
-      page.on('response', (response) => { if (['font', 'stylesheet'].includes(response.request().resourceType())) { assert.equal(response.status(), 200); assets.push(response.url()); } });
+      page.on('response', (response) => { if (['font', 'stylesheet', 'script'].includes(response.request().resourceType())) { assert.equal(response.status(), 200); assets.push(response.url()); } });
       await page.exposeFunction('recordStyleViolation', (directive: string) => violations.push(directive));
       await page.addInitScript(() => {
         const host = window as unknown as { styleViolations: string[]; recordStyleViolation: (directive: string) => Promise<void> };
@@ -84,8 +84,21 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       assert.equal(assets.filter((url) => url.endsWith('.css')).length, 5);
       assert.equal(assets.filter((url) => url.endsWith('.woff2')).length, blocked ? 0 : 6);
+      assert.equal(assets.filter((url) => url.endsWith('.js')).length, 7, 'Six classic dependencies then the extracted storefront');
+      assert.equal(assets.some((url) => url.endsWith('/vendor/three-bundle.js')), false, '3D stays lazy');
+      assert.equal(await page.evaluate(() => typeof (window as unknown as { openD: unknown }).openD), 'function', 'Classic global handlers remain reachable');
+      await page.locator('#sbtn2').click();
+      await page.locator('#sin2').fill('sofa');
+      await page.locator('#searchResults button').first().waitFor();
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#searchResults').getAttribute('aria-hidden'), 'true');
       await page.locator('#gd .pa-main').first().click();
       await page.screenshot({ path: `/tmp/rf-public-product-${width}-${blocked}.png`, animations: 'disabled' });
+      await page.locator('#rfStageToggle [data-stage-mode="3d"]').click();
+      await page.waitForFunction(() => Boolean((window as unknown as { THREE?: unknown }).THREE));
+      assert.equal(assets.filter((url) => url.endsWith('/vendor/three-bundle.js')).length, 1, 'Vendor is fetched once only after explicit 3D');
+      assert.equal(await page.locator('#rfMainStage').getAttribute('data-stage-mode'), '3d');
+      await page.locator('#rfStageToggle [data-stage-mode="photo"]').click();
       await page.locator('#rfAddToCart').click();
       await page.locator('#ov .cl').click();
       await page.locator('.ht .cb').click();
@@ -100,24 +113,36 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       if (width < 700) await page.locator('.ht [data-rf-mob-toggle]').click();
       await page.locator('.ht > nav > a[href="#shop"]').click();
       assert.equal(new URL(page.url()).hash, '#shop');
-      assert.equal(external.length, 0); assert.equal(errors.length, 0, errors.join("; ")); assert.equal(violations.length, 0, violations.join("; "));
+      assert.equal(external.length, 0, 'No foreign requests, including CSP probes'); assert.equal(errors.length, 0, errors.join("; ")); assert.equal(violations.length, 0, violations.join("; "));
       // Explicit negative enforcement probes; not app content and not a script/style-attribute CSP claim.
       const probe = await page.evaluate(async () => {
         const style = document.createElement('style'); style.textContent = 'body{--rf-policy-probe:blocked}'; document.head.append(style);
+        const script = document.createElement('script'); script.textContent = 'window.rfInlineScriptProbe=true'; document.head.append(script);
+        const foreign = document.createElement('script'); foreign.src = 'https://blocked.invalid/probe.js'; document.head.append(foreign);
         const font = new FontFace('BlockedProbe', 'url(https://blocked.invalid/probe.woff2)');
         let rejected = false; try { await font.load(); } catch { rejected = true; }
-        return { rejected, inlineApplied: getComputedStyle(document.body).getPropertyValue('--rf-policy-probe') };
+        return { rejected, inlineApplied: getComputedStyle(document.body).getPropertyValue('--rf-policy-probe'), inlineScriptRan: Boolean((window as unknown as { rfInlineScriptProbe?: boolean }).rfInlineScriptProbe) };
       });
-      assert.deepEqual(probe, { rejected: true, inlineApplied: '' });
+      assert.deepEqual(probe, { rejected: true, inlineApplied: '', inlineScriptRan: false });
       await page.waitForFunction(() => {
         const directives = (window as unknown as { styleViolations: string[] }).styleViolations;
-        return directives.includes('style-src-elem') && directives.includes('font-src');
+        return directives.includes('style-src-elem') && directives.includes('font-src') && directives.includes('script-src-elem');
       });
-      assert.equal(external.length, 0);
+      assert.equal(external.length, 0, 'No foreign requests, including CSP probes');
       await page.screenshot({ path: `/tmp/rf-public-${width}-${blocked ? 'fallback' : 'local'}.png`, fullPage: false, animations: 'disabled' });
       console.log(JSON.stringify({ width, blocked, faces: fonts.length, styles: 5, stagedCsp: true, cartPolicyNavigation: true, automatic }));
       await context.close();
     }
+    const bridgeContext = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    const bridge = await bridgeContext.newPage();
+    await bridge.goto(`${origin}/store/dashboard.html`);
+    await bridge.goto(`${origin}/store/checkout.html?rf_probe=bridge`);
+    await bridge.waitForURL(`${origin}/store/?rf_probe=bridge#checkout`);
+    await bridge.locator('#coView').waitFor();
+    assert.equal(await bridge.locator('#coView h1').innerText(), 'Your cart');
+    await bridge.goBack();
+    assert.equal(bridge.url(), `${origin}/store/dashboard.html`, 'location.replace must not leave a redirect loop in history');
+    await bridgeContext.close();
     // The bridge has a classic immediate redirect; disable JS only to inspect its real fallback CSS.
     const shells = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const shell = await shells.newPage();

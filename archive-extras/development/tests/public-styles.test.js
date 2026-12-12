@@ -1,27 +1,10 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const { publicDocument } = require('./support/public-document');
-const ROOT = path.resolve(__dirname, '../../..');
-const FRONT = 'archive-extras/frontend';
-const builder = path.join(ROOT, 'archive-extras/development/scripts/build_public_styles.py');
-function run(root, check = true) {
-  return spawnSync('python3', ['-c', `import sys;sys.dont_write_bytecode=True;import importlib.util;from pathlib import Path;s=importlib.util.spec_from_file_location('styles',${JSON.stringify(builder)});m=importlib.util.module_from_spec(s);s.loader.exec_module(m);m.ROOT=Path(${JSON.stringify(root)});m.SOURCE=m.ROOT/'${FRONT}';m.RUNTIME=m.ROOT/'runtime';m.build(${check ? 'True' : 'False'})`], { encoding: 'utf8' });
-}
-function fixture(fn) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rf-public-styles-'));
-  try {
-    for (const name of [FRONT, 'runtime/assets/styles', 'runtime/assets/fonts']) fs.cpSync(path.join(ROOT, name), path.join(root, name), { recursive: true });
-    for (const name of ['index', 'checkout', 'dashboard']) fs.copyFileSync(path.join(ROOT, `runtime/${name}.html`), path.join(root, `runtime/${name}.html`));
-    fn(root);
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
-}
-const write = (root, name, data) => fs.writeFileSync(path.join(root, name), data);
-const modify = (root, name, fn) => write(root, name, fn(fs.readFileSync(path.join(root, name), 'utf8')));
+const { ROOT, FRONT, run, fixture, write, modify } = require('./support/public-assets');
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, `${FRONT}/fonts.json`), 'utf8'));
 const styles = fs.readdirSync(path.join(ROOT, 'runtime/assets/styles'));
 const base = styles.find((name) => name.startsWith('base.'));
@@ -92,10 +75,10 @@ test('L6 public assets documentation keeps offline ownership, staged-only CSP an
     ['archive-extras/README.md', 'L6 chunk6', 'not deployed/full CSP', 'Checkout remains disabled'],
     ['archive-extras/backend/README.md', 'L6 chunk6', 'not deployed/full CSP', 'cart write-back'],
     ['archive-extras/backend/P8_WORKSPACE_PUBLIC_FLOW_RUNBOOK.md', 'L6 chunk6', 'Not deployed/full CSP', 'All22 owner checks pending'],
-    ['archive-extras/documentation/README.md', 'Now: L6 chunk6', 'not deployed/full CSP', 'remain unfinished'],
-    ['archive-extras/documentation/REPOSITORY_MAP.md', 'Version:** 1.27', '3.28 L6 chunk6', 'checkout disabled/all22 owner checks pending'],
+    ['archive-extras/documentation/README.md', 'Now: L6 chunk7', 'not deployed/full CSP', 'remain unfinished'],
+    ['archive-extras/documentation/REPOSITORY_MAP.md', 'Version:** 1.28', '3.28 L6 chunk6', 'checkout disabled/all22 owner checks pending'],
     ['archive-extras/documentation/CLOUDFLARE_PAGES_STAGING_RUNBOOK.md', 'L6 chunk6', 'not a deployed/full CSP', 'Checkout remains disabled'],
-    ['archive-extras/documentation/COMPLETE_APPLICATION_LAUNCH_PLAN.md', 'Current checkpoint (L6 chunk6', 'full/deployed CSP', 'revision/CAS'],
+    ['archive-extras/documentation/COMPLETE_APPLICATION_LAUNCH_PLAN.md', 'checkpoint (L6 chunk6', 'full/deployed CSP', 'revision/CAS'],
     ['archive-extras/documentation/OWNER_REVIEW_CHECKLIST.md', 'not full CSP or customer acceptance', 'All your review items remain pending'],
     ...['IMPLEMENTATION_LOG', 'CHANGELOG', 'AUDIT_AND_TODO', 'NEXT_SESSIONS_ROADMAP'].map((name) => [`archive-extras/development/working-docs/${name}.md`, 'L6 chunk6 public styles', 'Test-only style-element/font CSP', 'All22 owner checks pending']),
   ];

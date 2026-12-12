@@ -77,6 +77,7 @@ def main() -> None:
         assets / "product-images/gallery.js",
         assets / "models/catalog.js",
         assets / "models/hashes.js",
+        *sorted((assets / "scripts").glob("*.js")),
     )
     snapshot_dirs = (
         VERSION_SNAPSHOTS / "2026-11-29_05-36-54_Cairo",
@@ -365,7 +366,7 @@ def main() -> None:
         fail("search must use one shared result panel, not duplicated result lists")
     if html.count('aria-controls="searchResults"') != 2:
         fail("both search inputs must control the one shared results panel")
-    checkout_html = checkout.read_text(encoding="utf-8")
+    checkout_html = subprocess.check_output(["node", str(DEVELOPMENT / "tests/support/public-document.js"), "checkout.html"], text=True)
     dashboard_html = dashboard.read_text(encoding="utf-8")
     robots_text = robots.read_text(encoding="utf-8")
     policy_dialog = re.search(r'<dialog class="rf-policy-dialog" id="rfPolicyDialog".*?</dialog>', html, re.S)
@@ -763,8 +764,10 @@ def main() -> None:
         # dashboard.html is deliberately a zero-record, no-client-state workspace
         # shell until an authorised server-hosted workspace exists. The storefront
         # and checkout bridge remain the only static documents with executable JS.
-        if not page_scripts and page is not dashboard:
-            fail(f"no inline executable scripts found in {page.name}")
+        if page_scripts:
+            fail(f"inline executable scripts must be extracted in {page.name}")
+        if not collector.scripts and page is not dashboard:
+            fail(f"no external executable scripts found in {page.name}")
         executable.extend(page_scripts)
     with tempfile.TemporaryDirectory(prefix="rf-js-check-") as temp_dir:
         for index_number, (page_name, code) in enumerate(executable):
@@ -782,6 +785,7 @@ def main() -> None:
     subprocess.run([sys.executable, str(SOURCE_REFERENCE / "scripts/verify_inventory.py")], check=True)
     test_files = [
         DEVELOPMENT / "tests/public-styles.test.js",
+        DEVELOPMENT / "tests/public-scripts.test.js",
         DEVELOPMENT / "tests/repository-layout.test.js",
         DEVELOPMENT / "tests/search.test.js",
         DEVELOPMENT / "tests/navigation.test.js",

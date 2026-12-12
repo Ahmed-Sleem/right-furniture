@@ -1,0 +1,90 @@
+{
+  "commit": "80725de13e5fb394c5468ac79a805cb57ffb1805",
+  "scripts": {
+    "storefront": {
+      "page": "index.html",
+      "bytes": 85621,
+      "sha256": "8e7067460a6dbf68a4e11c4ed952678f4eaf78f9c281d1540ce1a518396daca4"
+    },
+    "bridge": {
+      "page": "checkout.html",
+      "bytes": 57,
+      "sha256": "d9cbab56ee6ad507f7d2fff2820e1732213b29432f11d790876c175717ab24a7"
+    }
+  },
+  "pages": {
+    "index.html": [
+      {
+        "src": "assets/product-images/gallery.js"
+      },
+      {
+        "src": "assets/models/catalog.js"
+      },
+      {
+        "src": "assets/models/hashes.js"
+      },
+      {
+        "src": "assets/product-details.js"
+      },
+      {
+        "src": "assets/product-tags.js"
+      },
+      {
+        "src": "assets/product-catalog.js"
+      },
+      {
+        "key": "storefront"
+      }
+    ],
+    "checkout.html": [
+      {
+        "key": "bridge"
+      }
+    ],
+    "dashboard.html": []
+  },
+  "dependencies": [
+    {
+      "src": "assets/product-images/gallery.js",
+      "bytes": 23971,
+      "sha256": "d78a2952288fc729d688ea3fb2a1adbbe68c587a5e31c70b581837c1a0138ecc",
+      "load": "parser"
+    },
+    {
+      "src": "assets/models/catalog.js",
+      "bytes": 2020,
+      "sha256": "2be6e02172187c1fafd06d1973a817efe4547a267b884a2eda63a1f2554a4252",
+      "load": "parser"
+    },
+    {
+      "src": "assets/models/hashes.js",
+      "bytes": 1062,
+      "sha256": "a20c52d73288d227207a1a1a67f0a9fda17eb408835a78e32a2101c3f79fff40",
+      "load": "parser"
+    },
+    {
+      "src": "assets/product-details.js",
+      "bytes": 7680,
+      "sha256": "c27ba50f7f47387c18f1b3c30bbb2e2f1840071a951c69aac8d767aab61f2ec8",
+      "load": "parser"
+    },
+    {
+      "src": "assets/product-tags.js",
+      "bytes": 10230,
+      "sha256": "e240a4ae96c08801c78c6fdcef6d3445c286b92dc158dc62d0d8cdadac2f28a6",
+      "load": "parser"
+    },
+    {
+      "src": "assets/product-catalog.js",
+      "bytes": 2882,
+      "sha256": "f970c4f230e09b133be02a351fd9f07d7065a39e94c32ba0d96a721e8c4139d3",
+      "load": "parser"
+    },
+    {
+      "src": "assets/vendor/three-bundle.js",
+      "bytes": 641907,
+      "sha256": "ffe502593f0923b6c18accbbe26d02bed3b1cdfb241738a5a2da89351cc32750",
+      "load": "lazy"
+    }
+  ]
+}

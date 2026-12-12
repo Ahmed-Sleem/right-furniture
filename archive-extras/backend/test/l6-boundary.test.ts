@@ -1,12 +1,15 @@
 /** Central source/build boundary: checkout is browser-safe, unmounted and reuses native IO, not staff/business authority. */
+import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { build } from "esbuild";
 
+const { publicDocument } = createRequire(import.meta.url)("../../development/tests/support/public-document.js") as { publicDocument: (page?: string) => string };
+
 const root = resolve(import.meta.dirname, "..");
-const read = (path: string) => readFileSync(resolve(root, path), "utf8");
+const read = (path: string) => path === "../../runtime/index.html" ? publicDocument() : readFileSync(resolve(root, path), "utf8");
 
 test("L6 checkout graph excludes staff/server/provider/storage and has no mounted public surface or new dependency", async () => {
   const result = await build({ absWorkingDir: root, entryPoints: ["src/checkout/view.ts", "src/checkout/verification.ts"], outdir: "dist/boundary-only", bundle: true, write: false, platform: "browser", format: "esm", target: "es2022", metafile: true });

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline public CSS/font deployment artifacts. Edit canonical styles, never emitted assets."""
+"""Offline public CSS/font/classic-script artifacts. Historical command name; one asset pipeline."""
 import argparse
 import hashlib
 import json
@@ -32,6 +32,98 @@ RUNTIME = ROOT / 'runtime'
 
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def emit_assets(output, emitted, check, kind):
+    if not check:
+        output.mkdir(exist_ok=True)
+    expected_output = {name for name, _ in emitted.values()}
+    for name, data in emitted.values():
+        path = output / name
+        if check:
+            assert path.read_bytes() == data, f'Stale {"CSS" if kind == "styles" else "script"} bytes: {name}'
+        else:
+            path.write_bytes(data)
+    if not check:
+        for path in output.iterdir():
+            if path.name not in expected_output:
+                assert path.is_file(), f'Unexpected public {kind} directory: {path}'
+                path.unlink()
+    assert {p.name for p in output.iterdir()} == expected_output, f'Missing/stale emitted {kind}'
+
+
+class PublicScripts(HTMLParser):
+    """Inspect raw deployed script tags, not a semantic test projection."""
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.scripts = []
+        self.active = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == 'script':
+            assert self.active is None and len(dict(attrs)) == len(attrs), 'Duplicate/nested script attributes'
+            self.active = [self.get_starttag_text(), dict(attrs), '']
+
+    def handle_data(self, data):
+        if self.active is not None:
+            self.active[2] += data
+
+    def handle_endtag(self, tag):
+        if tag.lower() == 'script':
+            assert self.active is not None, 'Unexpected script closing tag'
+            self.scripts.append(self.active)
+            self.active = None
+
+    def handle_startendtag(self, tag, attrs):
+        assert tag.lower() != 'script', 'Self-closing script element'
+
+
+def build_scripts(check):
+    registry = json.loads((SOURCE / 'public-scripts.json').read_text())
+    expected_dependencies = [
+        'assets/product-images/gallery.js', 'assets/models/catalog.js', 'assets/models/hashes.js',
+        'assets/product-details.js', 'assets/product-tags.js', 'assets/product-catalog.js',
+    ]
+    assert registry['pages'] == {
+        'index.html': [{'src': src} for src in expected_dependencies] + [{'key': 'storefront'}],
+        'checkout.html': [{'key': 'bridge'}], 'dashboard.html': [],
+    }, 'Public script order registry'
+    assert list(registry['scripts']) == ['storefront', 'bridge'], 'Public script keys'
+    assert {p.name for p in (SOURCE / 'scripts').iterdir()} == {'storefront.js', 'bridge.js'}, 'Missing/stale canonical scripts'
+    assert [item['src'] for item in registry['dependencies']] == expected_dependencies + ['assets/vendor/three-bundle.js'], 'Public script dependencies'
+    for dependency in registry['dependencies']:
+        data = (RUNTIME / dependency['src']).read_bytes()
+        assert len(data) == dependency['bytes'] and sha256(data) == dependency['sha256'], f'Public dependency bytes: {dependency["src"]}'
+        assert dependency['load'] == ('lazy' if '/vendor/' in dependency['src'] else 'parser'), 'Public dependency load mode'
+    emitted = {}
+    for key in registry['scripts']:
+        data = (SOURCE / 'scripts' / f'{key}.js').read_bytes()
+        emitted[key] = (f'{key}.{sha256(data)}.js', data)
+    emit_assets(RUNTIME / 'assets/scripts', emitted, check, 'scripts')
+    for page, order in registry['pages'].items():
+        path = RUNTIME / page
+        html = path.read_text()
+        parsed = PublicScripts()
+        parsed.feed(html)
+        assert parsed.active is None, f'Unclosed public script: {page}'
+        matches = list(re.finditer(r'<script\b[^>]*>[\s\S]*?</script>', html))
+        assert len(matches) == len(parsed.scripts) == len(order), f'Unexpected public scripts: {page}'
+        for match, (tag, attrs, body), item in zip(matches, parsed.scripts, order):
+            assert attrs.get('src') and body == '', f'Inline public script body: {page}'
+            if 'src' in item:
+                desired = f'<script src="{item["src"]}"></script>'
+                assert match.group(0) == desired, f'Invalid public dependency tag/order: {page}'
+            else:
+                key = item['key']
+                desired = f'<script data-rf-script="{key}" src="assets/scripts/{emitted[key][0]}"></script>'
+                if check:
+                    assert match.group(0) == desired, f'Invalid public script link/order/attributes: {page}/{key}'
+                else:
+                    assert set(attrs) == {'src', 'data-rf-script'} and attrs['data-rf-script'] == key, f'Invalid public script slot: {page}/{key}'
+                    html = html.replace(match.group(0), desired, 1)
+        if not check:
+            path.write_text(html)
+    print(f'Public scripts {"verified" if check else "built"}: 2 classic scripts, 7 unchanged dependencies; offline.')
 
 
 def build(check=False):
@@ -76,22 +168,7 @@ def build(check=False):
         if key != 'fonts':
             assert not re.search(rb'url\s*\(|@import|@font-face', data, re.I), f'Unexpected CSS dependency in {key}'
         emitted[key] = (f'{key}.{sha256(data)}.css', data)
-    output = RUNTIME / 'assets/styles'
-    if not check:
-        output.mkdir(exist_ok=True)
-    expected_output = {name for name, _ in emitted.values()}
-    for name, data in emitted.values():
-        path = output / name
-        if check:
-            assert path.read_bytes() == data, f'Stale CSS bytes: {name}'
-        else:
-            path.write_bytes(data)
-    if not check:
-        for path in output.iterdir():
-            if path.name not in expected_output:
-                assert path.is_file(), f'Unexpected public style directory: {path}'
-                path.unlink()
-    assert {p.name for p in output.iterdir()} == expected_output, 'Missing/stale emitted styles'
+    emit_assets(RUNTIME / 'assets/styles', emitted, check, 'styles')
     assert registry['pages'] == {'index.html': ['fonts', 'base', 'shared-menu-search', 'product-checkout', 'intro'], 'dashboard.html': ['fonts', 'dashboard'], 'checkout.html': ['bridge']}, 'Public cascade registry'
     for page, order in registry['pages'].items():
         path = RUNTIME / page
@@ -111,6 +188,7 @@ def build(check=False):
                 html = html.replace(link, desired, 1)
         if not check:
             path.write_text(html)
+    build_scripts(check)
     print(f'Public styles {"verified" if check else "built"}: {len(emitted)} CSS, {len(faces)} pinned WOFF2, 2 OFL licenses; offline.')
 
 

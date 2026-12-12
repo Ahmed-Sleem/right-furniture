@@ -4,7 +4,7 @@
 
 This is the single owner-facing list. Technical progress and evidence live in the [repository map](REPOSITORY_MAP.md) and [launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md). We will update this file as features are finished. **No action or account setup is needed from you now.**
 
-**Implementation progress:** receipt messages, native transport/controller and the unmounted native form/cart handoff and operation-aware verification adapter have synthetic test coverage. Public styles and self-hosted fonts also have static desktop/narrow/fallback browser evidence, not full CSP or customer acceptance. The mounted checkout/cart and complete customer browser flow are not finished; this is not a request to test an incomplete checkout. All your review items remain pending.
+**Implementation progress:** receipt messages, native transport/controller and the unmounted native form/cart handoff and operation-aware verification adapter have synthetic test coverage. Public styles, self-hosted fonts and external classic scripts also have static desktop/narrow/fallback browser evidence, not full CSP or customer acceptance. The mounted checkout/cart and complete customer browser flow are not finished; this is not a request to test an incomplete checkout. All your review items remain pending.
 
 ## 1. Website and checkout walkthrough — after implementation
 
