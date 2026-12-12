@@ -347,3 +347,15 @@ test('L5 real browser evidence distinguishes native enforcement and transport re
   const inventory = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/DEPENDENCIES.md'), 'utf8');
   assert.match(inventory, /Do not use chromium.args or bypassCSP for security evidence/);
 });
+
+
+test('L6 code-only continuation keeps one pending owner review queue without waiving payment or launch authority', () => {
+  const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
+  assert.match(ownerDecisions, /This direction authorizes L6 synthetic code-only work while outstanding L5 human\/device\/AT\/bfcache acceptance is deferred to final review/);
+  assert.match(completeLaunchPlan, /Outstanding L5 human\/device\/AT\/bfcache acceptance and final public wording\/operating-policy review remain release blockers/);
+  assert.match(repositoryMap, /### 3\.23 L6 chunk1 — customer receipts and deferred owner review/);
+  assert.match(p8Runbook, /Only an accepted server proof acknowledgment produces “Proof received—payment awaiting staff verification,”/);
+  assert.match(review, /\*\*No action or account setup is needed from you now\.\*\*/);
+  assert.match(review, /Paymob comes last/);
+  assert.doesNotMatch(review, /^- \[x\]/im, 'owner acceptance must not be pre-ticked');
+});

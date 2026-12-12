@@ -1,3 +1,4 @@
+/** Shared public receipt/request model; server state alone determines what the customer is told. */
 import { requireIdempotencyKey } from "../workflows/p4-validation.js";
 import { p8InstapayContinuation, p8ProofUploadRequest, type P8AwaitingProofReceipt, type P8TransferSupportReceipt } from "./p8-instapay.js";
 import { assertP8RelativeApiPath, type P8HttpRequest, type P8HttpResponse, type P8SameOriginTransport } from "./p8-contract.js";
@@ -114,12 +115,12 @@ export function p8PublicReceipt(response: P8HttpResponse, now = Date.now(), proo
 export function p8PublicReceiptMessage(receipt: P8PublicReceipt): string {
   switch (receipt.kind) {
     case "quote_ready": return "Your current quote is ready. Review it before submitting an order.";
-    case "order_submitted": return `Order request ${receipt.reference} was received. Payment is due on delivery.`;
-    case "manual_transfer_awaiting_proof": return "Use the exact code shown in the transfer notes, then submit one payment proof. Submission will await staff review, not confirm payment.";
+    case "order_submitted": return `Order received. Reference: ${receipt.reference}. Payment is due on delivery.`;
+    case "manual_transfer_awaiting_proof": return "Pay the exact amount using the recipient details shown. Include the exact transfer code in the payment notes, then upload your proof. Staff will verify the payment.";
     case "manual_transfer_support_required": return `Contact phone support about reference ${receipt.reference}. Do not start another transfer or upload; payment is not confirmed here.`;
     case "rate_limited": return "Too many attempts. Wait before trying again and complete fresh verification; do not start another transfer.";
     case "file_too_large": return "The proof file is too large. Choose one file within the stated limit before completing fresh verification.";
-    case "manual_transfer_pending_review": return `Reference ${receipt.reference} is awaiting payment review. This is not payment confirmation.`;
+    case "manual_transfer_pending_review": return `Proof received—payment awaiting staff verification. Reference: ${receipt.reference}. This is not payment confirmation.`;
     case "consultation_requested": return `Call request ${receipt.reference} was received. A call is not booked until staff agrees a time.`;
     case "subscriber_submitted": return "Your mobile number was submitted to the list.";
     case "unavailable": return "This service is not available right now. Please try again later.";

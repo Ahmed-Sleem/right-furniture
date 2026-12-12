@@ -38,7 +38,7 @@ test("L4 models distinguish safe original instructions, pending review and suppo
   const raw = wire();
   const receipt = p8PublicReceipt({ status: 201, data: { ...raw, contact_snapshot: "do-not-retain", instapay: { ...raw.instapay, object_key: "do-not-retain", proof_upload: { ...raw.instapay.proof_upload, secret: "do-not-retain" } } } }, P5_NOW);
   assert.deepEqual(receipt, active()); assert.ok(!JSON.stringify(receipt).includes("do-not-retain"));
-  assert.match(p8PublicReceiptMessage(receipt), /exact code.*transfer notes.*await staff review/);
+  assert.match(p8PublicReceiptMessage(receipt), /exact amount.*exact transfer code.*payment notes.*Staff will verify/);
   assert.ok(!p8PublicReceiptMessage(receipt).includes(raw.instapay.proof_upload.capability));
   assert.ok(!p8PublicReceiptMessage(receipt).includes(raw.instapay.transfer_code));
   raw.instapay.instructions.recipient_label = "Changed";
@@ -158,7 +158,7 @@ test("L4 storyboard: P8 original code and upload reach protected external-match 
     const copiedCode = receipt.transferCode;
     const beforeUpload = await store.database.query<{ manual_reference: string; payment_state: string; status: string }>("SELECT a.manual_reference,o.payment_state,o.status FROM payment_attempts a JOIN orders o ON o.id=a.order_id");
     assert.deepEqual(beforeUpload.rows, [{ manual_reference: copiedCode, payment_state: "awaiting_proof", status: "new" }]);
-    assert.match(p8PublicReceiptMessage(receipt), /await staff review/);
+    assert.match(p8PublicReceiptMessage(receipt), /Staff will verify the payment/);
     const uploadInput = { receipt, proof: proof(), turnstileToken: "fresh-story-verification", idempotencyKey: key };
     const pending = await customer.uploadProof(uploadInput);
     assert.equal(pending.kind, "manual_transfer_pending_review"); assert.match(p8PublicReceiptMessage(pending), /not payment confirmation/);

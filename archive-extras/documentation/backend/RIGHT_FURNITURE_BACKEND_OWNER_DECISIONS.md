@@ -64,3 +64,12 @@ After P8 code is complete and merged, and before **operational** staging or prod
 | Separate explicit launch authorization | Confirms that the owner accepts the tested launch configuration and operational responsibility. |
 
 P0b does not block local/test code. It blocks real-world activation.
+
+
+## 4. Owner implementation/review direction — L6 code-only continuation (2026-11-29)
+
+The owner instructed: continue building and keep one file listing everything they need to test/review at the end. [The final owner review checklist](../OWNER_REVIEW_CHECKLIST.md) is that single queue; no item is accepted on their behalf and no credentials/account setup are requested now.
+
+The owner clarified the business workflow, not a new automation scope: COD customers place an order, staff see it, then staff call and continue fulfilment outside the checkout. InstaPay customers transfer and upload proof; staff see the order, exact code and proof, manually verify payment and mark it checked, then continue normal order handling. The existing external-code+amount reconciliation requirement remains: a proof upload is not payment confirmation and payment checking does not automatically advance fulfilment.
+
+This direction authorizes L6 synthetic code-only work while outstanding L5 human/device/AT/bfcache acceptance is deferred to final review. It does not mark L5 fully accepted, waive release evidence, authorize live deployment/payments, approve recipient details, or resolve P0b/operating-policy decisions. Use simple truthful receipt copy derived from the clarification; final owner wording review remains on the checklist, with no invented timing or success promises. Paymob is last; implementation precedes the full-project audit plan, complete map and part-by-part audit.

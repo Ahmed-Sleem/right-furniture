@@ -479,6 +479,10 @@ These phases replace the unsafe interpretation that existing P1–P8 test seams 
 
 **Entry gate:** L3–L5 exits; public policy/receipt copy approved; card remains hidden unless L7/P0b enables it.
 
+**Owner sequencing clarification (2026-11-29):** Continue synthetic code-only implementation now and collect all owner tests/reviews in [one final checklist](OWNER_REVIEW_CHECKLIST.md). Outstanding L5 human/device/AT/bfcache acceptance and final public wording/operating-policy review remain release blockers, not completed exits. This explicit code-only sequencing instruction does not authorize live activation or waive P0b. COD receipt means order received/payment due on delivery; accepted InstaPay proof means awaiting staff verification, never paid. Staff calls/fulfilment remain outside checkout automation. See owner decisions §4; no additional per-chunk owner approval is needed for that described workflow.
+
+**L6 chunk1 scope:** shared P8 receipt wording and composed state regressions plus the owner-review handoff, not a working checkout UI. Native public transport/controller/quote/idempotency, accessible form, cart integration, immutable public assets/CSP/fonts and full synthetic browser flow remain implementation work. All approval checkboxes in the owner list start unchecked.
+
 **Required reread:** §§2, 4, 6.1–6.5; current `runtime/index.html` cart/checkout logic; checkout/navigation/product-details tests; public handler contracts; SEO/accessibility guidance.
 
 **Build only:**

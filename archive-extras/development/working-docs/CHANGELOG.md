@@ -555,3 +555,13 @@
 - Real browser pre-header close can retry POST; server holds one revision/event/audit (200 then422). Partial-body loss observes one POST+uncertain and explicit authoritative recovery, no application replay. Actual persisted bfcache hit false, not claimed.
 -83 focused/198 backend+69 project(25 docs)/TS/build/audit0,30 runtime/browser/tooling+5 docs intended failures restored, two manual source/privacy/visual reviews; JS148847raw/43037gzip unchanged/CSS2699 within budgets. Two pinned dev-only browser packages/one transitive; Node22.17+ supported lines/Linux x64/OpenSSL, no binaries/keys/screenshots in Git. Publication follows final current-branch verification; no deployment.
 - Remaining approved staff/AT/devices/other engines/bfcache/manual scope and L6 approved policy/receipt copy, website checkout, Cloudflare/DEC/P0b/operations; Paymob last. Final copy/measured performance/full audit sequence unchanged.
+
+
+## 2026-11-29 — L6 chunk1 receipt foundation and final review list
+
+- Recorded owner direction to continue code-only building and defer human review to one `documentation/OWNER_REVIEW_CHECKLIST.md`, without treating unresolved acceptance or live gates as passed.
+- Simplified shared COD/InstaPay receipt messages; added six composed/negative cases and updated two existing L4 wording guards. Upload remains awaiting staff verification; no payment/fulfilment authority changed.
+- Focused16/16 PASS;12 receipt/runtime+two updated L4+seven documentation intended failures restored. Full verifier initially caught legacy wording expectations; corrected and reverified as recorded below. No deployment or payment enabled.
+- Checkout native transport/controller/quote/idempotency, form/cart/CSP/fonts and end-to-end browser proof remain next. Owner checklist stays pending; Paymob last and final full audit sequence unchanged.
+
+- Final verification:204 backend+70 project(26 docs)/TS/build/audit0 PASS; focused16/16. Unchanged staff bundle148847raw/43037gzip/CSS2699; two manual reviews and credential/intended-diff scans PASS.22 owner checks still pending; current-branch publication follows verified final diff, no live activation.
