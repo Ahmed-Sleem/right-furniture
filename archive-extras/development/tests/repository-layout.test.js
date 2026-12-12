@@ -61,7 +61,7 @@ test('staging SEO and footer-opened policy dialog stay non-indexable, concise, a
   assert.doesNotMatch(html, /<section id="policies"/, 'the policy cards must not occupy the main storefront flow');
   for (const policy of ['delivery-policy', 'returns-policy', 'warranty-policy', 'privacy-policy', 'terms-policy']) {
     assert.match(policyDialog, new RegExp(`id="${policy}"`));
-    assert.equal(html.includes(`href="#${policy}" onclick="openPolicyDialog('${policy}',this);return false;"`), true, `${policy} footer link must open its policy in the dialog`);
+    assert.equal(html.includes(`href="#${policy}" data-rf-action="openPolicyDialog" data-rf-policy="${policy}"`), true, `${policy} footer link must open its policy in the dialog`);
   }
   assert.match(policyDialog, /The fixed shipping fee is EGP 1,000\./);
   assert.match(policyDialog, /Customers may inspect the item before accepting shipment\./);

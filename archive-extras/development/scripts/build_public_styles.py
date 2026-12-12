@@ -8,6 +8,17 @@ import re
 from html.parser import HTMLParser
 
 
+class PublicActions(HTMLParser):
+    """Repository guard, not a general JS parser/sanitizer; real DOM and CSP also tested."""
+    def handle_starttag(self, tag, attrs):
+        for name, value in attrs:
+            assert not re.fullmatch(r'on[a-z]+', name.lower()), 'Inline public event attribute'
+            if name.lower() in ('href', 'src', 'action', 'formaction'):
+                assert not re.sub(r'[\x00-\x20]', '', value or '').lower().startswith('javascript:'), 'Executable public URL'
+
+    handle_startendtag = handle_starttag
+
+
 class PublicStyles(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -98,11 +109,13 @@ def build_scripts(check):
     emitted = {}
     for key in registry['scripts']:
         data = (SOURCE / 'scripts' / f'{key}.js').read_bytes()
+        PublicActions().feed(data.decode())
         emitted[key] = (f'{key}.{sha256(data)}.js', data)
     emit_assets(RUNTIME / 'assets/scripts', emitted, check, 'scripts')
     for page, order in registry['pages'].items():
         path = RUNTIME / page
         html = path.read_text()
+        PublicActions().feed(html)
         parsed = PublicScripts()
         parsed.feed(html)
         assert parsed.active is None, f'Unclosed public script: {page}'

@@ -46,8 +46,8 @@ test('owner-approved shipping, warranty, material, assembly, inspection, and iss
   assert.match(footer, /<b>Zero-tools assembly<\/b><span>Every piece assembles without tools\.<\/span>/);
   assert.doesNotMatch(footer, /Issue support|Refund, repair, or replacement if a piece has an issue/);
   assert.match(html, /<dt>Materials<\/dt><dd>\$\{p\.m\}<\/dd><dt>Finish<\/dt><dd id="rfSpecFinish">\$\{p\.f\}<\/dd><dt>Fixed shipping<\/dt><dd>EGP 1,000\.<\/dd><dt>Warranty<\/dt><dd>\$\{d\.warranty\|\|"3-year warranty\."\}<\/dd><dt>Assembly<\/dt><dd>Zero-tools assembly\.<\/dd><dt>Inspection<\/dt><dd>Inspect before accepting shipment\.<\/dd><dt>Issue resolution<\/dt><dd>For damage or another issue, 14 days for repair, replacement, or refund\.<\/dd>/);
-  assert.match(html, /<div class="dt cart-shipping"><span>Fixed shipping<\/span><span>EGP 1,000<\/span><\/div><p class="cart-policy">Fixed shipping EGP 1,000 · 3-year warranty · Premium solid natural wood · Zero-tools assembly\. <a href="#returns-policy" onclick="closeD\(\);openPolicyDialog\('returns-policy',this\);return false;">See delivery, returns, and warranty policy\.<\/a><\/p>/);
-  assert.match(html, /<div class="co-policies" aria-label="Store policies"><b>3-year warranty<\/b><span>Premium solid natural wood · Zero-tools assembly\.<\/span><span>Inspect before accepting shipment\. For damage or another issue, support is available for 14 days with repair, replacement, or refund\.<\/span><a href="#returns-policy" onclick="openPolicyDialog\('returns-policy',this\);return false;">View delivery, returns, and warranty policy\.<\/a><\/div>/);
+  assert.match(html, /<div class="dt cart-shipping"><span>Fixed shipping<\/span><span>EGP 1,000<\/span><\/div><p class="cart-policy">Fixed shipping EGP 1,000 · 3-year warranty · Premium solid natural wood · Zero-tools assembly\. <a href="#returns-policy" data-rf-action="openPolicyDialog" data-rf-policy="returns-policy" data-rf-close-cart="true">See delivery, returns, and warranty policy\.<\/a><\/p>/);
+  assert.match(html, /<div class="co-policies" aria-label="Store policies"><b>3-year warranty<\/b><span>Premium solid natural wood · Zero-tools assembly\.<\/span><span>Inspect before accepting shipment\. For damage or another issue, support is available for 14 days with repair, replacement, or refund\.<\/span><a href="#returns-policy" data-rf-action="openPolicyDialog" data-rf-policy="returns-policy">View delivery, returns, and warranty policy\.<\/a><\/div>/);
   assert.doesNotMatch(catalogJs, /\b(?:MDF|veneer|plywood)\b/i, 'catalog copy must not contradict the solid-natural-wood claim');
   for (const product of tags.products) {
     assert.ok(product.tags.en.includes('premium solid natural wood'), `${product.id} must remain discoverable by the universal material claim`);
@@ -77,10 +77,10 @@ test('product gallery and model catalogs resolve to real local assets', () => {
 });
 
 test('product cards expose one semantic detail button without nesting their wishlist/cart controls', () => {
-  assert.match(html, /const card=p=>`<article class="pc rv"><div class="pa"><button class="pa-main" type="button" onclick="openP\(\$\{IX\[p\.id\]\},this\)" aria-label="View details for \$\{p\.n\}">/);
-  assert.doesNotMatch(html, /<div class="pa" onclick="openP\(/);
-  assert.match(html, /<button class="hr gl \$\{wish\.has\(p\.id\)\?"on":""\}" onclick="wl\('/);
-  assert.match(html, /<button class="qa gl" onclick="add\(\$\{IX\[p\.id\]\},0\)">Add to cart<\/button>/);
+  assert.match(html, /const card=p=>`<article class="pc rv"><div class="pa"><button class="pa-main" type="button" data-rf-action="openP" data-rf-index="\$\{IX\[p\.id\]\}" data-rf-opener="true" aria-label="View details for \$\{p\.n\}">/);
+  assert.doesNotMatch(html, /<div class="pa" data-rf-action="openP"/);
+  assert.match(html, /<button class="hr gl \$\{wish\.has\(p\.id\)\?"on":""\}" data-rf-action="wl" data-rf-product="\$\{p\.id\}"/);
+  assert.match(html, /<button class="qa gl" data-rf-action="add" data-rf-index="\$\{IX\[p\.id\]\}">Add to cart<\/button>/);
 });
 
 test('cart and product overlays declare modal semantics and restore their opening focus', () => {
@@ -88,7 +88,7 @@ test('cart and product overlays declare modal semantics and restore their openin
   assert.match(html, /<div id="ov" role="dialog" aria-modal="true"[^>]*aria-hidden="true"/);
   assert.match(html, /function openD\(\)\{[\s\S]*?cartFocusReturn=document\.activeElement/);
   assert.match(html, /function closeD\(\)\{[\s\S]*?restoreFocus\(returnFocus\)/);
-  assert.match(html, /function openP\(i,el\)\{productFocusReturn=el\|\|document\.activeElement/);
+  assert.match(html, /function openP\(i,el\)\{cancelProductClose\(\);productFocusReturn=el\|\|document\.activeElement/);
   assert.match(html, /function closeO\(instant,suppressFocus\)\{[\s\S]*?restoreFocus\(returnFocus\)/);
 });
 
@@ -301,7 +301,7 @@ test('scoped #intro omits Drag to rotate hint, shop cards omit 3D badge, and #rm
   for (const r of ROOM_COVERS) {
     assert.ok(fs.existsSync(r.src), `missing room cover file: ${r.src}`);
     assert.ok(rmHtml.includes(`src="${r.src}"`), `#rm must render ${r.src}`);
-    assert.ok(rmHtml.includes(`onclick="setCat('${r.cat}')"`), `#rm must wire ${r.title} to setCat('${r.cat}')`);
+    assert.ok(rmHtml.includes(`data-rf-action="setCat" data-rf-category="${r.cat}"`), `#rm must wire ${r.title} to setCat('${r.cat}')`);
   }
   assert.doesNotMatch(cardsHtml, /d3|>3D</, 'shop cards must not include any 3D badge');
 });

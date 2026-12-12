@@ -92,7 +92,7 @@ test('clean derived brand SVGs preserve logo-original.svg and wire sized light/d
 });
 
 test('cart drawer, View cart action, and checkout.html redirect bridge all route into the single-page cart review', () => {
-  assert.match(indexHtml, /onclick="openCheckout\(\)">View cart<\/button>/);
+  assert.match(indexHtml, /data-rf-action="openCheckout">View cart<\/button>/);
   assert.match(indexHtml, /function buyNow\(i,vi,q\)\{add\(i,vi,q\);openCheckout\(\)\}/);
   assert.doesNotMatch(indexHtml, /location\.href=["']checkout\.html["']/);
 

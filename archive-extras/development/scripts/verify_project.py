@@ -384,7 +384,7 @@ def main() -> None:
         and 'Disallow: /' not in robots_text
         and all(f'id="{policy_id}"' in policy_dialog.group(0) for policy_id in policy_ids)
         and all(
-            f"href=\"#{policy_id}\" onclick=\"openPolicyDialog('{policy_id}',this);return false;\"" in html
+            f'href="#{policy_id}" data-rf-action="openPolicyDialog" data-rf-policy="{policy_id}"' in html
             for policy_id in policy_ids
         )
         and all(text in policy_dialog.group(0) for text in (
@@ -563,7 +563,7 @@ def main() -> None:
         or 'body.allp #top,body.allp #rooms,body.allp #custom,body.allp #subscribe,body.allp .more{display:none}' not in html
         or html.count('href="#custom"') != 3
         or custom_markup.count('<button') != 1
-        or 'onclick="openCustomConsultation()">Talk to our team' not in custom_markup
+        or 'data-rf-action="openCustomConsultation">Talk to our team' not in custom_markup
         or any(token in custom_markup for token in ('rf-custom-path', 'Request a design call'))
         or not custom_dialog
         or 'aria-describedby="rfConsultationDescription"' not in custom_dialog.group(0)
@@ -571,7 +571,7 @@ def main() -> None:
         or re.search(r'(?:<form|<input|type="submit"|fetch\(|localStorage|not connected|not sent|not saved)', custom_dialog.group(0), re.I)
         or not custom_runtime
         or re.search(r'(?:fetch\(|localStorage|JSON\.stringify|RF_CUSTOM_CONSULTATION_ENDPOINT)', custom_runtime)
-        or "openCustomConsultation({productId:'${p.id}'})" not in html
+        or 'data-rf-action="openCustomConsultation" data-rf-product="${p.id}"' not in html
     ):
         fail("Custom Furniture & Spaces must sit above the collection-help panel, expose one direct phone conversation action, and avoid collecting a disconnected request")
     if re.search(r'(?:call|appointment).{0,40}(?:confirmed|scheduled)|(?:confirmed|scheduled).{0,40}(?:call|appointment)', custom_dialog.group(0), re.I):
@@ -786,6 +786,7 @@ def main() -> None:
     test_files = [
         DEVELOPMENT / "tests/public-styles.test.js",
         DEVELOPMENT / "tests/public-scripts.test.js",
+        DEVELOPMENT / "tests/public-actions.test.js",
         DEVELOPMENT / "tests/repository-layout.test.js",
         DEVELOPMENT / "tests/search.test.js",
         DEVELOPMENT / "tests/navigation.test.js",

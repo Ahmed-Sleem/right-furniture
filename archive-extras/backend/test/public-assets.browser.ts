@@ -11,7 +11,7 @@ import chromium, { inflate } from '@sparticuz/chromium';
 import { chromium as playwright, type Browser } from 'playwright-core';
 
 const runtime = fileURLToPath(new URL('../../../runtime/', import.meta.url));
-const STAGED_POLICY = "script-src-elem 'self'; style-src-elem 'self'; font-src 'self'";
+const STAGED_POLICY = "script-src 'self'; script-src-attr 'none'; style-src-elem 'self'; font-src 'self'";
 const manifest = JSON.parse(await readFile(new URL('../../frontend/fonts.json', import.meta.url), 'utf8')) as { faces: { family: string; style: string; weight: string }[] };
 
 test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font fallback and unchanged cart/policies', { timeout: 90000 }, async () => {
@@ -87,11 +87,40 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       assert.equal(assets.filter((url) => url.endsWith('.js')).length, 7, 'Six classic dependencies then the extracted storefront');
       assert.equal(assets.some((url) => url.endsWith('/vendor/three-bundle.js')), false, '3D stays lazy');
       assert.equal(await page.evaluate(() => typeof (window as unknown as { openD: unknown }).openD), 'function', 'Classic global handlers remain reachable');
+      // Deterministic native-browser lifecycle regression, not a timing sleep or physical-device claim.
+      await page.locator('#gd .pa-main').first().click();
+      await page.clock.install();
+      await page.evaluate(() => {
+        const host = window as unknown as { closeO: () => void; openP: (index: number, opener: Element) => void };
+        host.closeO(); host.openP(0, document.querySelector('#gd .pa-main')!);
+      });
+      await page.clock.runFor(1000); // Cross the existing 900ms close deadline with the new product open.
+      assert.equal(await page.locator('#ov').evaluate((el) => el.classList.contains('show') && el.classList.contains('full')), true, 'Stale close cannot hide a reopened product');
+      await page.clock.resume();
+      await page.locator('#ov .cl').click();
       await page.locator('#sbtn2').click();
       await page.locator('#sin2').fill('sofa');
       await page.locator('#searchResults button').first().waitFor();
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('#searchResults').getAttribute('aria-hidden'), 'true');
+      const variantQuery = await page.evaluate(() => (window as unknown as { RF_PRODUCT_CATALOG: {n:string;v:unknown[]}[] }).RF_PRODUCT_CATALOG.find((item) => item.v.length > 1)?.n);
+      assert.ok(variantQuery, 'Real catalogue must provide a multi-variant product for this proof');
+      await page.locator('#sbtn2').click();
+      await page.locator('#sin2').fill(variantQuery);
+      await page.locator('#searchResults button').first().click();
+      assert.equal(await page.locator('#ov').getAttribute('aria-hidden'), 'false', 'Generated search-result action opens the product');
+      assert.ok(await page.locator('.rf-variant-row button').count() > 1, 'Multi-variant proof cannot silently skip');
+      const alternative = page.locator('.rf-variant-row button[aria-pressed="false"]').first();
+      const variantId = await alternative.getAttribute('data-variant-id');
+      await alternative.click();
+      assert.equal(await page.locator(`.rf-variant-row button[data-variant-id="${variantId}"]`).getAttribute('aria-pressed'), 'true', 'Delegated variant changes the selected identity');
+      await page.locator('#ov .cl').click();
+      await page.locator('#gd .hr').first().click();
+      assert.equal(await page.locator('#gd .hr').first().innerText(), '♥', 'Delegated wishlist target');
+      await page.locator('#gd .hr').first().click();
+      await page.locator('#chs [data-rf-category="Seating"]').click();
+      assert.equal(await page.locator('#chs .on').innerText(), 'Seating', 'Delegated category chip');
+      await page.locator('#chs [data-rf-category="All"]').click();
       await page.locator('#gd .pa-main').first().click();
       await page.screenshot({ path: `/tmp/rf-public-product-${width}-${blocked}.png`, animations: 'disabled' });
       await page.locator('#rfStageToggle [data-stage-mode="3d"]').click();
@@ -99,34 +128,59 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       assert.equal(assets.filter((url) => url.endsWith('/vendor/three-bundle.js')).length, 1, 'Vendor is fetched once only after explicit 3D');
       assert.equal(await page.locator('#rfMainStage').getAttribute('data-stage-mode'), '3d');
       await page.locator('#rfStageToggle [data-stage-mode="photo"]').click();
+      const variants = page.locator('.rf-variant-row button');
+      if (await variants.count() > 1) {
+        await variants.first().click();
+        assert.equal(await variants.first().getAttribute('aria-pressed'), 'true', 'Delegated variant selects and updates current quantity/price');
+      }
+      await page.locator('[data-rf-action="qty"][data-rf-delta="1"]').click();
+      assert.equal(await page.locator('#qv').innerText(), '2', 'Delegated product quantity');
+      await page.locator('[data-rf-action="qty"][data-rf-delta="-1"]').click();
+      await page.locator('.rf-custom-pdp span').click();
+      assert.equal(await page.locator('#rfCustomDialog').evaluate((el) => (el as HTMLDialogElement).open), true);
+      await page.locator('#rfCustomDialog [data-rf-action="closeCustomConsultation"]').click();
+      assert.equal(await page.locator('.rf-custom-pdp').evaluate((el) => document.activeElement === el), true, 'Custom dialog restores the nested-button opener');
       await page.locator('#rfAddToCart').click();
       await page.locator('#ov .cl').click();
-      await page.locator('.ht .cb').click();
+      await page.locator('.ht .cb').focus();
+      await page.keyboard.press('Enter'); // Native keyboard activation routes through the same delegated click.
       assert.equal(await page.locator('#dr').getAttribute('aria-hidden'), 'false');
       assert.equal(await page.locator('#ci > .it').count(), 1);
       assert.equal(await page.locator('#ci .qt > b').innerText(), '1');
+      await page.locator('#ci [data-rf-action="chg"][data-rf-delta="1"]').click();
+      assert.equal(await page.locator('#ci .qt > b').innerText(), '2', 'Delegated drawer quantity after regeneration');
+      await page.locator('#ci [data-rf-action="chg"][data-rf-delta="-1"]').click();
       await page.locator('#dr .cart-policy a').click();
       assert.equal(await page.locator('#rfPolicyDialog').evaluate((el) => (el as HTMLDialogElement).open), true);
-      assert.equal(await page.locator('#returns-policy').evaluate((el) => document.activeElement === el), true);
+      await page.waitForFunction(() => document.activeElement === document.getElementById('returns-policy'));
       await page.screenshot({ path: `/tmp/rf-public-policy-${width}-${blocked}.png`, animations: 'disabled' });
       await page.getByRole('button', { name: 'Close policies', exact: true }).click();
       if (width < 700) await page.locator('.ht [data-rf-mob-toggle]').click();
       await page.locator('.ht > nav > a[href="#shop"]').click();
       assert.equal(new URL(page.url()).hash, '#shop');
+      await page.locator('#gd .pa-main').first().click();
+      await page.locator('#rfBuyNow').click();
+      assert.equal(await page.locator('#coView').isVisible(), true, 'Buy now routes to existing cart review, not a payment');
+      assert.equal(await page.locator('#items .co-qty > span').innerText(), '2', 'Buy uses then-current variant and quantity');
+      await page.locator('#coBackBtn').click();
+      assert.equal(await page.locator('#coView').isVisible(), false, 'Delegated back closes cart review');
       assert.equal(external.length, 0, 'No foreign requests, including CSP probes'); assert.equal(errors.length, 0, errors.join("; ")); assert.equal(violations.length, 0, violations.join("; "));
+      const handlerCount = await page.evaluate(() => [...document.querySelectorAll('*')].flatMap((el) => [...el.attributes]).filter((attr) => /^on/i.test(attr.name)).length);
+      assert.equal(handlerCount, 0, 'No executable event attributes in real static/generated DOM');
       // Explicit negative enforcement probes; not app content and not a script/style-attribute CSP claim.
       const probe = await page.evaluate(async () => {
         const style = document.createElement('style'); style.textContent = 'body{--rf-policy-probe:blocked}'; document.head.append(style);
         const script = document.createElement('script'); script.textContent = 'window.rfInlineScriptProbe=true'; document.head.append(script);
+        const handler = document.createElement('button'); handler.setAttribute('onclick', 'window.rfHandlerProbe=true'); document.body.append(handler); handler.click(); handler.remove();
         const foreign = document.createElement('script'); foreign.src = 'https://blocked.invalid/probe.js'; document.head.append(foreign);
         const font = new FontFace('BlockedProbe', 'url(https://blocked.invalid/probe.woff2)');
         let rejected = false; try { await font.load(); } catch { rejected = true; }
-        return { rejected, inlineApplied: getComputedStyle(document.body).getPropertyValue('--rf-policy-probe'), inlineScriptRan: Boolean((window as unknown as { rfInlineScriptProbe?: boolean }).rfInlineScriptProbe) };
+        return { rejected, inlineApplied: getComputedStyle(document.body).getPropertyValue('--rf-policy-probe'), inlineScriptRan: Boolean((window as unknown as { rfInlineScriptProbe?: boolean }).rfInlineScriptProbe), inlineHandlerRan: Boolean((window as unknown as { rfHandlerProbe?: boolean }).rfHandlerProbe) };
       });
-      assert.deepEqual(probe, { rejected: true, inlineApplied: '', inlineScriptRan: false });
+      assert.deepEqual(probe, { rejected: true, inlineApplied: '', inlineScriptRan: false, inlineHandlerRan: false });
       await page.waitForFunction(() => {
         const directives = (window as unknown as { styleViolations: string[] }).styleViolations;
-        return directives.includes('style-src-elem') && directives.includes('font-src') && directives.includes('script-src-elem');
+        return directives.includes('style-src-elem') && directives.includes('font-src') && directives.includes('script-src-elem') && directives.includes('script-src-attr');
       });
       assert.equal(external.length, 0, 'No foreign requests, including CSP probes');
       await page.screenshot({ path: `/tmp/rf-public-${width}-${blocked ? 'fallback' : 'local'}.png`, fullPage: false, animations: 'disabled' });
