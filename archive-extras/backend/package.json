@@ -5,11 +5,11 @@
   "description": "Right Furniture backend foundation; local/test-only until the P0b launch gate is complete.",
   "type": "module",
   "engines": {
-    "node": "^22.17.0 || ^24.0.0 || >=26.0.0"
+    "node": "^22.19.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
     "check": "tsc --noEmit -p tsconfig.json",
-    "build": "tsc -p tsconfig.build.json && tsx scripts/build-admin.ts && tsx scripts/build-checkout.ts && tsx scripts/verify-worker-assets.ts",
+    "build": "tsc -p tsconfig.build.json && tsx scripts/build-admin.ts && tsx scripts/build-checkout.ts && tsx scripts/verify-worker-assets.ts && tsx scripts/build-worker.ts",
     "test": "tsx --test test/*.test.ts",
     "audit": "npm audit --audit-level=high",
     "verify": "npm run check && npm run test && npm run build && npm run audit",
@@ -32,8 +32,10 @@
     "@types/pg": "8.15.6",
     "esbuild": "0.28.2",
     "jsdom": "26.1.0",
+    "miniflare": "5.20261208.1",
     "playwright-core": "1.65.0",
     "tsx": "4.23.15",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "wrangler": "4.173.1"
   }
 }

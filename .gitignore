@@ -4,3 +4,5 @@ archive-extras/backend/dist/
 archive-extras/backend/.env
 archive-extras/backend/.env.*
 !archive-extras/backend/.env.example
+# Local Wrangler/workerd state; never operational credentials or committed artifacts
+archive-extras/backend/.wrangler/

@@ -152,5 +152,19 @@ test("Worker I/O reuses the bounded byte owner and central build retains the ass
   const pkg = JSON.parse(await readFile(path.join(sourceRoot, "../package.json"), "utf8")) as { scripts: { build: string } };
   assert.match(adapter, /import \{ boundedBytes, cancelHttpResponse \} from "\.\.\/browser\/http\.js"/u);
   assert.doesNotMatch(adapter, /\.arrayBuffer\(|response\.json\(|console\.|process\.env/u);
-  assert.match(pkg.scripts.build, /(?:^| && )tsx scripts\/verify-worker-assets\.ts$/u);
+  assert.match(pkg.scripts.build, /(?:^| && )tsx scripts\/verify-worker-assets\.ts && tsx scripts\/build-worker\.ts$/u);
+});
+
+test("packaged Worker preserves one real root, inactive default and dry-run-only build boundary", async () => {
+  const packaged = await readFile(path.join(sourceRoot, "adapters/worker-package.ts"), "utf8");
+  const worker = await readFile(path.join(sourceRoot, "adapters/worker.ts"), "utf8");
+  const builder = await readFile(path.join(sourceRoot, "../scripts/build-worker.ts"), "utf8");
+  assert.match(packaged, /createBoundWorkerApplication\(/u);
+  assert.match(packaged, /publicCheckoutMetadata\(/u);
+  assert.match(packaged, /workerAssetSha256\(/u);
+  assert.doesNotMatch(packaged, /new Hono|process\.env|synthetic|X-Test-|TEST_|pgClients|accessKeyResolver|readonly now/u);
+  assert.doesNotMatch(worker, /worker-package|createPackagedWorker/u);
+  assert.match(builder, /"deploy", "--dry-run"/u);
+  assert.match(builder, /inspectWorkerAssets\(publicRoot\)/u);
+  assert.match(builder, /workerAssetSha256\(/u);
 });

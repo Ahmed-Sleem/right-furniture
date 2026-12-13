@@ -2,37 +2,22 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { base64url } from "jose";
-import { buildAdminSite } from "../scripts/build-admin.js";
 import { createBoundWorkerApplication, type BoundWorkerApplicationInput } from "../src/adapters/worker-application.js";
-import { createDisabledWorkerApplicationConfiguration, TEST_DISABLED_WORKER_APPLICATION_CONFIG as disabled, WORKER_APPLICATION_CONFIG_KEYS, type WorkerApplicationBindings, type WorkerApplicationConfigSource } from "../src/worker-configuration.js";
+import { createDisabledWorkerApplicationConfiguration, TEST_DISABLED_WORKER_APPLICATION_CONFIG as disabled, WORKER_APPLICATION_CONFIG_KEYS, type WorkerApplicationBindings } from "../src/worker-configuration.js";
 import { validateP5WorkflowConfig } from "../src/workflows/p5-config.js";
 import { isP6PublicProofComplete, createP6PublicRequestHandler, type P6PublicProofDependencies } from "../src/workflows/p6-public.js";
 import { parseInstapayInstructions } from "../src/workflows/instapay-instructions.js";
 import { L4InstapayReceiptService } from "../src/workflows/l4-instapay-receipt.js";
 import { P6ProofCapabilityService } from "../src/workflows/p6-capability.js";
-import { consultationBody, subscriberBody, TEST_P4_WORKFLOW_INPUT } from "./support/p4-fixtures.js";
+import { consultationBody, subscriberBody } from "./support/p4-fixtures.js";
 import { TEST_P5_WORKFLOW_INPUT, p5OrderBody, p5QuoteBody } from "./support/p5-fixtures.js";
 import { createMigratedSyntheticDatabase, pgliteExecutor } from "./support/pglite.js";
-import { createSyntheticAccessFixture, TEST_ADMIN_SECURITY_INPUT } from "./support/access-fixtures.js";
+import { createSyntheticAccessFixture } from "./support/access-fixtures.js";
 import { ADMIN_CSRF_COOKIE, ADMIN_CSRF_HEADER, readAdminCsrfCookie } from "../src/security/admin-contract.js";
 import type { SafeAdminRequestLogRecord } from "../src/security/admin-logging.js";
 import { p6Png } from "./support/p6-fixtures.js";
-const host = "www.synthetic-shop.test"; const adminHost = "admin.synthetic-shop.test";
-const built = buildAdminSite();
-const adminInput = { ...TEST_ADMIN_SECURITY_INPUT, expectedAdminHost: adminHost };
-const enabled: WorkerApplicationConfigSource = { ...disabled, RF_ADMIN_HOST: adminHost,
-  RF_ACCESS_ISSUER: adminInput.accessIssuer, RF_ACCESS_AUDIENCE: adminInput.accessAudience, RF_ACCESS_JWKS_URL: adminInput.accessJwksUrl,
-  RF_APPROVED_STAFF_EMAILS: adminInput.approvedEmails.join(","), RF_CATALOG_VERSION: TEST_P5_WORKFLOW_INPUT.catalog.version,
-  RF_ENABLE_PUBLIC_WRITES: "true", RF_INSTAPAY_MODE: "manual", RF_PROOF_STORAGE_MODE: "private-r2", RF_DATABASE_TRANSPORT: "worker-hyperdrive-pg", RF_STATIC_ASSETS_MODE: "worker-assets" };
-async function input(): Promise<BoundWorkerApplicationInput> {
-  return { source: { ...enabled }, p4: { ...structuredClone(TEST_P4_WORKFLOW_INPUT), allowedProductIds: ["right-sofa"] }, p5: structuredClone(TEST_P5_WORKFLOW_INPUT), workspace: structuredClone((await built).bundle),
-    sitekey: "synthetic-sitekey-not-real", instapayInstructions: { version: "review-v1", recipientLabel: "Synthetic Recipient", recipientAddress: "not-a-real-recipient@example.invalid" },
-    bindings: { HYPERDRIVE: { connectionString: "postgresql://rf_app@database.synthetic.test/shop" },
-      RF_QUOTE_SIGNING_KEY: base64url.encode(new Uint8Array(32).fill(21)), RF_PROOF_SIGNING_KEY: base64url.encode(new Uint8Array(32).fill(47)),
-      RF_TURNSTILE_SECRET: "synthetic-private-turnstile-secret", RF_WRITE_RATE_LIMIT: { async limit() { return { success: true }; } },
-      RF_PRIVATE_PROOFS: { async get() { return null; }, async put() {}, async delete() {} }, ASSETS: { async fetch() { return new Response("synthetic public asset"); } },
-    } };
-}
+import { host, adminHost, adminInput, input } from "./support/worker-bound-fixtures.js";
+
 function request(path: string, body?: unknown, headers: Record<string, string> = {}, useHost = host): Request {
   return new Request(`https://${useHost}${path}`, { method: body === undefined ? "GET" : "POST", headers: { Host: useHost,
     ...(body === undefined ? {} : { Origin: `https://${useHost}`, "Content-Type": "application/json", "Idempotency-Key": "synthetic-bound-order-key-0000001" }), ...headers },
