@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "right-furniture",
+  "minify": true,
   "main": "dist/worker-package/entry.ts",
   "compatibility_date": "2026-11-29",
   "compatibility_flags": ["nodejs_compat", "nodejs_compat_do_not_populate_process_env", "fetch_redirect_error"],

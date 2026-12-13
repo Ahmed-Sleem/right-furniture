@@ -13,7 +13,7 @@ cd archive-extras/backend
 npx tsx --test test/worker-package.test.ts test/source-boundary.test.ts
 ```
 
-The existing build runs TypeScript, the shared private/public browser builders, runtime preflight and `scripts/build-worker.ts`. That script uses **Wrangler `deploy --dry-run` only**, with metrics disabled, to bundle Node-compatible pg and the existing Hono composition without an account. Do not substitute a connected deployment command. `wrangler.jsonc` is the one canonical project configuration; its generated copy only rebases artifact paths.
+The existing build runs TypeScript, the shared private/public browser builders, runtime preflight and `scripts/build-worker.ts`. That script uses **Wrangler `deploy --dry-run` only**, with metrics disabled, to bundle Node-compatible pg and the existing Hono composition without an account. Do not substitute a connected deployment command. `wrangler.jsonc` is the one canonical project configuration; its generated copy only rebases artifact paths. The canonical `minify:true` uses Wrangler's official release bundler option, not manual generated-code rewriting. This removes output-root-dependent module labels; `test/worker-package.test.ts` compares exact normal-dist versus OS-temp Worker bytes. No source map is published. Historical chunk26 measurements identify their older unminified module, not this new module or new performance results.
 
 Ignored `dist/worker-package/` contains:
 

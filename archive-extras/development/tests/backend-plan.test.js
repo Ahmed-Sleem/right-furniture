@@ -357,6 +357,9 @@ test('L6 code-only continuation keeps one pending owner review queue without wai
   assert.match(p8Runbook, /Only an accepted server proof acknowledgment produces “Proof received—payment awaiting staff verification,”/);
   assert.match(review, /You may review the completed catalogue\/copy\/style changes[\s\S]*checkout testing must wait/);
   assert.match(review, /Paymob comes last/);
+  assert.match(review, /formal audit is paused until you return and authorize it/);
+  assert.match(review, /no supplied owner-accessible checkout\/staff test URL/);
+  assert.match(review, /not unfinished checkout source/);
   assert.doesNotMatch(review, /^- \[x\]/im, 'owner acceptance must not be pre-ticked');
 });
 
@@ -368,7 +371,7 @@ test('L6 native transport records one IO owner and unknown outcomes without clai
   assert.match(p8Runbook, /No dependency, public runtime\/default adapter, route\/security\/header\/migration\/domain or deployed configuration changed/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
   assert.match(review, /The mounted checkout\/cart now has opt-in actual-catalogue synthetic proof/);
-  assert.match(documentationReadme, /Now: L9 chunk26, measured intro loading correction/);
+  assert.match(documentationReadme, /Now: chunk27, known build finishing and owner testing before formal audit/);
   const readme = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/README.md'), 'utf8');
   assert.match(readme, /Actual catalogue mounting\/cart write-back now has opt-in synthetic proof/);
 });
@@ -412,7 +415,7 @@ test('L6 widget adapter records operation-bound single consumption and no provid
 test('L8 packaged native evidence and required safe reconciliation remain distinct from operational acceptance', () => {
   const packaged = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/WORKER_PACKAGE.md'), 'utf8');
   assert.match(repositoryMap, /3\.42 L8 chunk20/);
-  assert.match(documentationReadme, /Now: L9 chunk26, measured intro loading correction/);
+  assert.match(documentationReadme, /Now: chunk27, known build finishing and owner testing before formal audit/);
   for (const marker of ['test:package-browser', 'fetch_redirect_error', 'GAP-LAUNCH-RECONCILIATION', 'one underlying PGlite connection', 'all22 end-only owner/P0b checks']) assert.ok(packaged.includes(marker), marker);
   assert.match(completeLaunchPlan, /assessment is not implementation and not L8 exit/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');

@@ -122,6 +122,7 @@ test("package public static policy rejects aliases/methods/private fallbacks and
 
 test("one actual Worker artifact has measured public-only ASSETS, real hashed browser entry and no connected deployment config", async () => {
   const value = await built(); const config = JSON.parse(await readFile(resolve(root, "wrangler.jsonc"), "utf8"));
+  assert.equal(config.minify, true, "The official release build must remove root-dependent module labels without rewriting emitted code");
   assert.equal(config.workers_dev, false); assert.equal(config.preview_urls, false); assert.equal(config.assets.run_worker_first, true);
   assert.equal(config.assets.html_handling, "none"); assert.equal(config.assets.not_found_handling, "none"); assert.equal(config.assets.binding, "ASSETS");
   assert.ok(config.compatibility_flags.includes("nodejs_compat_do_not_populate_process_env"));
@@ -178,4 +179,13 @@ test("actual bundled Worker runs in local workerd with real ASSETS/R2/rate bindi
     const quote = await worker.fetch(`https://${host}/api/v1/public/checkout/quote`, { method: "POST", headers: { "X-Test-Host": host, "X-Test-Origin": `https://${host}`, "Content-Type": "application/json" }, body: JSON.stringify(p5QuoteBody()) });
     assert.equal(quote.status, 200, await quote.clone().text()); assert.equal(quote.headers.get("Cache-Control"), "no-store"); assert.ok((await quote.text()).includes("quote_token"));
   } finally { await mf.dispose(); }
+});
+
+test("official Worker packaging is byte-identical across different output roots", async () => {
+  const first = await built();
+  const alternate = await buildWorkerPackage(); // Real dist root versus OS-temp diagnostic root, not two external paths.
+  const original = await readFile(first.scriptPath); const repeated = await readFile(alternate.scriptPath);
+  assert.equal(createHash("sha256").update(repeated).digest("hex"), createHash("sha256").update(original).digest("hex"),
+    "Normal/test package builders must not emit different Worker bytes because output-root labels changed");
+  assert.deepEqual(repeated, original);
 });

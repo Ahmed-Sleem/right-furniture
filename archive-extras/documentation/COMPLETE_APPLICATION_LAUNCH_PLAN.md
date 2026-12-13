@@ -8,6 +8,10 @@
 
 ---
 
+## Latest sequencing override — finish, owner tests, then authorized audit
+
+The latest owner instruction supersedes older “audit next/end-only human tests” notes below. Finish already-known implementation gaps and normal regression verification; owner testing comes next. Formal audit partB and all other formal audit work remain paused until the owner returns and authorizes resumption. This does not waive any gate or authorize deployment/provider/account/cron activation. See map§3.49 and the [owner checklist](OWNER_REVIEW_CHECKLIST.md): static catalogue testing is possible now, but no owner-accessible protected checkout/staff review environment is claimed available. FullL8/L9, real PostgreSQL/cloud/provider/device/AT/bfcache/retention/P0b acceptance remain open; Paymob disabled/last.
+
 ## 0. Purpose, precedence, and honest current state
 
 This is the permanent plan for finishing the **real, operational RIGHT FURNITURE application** before staging and launch. It was created after a source, test, SQL, runtime, CI, runbook, and deployment-boundary audit.
