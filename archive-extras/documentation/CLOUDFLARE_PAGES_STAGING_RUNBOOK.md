@@ -1,6 +1,6 @@
 # RIGHT FURNITURE — Cloudflare Pages Staging Runbook
 
-> **Historical static-only recipe.** Current application staging uses the [Workers staging runbook](CLOUDFLARE_WORKERS_STAGING_RUNBOOK.md), Actions with Repository secrets, one token and fresh confirmation before every token use. Free workers.dev testing comes before owner notes/fixes/formal audit; custom domain only at final launch. Do not follow this Pages Git-integration recipe as the complete checkout/staff deployment.
+> **Historical static-only recipe.** Current application staging uses the [Workers staging runbook](CLOUDFLARE_WORKERS_STAGING_RUNBOOK.md), Actions with Repository secrets, one token and routine safe reads authorized and confirmation before big/risky changes. Free workers.dev testing comes before owner notes/fixes/formal audit; custom domain only at final launch. Do not follow this Pages Git-integration recipe as the complete checkout/staff deployment.
 
 
 **Status:** Guided owner action. No Cloudflare resource has been created by this repository.

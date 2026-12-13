@@ -161,3 +161,7 @@ Owner now requires known implementation finishing → owner tests → formal aud
 ## Chunk28 sequence override — deployed owner tests before audit
 
 The owner explicitly selects free workers.dev staging, custom domain only at final launch. Finish preparation → individually approved token-using setup/deploy → deployment safety checks → owner tests/notes → fixes/retests → explicitly authorized formal audit → approved domain launch. Repository secrets only/one token/fresh confirmation before EVERY use including read-only validation/run/retry. No formal audit started or cloud token used. Follow the current Workers staging runbook/map§3.50; two-host mapping/database/cloud/P0b/real-device/AT/retention gates remain open. This supersedes earlier next-audit/end-only-review language.
+
+## Chunk29 consent override — safe reads authorized, audit still paused
+
+Owner now authorizes routine safe read-only Cloudflare discovery without repeated confirmation; this supersedes ask-before-every-use. Big/risky writes/deployments/provisioning/migrations/deletions/DNS/Access/secrets/billing still require explicit confirmation. The fixed manual metadata job does not perform a formal audit or deployment; host mapping/Neon/staging acceptance remain OPEN. Free staging→owner tests/notes/fixes→authorized formal audit→domain launch remains unchanged. See map§3.51/current Workers staging runbook.

@@ -790,6 +790,7 @@ def main() -> None:
         DEVELOPMENT / "tests/public-presentation.test.js",
         DEVELOPMENT / "tests/public-warranty.test.js",
         DEVELOPMENT / "tests/repository-layout.test.js",
+        DEVELOPMENT / "tests/cloudflare-read-only.test.js",
         DEVELOPMENT / "tests/search.test.js",
         DEVELOPMENT / "tests/navigation.test.js",
         DEVELOPMENT / "tests/hero-slider.test.js",

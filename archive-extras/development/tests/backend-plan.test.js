@@ -371,7 +371,7 @@ test('L6 native transport records one IO owner and unknown outcomes without clai
   assert.match(p8Runbook, /No dependency, public runtime\/default adapter, route\/security\/header\/migration\/domain or deployed configuration changed/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
   assert.match(review, /The mounted checkout\/cart now has opt-in actual-catalogue synthetic proof/);
-  assert.match(documentationReadme, /Now: chunk28, free-host staging preparation before deployed owner testing and formal audit/);
+  assert.match(documentationReadme, /Now: chunk29, authorized read-only staging discovery before deployed owner testing and formal audit/);
   const readme = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/README.md'), 'utf8');
   assert.match(readme, /Actual catalogue mounting\/cart write-back now has opt-in synthetic proof/);
 });
@@ -415,7 +415,7 @@ test('L6 widget adapter records operation-bound single consumption and no provid
 test('L8 packaged native evidence and required safe reconciliation remain distinct from operational acceptance', () => {
   const packaged = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/WORKER_PACKAGE.md'), 'utf8');
   assert.match(repositoryMap, /3\.42 L8 chunk20/);
-  assert.match(documentationReadme, /Now: chunk28, free-host staging preparation before deployed owner testing and formal audit/);
+  assert.match(documentationReadme, /Now: chunk29, authorized read-only staging discovery before deployed owner testing and formal audit/);
   for (const marker of ['test:package-browser', 'fetch_redirect_error', 'GAP-LAUNCH-RECONCILIATION', 'one underlying PGlite connection', 'all22 end-only owner/P0b checks']) assert.ok(packaged.includes(marker), marker);
   assert.match(completeLaunchPlan, /assessment is not implementation and not L8 exit/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
@@ -437,7 +437,7 @@ test('L8 scheduled recovery is implemented but inactive, durably fair, deadline-
 test('Cloudflare staging decisions preserve free-host deployed testing and per-run token consent without a backend switch', () => {
   const runbook = fs.readFileSync(path.join(DOCUMENTATION, 'CLOUDFLARE_WORKERS_STAGING_RUNBOOK.md'), 'utf8');
   for (const [label, text] of [['plan', completeLaunchPlan], ['owner ledger', ownerDecisions], ['runbook', runbook]]) {
-    for (const marker of ['workers.dev', 'Repository secrets', 'NOT Environment secrets', 'right-furniture-github', 'Before EVERY', 'fresh explicit owner confirmation', 'GAP-STAGING-HOST-MAPPING', 'GAP-STAGING-DATABASE']) {
+    for (const marker of ['workers.dev', 'Repository secrets', 'NOT Environment secrets', 'right-furniture-github', 'Routine safe read-only Cloudflare discovery is authorized without repeated confirmation', 'Big/risky changes still require explicit owner confirmation', 'GAP-STAGING-HOST-MAPPING', 'GAP-STAGING-DATABASE']) {
       assert.ok(text.includes(marker), `${label}: missing current staging/consent decision ${marker}`);
     }
   }

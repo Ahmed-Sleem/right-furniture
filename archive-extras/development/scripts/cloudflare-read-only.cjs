@@ -1,0 +1,109 @@
+/** Fixed read-only staging metadata discovery. Credentials stay in the Actions step environment; output is aggregate-only. */
+'use strict';
+const { appendFile } = require('node:fs/promises');
+const ACCOUNT = /^[a-f0-9]{32}$/u;
+const SHA = /^[a-f0-9]{40}$/u;
+const LIMIT = 256 * 1024;
+const TIMEOUT_MS = 8000;
+const ENDPOINTS = Object.freeze([
+  ['workers_subdomain', 'workers/subdomain'],
+  ['workers', 'workers/scripts'],
+  ['r2_buckets', 'r2/buckets?per_page=50'],
+  ['hyperdrive', 'hyperdrive/configs?per_page=50'],
+  ['access_organization', 'access/organizations'],
+]);
+
+function checkRevision(env) {
+  if (!SHA.test(env.EXPECTED_SHA || '') || env.EXPECTED_SHA !== env.GITHUB_SHA) throw new Error('Reviewed revision is required and must match the dispatch revision.');
+}
+function credentials(env) {
+  checkRevision(env);
+  const account = env.CLOUDFLARE_ACCOUNT_ID || ''; const token = env.CLOUDFLARE_API_TOKEN || '';
+  if (!ACCOUNT.test(account) || !/^[A-Za-z0-9_-]{20,512}$/u.test(token)) throw new Error('Repository credentials are absent or malformed.');
+  return { account, token };
+}
+function projection(label, value) {
+  if (label === 'workers_subdomain') {
+    if (!value || typeof value.subdomain !== 'string' || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u.test(value.subdomain)) return { status: 'invalid_result' };
+    return { status: 'ok', configured: true };
+  }
+  if (label === 'access_organization') {
+    if (!value || typeof value.auth_domain !== 'string' || !/^[a-z0-9-]+\.cloudflareaccess\.com$/u.test(value.auth_domain)) return { status: 'invalid_result' };
+    return { status: 'ok', configured: true };
+  }
+  const list = label === 'r2_buckets' ? value?.buckets : value;
+  if (!Array.isArray(list) || list.length > 10000 || list.some((item) => !item || typeof item !== 'object' || Array.isArray(item))) return { status: 'invalid_result' };
+  return { status: 'ok', observed_page_count: list.length };
+}
+async function getMetadata(label, path, account, token, fetchImpl, timeoutMs) {
+  const controller = new AbortController(); let timer; let reader;
+  const timeout = new Promise((resolve) => { timer = setTimeout(() => { controller.abort(); resolve({ status: 'timeout' }); }, timeoutMs); });
+  const request = (async () => {
+    try {
+      const response = await fetchImpl(`https://api.cloudflare.com/client/v4/accounts/${account}/${path}`, {
+        method: 'GET', redirect: 'error', signal: controller.signal,
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', 'User-Agent': 'right-furniture-staging-read-only/1' },
+      });
+      if (controller.signal.aborted) return { status: 'timeout' };
+      if (response.status !== 200) {
+        // Never read or print an error body: it can contain request/account/provider data.
+        void response.body?.cancel().catch(() => {}); // Best-effort cancellation, no retry or raw exception output.
+        return { status: [401, 403, 404, 429].includes(response.status) ? `http_${response.status}` : 'http_error' };
+      }
+      if (!/^application\/json(?:\s*;|$)/iu.test(response.headers.get('content-type') || '') || !response.body) return { status: 'invalid_response' };
+      const length = response.headers.get('content-length');
+      if (length !== null && (!/^\d+$/u.test(length) || Number(length) > LIMIT)) return { status: 'response_too_large' };
+      reader = response.body.getReader(); const chunks = []; let size = 0;
+      for (;;) {
+        const part = await reader.read();
+        if (controller.signal.aborted) return { status: 'timeout' };
+        if (part.done) break;
+        size += part.value.byteLength;
+        if (size > LIMIT) return { status: 'response_too_large' };
+        chunks.push(part.value);
+      }
+      const bytes = Buffer.concat(chunks); const data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+      if (data?.success !== true || !Object.hasOwn(data, 'result')) return { status: 'api_error' };
+      return projection(label, data.result);
+    } catch {
+      return { status: controller.signal.aborted ? 'timeout' : 'unavailable' };
+    }
+  })();
+  try { return await Promise.race([request, timeout]); }
+  finally {
+    clearTimeout(timer); controller.abort();
+    if (reader) void reader.cancel().catch(() => {}); // Cleanup cannot delay this bounded metadata observation.
+  }
+}
+async function discover(env, fetchImpl = fetch, timeoutMs = TIMEOUT_MS) {
+  const { account, token } = credentials(env);
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > TIMEOUT_MS) throw new Error('Invalid read-only timeout.');
+  const observations = {};
+  // Fixed finite GET list; one attempt each, no response-dependent endpoints or pagination/cursor replay.
+  for (const [label, path] of ENDPOINTS) observations[label] = await getMetadata(label, path, account, token, fetchImpl, timeoutMs);
+  return { kind: 'cloudflare_read_only', version: 1, inventory_complete: false, observations };
+}
+async function main(env = process.env, fetchImpl = fetch, args = process.argv.slice(2)) {
+  if (args.length === 1 && args[0] === '--preflight') { checkRevision(env); return { code: 0, output: 'Reviewed revision matched; no Cloudflare credentials used.' }; }
+  if (args.length !== 0) return { code: 1, output: 'Unsupported read-only invocation.' };
+  try {
+    const result = await discover(env, fetchImpl);
+    const output = JSON.stringify(result);
+    // Optional-service failures remain visible; if every endpoint read fails, discovery must fail.
+    const code = Object.values(result.observations).some((item) => item.status === 'ok') ? 0 : 1;
+    return { code, output };
+  } catch {
+    return { code: 1, output: 'Read-only discovery refused: check reviewed revision and Repository secret configuration. Values are not logged.' };
+  }
+}
+module.exports = { checkRevision, discover, main };
+if (require.main === module) {
+  main().then(async ({ code, output }) => {
+    console.log(output);
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      try { await appendFile(process.env.GITHUB_STEP_SUMMARY, `\n### Cloudflare read-only discovery\n\n\`\`\`json\n${output}\n\`\`\`\n\nObserved metadata only; not a deployment, complete inventory or security acceptance.\n`); }
+      catch { console.error('Unable to write the sanitized job summary.'); process.exitCode = 1; return; }
+    }
+    process.exitCode = code;
+  }).catch(() => { console.error('Read-only preflight failed; no credential values logged.'); process.exitCode = 1; });
+}

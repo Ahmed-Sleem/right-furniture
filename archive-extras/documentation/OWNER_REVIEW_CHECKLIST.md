@@ -8,7 +8,7 @@ This is the single owner-facing list of22 pending checks. Technical progress liv
 
 ## Agreed deployed-test sequence
 
-Finish preparation → explicitly approved deployment on free `workers.dev` hostnames → deployment smoke/security checks → your tests and notes → fixes/retests → formal audit only after your authorization → custom-domain launch at the end. No domain setup now. The [Workers staging runbook](CLOUDFLARE_WORKERS_STAGING_RUNBOOK.md) records Repository secrets, one token and fresh confirmation before every token use/run/retry. No token use or deployment is authorized by “continue”. No owner-accessible checkout/staff URL exists yet; the local catalogue below is optional early review, not the requested full deployed test.
+Finish preparation → explicitly approved deployment on free `workers.dev` hostnames → deployment smoke/security checks → your tests and notes → fixes/retests → formal audit only after your authorization → custom-domain launch at the end. No domain setup now. The [Workers staging runbook](CLOUDFLARE_WORKERS_STAGING_RUNBOOK.md) records Repository secrets and one token. Routine safe read-only discovery is now authorized without repeated confirmation; big/risky changes (including deployment) still require explicit confirmation. No owner-accessible checkout/staff URL exists yet; the local catalogue below is optional early review, not the requested full deployed test.
 
 ## Start here — what you can test now
 

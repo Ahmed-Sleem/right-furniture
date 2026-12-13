@@ -111,15 +111,42 @@ test('policy dialog opens the requested article, closes on Escape/cancel, and re
   assert.equal(opener.focused, true);
 });
 
-// Until a separately approved credentialed path exists, CI must not acquire repository secrets.
-// This is a structural regression boundary, not a substitute for workflow/supply-chain review.
-test('Cloudflare preparation keeps the existing workflows token-free until separately reviewed owner approval', () => {
+// Deliberately exact: any credentialed-job edit requires renewed review of its complete execution boundary.
+// This regression snapshot is not a malicious-maintainer or supply-chain sandbox.
+test('Cloudflare safe-read authorization permits only the reviewed manual metadata job and no secret-bearing automatic jobs', () => {
   const directory = path.join(ROOT, '.github/workflows');
-  const names = fs.readdirSync(directory).sort();
-  assert.deepEqual(names, ['backend-foundation.yml', 'pages.yml'], 'New workflows require an explicit reviewed consent boundary before inclusion');
-  for (const name of names) {
-    const source = fs.readFileSync(path.join(directory, name), 'utf8');
-    assert.doesNotMatch(source, /\bsecrets\b|CLOUDFLARE_API_TOKEN|cloudflare\/wrangler-action|wrangler\s+(?:deploy|publish|secret|versions|r2|hyperdrive)/iu,
-      `${name}: current workflows must not consume secrets or invoke connected Cloudflare operations`);
-  }
+  assert.deepEqual(fs.readdirSync(directory).sort(), ['backend-foundation.yml', 'pages.yml']);
+  const workflow = fs.readFileSync(path.join(directory, 'backend-foundation.yml'), 'utf8');
+  const [ordinary, readJob, extra] = workflow.split('\n  cloudflare_read_only:');
+  assert.equal(extra, undefined); assert.ok(readJob);
+  assert.doesNotMatch(ordinary, /\bsecrets\b|CLOUDFLARE_API_TOKEN|cloudflare\/wrangler-action/iu);
+  assert.match(ordinary, /if: \$\{\{ github.event_name != 'workflow_dispatch' \|\| !inputs.cloudflare_read_only \}\}/);
+  assert.match(ordinary, /cloudflare_read_only:[\s\S]*type: boolean\n        default: false/);
+  assert.equal('  cloudflare_read_only:'+readJob, `  cloudflare_read_only:
+    name: Read-only Cloudflare staging metadata
+    if: \${{ github.event_name == 'workflow_dispatch' && inputs.cloudflare_read_only && github.repository == 'Ahmed-Sleem/right-furniture' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out immutable reviewed revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: \${{ github.sha }}
+          persist-credentials: false
+      - name: Set up Node 22 without installing project dependencies
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Validate reviewed revision before credentials
+        env:
+          EXPECTED_SHA: \${{ inputs.expected_sha }}
+        run: node archive-extras/development/scripts/cloudflare-read-only.cjs --preflight
+      - name: Read fixed metadata endpoints without writes
+        env:
+          EXPECTED_SHA: \${{ inputs.expected_sha }}
+          CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node archive-extras/development/scripts/cloudflare-read-only.cjs
+`);
+  assert.doesNotMatch(fs.readFileSync(path.join(directory, 'pages.yml'), 'utf8'), /\bsecrets\b|CLOUDFLARE_API_TOKEN|cloudflare\/wrangler-action/iu);
 });

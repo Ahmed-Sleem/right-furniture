@@ -1,0 +1,100 @@
+/** Offline safety and privacy proof for the real read-only Actions client. No Cloudflare network or credentials. */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { discover, main, checkRevision } = require('../scripts/cloudflare-read-only.cjs');
+const env = { EXPECTED_SHA: 'a'.repeat(40), GITHUB_SHA: 'a'.repeat(40), CLOUDFLARE_ACCOUNT_ID: 'b'.repeat(32), CLOUDFLARE_API_TOKEN: 'synthetic-token-not-a-real-credential' };
+const privateText = 'PRIVATE_PROVIDER_ACCOUNT_ORIGIN_PASSWORD_EMAIL';
+const envelope = (result) => Response.json({ success: true, result, errors: [{ message: privateText }] });
+const values = [{ subdomain: 'synthetic-account', secret: privateText }, [{ id: privateText }], { buckets: [{ name: privateText }] }, [{ origin: { password: privateText } }], { auth_domain: 'synthetic-team.cloudflareaccess.com', name: privateText }];
+function fixture() {
+  const calls = [];
+  return { calls, fetchImpl: async (url, options) => { calls.push({ url, options }); return envelope(values[calls.length - 1]); } };
+}
+
+test('read-only client uses exactly five fixed HTTPS GET endpoints, no redirects/body/retries and aggregate-only output', async () => {
+  const f = fixture(); const result = await discover(env, f.fetchImpl);
+  assert.deepEqual(f.calls.map((call) => call.url), ['workers/subdomain', 'workers/scripts', 'r2/buckets?per_page=50', 'hyperdrive/configs?per_page=50', 'access/organizations'].map((suffix) => `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/${suffix}`));
+  for (const { options } of f.calls) {
+    assert.equal(options.method, 'GET'); assert.equal(options.redirect, 'error'); assert.equal(options.body, undefined);
+    assert.equal(options.headers.Authorization, `Bearer ${env.CLOUDFLARE_API_TOKEN}`); assert.ok(options.signal instanceof AbortSignal);
+  }
+  assert.deepEqual(result, { kind: 'cloudflare_read_only', version: 1, inventory_complete: false, observations: {
+    workers_subdomain: { status: 'ok', configured: true }, workers: { status: 'ok', observed_page_count: 1 },
+    r2_buckets: { status: 'ok', observed_page_count: 1 }, hyperdrive: { status: 'ok', observed_page_count: 1 }, access_organization: { status: 'ok', configured: true },
+  } });
+  const text = JSON.stringify(result);
+  for (const hidden of [privateText, env.CLOUDFLARE_ACCOUNT_ID, env.CLOUDFLARE_API_TOKEN, 'synthetic-account', 'synthetic-team']) assert.equal(text.includes(hidden), false, hidden);
+});
+
+test('revision and credentials are validated before network; CLI preflight never needs token access', async () => {
+  for (const overrides of [{ EXPECTED_SHA: '' }, { EXPECTED_SHA: '$(private-command)' }, { GITHUB_SHA: 'c'.repeat(40) }, { CLOUDFLARE_ACCOUNT_ID: '../foreign' }, { CLOUDFLARE_API_TOKEN: 'bad\nvalue' }, { CLOUDFLARE_API_TOKEN: '' }]) {
+    let calls = 0; await assert.rejects(discover({ ...env, ...overrides }, async () => { calls++; throw new Error(privateText); })); assert.equal(calls, 0);
+  }
+  assert.throws(() => checkRevision({ ...env, EXPECTED_SHA: 'A'.repeat(40) }));
+  assert.deepEqual(await main({ EXPECTED_SHA: env.EXPECTED_SHA, GITHUB_SHA: env.GITHUB_SHA }, () => assert.fail('preflight network'), ['--preflight']), { code: 0, output: 'Reviewed revision matched; no Cloudflare credentials used.' });
+  let unexpectedCalls = 0; const unsupported = await main(env, async () => { unexpectedCalls++; return envelope(values[0]); }, ['https://foreign.invalid']);
+  assert.equal(unsupported.code, 1); assert.equal(unsupported.output, 'Unsupported read-only invocation.'); assert.equal(unexpectedCalls, 0);
+  assert.equal((await main({}, () => assert.fail('missing credentials network'), [])).output.includes(privateText), false);
+});
+
+test('denied/missing/rate-limited and redirect/error reads never log bodies or follow/retry and cannot masquerade as successful setup', async () => {
+  for (const status of [301, 401, 403, 404, 429, 500]) {
+    let calls = 0;
+    const result = await main(env, async () => { calls++; return new Response(privateText, { status, headers: { location: 'https://foreign.invalid' } }); }, []);
+    assert.equal(calls, 5); assert.equal(result.code, 1); assert.equal(result.output.includes(privateText), false);
+    for (const item of Object.values(JSON.parse(result.output).observations)) assert.equal(item.status, [401, 403, 404, 429].includes(status) ? `http_${status}` : 'http_error');
+  }
+  const result = await main(env, async () => { throw new Error(privateText); }, []);
+  assert.equal(result.code, 1); assert.equal(result.output.includes(privateText), false);
+  assert.equal(result.output.includes(env.CLOUDFLARE_API_TOKEN), false);
+  assert.equal(Object.values(JSON.parse(result.output).observations).every((item) => item.status === 'unavailable'), true);
+});
+
+test('only strict bounded JSON/UTF8/envelope/result shapes are accepted; malformed data is never printed', async () => {
+  const bad = [
+    [() => new Response(privateText, { headers: { 'content-type': 'text/html' } }), 'invalid_response'],
+    [() => new Response('{'+privateText, { headers: { 'content-type': 'application/json' } }), 'unavailable'],
+    [() => new Response(Buffer.concat([Buffer.from('{"success":true,"result":{"subdomain":"synthetic-account"},"ignored":"'), Buffer.from([0xff]), Buffer.from('"}')]), { headers: { 'content-type': 'application/json' } }), 'unavailable'],
+    [() => Response.json({ success: false, result: values[0], errors: [privateText] }), 'api_error'],
+    [() => Response.json({ success: true, result: privateText }), 'invalid_result'],
+    [() => new Response(null, { headers: { 'content-type': 'application/json' } }), 'invalid_response'],
+    [() => new Response('x', { headers: { 'content-type': 'application/json', 'content-length': '262145' } }), 'response_too_large'],
+    [() => new Response('x', { headers: { 'content-type': 'application/json', 'content-length': 'not-a-number' } }), 'response_too_large'],
+    [() => new Response(' '.repeat(262145), { headers: { 'content-type': 'application/json' } }), 'response_too_large'],
+  ];
+  for (const [response, expected] of bad) {
+    const result = await main(env, async () => response(), []); assert.equal(result.code, 1); assert.equal(result.output.includes(privateText), false);
+    assert.equal(Object.values(JSON.parse(result.output).observations).every((item) => item.status === expected), true, expected);
+  }
+});
+
+test('deadline covers stalled headers and streamed bodies, aborts every request, without retries or cleanup waits', async () => {
+  for (const body of [false, true]) {
+    let calls = 0; const signals = [];
+    const result = await discover(env, async (url, options) => {
+      calls++; signals.push(options.signal);
+      return body ? new Response(new ReadableStream({ start() {} }), { headers: { 'content-type': 'application/json' } }) : new Promise(() => {});
+    }, 5);
+    assert.equal(calls, 5); assert.equal(signals.every((signal) => signal.aborted), true);
+    assert.equal(Object.values(result.observations).every((item) => item.status === 'timeout'), true);
+  }
+});
+
+test('partial inventory success remains explicit; observed counts are not full inventory or provider/Neon acceptance', async () => {
+  let calls = 0; const result = await main(env, async () => ++calls === 1 ? envelope(values[0]) : new Response(privateText, { status: 403 }), []);
+  assert.equal(result.code, 0); const data = JSON.parse(result.output); assert.equal(data.inventory_complete, false);
+  assert.equal(Object.values(data.observations).filter((item) => item.status === 'http_403').length, 4);
+  const source = fs.readFileSync(path.join(__dirname, '../scripts/cloudflare-read-only.cjs'), 'utf8');
+  assert.doesNotMatch(source, /child_process|execFile|spawn\(|wrangler|\.dev\.vars|process\.env\.(?:DATABASE|NEON)|console\.log\((?:response|data|env|token|account)/u);
+});
+
+
+test('metadata projection rejects malformed hostnames and oversized/poisoned list entries rather than emitting remote strings', async () => {
+  for (const [index, replacement] of [[0, { subdomain: "foreign/path" }], [4, { auth_domain: "https://foreign.invalid" }], [1, [null]], [2, { buckets: ["not-an-object"] }], [3, Array.from({ length: 10001 }, () => ({}))]]) {
+    let position = 0; const result = await discover(env, async () => { const current = position++; return envelope(current === index ? replacement : values[current]); });
+    assert.equal(Object.values(result.observations)[index].status, 'invalid_result');
+    assert.equal(JSON.stringify(result).includes('foreign'), false);
+  }
+});
