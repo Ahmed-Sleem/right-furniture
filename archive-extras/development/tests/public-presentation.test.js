@@ -72,3 +72,15 @@ for(const [name,file,inject,expected] of [
 ])test(`offline raw presentation guard rejects ${name}`,()=>fixture(root=>{
   assert.equal(run(root).status,0);modify(root,file,inject);const result=run(root);assert.notEqual(result.status,0);assert.match(result.stderr,expected);
 }));
+
+
+test('cart estimate correction preserves its pre-edit source record without changing semantic projection', () => {
+  const { cartEstimateBaseline, cartEstimate } = require('./support/presentation-baseline');
+  assert.equal(cartEstimate.commit, '43c56ed234ef37cce4a4c4b9c4321d4410811062');
+  assert.deepEqual(Object.keys(cartEstimate.files).sort(), ['archive-extras/frontend/scripts/storefront.js', 'archive-extras/frontend/styles/product-checkout.css', 'runtime/index.html']);
+  for (const [file, info] of Object.entries(cartEstimate.files)) assert.equal(createHash('sha256').update(cartEstimateBaseline(file, read(file))).digest('hex'), info.sha256, file);
+  const current = publicDocument();
+  assert.match(current, /data-rf-cart-shipping hidden/u);
+  assert.match(current, /<h2>Cart estimate<\/h2>/u);
+  assert.match(current, /<span>Estimated total<\/span>/u);
+});

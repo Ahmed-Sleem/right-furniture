@@ -286,3 +286,6 @@ body.cop:has(.rf-checkout-host) #subscribe{display:none}
 #coView .rf-checkout-app a{color:var(--ink);text-decoration:underline}
 #coView .rf-checkout-app :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 #coView .rf-checkout-app button:disabled{opacity:.5;cursor:wait}
+
+/* Empty-cart charge rows are inapplicable; authored flex must not override native hidden. */
+[data-rf-cart-shipping][hidden]{display:none!important}

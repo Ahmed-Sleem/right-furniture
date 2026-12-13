@@ -133,6 +133,11 @@ test("packaged mobile InstaPay private R2 proof recovery and signed-Access staff
   const f = await browserFixture(390);
   try {
     await purchase(f.page, "instapay"); await button(f.page, "Confirm and place this order").click(); await checkoutState(f.page, "receipt"); await cartQuantity(f.page, 0);
+    assert.deepEqual(await f.page.locator('[data-rf-cart-shipping]').evaluateAll((rows) => rows.map((row) => [(row as HTMLElement).hidden, getComputedStyle(row).display])), [[true, "none"], [true, "none"]]);
+    assert.equal((await f.page.locator('#total').innerText()).replace(/[^0-9]/g, ""), "0");
+    assert.match(await f.page.locator('.co-row.grand').innerText(), /Estimated total/u);
+    const acceptedAmount = (await f.application.database.query<{ total_piastres: number }>("SELECT total_piastres FROM orders;")).rows[0]!.total_piastres;
+    assert.ok(acceptedAmount > 100000); assert.match(await f.page.locator('.co-main').innerText(), new RegExp(`Transfer exactly EGP ${(acceptedAmount / 100).toFixed(2).replace(".", "\\.")}`), "Original accepted transfer amount remains authoritative, not zero estimate");
     await f.page.locator('input[type="file"]').setInputFiles({ name: "PRIVATE-packaged-proof.png", mimeType: "image/png", buffer: Buffer.from(l5BrowserPng()) });
     await f.page.getByRole("checkbox").check(); f.controls.loseNextMutation = "partial_body";
     await button(f.page, "Confirm and upload this proof").click(); await checkoutState(f.page, "uncertain");

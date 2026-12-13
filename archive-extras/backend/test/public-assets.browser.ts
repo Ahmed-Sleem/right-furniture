@@ -78,6 +78,8 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       const response = await page.goto(`${origin}/store/`); assert.equal(response!.status(), 200); assert.equal(response!.headers()['content-security-policy'], STAGED_POLICY);
       await page.waitForFunction(() => !document.body.classList.contains('ld'));
       await page.locator('#gd > *').first().waitFor();
+      assert.equal(await page.locator('[data-rf-cart-shipping]').count(), 2);
+      assert.deepEqual(await page.locator('[data-rf-cart-shipping]').evaluateAll((rows) => rows.map((row) => [(row as HTMLElement).hidden, getComputedStyle(row).display])), [[true, 'none'], [true, 'none']], 'Empty charge rows stay out of layout despite authored flex');
       await page.evaluate(() => document.fonts.ready);
       const automatic = await page.evaluate(() => performance.getEntriesByType('resource').filter((entry) => /\.(css|woff2)$/.test(entry.name)).map((entry) => ({ file: new URL(entry.name).pathname.split('/').pop(), bytes: (entry as PerformanceResourceTiming).encodedBodySize })));
       await page.screenshot({ path: `/tmp/rf-public-hero-${width}-${blocked}.png`, animations: 'disabled' });
@@ -173,6 +175,7 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       await page.keyboard.press('Enter'); // Native keyboard activation routes through the same delegated click.
       assert.equal(await page.locator('#dr').getAttribute('aria-hidden'), 'false');
       assert.equal(await page.locator('#ci > .it').count(), 1);
+      assert.deepEqual(await page.locator('[data-rf-cart-shipping]').evaluateAll((rows) => rows.map((row) => [(row as HTMLElement).hidden, getComputedStyle(row).display])), [[false, 'flex'], [false, 'flex']], 'Both nonempty charge rows return');
       assert.match(await page.locator('#dr .cart-policy').innerText(), /1-year warranty/, 'Drawer warranty');
       await assertCrop('#ci img[data-rf-crop]');
       assert.equal(await page.locator('#ci .qt > b').innerText(), '1');
@@ -195,6 +198,16 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       assert.equal(await page.locator('#coView .co-policies b').innerText(), '1-year warranty', 'Cart-review warranty');
       await assertCrop('#items img[data-rf-crop]');
       assert.equal(await page.locator('#items .co-qty > span').innerText(), '2', 'Buy uses then-current variant and quantity');
+      assert.equal(await page.locator('.co-summary').getAttribute('aria-label'), 'Cart estimate');
+      assert.equal(await page.locator('.co-sum-head h2').innerText(), 'Cart estimate');
+      assert.match(await page.locator('.co-row.grand').innerText(), /Estimated total/);
+      await page.locator('#items [data-co-delta="-1"]').click();
+      await page.locator('#items [data-co-delta="-1"]').click();
+      assert.equal(await page.locator('#coItemCount').textContent(), '0 pieces');
+      assert.deepEqual(await page.locator('[data-rf-cart-shipping]').evaluateAll((rows) => rows.map((row) => [(row as HTMLElement).hidden, getComputedStyle(row).display])), [[true, 'none'], [true, 'none']]);
+      assert.equal((await page.locator('#total').innerText()).replace(/[^0-9]/g, ''), '0');
+      assert.match(await page.locator('#dr .cart-policy').textContent() ?? '', /Fixed shipping EGP 1,000/);
+      await page.locator('.co-summary').screenshot({ path: `/tmp/rf-cart-empty-${width}-${blocked}.png`, animations: 'disabled' });
       await page.locator('#coBackBtn').click();
       assert.equal(await page.locator('#coView').isVisible(), false, 'Delegated back closes cart review');
       assert.equal(external.length, 0, 'No foreign requests, including CSP probes'); assert.equal(errors.length, 0, errors.join("; ")); assert.equal(violations.length, 0, violations.join("; "));

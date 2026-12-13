@@ -16,7 +16,7 @@
 <link rel="preload" as="image" type="image/webp" href="assets/intro/product-cutouts/tri.webp">
 <link rel="stylesheet" data-rf-style="fonts" id="rf-fonts" href="assets/styles/fonts.f804dd4dcf3d0af615d9958eabfdf75b56654e26bd49e6bfab9d3d4faa080259.css">
 <link rel="stylesheet" data-rf-style="base" href="assets/styles/base.9cf64dc509af4b9668c393da0cb46ea7cfb8b8b21b08db166b5225344aed29e2.css"><link rel="stylesheet" data-rf-style="shared-menu-search" id="rf-shared-menu-search" href="assets/styles/shared-menu-search.c443b058b0770454e4df8979ccf4ebab7504540dd67b3d4b189d39207d84f7ff.css">
-<link rel="stylesheet" data-rf-style="product-checkout" id="rf-product-checkout" href="assets/styles/product-checkout.a29d98b511d23bfb359da9da54d7065edbab63b2c4f8968dce925571010b816c.css">
+<link rel="stylesheet" data-rf-style="product-checkout" id="rf-product-checkout" href="assets/styles/product-checkout.c75fcce278fc6bdd37f09d7a67a37431a3762865726e1cba56ebeb9c073bb633.css">
 <link rel="stylesheet" data-rf-style="intro" id="rf-intro-styles" href="assets/styles/intro.72d3f429ca8b335171ddfa019f78c5effe39addf4e94f4c193e6be9de84da1bd.css">
 
 </head><body class="ld">
@@ -78,10 +78,10 @@
         <a class="btn acc btn-submit" href="tel:+201222290290">Call +20 1222290290</a>
       </section>
     </div>
-    <aside class="co-summary gl" aria-label="Order summary">
-      <div class="co-sum-head"><h2>Order summary</h2><span class="co-count" id="coItemCount">0 pieces</span></div>
+    <aside class="co-summary gl" aria-label="Cart estimate">
+      <div class="co-sum-head"><h2>Cart estimate</h2><span class="co-count" id="coItemCount">0 pieces</span></div>
       <div class="co-items" id="items"></div>
-      <div class="co-totals"><div class="co-row"><span>Subtotal</span><b id="subtotalVal">LE 0</b></div><div class="co-row"><span>Fixed shipping</span><b>EGP 1,000</b></div><div class="co-row grand"><span>Total</span><span id="total">LE 0</span></div></div>
+      <div class="co-totals"><div class="co-row"><span>Subtotal</span><b id="subtotalVal">LE 0</b></div><div class="co-row" data-rf-cart-shipping hidden><span>Fixed shipping</span><b>EGP 1,000</b></div><div class="co-row grand"><span>Estimated total</span><span id="total">LE 0</span></div></div>
       <div class="co-policies" aria-label="Store policies"><b>1-year warranty</b><span>Premium solid natural wood.</span><span>Inspect before accepting shipment. For damage or another issue, support is available for 14 days with repair, replacement, or refund.</span><a href="#returns-policy" data-rf-action="openPolicyDialog" data-rf-policy="returns-policy">View delivery, returns, and warranty policy.</a></div>
     </aside>
   </div>
@@ -91,7 +91,7 @@
 
 <div id="sov" data-rf-action="closeS"></div><div id="searchResults" class="gl rs" aria-label="Product search results" aria-hidden="true"></div><div id="pt"><span><img class="rf-brand-img" src="assets/brand/logo-dark.svg" alt="RIGHT FURNITURE" width="1524" height="307"></span></div>
 <div class="sc" id="sc" data-rf-action="closeD"></div>
-<aside id="dr" class="gl" role="dialog" aria-modal="true" aria-label="Shopping cart" aria-hidden="true"><div class="dh"><span>Your cart</span><button data-rf-action="closeD" aria-label="Close">✕</button></div><div id="ci"></div><div class="dt"><span>Subtotal</span><span id="st">LE 0</span></div><div class="dt cart-shipping"><span>Fixed shipping</span><span>EGP 1,000</span></div><p class="cart-policy">Fixed shipping EGP 1,000 · 1-year warranty · Premium solid natural wood. <a href="#returns-policy" data-rf-action="openPolicyDialog" data-rf-policy="returns-policy" data-rf-close-cart="true">See delivery, returns, and warranty policy.</a></p><button class="btn acc" data-rf-action="openCheckout">View cart</button></aside>
+<aside id="dr" class="gl" role="dialog" aria-modal="true" aria-label="Shopping cart" aria-hidden="true"><div class="dh"><span>Your cart</span><button data-rf-action="closeD" aria-label="Close">✕</button></div><div id="ci"></div><div class="dt"><span>Subtotal</span><span id="st">LE 0</span></div><div class="dt cart-shipping" data-rf-cart-shipping hidden><span>Fixed shipping</span><span>EGP 1,000</span></div><p class="cart-policy">Fixed shipping EGP 1,000 · 1-year warranty · Premium solid natural wood. <a href="#returns-policy" data-rf-action="openPolicyDialog" data-rf-policy="returns-policy" data-rf-close-cart="true">See delivery, returns, and warranty policy.</a></p><button class="btn acc" data-rf-action="openCheckout">View cart</button></aside>
 <div id="ov" role="dialog" aria-modal="true" aria-label="Product details" aria-hidden="true"><button class="cl" aria-label="Close" data-rf-action="closeO"></button><div id="oc"></div></div><div id="rfXrHud" hidden><button type="button" id="rfArExit" aria-label="Exit augmented reality">Close AR</button><p id="rfArToast" role="status"></p></div><canvas id="rfArCanvas" aria-label="Augmented reality product view"></canvas><div id="toast"></div>
 <script src="assets/product-images/gallery.js"></script>
 <script src="assets/models/catalog.js"></script>
@@ -99,5 +99,5 @@
 <script src="assets/product-details.js"></script>
 <script src="assets/product-tags.js"></script>
 <script src="assets/product-catalog.js"></script>
-<script data-rf-script="storefront" src="assets/scripts/storefront.172cb88ae7147ffe1c9d576da647f63740f4b21b11b95dec83c37a829d8a8002.js"></script>
+<script data-rf-script="storefront" src="assets/scripts/storefront.05bdf68c58168517a691be036db4c5d549116ed5d1797b579d49d5dfab6f500e.js"></script>
 </body></html>
