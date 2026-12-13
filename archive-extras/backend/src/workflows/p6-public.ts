@@ -24,7 +24,7 @@ export interface P6ProofRateLimiter {
 }
 
 export interface P6PublicProofDependencies {
-  readonly mode: "synthetic";
+  readonly mode: "synthetic" | "manual";
   readonly workflow: P6ProofWorkflow;
   readonly rateLimiter: P6ProofRateLimiter;
 }
@@ -32,7 +32,7 @@ export interface P6PublicProofDependencies {
 export function isP6PublicProofComplete(value: unknown): value is P6PublicProofDependencies {
   if (value === null || typeof value !== "object") return false;
   const candidate = value as Partial<P6PublicProofDependencies>;
-  return candidate.mode === "synthetic"
+  return (candidate.mode === "synthetic" || candidate.mode === "manual")
     && typeof candidate.workflow?.submitProof === "function"
     && typeof candidate.rateLimiter?.consume === "function";
 }
@@ -129,14 +129,14 @@ async function readProofForm(request: Request, boundary: string): Promise<ProofF
   }
 }
 
-/** Local/test handler, reachable only through the complete explicitly injected P5 receipt/proof bundle. */
+/** Reachable only through the complete explicitly injected P5 receipt/proof bundle; synthetic mode retains its test-host gate. */
 export function createP6PublicRequestHandler(
   config: P5WorkflowConfig,
   dependencies: P6PublicProofDependencies,
   turnstileVerifier: P4TurnstileVerifier,
 ): (request: Request) => Promise<Response> {
   if (!isP6PublicProofComplete(dependencies) || typeof turnstileVerifier?.verify !== "function"
-    || !config.expectedPublicHost.endsWith(".test")) throw new Error("The synthetic proof bundle is incomplete.");
+    || (dependencies.mode === "synthetic" && !config.expectedPublicHost.endsWith(".test"))) throw new Error("The proof bundle is incomplete.");
   const app = new Hono<{ Variables: { requestId: string } }>();
   app.use("*", async (context, next) => {
     const requestId = requestIdFromHeader(context.req.header("X-Request-ID"));

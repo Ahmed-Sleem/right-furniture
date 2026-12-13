@@ -3,7 +3,8 @@
  * P5's transaction and P6's signer; it is not a public lookup, upload route or
  * replacement-capability issuer. Production instructions remain DEC-03/P0b.
  */
-import { z } from "zod";
+import * as z from "zod";
+import { instapayInstructionsSchema, parseInstapayInstructions } from "./instapay-instructions.js";
 
 import type { SqlExecutor } from "../database-boundary.js";
 import { validateInput } from "../validation.js";
@@ -12,7 +13,10 @@ import { P6ProofCapabilityService } from "./p6-capability.js";
 
 export type { L4InstapayInstructions } from "./l4-instapay-instructions.js";
 
-const configurationSchema = z.object({ mode: z.literal("synthetic"), instructions: instructionsSchema }).strict();
+const configurationSchema = z.discriminatedUnion("mode", [
+  z.object({ mode: z.literal("synthetic"), instructions: instructionsSchema }).strict(),
+  z.object({ mode: z.literal("manual"), instructions: instapayInstructionsSchema }).strict(),
+]);
 
 export type L4InstapayContinuation =
   | {
@@ -47,13 +51,15 @@ interface ReceiptRow extends Record<string, unknown> {
   readonly manual_instructions_snapshot: unknown;
 }
 
-/** Never composed by default; only local fixtures explicitly inject this service. */
+/** Never composed by default; the complete bound application explicitly injects manual mode. */
 export class L4InstapayReceiptService {
   private readonly initialInstructions: L4InstapayInstructions;
+  private readonly parseInstructions: typeof parseInstapayInstructions;
 
   public constructor(configuration: unknown, private readonly capabilities: P6ProofCapabilityService) {
     const parsed = validateInput(configurationSchema, configuration);
-    this.initialInstructions = parseL4InstapayInstructions(parsed.instructions);
+    this.parseInstructions = parsed.mode === "synthetic" ? parseL4InstapayInstructions : parseInstapayInstructions;
+    this.initialInstructions = this.parseInstructions(parsed.instructions);
   }
 
   /** Caller must be inside the fresh order transaction; any failure aborts it. */
@@ -95,7 +101,7 @@ export class L4InstapayReceiptService {
     if (row.manual_reference === null || !Number.isSafeInteger(amount) || amount <= 0
       || amount !== Number(row.total_piastres) || row.currency !== "EGP") throw new L4InstapayReceiptUnavailableError();
     try {
-      const snapshot = parseL4InstapayInstructions(row.manual_instructions_snapshot);
+      const snapshot = this.parseInstructions(row.manual_instructions_snapshot);
       const proofUpload = await this.capabilities.issue({
         attemptId: row.id, orderReference: row.public_reference,
         capabilityVersion: Number(row.capability_version),
@@ -112,7 +118,7 @@ export class L4InstapayReceiptService {
   }
 }
 
-/** Explicit HTTP allowlist; caller must gate it behind the complete synthetic proof bundle. */
+/** Explicit HTTP allowlist; caller must gate it behind the complete proof bundle. */
 export function projectL4InstapayContinuation(value: L4InstapayContinuation) {
   if (value.kind === "support_required") return { kind: "support_required" as const };
   return {

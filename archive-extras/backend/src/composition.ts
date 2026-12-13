@@ -3,7 +3,7 @@ import type { AdminSiteBundle } from "./admin-site/contract.js";
 import { Hono } from "hono";
 
 import { createFoundationRequestHandler, type FoundationRequestHandler } from "./app.js";
-import type { FoundationConfig } from "./config.js";
+import type { ApplicationRuntimeConfig } from "./config.js";
 import { safeErrorEnvelope } from "./errors.js";
 import { isExactHttpsHostRequest } from "./http-host.js";
 import { requestIdFromHeader } from "./request-id.js";
@@ -58,7 +58,7 @@ import {
 import { applyPublicResponseHeaders } from "./workflows/public-http.js";
 import { isP6PublicProofComplete } from "./workflows/p6-public.js";
 
-/** One Fetch surface for the local/test application composition. */
+/** One Fetch surface for the explicitly injected application composition. */
 export type ApplicationRequestHandler = (request: Request) => Promise<Response>;
 
 /**
@@ -297,7 +297,7 @@ function mountP6(
 }
 
 function createCompositionState(
-  foundationConfig: FoundationConfig,
+  foundationConfig: ApplicationRuntimeConfig,
   dependencies: ApplicationCompositionDependencies,
 ): CompositionState {
   assertApplicationRouteAuthority();
@@ -367,12 +367,12 @@ function dispatchKnownRoute(
 
 /**
  * Creates the one L1 Hono composition root. It has no default business
- * capability: a caller must inject a complete local/test capability bundle.
+ * capability: a caller must inject a complete capability bundle through its owning adapter.
  * A capability that is absent, malformed, or incompletely paired with the
  * protected admin boundary returns only the generic unavailable envelope.
  */
 export function createApplicationRequestHandler(
-  foundationConfig: FoundationConfig,
+  foundationConfig: ApplicationRuntimeConfig,
   dependencies: ApplicationCompositionDependencies = {},
 ): ApplicationRequestHandler {
   const state = createCompositionState(foundationConfig, dependencies);

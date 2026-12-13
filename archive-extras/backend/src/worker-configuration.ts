@@ -9,7 +9,7 @@ const TURNSTILE_ACTION_PATTERN = /^[a-z][a-z0-9_]{2,63}$/;
 const TEST_HOST_SUFFIX = ".test";
 
 /**
- * This deliberately separate source describes the future one-Worker
+ * This deliberately separate source describes the explicit one-Worker
  * application configuration. It does not replace the narrow P1 FoundationConfig
  * used by the default Worker adapter, and it never reads ambient runtime configuration itself.
  */
@@ -66,11 +66,18 @@ export interface WorkerAssetsBinding {
  * Explicit Worker binding seam. It stays unconsumed while all feature modes are
  * disabled; tests use tiny fakes to prove accidental binding injection fails.
  */
+export interface WorkerRateLimitBinding {
+  limit(input: { readonly key: string }): Promise<{ readonly success: boolean }>;
+}
+
 export interface WorkerApplicationBindings {
   readonly HYPERDRIVE?: WorkerHyperdriveBinding;
   readonly RF_PRIVATE_PROOFS?: WorkerPrivateObjectBinding;
   readonly ASSETS?: WorkerAssetsBinding;
   readonly RF_TURNSTILE_SECRET?: string;
+  readonly RF_QUOTE_SIGNING_KEY?: string;
+  readonly RF_PROOF_SIGNING_KEY?: string;
+  readonly RF_WRITE_RATE_LIMIT?: WorkerRateLimitBinding;
 }
 
 export interface DisabledWorkerFeatureModes {
@@ -95,6 +102,18 @@ export interface WorkerApplicationConfig {
   readonly features: DisabledWorkerFeatureModes;
 }
 
+/** The only complete enabled profile; never selected by the default validator/Worker. */
+export interface EnabledWorkerApplicationConfig extends Omit<WorkerApplicationConfig, "features"> {
+  readonly features: {
+    readonly publicWritesEnabled: true;
+    readonly instaPayMode: "manual";
+    readonly paymobMode: "disabled";
+    readonly proofStorageMode: "private-r2";
+    readonly databaseTransport: "worker-hyperdrive-pg";
+    readonly staticAssetsMode: "worker-assets";
+  };
+}
+
 export class WorkerApplicationConfigurationError extends Error {
   public constructor(message: string) {
     super(message);
@@ -112,7 +131,7 @@ function required(source: WorkerApplicationConfigSource, key: WorkerApplicationC
 
 function requireExact(source: WorkerApplicationConfigSource, key: WorkerApplicationConfigKey, expected: string): void {
   if (source[key] !== expected) {
-    throw new WorkerApplicationConfigurationError(`${key} must be exactly ${expected} while the associated feature is disabled.`);
+    throw new WorkerApplicationConfigurationError(`${key} must be exactly ${expected} for the selected Worker profile.`);
   }
 }
 
@@ -175,7 +194,7 @@ function assertEnvironmentHostPair(
   if (runtimeEnvironment === "test" && !usesTestHost) {
     throw new WorkerApplicationConfigurationError("RUNTIME_ENV=test requires synthetic .test public and admin hosts.");
   }
-  if (runtimeEnvironment === "production" && usesTestHost) {
+  if (runtimeEnvironment === "production" && [publicHost, adminHost].some((host) => host.endsWith(TEST_HOST_SUFFIX))) {
     throw new WorkerApplicationConfigurationError("RUNTIME_ENV=production rejects synthetic .test public and admin hosts.");
   }
 }
@@ -189,17 +208,16 @@ function assertEnvironmentAccessEndpoints(
   if (runtimeEnvironment === "test" && !usesTestEndpoints) {
     throw new WorkerApplicationConfigurationError("RUNTIME_ENV=test requires synthetic .test Access issuer and JWKS hosts.");
   }
-  if (runtimeEnvironment === "production" && usesTestEndpoints) {
+  if (runtimeEnvironment === "production" && [new URL(adminSecurity.accessIssuer).hostname, adminSecurity.accessJwksUrl.hostname].some((host) => host.endsWith(TEST_HOST_SUFFIX))) {
     throw new WorkerApplicationConfigurationError("RUNTIME_ENV=production rejects synthetic .test Access issuer and JWKS hosts.");
   }
 }
 
 /**
- * Validates the non-secret shape required by a future composed Worker. It
- * accepts only disabled feature modes in this L2 configuration chunk; P0b and
- * later owned adapter work are required before any mode can be enabled.
+ * Shared metadata normalization. Profile and actual binding validation must
+ * complete before any handler is exposed. This function is deliberately private.
  */
-export function validateWorkerApplicationConfig(source: WorkerApplicationConfigSource): WorkerApplicationConfig {
+function validateWorkerApplicationMetadata(source: WorkerApplicationConfigSource): Omit<WorkerApplicationConfig, "features"> {
   const runtimeEnvironment = validateRuntimeEnvironment(required(source, "RUNTIME_ENV"));
   const publicHost = validateDnsHost(required(source, "RF_PUBLIC_HOST"), "RF_PUBLIC_HOST");
   const adminHost = validateDnsHost(required(source, "RF_ADMIN_HOST"), "RF_ADMIN_HOST");
@@ -249,13 +267,6 @@ export function validateWorkerApplicationConfig(source: WorkerApplicationConfigS
   }
   assertEnvironmentAccessEndpoints(runtimeEnvironment, adminSecurity);
 
-  requireExact(source, "RF_ENABLE_PUBLIC_WRITES", "false");
-  requireExact(source, "RF_INSTAPAY_MODE", "disabled");
-  requireExact(source, "RF_PAYMOB_MODE", "disabled");
-  requireExact(source, "RF_PROOF_STORAGE_MODE", "disabled");
-  requireExact(source, "RF_DATABASE_TRANSPORT", "disabled");
-  requireExact(source, "RF_STATIC_ASSETS_MODE", "disabled");
-
   return {
     runtimeEnvironment,
     publicHost,
@@ -266,6 +277,20 @@ export function validateWorkerApplicationConfig(source: WorkerApplicationConfigS
     newsletterTurnstileAction,
     orderTurnstileAction,
     adminSecurity,
+  };
+}
+
+/** Default metadata/configuration path stays strictly disabled. */
+export function validateWorkerApplicationConfig(source: WorkerApplicationConfigSource): WorkerApplicationConfig {
+  const metadata = validateWorkerApplicationMetadata(source);
+  requireExact(source, "RF_ENABLE_PUBLIC_WRITES", "false");
+  requireExact(source, "RF_INSTAPAY_MODE", "disabled");
+  requireExact(source, "RF_PAYMOB_MODE", "disabled");
+  requireExact(source, "RF_PROOF_STORAGE_MODE", "disabled");
+  requireExact(source, "RF_DATABASE_TRANSPORT", "disabled");
+  requireExact(source, "RF_STATIC_ASSETS_MODE", "disabled");
+
+  return { ...metadata,
     features: {
       publicWritesEnabled: false,
       instaPayMode: "disabled",
@@ -277,6 +302,19 @@ export function validateWorkerApplicationConfig(source: WorkerApplicationConfigS
   };
 }
 
+/** Explicit mode validation only; the bound application factory must also validate every dependency before use. */
+export function validateEnabledWorkerApplicationConfig(source: WorkerApplicationConfigSource): EnabledWorkerApplicationConfig {
+  const metadata = validateWorkerApplicationMetadata(source);
+  requireExact(source, "RF_ENABLE_PUBLIC_WRITES", "true");
+  requireExact(source, "RF_INSTAPAY_MODE", "manual");
+  requireExact(source, "RF_PAYMOB_MODE", "disabled");
+  requireExact(source, "RF_PROOF_STORAGE_MODE", "private-r2");
+  requireExact(source, "RF_DATABASE_TRANSPORT", "worker-hyperdrive-pg");
+  requireExact(source, "RF_STATIC_ASSETS_MODE", "worker-assets");
+  return { ...metadata, features: { publicWritesEnabled: true, instaPayMode: "manual", paymobMode: "disabled",
+    proofStorageMode: "private-r2", databaseTransport: "worker-hyperdrive-pg", staticAssetsMode: "worker-assets" } };
+}
+
 function rejectDisabledBinding(binding: string, present: boolean): void {
   if (present) {
     throw new WorkerApplicationConfigurationError(`${binding} must be absent while its Worker feature mode is disabled.`);
@@ -285,13 +323,16 @@ function rejectDisabledBinding(binding: string, present: boolean): void {
 
 /**
  * Fails before a handler can be composed if a privileged binding was injected
- * into this disabled-only L2 configuration. Later adapter work must replace
- * this guard atomically with a complete mode-and-dependency validation path.
+ * into the disabled profile. The separate explicit bound factory validates the
+ * complete enabled profile instead; neither path implicitly enables the other.
  */
 export function assertWorkerApplicationBindingsAreDisabled(
   config: WorkerApplicationConfig,
   bindings: WorkerApplicationBindings,
 ): void {
+  rejectDisabledBinding("RF_QUOTE_SIGNING_KEY", bindings.RF_QUOTE_SIGNING_KEY !== undefined);
+  rejectDisabledBinding("RF_PROOF_SIGNING_KEY", bindings.RF_PROOF_SIGNING_KEY !== undefined);
+  rejectDisabledBinding("RF_WRITE_RATE_LIMIT", bindings.RF_WRITE_RATE_LIMIT !== undefined);
   rejectDisabledBinding("HYPERDRIVE", config.features.databaseTransport === "disabled" && bindings.HYPERDRIVE !== undefined);
   rejectDisabledBinding("RF_PRIVATE_PROOFS", config.features.proofStorageMode === "disabled" && bindings.RF_PRIVATE_PROOFS !== undefined);
   rejectDisabledBinding("ASSETS", config.features.staticAssetsMode === "disabled" && bindings.ASSETS !== undefined);

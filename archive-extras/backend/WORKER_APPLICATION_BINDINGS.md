@@ -1,0 +1,60 @@
+# Explicit bound Worker application — code contract, not deployment authorization
+
+`src/adapters/worker-application.ts:createBoundWorkerApplication` is the single explicit enabled binding constructor over the existing Hono composition. `src/adapters/worker.ts` still exports the inactive P1/default adapter; importing the new module alone performs no I/O. No real hosts, staff list, recipient, binding IDs or secrets belong in this file. The one-Worker build/entry/environment parsing, CSP/cache/static package and local Worker emulation are the next L8 work, not provided by this constructor.
+
+## Two deliberate configuration paths
+
+- `validateWorkerApplicationConfig` / `createDisabledWorkerApplicationConfiguration` retain the strict disabled-only profile. New secret/rate bindings, like the existing DB/storage/provider/assets bindings, must be absent there.
+- `createBoundWorkerApplication` alone constructs the complete enabled COD + staff-checked manual InstaPay profile. It calls `validateEnabledWorkerApplicationConfig` (mode/metadata validation only) **and** validates every dependency and cross-owner input before exposing a handler. That lower-level config validator is not a substitute for complete binding construction. Partial enabled profiles are rejected, never silently degraded. There is no card/Paymob profile here.
+
+`source` uses the existing `WORKER_APPLICATION_CONFIG_KEYS` authority:
+
+| Source fields | Required contract / decision owner |
+|---|---|
+| `RUNTIME_ENV` | `test`, `development` or `production`; test public/admin/Access hosts must be `.test`, production rejects any `.test` public/admin/Access host. Actual account/host selection is P0b owner evidence. |
+| `RF_PUBLIC_HOST`, `RF_ADMIN_HOST` | Distinct normalized DNS hosts; exact HTTPS request URL + Host checks, no direct-origin alias. Domain/Access/routing owner at P0b. |
+| `RF_CATALOG_VERSION`, `DELIVERY_FEE_PIASTRES` | Same approved server catalogue version as P5; delivery exactly `100000` piastres. Catalogue/pricing approval remains owner work, never browser authority. |
+| `RF_TURNSTILE_HOST` | Exactly public host. Widget hostname allowlist/account owner at P0b. |
+| `RF_TURNSTILE_CONSULTATION_ACTION`, `RF_TURNSTILE_NEWSLETTER_ACTION`, `RF_TURNSTILE_ORDER_ACTION` | Valid distinct actions, additionally distinct from shared `instapay_proof`; order must satisfy the existing browser adapter bounds. Deployment/widget configuration must match. |
+| `RF_ACCESS_ISSUER`, `RF_ACCESS_AUDIENCE`, `RF_ACCESS_JWKS_URL`, `RF_APPROVED_STAFF_EMAILS`, `RF_ACCESS_SESSION_SECONDS` | Existing P3 validator: HTTPS issuer/JWKS, bounded AUD, exactly three distinct approved emails, 60 seconds–30 days. Staff/Access/session/offboarding owner at P0b; real values stay outside Git. |
+
+| Feature field | Enabled profile value | Disabled profile value |
+|---|---|---|
+| `RF_ENABLE_PUBLIC_WRITES` | `true` | `false` |
+| `RF_INSTAPAY_MODE` | `manual` | `disabled` |
+| `RF_PAYMOB_MODE` | `disabled` | `disabled` |
+| `RF_PROOF_STORAGE_MODE` | `private-r2` | `disabled` |
+| `RF_DATABASE_TRANSPORT` | `worker-hyperdrive-pg` | `disabled` |
+| `RF_STATIC_ASSETS_MODE` | `worker-assets` | `disabled` |
+
+## All enabled bindings are required
+
+| Binding | Contract / decision owner |
+|---|---|
+| `HYPERDRIVE` | `connectionString`: bounded PostgreSQL URL, application username `rf_app` (not migration role), no fragment/raw controls. No connection until SQL. One lazy invocation-scoped session, never per-statement clients for repository transactions or a global pool. P0b database/Hyperdrive/app-role owner; migrations use the separate direct Node path. |
+| `RF_PRIVATE_PROOFS` | Private R2 `put/get/delete` capability; get absence may be real null or synthetic undefined. No listing, object URL or browser storage credential. Private bucket/access/retention/restore owner at P0b. |
+| `RF_TURNSTILE_SECRET` | Bounded nonempty secret, server only; passed only into the existing fixed Siteverify adapter. Production rejects all three officially documented dummy secrets. Provider/widget/account owner at P0b. |
+| `RF_QUOTE_SIGNING_KEY`, `RF_PROOF_SIGNING_KEY` | Independent, unequal, canonical unpadded base64url encodings of 32–64 cryptographically random bytes, server only. No source/default key. Owner-managed secret storage/rotation/recovery; changing keys invalidates outstanding original continuations, so rotation is an operating decision, never an automatic customer reissue. |
+| `RF_WRITE_RATE_LIMIT` | Cloudflare-compatible `limit({key}) → {success:boolean}`. Required fail-closed workflow admission, no request-ID/client-identity bypass. Configuration/namespace/thresholds and additional edge abuse controls require P0b operational evidence. |
+| `ASSETS` | Public assets fetch capability only. Built private staff JS/CSS must never be copied there. Package/static-host behavior remains L8 + P0b evidence. |
+
+The rate key is `rf:public:` plus a fixed configured workflow action (or `quote`). Proof uses its existing pre-body limiter seam exactly once per submission, not a second outer debit. These are approximate per-Cloudflare-location workflow admission budgets, **not** exact global limits, per-person identity, quotas or accounting. No phone, address, transfer code, capability, assertion, file name or request ID is sent to the rate binding. Provider throws/malformed results return generic 503; explicit deny returns 429. All route/provider/SQL validation still applies independently.
+
+## Explicit build-owned/approved inputs
+
+- `p4`, `p5`: existing fully validated policy/catalogue configuration. Hosts/actions must equal metadata, P5 catalogue version/fee must match, P4 allowed product IDs must exist in that catalogue. These are snapshotted; never derive server prices from runtime product scripts or customer requests. Policy/consent/catalogue approval is still end-only owner work.
+- `workspace`: actual validated private `buildAdminSite().bundle`; package must embed it in Worker code, never publish to ASSETS. Every read uses P3 Access, including code/CSS.
+- `sitekey`: existing shared public checkout validator. Production rejects all five officially documented dummy sitekeys. No key is supplied by default.
+- `instapayInstructions`: shared strict version/label/recipient plain-text shape, reviewed and injected by the owner-controlled configuration. The explicit `manual` receipt mode validates initial and immutable stored snapshots with this shape. The separate `synthetic` library mode keeps its `.test` recipient gate. This is not recipient approval or bank verification; proof upload remains awaiting staff verification.
+
+Only the frozen `publicCheckout` projection is public: enabled COD/InstaPay, version, HTTPS origin, public sitekey and order action. Reuse `publicCheckoutMetadata` when assembling HTML; do not serialize bindings/input/environment/recipient/staff/connection data. The factory returns `{fetch, publicCheckout}`; foreign/direct hosts are denied before public static fallback. API/staff/admin-host paths reuse the existing reserved-path dispatcher and one application root. API/staff auth/CSRF/domain transactions stay in their existing owners.
+
+`BoundWorkerInfrastructure` is an explicit infrastructure-test/logging seam, not deployable/browser configuration: injected pg clients, server fetch, local JWKS resolver and existing safe-request-log callback. Defaults use real pg/Siteverify/rotating JWKS. It exposes no actor, decoded JWT, clock, fake receipt, repository or verification-success switch. Tests use only synthetic infrastructure, real signatures/validators/SQL/domain state machines and generated private bundle bytes.
+
+## Proof and remaining release gates
+
+`test/worker-bound-application.test.ts` proves configuration/failure matrices, no startup SQL/provider/storage I/O, correct host/static/private-code fences and snapshots, signed quote/COD/original replay, one SQL client per request transaction, manual receipt/proof/retry/staff verification, explicit COD collection/lifecycle, existing P4 paired routes, Access/CSRF and redacted logs. The source-boundary suite guards the single real owners and inactive default graph. These are code/local proofs, **not** real PostgreSQL, live provider, Cloudflare deployment/emulation, real account/device/AT/owner acceptance.
+
+Next: GAP-LAUNCH-PACKAGE including real runtime entry/configuration consumption, actual HTML/checkout/static/CSP/cache/asset exclusions/budgets/Worker emulation, adapter I/O resource hardening (GAP-LAUNCH-ADAPTER-IO-BOUNDS), integrated acceptance, cleanup/measured optimization/full audit. All22 owner checks stay pending at the end; no account/payment/deployment action is requested now. Paymob last/disabled; approved warranty1year/bed-only assembly/EGP1000 shipping/14day support/phone-only rules unchanged.
+
+Official research and exact source blobs: repository map§§3.38–3.39. Revalidate current provider/runtime contracts again for L8 and before P0b. Do not use documented dummy-key behavior to relax exact Siteverify hostname/action verification.

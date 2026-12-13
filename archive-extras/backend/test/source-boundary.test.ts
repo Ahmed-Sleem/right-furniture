@@ -137,3 +137,12 @@ test("P1–P8 source remains secret-free while L1 stays capability-gated and L2 
   assert.match(source, /RF_ENABLE_PUBLIC_WRITES/);
   assert.match(source, /RF_PAYMOB_MODE/);
 });
+
+
+test("enabled Worker composition reuses only the real shared owners and stays outside default/browser/migration activation", async () => {
+  const bound = await readFile(path.join(sourceRoot, "adapters/worker-application.ts"), "utf8");
+  const worker = await readFile(path.join(sourceRoot, "adapters/worker.ts"), "utf8");
+  for (const owner of ["createApplicationRequestHandler", "createHyperdrivePgRequestSession", "createR2PrivateObjectStore", "createTurnstileSiteverifyAdapter", "createAccessAssertionVerifier", "SignedP5QuoteTokens", "L4InstapayReceiptService", "P6ProofCapabilityService", "P6ProofWorkflow", "publicCheckoutConfig", "P4_PUBLIC_ROUTE_MANIFEST", "P5_PUBLIC_ROUTE_MANIFEST"]) assert.ok(bound.includes(owner), owner);
+  assert.doesNotMatch(bound, /(?:process\.env|Deno\.env|console\.|persistence\/migrations|@electric-sql|createSynthetic|TEST_FOUNDATION_CONFIG|new Hono|createP[456](?:Public|Admin)RequestHandler|assertionVerifier\?:|readonly now\?:)/u);
+  assert.doesNotMatch(worker, /worker-application|createBoundWorkerApplication|validateEnabledWorkerApplicationConfig/u);
+});

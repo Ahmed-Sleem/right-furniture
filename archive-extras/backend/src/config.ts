@@ -11,7 +11,12 @@ export type FoundationConfigKey = (typeof FOUNDATION_CONFIG_KEYS)[number];
 export type FoundationConfigSource = Partial<Record<FoundationConfigKey, string | undefined>>;
 export type LocalRuntimeEnvironment = "test" | "development";
 
-export interface FoundationConfig {
+/** Health/composition need runtime identity only, not a synthetic P1 feature profile. */
+export interface ApplicationRuntimeConfig {
+  readonly runtimeEnvironment: LocalRuntimeEnvironment | "production";
+}
+
+export interface FoundationConfig extends ApplicationRuntimeConfig {
   readonly runtimeEnvironment: LocalRuntimeEnvironment;
   readonly deliveryFeePiastres: 100000;
   readonly publicWritesEnabled: false;
