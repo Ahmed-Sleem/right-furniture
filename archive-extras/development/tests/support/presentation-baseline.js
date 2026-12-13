@@ -7,6 +7,7 @@ const ROOT = path.resolve(__dirname, '../../../..');
 const load = (name) => JSON.parse(fs.readFileSync(path.join(ROOT,'archive-extras/frontend',name),'utf8'));
 const presentation = load('presentation-extraction.json');
 const warranty = load('warranty-correction.json');
+const catalogue = load('catalogue-handoff.json');
 function reverseDeclaredEdits(file, source, registry) {
   const info = registry.files[file];
   if (!info) return source;
@@ -16,6 +17,7 @@ function reverseDeclaredEdits(file, source, registry) {
   }
   return source;
 }
-function warrantyBaseline(file, source) { return reverseDeclaredEdits(file, source, warranty); }
+function catalogueBaseline(file, source) { return reverseDeclaredEdits(file, source, catalogue); }
+function warrantyBaseline(file, source) { return reverseDeclaredEdits(file, catalogueBaseline(file, source), warranty); }
 function presentationBaseline(file, source) { return reverseDeclaredEdits(file, warrantyBaseline(file, source), presentation); }
-module.exports = { presentationBaseline, presentation, warrantyBaseline, warranty };
+module.exports = { presentationBaseline, presentation, warrantyBaseline, warranty, catalogueBaseline, catalogue };

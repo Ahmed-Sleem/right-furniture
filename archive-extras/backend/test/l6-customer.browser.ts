@@ -1,11 +1,12 @@
-/** Real Chromium/native HTTPS/forms/Fetch to composed synthetic authority. Not catalogue wiring, live widget or device acceptance. */
+/** Real Chromium/native HTTPS/forms/Fetch to composed synthetic authority. Synthetic catalogue integration and native shell journeys; not live widget or device acceptance. */
 import assert from "node:assert/strict";
 import test from "node:test";
 import { build } from "esbuild";
 import type { Page } from "playwright-core";
 import { createL5BrowserFixture, l5BrowserPng } from "./support/l5-browser-fixture.js";
 import { P5_NOW, TEST_P5_WORKFLOW_INPUT } from "./support/p5-fixtures.js";
-import { resolve } from "node:path";
+import { resolve, extname, sep } from "node:path";
+import { readFile } from "node:fs/promises";
 import { CHECKOUT_CART_KEY } from "../src/checkout/persistent-cart.js";
 
 const origin = `https://${TEST_P5_WORKFLOW_INPUT.expectedPublicHost}`;
@@ -169,5 +170,111 @@ test("L6 native persistent held Web Lock times out without late writes; other-ta
     await adjustment(other, -1); await adjustment(other, 1); assert.deepEqual(await quantities(f.page), [1]);
     await f.page.getByRole("button", { name: "Confirm and place this order", exact: true }).click(); await state(f.page, "idle"); await f.page.getByText(/cart changed/u).waitFor();
     assert.equal((await f.fixture.database.query("SELECT id FROM orders")).rows.length, 0); await cartStorageOnly(f.page); assert.deepEqual(f.errors, []); assert.deepEqual(f.browserErrors, []);
+  } finally { await f.close(); }
+});
+
+
+/** Actual offline catalogue/CSS/images/scripts; only the appended test mount/verification port is synthetic. */
+async function catalogueFixture(width: number, methods = ["cod", "instapay"], legacy: unknown = []) {
+  const built = await build({ stdin: { resolveDir: resolve(import.meta.dirname, ".."), contents: `
+    import { mountStorefrontCheckout } from './src/checkout/storefront.ts';
+    const app = mountStorefrontCheckout(window, { paymentMethods:${JSON.stringify(methods)}, connection:{now:()=>${P5_NOW}},
+      prepareVerification:async()=>({mount(host){host.append(document.createTextNode('Synthetic verification'));return{takeToken:()=> 'synthetic-catalogue-verification',reset(){},destroy(){host.replaceChildren()}}}})
+    });
+    app.ready.then(()=>{window.syntheticCatalogue=true});
+  ` }, bundle: true, write: false, platform: "browser", format: "iife", target: "es2022", minify: true });
+  const runtime = resolve(import.meta.dirname, "../../../runtime");
+  const html = (await readFile(resolve(runtime, "index.html"), "utf8")).replace("</body>", '<script src="/checkout-test/app.js" defer></script></body>');
+  const policy = JSON.parse(await readFile(resolve(import.meta.dirname, "../../frontend/public-csp.json"), "utf8")) as { directives: Record<string, string[]> };
+  const csp = Object.entries(policy.directives).map(([name, values]) => name + " " + values.join(" ")).join("; ");
+  const f = await createL5BrowserFixture({ publicScript: built.outputFiles[0]!.text, publicDocument: html, publicCsp: csp,
+    publicAsset: async (path) => {
+      const file = resolve(runtime, decodeURIComponent(new URL(path, origin).pathname.slice("/checkout-test/".length)));
+      if (!file.startsWith(runtime + sep)) return undefined;
+      try {
+        const types: Record<string, string> = { ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".glb": "model/gltf-binary" };
+        return new Response(new Uint8Array(await readFile(file)), { headers: { "Content-Type": types[extname(file)] ?? "application/octet-stream", "Cache-Control": "no-store" } });
+      } catch { return undefined; }
+    },
+  });
+  await f.context.addInitScript((seed) => { if (localStorage.getItem("rf-cart") === null) localStorage.setItem("rf-cart", JSON.stringify(seed)); }, legacy);
+  const page = await f.context.newPage(); await page.setViewportSize({ width, height: 1000 });
+  const browserErrors: string[] = []; const violations: string[] = []; page.on("pageerror", (error) => browserErrors.push(error.message));
+  await page.exposeFunction("catalogueViolation", (directive: string) => violations.push(directive));
+  await page.addInitScript(() => document.addEventListener("securitypolicyviolation", (e) => { void (window as unknown as { catalogueViolation(d: string): Promise<void> }).catalogueViolation(e.effectiveDirective + ":" + e.blockedURI + ":" + e.sourceFile + ":" + e.lineNumber); }));
+  await page.goto(route + "#shop"); await page.waitForFunction(() => "syntheticCatalogue" in window && !document.body.classList.contains("ld"));
+  return { ...f, page, browserErrors, violations };
+}
+async function quoteCatalogue(page: Page) {
+  await state(page, "idle"); await page.locator('[name="governorate_city"]').fill("Cairo"); await page.locator('[name="district"]').fill("Nasr City"); await page.locator('[name="address"]').fill("Synthetic native address 100");
+  await page.getByRole("button", { name: "Get current quote", exact: true }).click(); await state(page, "ready");
+}
+async function catalogueStorage(page: Page) {
+  const stored = await page.evaluate(() => ({ keys: Object.keys(localStorage).sort(), value: localStorage.getItem("rf-cart-v2"), session: sessionStorage.length }));
+  assert.deepEqual(stored.keys, ["rf-cart", "rf-cart-v2"]); assert.equal(stored.session, 0);
+  assert.doesNotMatch(stored.value!, /Synthetic Native Customer|01012345678|example\.test|address|capability|turnstile|reference|payment|quote|price|token/u);
+}
+
+test("L6 actual catalogue COD: stable migration, grid/drawer/summary actions, two-tab late additions and reload support", { timeout: 90000 }, async () => {
+  const legacy = [{ i: 6, vi: 0, productId: "right-sofa", variantId: "standard", q: 1 }]; const f = await catalogueFixture(1280, ["cod"], legacy);
+  try {
+    await f.page.locator('#gd .pc').first().hover(); await f.page.locator('#gd [data-rf-action="add"][data-rf-index="0"]').click();
+    await f.page.waitForFunction(() => document.getElementById("coItemCount")?.textContent === "2 pieces");
+    await f.page.locator('#nav [data-rf-action="openD"]').click(); await f.page.locator('#dr [data-rf-action="chg"][data-rf-delta="1"]').click();
+    await f.page.waitForFunction(() => document.getElementById("coItemCount")?.textContent === "3 pieces");
+    await f.page.locator('#dr [data-rf-action="openCheckout"]').click();
+    await f.page.locator('#items [data-co-delta="-1"]').click(); await f.page.waitForFunction(() => document.getElementById("coItemCount")?.textContent === "2 pieces");
+    await f.page.locator('#items [data-co-delta="1"]').click(); await f.page.waitForFunction(() => document.getElementById("coItemCount")?.textContent === "3 pieces");
+    await quoteCatalogue(f.page);
+    assert.equal(await f.page.evaluate(() => document.activeElement?.textContent), "Checkout");
+    assert.equal(await f.page.locator("#subscribe").isVisible(), false, "Checkout excludes catalogue contact section");
+    assert.deepEqual(await f.page.locator('select[name="payment_method"] option').evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value)), ["", "cod"]);
+    assert.match(await f.page.getByRole("table").innerText(), /RIGHT SOFA/u); assert.match(await f.page.locator('.rf-checkout-app').innerText(), /105700\.00/u);
+    await f.page.evaluate(() => window.scrollTo(0, 0)); await f.page.screenshot({ fullPage: true, path: "/tmp/rf-catalogue-quote-1280.png" }); await customer(f.page);
+    const other = await f.context.newPage(); await other.goto(route + "#shop"); await other.waitForFunction(() => "syntheticCatalogue" in window && !document.body.classList.contains("ld"));
+    let release!: () => void; f.controls.delayNextMutation = new Promise<void>((yes) => { release = yes; });
+    await f.page.getByRole("button", { name: "Confirm and place this order", exact: true }).click(); await state(f.page, "submitting");
+    await other.locator('#gd .pc').first().hover(); await other.locator('#gd [data-rf-action="add"][data-rf-index="0"]').click();
+    await f.page.waitForFunction(() => document.getElementById("coItemCount")?.textContent === "4 pieces"); release(); await state(f.page, "receipt");
+    await f.page.waitForFunction(() => document.getElementById("coItemCount")?.textContent === "1 piece"); await other.waitForFunction(() => document.getElementById("coItemCount")?.textContent === "1 piece");
+    assert.deepEqual(JSON.parse((await f.page.evaluate(() => localStorage.getItem("rf-cart")))!), legacy); assert.equal((await f.fixture.database.query("SELECT id FROM orders")).rows.length, 1);
+    await catalogueStorage(f.page); await f.page.reload(); await f.page.getByText(/do not start another/u).waitFor(); assert.equal(await f.page.locator("form").count(), 0);
+    assert.deepEqual(f.browserErrors, []); assert.deepEqual(f.violations, []); assert.deepEqual(f.wire.filter((entry) => entry.path.startsWith("/checkout-test/assets/") && entry.status !== 200), []); assert.deepEqual(f.errors, []);
+  } finally { await f.close(); }
+});
+
+test("L6 actual mobile catalogue InstaPay: variant/quantity View-cart handoff, enabled-only methods, proof recovery and manual pending", { timeout: 90000 }, async () => {
+  const f = await catalogueFixture(390, ["instapay"]);
+  try {
+    await f.page.locator('#gd [data-rf-action="openP"][data-rf-index="2"]').click(); await f.page.locator('.rf-variant-row [data-variant-id="queen"]').click();
+    await f.page.locator('[data-rf-action="qty"][data-rf-delta="1"]').click(); await f.page.locator('#rfBuyNow').click(); await quoteCatalogue(f.page);
+    assert.equal(await f.page.evaluate(() => document.activeElement?.textContent), "Checkout");
+    assert.equal(await f.page.locator("#subscribe").isVisible(), false, "Checkout excludes catalogue contact section");
+    assert.deepEqual(await f.page.locator('select[name="payment_method"] option').evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value)), ["", "instapay"]);
+    assert.doesNotMatch(await f.page.locator("fieldset").innerText(), /COD:/u); assert.match(await f.page.getByRole("table").innerText(), /Queen/u); assert.equal(await f.page.locator('#coItemCount').textContent(), "2 pieces");
+    assert.equal(await f.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "No narrow page overflow");
+    await f.page.evaluate(() => window.scrollTo(0, 0)); await f.page.screenshot({ fullPage: true, path: "/tmp/rf-catalogue-quote-390.png" }); await customer(f.page, "instapay");
+    await f.page.evaluate(() => { const select = document.querySelector<HTMLSelectElement>('select[name="payment_method"]')!; const fake = document.createElement("option"); fake.value = "cod"; select.append(fake); select.value = "cod"; });
+    await f.page.getByRole("button", { name: "Confirm and place this order", exact: true }).click(); await f.page.getByText("Choose an available payment method. Nothing was sent.", { exact: true }).waitFor();
+    assert.equal(f.wire.filter((x) => x.path === "/api/v1/public/orders").length, 0); await f.page.locator('select[name="payment_method"]').selectOption("instapay");
+    await f.page.getByRole("button", { name: "Confirm and place this order", exact: true }).click(); await state(f.page, "receipt");
+    await f.page.waitForFunction(() => document.getElementById("coItemCount")?.textContent === "0 pieces");
+    await f.page.locator('input[type="file"]').setInputFiles({ name: "PRIVATE-native-catalogue.png", mimeType: "image/png", buffer: Buffer.from(l5BrowserPng()) }); await f.page.getByRole("checkbox").check(); f.controls.loseNextMutation = "partial_body";
+    await f.page.getByRole("button", { name: "Confirm and upload this proof", exact: true }).click(); await state(f.page, "uncertain");
+    await f.page.getByRole("checkbox").check(); await f.page.getByRole("button", { name: "Recover this original submission only", exact: true }).click(); await state(f.page, "receipt");
+    await f.page.getByRole("status").filter({ hasText: /^Proof received—payment awaiting staff verification/u }).waitFor(); assert.equal(f.fixture.calls.put, 1);
+    assert.deepEqual((await f.fixture.database.query("SELECT payment_state,status FROM orders")).rows, [{ payment_state: "awaiting_manual_check", status: "new" }]);
+    await f.page.evaluate(() => window.scrollTo(0, 0)); await f.page.screenshot({ fullPage: true, path: "/tmp/rf-catalogue-receipt-390.png" }); await catalogueStorage(f.page); assert.deepEqual(f.browserErrors, []); assert.deepEqual(f.violations, []); assert.deepEqual(f.wire.filter((entry) => entry.path.startsWith("/checkout-test/assets/") && entry.status !== 200), []); assert.deepEqual(f.errors, []);
+  } finally { await f.close(); }
+});
+
+test("L6 actual catalogue corrupt migration blocks checkout and all old writers without any API or fresh replacement", { timeout: 60000 }, async () => {
+  const legacy = [{ i: 0, vi: 0, productId: "unknown-product", variantId: "standard", q: 1 }]; const f = await catalogueFixture(390, ["cod"], legacy);
+  try {
+    await f.page.locator('#gd .pc').first().hover(); await f.page.locator('#gd [data-rf-action="add"][data-rf-index="0"]').click();
+    await f.page.locator('#nav [data-rf-action="openD"]').click(); await f.page.locator('#dr [data-rf-action="openCheckout"]').click();
+    await f.page.getByRole("status").filter({ hasText: /^Cart unavailable/u }).waitFor(); assert.equal(await f.page.locator("form").count(), 0);
+    assert.deepEqual(await f.page.evaluate(() => ({ old: JSON.parse(localStorage.getItem("rf-cart")!), current: localStorage.getItem("rf-cart-v2") })), { old: legacy, current: null });
+    assert.equal(f.wire.filter((x) => x.path.startsWith("/api/v1/public/")).length, 0); assert.deepEqual(f.browserErrors, []); assert.deepEqual(f.violations, []); assert.deepEqual(f.wire.filter((entry) => entry.path.startsWith("/checkout-test/assets/") && entry.status !== 200), []);
   } finally { await f.close(); }
 });

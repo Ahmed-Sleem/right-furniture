@@ -1,0 +1,55 @@
+{
+  "commit": "11dabdb411dcc64d777f2c0634b5d6a18ab7d652",
+  "files": {
+    "archive-extras/frontend/scripts/storefront.js": {
+      "sha256": "37581ad46093e54c861e9dfa16330542e013f626c32681d190e6243ffb4fe98a",
+      "edits": [
+        {
+          "start": 42026,
+          "before": "const save=()=>{try{localStorage.setItem(\"rf-cart\",JSON.stringify(cart))}catch(e){}};\nfunction resolveCartLine(x){if(!x||typeof x!==\"object\")return null;const pi=typeof x.productId===\"string\"&&IX[x.productId]!=null?IX[x.productId]:x.i,p=ITEMS[pi];if(!p)return null;let vi=typeof x.variantId===\"string\"?p.v.findIndex(v=>v.id===x.variantId):-1",
+          "after": "let rfCartApplication=null;\nconst save=()=>{if(rfCartApplication)return;try{localStorage.setItem(\"rf-cart\",JSON.stringify(cart))}catch(e){}};\nfunction resolveCartLine(x,strict=false){if(!x||typeof x!==\"object\")return null;if(strict===true&&typeof x.productId===\"string\"&&IX[x.productId]==null)return null;const pi=typeof x.productId===\"string\"&&IX[x.productId]!=null?IX[x.productId]:x.i,p=ITEMS[pi];if(!p)return null;let vi=typeof x.variantId===\"string\"?p.v.findIndex(v=>v.id===x.variantId):-1;if(strict===true&&typeof x.variantId===\"string\"&&vi<0)return null"
+        },
+        {
+          "start": 42881,
+          "before": "",
+          "after": "/* Explicit application handoff; declaring this hook does not enable checkout. */\nfunction connectStorefrontCart(actions){\n  const container=$(\"#coView .co-main\");\n  if(rfCartApplication||!container||!actions||typeof actions.change!==\"function\"||typeof actions.route!==\"function\")throw new Error(\"Cart unavailable\");\n  rfCartApplication=actions;\n  return Object.freeze({container,notice(message){toast(message)},\n    seed(){const raw=JSON.parse(localStorage.getItem(\"rf-cart\")||\"[]\");if(!Array.isArray(raw))throw new Error(\"Review cart\");return raw.map(line=>{const resolved=resolveCartLine(line,true);if(!resolved)throw new Error(\"Review cart\");return resolved})},\n    render(lines){const next=lines.map(line=>{if(!line||typeof line.productId!==\"string\"||typeof line.variantId!==\"string\")throw new Error(\"Review cart\");const resolved=resolveCartLine(line,true);if(!resolved)throw new Error(\"Review cart\");return resolved});cart=next;rc()}\n  });\n}\n"
+        },
+        {
+          "start": 45410,
+          "before": "cart=cart.map(resolveCartLine).filter(Boolean);const dq=Math.max(1,Math.min(20,Math.round(+q||1))),k=cart.find(x=>x.productId===p.id&&x.variantId===v.id);if(k)k.q=Math.min(20,k.q+dq);else if(cart.length<30)cart.push({i,vi,q:dq,productId:p.id,variantId:v.id,variantLabel:v.l});save();rc();$$(\".cc\").forEach(b=>{b.classList.add(\"bump\");setTimeout(()=>b.classList.remove(\"bump\"),300)});toast(p.n+\" added to cart\")}\nfunction chg(i,d){if(!cart[i])return;",
+          "after": "if(typeof rfCartApplication!==\"undefined\"&&rfCartApplication){rfCartApplication.change(p.id,v.id,Math.max(1,Math.min(20,Math.round(+q||1))));return}cart=cart.map(resolveCartLine).filter(Boolean);const dq=Math.max(1,Math.min(20,Math.round(+q||1))),k=cart.find(x=>x.productId===p.id&&x.variantId===v.id);if(k)k.q=Math.min(20,k.q+dq);else if(cart.length<30)cart.push({i,vi,q:dq,productId:p.id,variantId:v.id,variantLabel:v.l});save();rc();$$(\".cc\").forEach(b=>{b.classList.add(\"bump\");setTimeout(()=>b.classList.remove(\"bump\"),300)});toast(p.n+\" added to cart\")}\nfunction chg(i,d){if(!cart[i])return;if(typeof rfCartApplication!==\"undefined\"&&rfCartApplication){rfCartApplication.change(cart[i].productId,cart[i].variantId,d);return}"
+        },
+        {
+          "start": 48389,
+          "before": "}\nfunction closeCheckout(target,opts){opts=opts||{};if(!COP)return;COP=0;document.body.classList.remove(\"cop\");const v=$(\"#coView\");if(v)v.hidden=true;document.title=\"RIGHT FURNITURE · Premium furniture\";if(!opts.fromHistory&&location.hash===\"#checkout\")try{history.replaceState(null,\"\",location.pathname+location.search+(ALLP?\"#all\":\"\"))}catch(e){}if(!ALLP&&window.__RF_INTRO)window.__RF_INTRO.refresh();navS();rv();if(target){if(ALLP&&target!==\"#shop\")closeC(target);else try{$(target).scrollIntoView({behavior:\"smooth\"})}catch(e){}}",
+          "after": "if(typeof rfCartApplication!==\"undefined\"&&rfCartApplication)rfCartApplication.route()}\nfunction closeCheckout(target,opts){opts=opts||{};if(!COP)return;COP=0;document.body.classList.remove(\"cop\");const v=$(\"#coView\");if(v)v.hidden=true;document.title=\"RIGHT FURNITURE · Premium furniture\";if(!opts.fromHistory&&location.hash===\"#checkout\")try{history.replaceState(null,\"\",location.pathname+location.search+(ALLP?\"#all\":\"\"))}catch(e){}if(!ALLP&&window.__RF_INTRO)window.__RF_INTRO.refresh();navS();rv();if(target){if(ALLP&&target!==\"#shop\")closeC(target);else try{$(target).scrollIntoView({behavior:\"smooth\"})}catch(e){}}if(typeof rfCartApplication!==\"undefined\"&&rfCartApplication)rfCartApplication.route()"
+        }
+      ]
+    },
+    "archive-extras/frontend/styles/product-checkout.css": {
+      "sha256": "47d0236663bea01b46e58462fef5cfccec2fbd0087f58cf44885aa58b976391e",
+      "edits": [
+        {
+          "start": 30712,
+          "before": "",
+          "after": "\n/* Native application view reuses co-fields/co-field and btn; inactive on the static catalogue. */\nbody.cop:has(.rf-checkout-host) #subscribe{display:none}\n#coView:has(.rf-checkout-host) .co-foot__links{flex-wrap:wrap}\n#coView .rf-checkout-host{min-width:0}\n#coView .rf-checkout-app>section{padding:0}\n#coView .rf-checkout-app{min-width:0;overflow-wrap:anywhere;line-height:1.55}\n#coView .rf-checkout-app h2,#coView .rf-checkout-app p,#coView .rf-checkout-app form{margin-bottom:1rem}\n#coView .rf-checkout-app fieldset{min-width:0}\n#coView .rf-checkout-app legend,#coView .rf-checkout-app fieldset>p,#coView .rf-checkout-app fieldset>button,#coView .rf-checkout-confirm,#coView .rf-checkout-app [data-checkout-verification]{grid-column:1/-1}\n#coView .rf-checkout-confirm{display:flex;align-items:center;flex-direction:row-reverse;justify-content:flex-end;gap:.75rem}\n#coView .rf-checkout-app select{width:100%;padding:12px;border:1px solid var(--g2);border-radius:10px;background:var(--bg)}\n#coView .rf-checkout-app table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;margin-bottom:1rem}\n#coView .rf-checkout-app th,#coView .rf-checkout-app td{padding:8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}\n#coView .rf-checkout-app button{min-height:46px;height:auto;white-space:normal}\n#coView .rf-checkout-app a{color:var(--ink);text-decoration:underline}\n#coView .rf-checkout-app :focus-visible{outline:2px solid var(--acc);outline-offset:3px}\n#coView .rf-checkout-app button:disabled{opacity:.5;cursor:wait}\n"
+        }
+      ]
+    },
+    "runtime/index.html": {
+      "sha256": "d49d2152251d288aaeabd489d6de7dc99e7628e671daf0c29b7000b194221368",
+      "edits": [
+        {
+          "start": 1961,
+          "before": "47d0236663bea01b46e58462fef5cfccec2fbd0087f58cf44885aa58b976391e",
+          "after": "a29d98b511d23bfb359da9da54d7065edbab63b2c4f8968dce925571010b816c"
+        },
+        {
+          "start": 27444,
+          "before": "37581ad46093e54c861e9dfa16330542e013f626c32681d190e6243ffb4fe98a",
+          "after": "172cb88ae7147ffe1c9d576da647f63740f4b21b11b95dec83c37a829d8a8002"
+        }
+      ]
+    }
+  }
+}

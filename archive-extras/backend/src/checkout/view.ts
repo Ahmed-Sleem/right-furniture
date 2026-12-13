@@ -13,8 +13,14 @@ import { checkoutCartItems, checkoutCartRequest, type CheckoutCartSource } from 
 export interface CheckoutVerification {
   mount(container: HTMLElement, operation: "order" | "proof"): { takeToken(): string | undefined; reset(): void; destroy(): void };
 }
+export type CheckoutPaymentMethod = "cod" | "instapay";
+export function checkoutPaymentMethods(input: unknown = ["cod", "instapay"]): readonly CheckoutPaymentMethod[] {
+  if (!Array.isArray(input) || input.length === 0 || input.length > 2 || new Set(input).size !== input.length || [...input].some((method) => method !== "cod" && method !== "instapay")) throw new Error("Checkout is unavailable.");
+  return Object.freeze([...input] as CheckoutPaymentMethod[]);
+}
 export interface CheckoutViewOptions {
   readonly cart: CheckoutCartSource;
+  readonly paymentMethods?: readonly CheckoutPaymentMethod[];
   readonly verification: CheckoutVerification;
   readonly connection?: Omit<CheckoutControllerOptions, "document" | "onOrderAccepted">;
 }
@@ -35,11 +41,12 @@ export class CheckoutView {
   private quotedItems: readonly P5CartLineInput[] | undefined;
   private destroyed = false;
   private cartRetained = false;
+  private readonly paymentMethods: readonly CheckoutPaymentMethod[];
   private statusText = "";
   private readonly onChange = () => this.render();
 
   public constructor(private readonly root: HTMLElement, private readonly options: CheckoutViewOptions) {
-    this.document = root.ownerDocument;
+    this.document = root.ownerDocument; this.paymentMethods = checkoutPaymentMethods(options.paymentMethods);
     this.controller = new CheckoutController({ ...options.connection, document: this.document, onOrderAccepted: (items) => {
       try {
         const update = this.options.cart.accepted?.(items);
@@ -80,15 +87,15 @@ export class CheckoutView {
   private field(form: HTMLElement, name: string, label: string, type = "text", purpose = "off", limit?: number, required = true): HTMLInputElement {
     const field = this.document.createElement("input"); field.name = name; field.type = type; field.required = required; field.setAttribute("autocomplete", purpose);
     if (limit !== undefined) field.maxLength = limit;
-    const wrapper = textElement(this.document, "label", label); wrapper.append(field); form.append(wrapper); return field;
+    const wrapper = textElement(this.document, "label", label); wrapper.className = type === "checkbox" ? "rf-checkout-confirm" : "co-field"; wrapper.append(field); form.append(wrapper); return field;
   }
   private textArea(form: HTMLElement, name: string, label: string, limit: number, required: boolean, purpose = "off"): HTMLTextAreaElement {
     const field = this.document.createElement("textarea"); field.name = name; field.maxLength = limit; field.required = required; field.setAttribute("autocomplete", purpose);
-    const wrapper = textElement(this.document, "label", label); wrapper.append(field); form.append(wrapper); return field;
+    const wrapper = textElement(this.document, "label", label); wrapper.className = "co-field full"; wrapper.append(field); form.append(wrapper); return field;
   }
   private newForm(mode: NonNullable<CheckoutView["mode"]>, label: string): { form: HTMLFormElement; fields: HTMLFieldSetElement } {
     const form = this.document.createElement("form"); form.setAttribute("aria-label", label);
-    const fields = this.document.createElement("fieldset"); fields.append(textElement(this.document, "legend", label)); form.append(fields);
+    const fields = this.document.createElement("fieldset"); fields.className = "co-inactive co-fields"; fields.append(textElement(this.document, "legend", label)); form.append(fields);
     this.content.append(form); this.form = form; this.mode = mode; return { form, fields };
   }
   private active(form: HTMLFormElement): boolean { return !this.destroyed && this.form === form && form.isConnected && !form.querySelector("fieldset")?.disabled; }
@@ -151,11 +158,12 @@ export class CheckoutView {
     const spare1 = this.field(fields, "spare_mobile_1", "Spare Egyptian mobile (optional)", "tel", "off", undefined, false);
     const spare2 = this.field(fields, "spare_mobile_2", "Second spare Egyptian mobile (optional)", "tel", "off", undefined, false);
     const notes = this.textArea(fields, "delivery_notes", "Delivery notes (optional)", limits.notes, false);
-    const label = textElement(d, "label", "Payment method"); const method = d.createElement("select"); method.name = "payment_method"; method.required = true;
-    for (const [value, text] of [["", "Choose a payment method"], ["cod", "Cash on delivery"], ["instapay", "InstaPay — staff-checked transfer"]] as const) { const option = textElement(d, "option", text); option.value = value; method.append(option); }
+    const label = textElement(d, "label", "Payment method"); label.className = "co-field"; const method = d.createElement("select"); method.name = "payment_method"; method.required = true;
+    for (const [value, text] of [["", "Choose a payment method"], ["cod", "Cash on delivery"], ["instapay", "InstaPay — staff-checked transfer"]] as const) { const option = textElement(d, "option", text); option.value = value; if (value === "" || this.paymentMethods.includes(value)) method.append(option); }
     label.append(method);
-    fields.append(label, textElement(d, "p", "COD: order received, then staff calls. InstaPay: transfer with the exact code, upload proof, then staff verifies the external payment. Proof alone is not payment confirmation."));
+    fields.append(label, textElement(d, "p", this.paymentMethods.map((enabled) => enabled === "cod" ? "COD: order received, then staff calls." : "InstaPay: transfer with the exact code, upload proof, then staff verifies the external payment. Proof alone is not payment confirmation.").join(" ")));
     this.verification(form, fields, "Confirm and place this order", "order", (token) => {
+      if (!this.paymentMethods.includes(method.value as CheckoutPaymentMethod)) { this.message("Choose an available payment method. Nothing was sent."); return; }
       if (!this.cartUnchanged()) return;
       this.run(this.controller.submit({ name: name.value, primary_mobile: mobile.value, email: email.value, spare_mobiles: [spare1.value, spare2.value].filter((value) => value.trim() !== ""), payment_method: method.value,
         ...(notes.value.trim() === "" ? {} : { delivery_notes: notes.value }) }, token));
@@ -209,6 +217,7 @@ export class CheckoutView {
       case "support": this.quotedItems = undefined; this.message(`${state.reference === undefined ? "" : `Reference: ${state.reference}. `}${SUPPORT}`); break;
       case "closed": this.quotedItems = undefined; this.message(state.needsSupport ? SUPPORT : "Checkout cleared. No automatic restart is available here. If you already sent an order or transfer, contact us before starting another."); break;
     }
+    for (const button of this.content.querySelectorAll("button")) button.classList.add("btn", button.type === "submit" ? "acc" : "o");
     if (focus && !same) focusContent(this.heading);
   }
   public destroy(): void {

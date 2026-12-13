@@ -34,7 +34,7 @@ export function l5BrowserPng(): Uint8Array<ArrayBuffer> {
   return new Uint8Array(Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", header), chunk("IDAT", deflateSync(Buffer.from([...row, ...row]))), chunk("IEND", Buffer.alloc(0))]));
 }
 
-export async function createL5BrowserFixture(options: { readonly publicScript?: string } = {}) {
+export async function createL5BrowserFixture(options: { readonly publicScript?: string; readonly publicDocument?: string; readonly publicCsp?: string; readonly publicAsset?: (path: string) => Promise<Response | undefined> } = {}) {
   assert.equal(process.platform, "linux", "Bundled browser evidence requires Linux x64.");
   assert.equal(process.arch, "x64", "Bundled browser evidence requires Linux x64.");
   const access = await createSyntheticAccessFixture(); const fixture = await createL4HttpFixture({ assertionVerifier: access.verifier });
@@ -75,10 +75,12 @@ export async function createL5BrowserFixture(options: { readonly publicScript?: 
       // Optional native customer fixture shell only; never copied into runtime or used by a production adapter.
       if (publicRequest && method === "GET" && ["/checkout-test/", "/checkout-test/app.js"].includes(incoming.url ?? "")) {
         const script = incoming.url === "/checkout-test/app.js";
-        response = new Response(script ? options.publicScript : '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Synthetic checkout test</title><script src="/checkout-test/app.js" defer></script></head><body><a id="open" href="#checkout">Review checkout</a><div id="checkout-root"></div></body></html>', { headers: {
+        response = new Response(script ? options.publicScript : options.publicDocument ?? '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Synthetic checkout test</title><script src="/checkout-test/app.js" defer></script></head><body><a id="open" href="#checkout">Review checkout</a><div id="checkout-root"></div></body></html>', { headers: {
           "Content-Type": script ? "text/javascript" : "text/html; charset=utf-8", "Cache-Control": "no-store",
-          "Content-Security-Policy": "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
+          "Content-Security-Policy": options.publicCsp ?? "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
         } });
+      } else if (publicRequest && method === "GET" && options.publicAsset !== undefined && (incoming.url ?? "").startsWith("/checkout-test/assets/")) {
+        response = await options.publicAsset(incoming.url!) ?? new Response(null, { status: 404 });
       } else response = await app(new Request(`${requestOrigin}${incoming.url ?? "/"}`, { method, headers, ...(["GET", "HEAD"].includes(method) ? {} : { body: Buffer.concat(chunks) }) }));
       wire.push({ method, path: incoming.url ?? "/", status: response.status, hasCsrf: headers.has(ADMIN_CSRF_HEADER), hasCookie: headers.has("Cookie") });
       if (method === "POST" && controls.delayNextMutation !== undefined) { const delay = controls.delayNextMutation; controls.delayNextMutation = undefined; await delay; }

@@ -268,3 +268,21 @@ body.cop #nav,body.cop #top,body.cop #rooms,body.cop #custom,body.cop #shop,body
   #coView .co-sec,#coView .co-summary{padding:20px 18px;border-radius:16px}
 }
 @media(prefers-reduced-motion:reduce){.rf-stage-orbs,.rf-split-grip,.rf-bar-fill{transition:none}}
+
+/* Native application view reuses co-fields/co-field and btn; inactive on the static catalogue. */
+body.cop:has(.rf-checkout-host) #subscribe{display:none}
+#coView:has(.rf-checkout-host) .co-foot__links{flex-wrap:wrap}
+#coView .rf-checkout-host{min-width:0}
+#coView .rf-checkout-app>section{padding:0}
+#coView .rf-checkout-app{min-width:0;overflow-wrap:anywhere;line-height:1.55}
+#coView .rf-checkout-app h2,#coView .rf-checkout-app p,#coView .rf-checkout-app form{margin-bottom:1rem}
+#coView .rf-checkout-app fieldset{min-width:0}
+#coView .rf-checkout-app legend,#coView .rf-checkout-app fieldset>p,#coView .rf-checkout-app fieldset>button,#coView .rf-checkout-confirm,#coView .rf-checkout-app [data-checkout-verification]{grid-column:1/-1}
+#coView .rf-checkout-confirm{display:flex;align-items:center;flex-direction:row-reverse;justify-content:flex-end;gap:.75rem}
+#coView .rf-checkout-app select{width:100%;padding:12px;border:1px solid var(--g2);border-radius:10px;background:var(--bg)}
+#coView .rf-checkout-app table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;margin-bottom:1rem}
+#coView .rf-checkout-app th,#coView .rf-checkout-app td{padding:8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+#coView .rf-checkout-app button{min-height:46px;height:auto;white-space:normal}
+#coView .rf-checkout-app a{color:var(--ink);text-decoration:underline}
+#coView .rf-checkout-app :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#coView .rf-checkout-app button:disabled{opacity:.5;cursor:wait}

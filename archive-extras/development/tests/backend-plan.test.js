@@ -367,10 +367,10 @@ test('L6 native transport records one IO owner and unknown outcomes without clai
   assert.match(p8Runbook, /Lost\/aborted mutation replies are unknown outcomes, not proof that a server transaction failed/);
   assert.match(p8Runbook, /No dependency, public runtime\/default adapter, route\/security\/header\/migration\/domain or deployed configuration changed/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
-  assert.match(review, /The mounted checkout\/cart and complete customer browser flow are not finished/);
-  assert.match(documentationReadme, /Now: L6 chunk12, native persistent cart prerequisite/);
+  assert.match(review, /The mounted checkout\/cart now has opt-in actual-catalogue synthetic proof/);
+  assert.match(documentationReadme, /Now: L6 chunk13, actual catalogue opt-in handoff/);
   const readme = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/README.md'), 'utf8');
-  assert.match(readme, /Public storefront mounting\/cart write-back, production widget wiring, deployed CSP and complete customer browser flow are not finished/);
+  assert.match(readme, /Actual catalogue mounting\/cart write-back now has opt-in synthetic proof/);
 });
 
 

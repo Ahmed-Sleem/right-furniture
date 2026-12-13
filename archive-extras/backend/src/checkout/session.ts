@@ -7,6 +7,7 @@ import { focusContent, textElement } from "../browser/dom.js";
 export interface CheckoutSessionOptions {
   readonly cart: ReconciledCheckoutCart;
   readonly publicConfig?: unknown;
+  readonly paymentMethods?: CheckoutViewOptions["paymentMethods"];
   readonly connection?: CheckoutViewOptions["connection"];
   /** Test/application composition port. Default is the exact official-script bootstrap, never a bypass control. */
   readonly prepareVerification?: (signal: AbortSignal) => Promise<CheckoutVerification>;
@@ -20,6 +21,7 @@ export class CheckoutRouteSession {
   private view: CheckoutView | undefined;
   private pending: AbortController | undefined;
   private entered = false;
+  private disposed = false;
   private retired = false;
   private generation = 0;
   private opener: HTMLElement | undefined;
@@ -66,7 +68,7 @@ export class CheckoutRouteSession {
       if (pending.signal.aborted || generation !== this.generation || this.retired) return;
       if (!this.onRoute() || !this.root.isConnected || this.document.hidden) { this.retire(); this.root.hidden = !this.onRoute(); return; }
       this.pending = undefined;
-      this.view = new CheckoutView(this.root, { cart: this.options.cart, verification, ...(this.options.connection === undefined ? {} : { connection: this.options.connection }) });
+      this.view = new CheckoutView(this.root, { cart: this.options.cart, verification, ...(this.options.paymentMethods === undefined ? {} : { paymentMethods: this.options.paymentMethods }), ...(this.options.connection === undefined ? {} : { connection: this.options.connection }) });
       const heading = this.root.querySelector<HTMLElement>("h2"); if (heading !== null) focusContent(heading);
     }).catch(() => {
       if (generation !== this.generation || pending.signal.aborted) return;
@@ -78,5 +80,6 @@ export class CheckoutRouteSession {
     window?.removeEventListener("hashchange", this.route); window?.removeEventListener("popstate", this.route); window?.removeEventListener("pagehide", this.pagehide);
     this.document.removeEventListener("visibilitychange", this.hidden);
   }
-  public destroy(): void { this.retire(); this.unlisten(); this.root.replaceChildren(); this.root.hidden = true; }
+  public refreshRoute(): void { if (!this.disposed) this.update(); }
+  public destroy(): void { this.disposed = true; this.retire(); this.unlisten(); this.root.replaceChildren(); this.root.hidden = true; }
 }
