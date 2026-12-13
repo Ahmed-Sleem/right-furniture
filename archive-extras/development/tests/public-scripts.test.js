@@ -86,7 +86,7 @@ test('L6 chunk14 current records preserve canonical ownership, staged-only polic
     for (const marker of ['L6 chunk14', 'Launch preparation, not a demo', 'real deferred checkout entry', 'No public activation', 'GAP-LAUNCH-BINDINGS', 'GAP-LAUNCH-PACKAGE', 'Owner tasks at the end', 'All22 owner checks remain pending', 'Paymob last']) assert.ok(current.includes(marker), `${file}: missing ${marker}`);
   }
   const map = fs.readFileSync(path.join(ROOT, 'archive-extras/documentation/REPOSITORY_MAP.md'), 'utf8');
-  assert.match(map, /Version:\*\* 1\.44/);
+  assert.match(map, /Version:\*\* 1\.45/);
   assert.match(map, /### 3\.29 L6 chunk7/);
   assert.match(map, /### 3\.30 L6 chunk8/);
   assert.match(map, /### 3\.31 L6 chunk9/);
