@@ -1,5 +1,5 @@
 /** Cart-only memory bookkeeping. No prices, catalogue migration, storage, receipt token or payment authority. */
-import { checkoutCartItems, type CheckoutCartSource } from "./cart.js";
+import { checkoutCartItems, type CheckoutCartSource, type CheckoutCartUpdate } from "./cart.js";
 import { sameP5CartLines } from "../workflows/p5-quote-token.js";
 import type { P5CartLineInput } from "../workflows/p5-validation.js";
 
@@ -16,9 +16,8 @@ function items(input: unknown): Item[] {
   return checkoutCartItems(input).map((line) => ({ productId: line.productId, variantId: line.variantId, q: line.quantity }));
 }
 const key = (line: Item) => `${line.productId}\u0000${line.variantId}`;
-function snapshot(port: CheckoutCartPort): RevisionedCartSnapshot {
-  const current = port.snapshot();
-  if (!Number.isSafeInteger(current.revision) || current.revision < 0 || !Array.isArray(current.lines)) throw invalid();
+export function checkedCheckoutCartSnapshot(current: RevisionedCartSnapshot): RevisionedCartSnapshot {
+  if (current === null || typeof current !== "object" || !Number.isSafeInteger(current.revision) || current.revision < 0 || !Array.isArray(current.lines)) throw invalid();
   const canonical = items(current.lines); const byKey = new Map(current.lines.map((line) => [key(line), line]));
   const generations = new Set<string>();
   const lines = canonical.map((line) => {
@@ -34,18 +33,21 @@ function snapshot(port: CheckoutCartPort): RevisionedCartSnapshot {
 /** All mutations on this memory cart have one synchronous revision owner; not a cross-tab storage CAS. */
 export class RevisionedCheckoutCart implements CheckoutCartPort {
   private revision = 0;
-  private sequence = 0;
   private lines: readonly RevisionedCartLine[] = [];
   public constructor(initial: unknown) { this.replace(initial); }
+  public static restore(input: RevisionedCartSnapshot): RevisionedCheckoutCart {
+    const state = checkedCheckoutCartSnapshot(input); const cart = new RevisionedCheckoutCart([]);
+    cart.revision = state.revision; cart.lines = state.lines; return cart;
+  }
   public snapshot(): RevisionedCartSnapshot { return { revision: this.revision, lines: this.lines.map((line) => ({ ...line })) }; }
   public replace(input: unknown): void {
     const canonical = items(input); const old = new Map(this.lines.map((line) => [key(line), line]));
-    if (this.revision >= Number.MAX_SAFE_INTEGER || this.sequence > Number.MAX_SAFE_INTEGER - canonical.length) throw invalid();
+    if (this.revision >= Number.MAX_SAFE_INTEGER) throw invalid();
     const next = canonical.map((line) => {
       const previous = old.get(key(line));
       const removed = (previous?.removed ?? 0) + Math.max(0, (previous?.q ?? 0) - line.q);
       if (!Number.isSafeInteger(removed)) throw invalid();
-      return { ...line, incarnation: previous?.incarnation ?? `cart-line-${++this.sequence}`, removed };
+      return { ...line, incarnation: previous?.incarnation ?? crypto.randomUUID(), removed };
     });
     this.lines = next; this.revision++;
   }
@@ -59,22 +61,32 @@ export class RevisionedCheckoutCart implements CheckoutCartPort {
 export class ReconciledCheckoutCart implements CheckoutCartSource {
   private captured: RevisionedCartSnapshot | undefined;
   private acceptedOnce = false;
-  public constructor(private readonly port: CheckoutCartPort) {}
-  public read(): unknown { return snapshot(this.port).lines; }
+  public constructor(private readonly port: CheckoutCartPort, private readonly withExclusiveUpdate?: (update: () => CheckoutCartUpdate) => Promise<CheckoutCartUpdate>) {}
+  public read(): unknown { return checkedCheckoutCartSnapshot(this.port.snapshot()).lines; }
   public capture(): unknown {
     if (this.acceptedOnce) throw invalid();
-    this.captured = snapshot(this.port); return this.captured.lines;
+    this.captured = checkedCheckoutCartSnapshot(this.port.snapshot()); return this.captured.lines;
   }
-  public unchanged(): boolean { return this.captured !== undefined && snapshot(this.port).revision === this.captured.revision; }
-  public accepted(purchased: readonly P5CartLineInput[]): "updated" | "retained" {
+  public unchanged(): boolean {
+    const current = checkedCheckoutCartSnapshot(this.port.snapshot()); const before = this.captured;
+    return before !== undefined && current.revision === before.revision && current.lines.length === before.lines.length
+      && current.lines.every((line, i) => { const original = before.lines[i]!; return key(line) === key(original) && line.q === original.q && line.incarnation === original.incarnation && line.removed === original.removed; });
+  }
+  public accepted(purchased: readonly P5CartLineInput[]): CheckoutCartUpdate | Promise<CheckoutCartUpdate> {
     if (this.acceptedOnce) return "retained";
     this.acceptedOnce = true;
     const original = this.captured; this.captured = undefined;
+    if (this.withExclusiveUpdate !== undefined) {
+      try { return this.withExclusiveUpdate(() => this.debit(original, purchased)).catch(() => "retained"); } catch { return "retained"; }
+    }
+    return this.debit(original, purchased);
+  }
+  private debit(original: RevisionedCartSnapshot | undefined, purchased: readonly P5CartLineInput[]): CheckoutCartUpdate {
     try {
       if (original === undefined || original.lines.length === 0 || !sameP5CartLines(checkoutCartItems(original.lines), purchased)) return "retained";
       const baseline = new Map(original.lines.map((line) => [key(line), line]));
       for (let attempt = 0; attempt < 3; attempt++) {
-        const current = snapshot(this.port);
+        const current = checkedCheckoutCartSnapshot(this.port.snapshot());
         if (current.revision < original.revision) return "retained";
         const next: Item[] = [];
         for (const line of current.lines) {

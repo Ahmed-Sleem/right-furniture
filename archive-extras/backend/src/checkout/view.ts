@@ -35,12 +35,17 @@ export class CheckoutView {
   private quotedItems: readonly P5CartLineInput[] | undefined;
   private destroyed = false;
   private cartRetained = false;
+  private statusText = "";
   private readonly onChange = () => this.render();
 
   public constructor(private readonly root: HTMLElement, private readonly options: CheckoutViewOptions) {
     this.document = root.ownerDocument;
     this.controller = new CheckoutController({ ...options.connection, document: this.document, onOrderAccepted: (items) => {
-      try { this.cartRetained = this.options.cart.accepted?.(items) === "retained"; }
+      try {
+        const update = this.options.cart.accepted?.(items);
+        if (update !== undefined && typeof update !== "string") void Promise.resolve(update).then((result) => this.cartUpdated(result), () => this.cartUpdated("retained"));
+        else this.cartRetained = update === "retained";
+      }
       catch { this.cartRetained = true; }
     } });
     const d = this.document;
@@ -53,7 +58,11 @@ export class CheckoutView {
     this.main.append(this.heading, textElement(d, "p", RELOAD_WARNING), this.status, this.content, help);
     root.replaceChildren(this.main); this.controller.addEventListener("change", this.onChange); this.render(false);
   }
-  private message(value: string): void { this.status.textContent = value + (this.cartRetained ? " Your order was received, but the cart could not be updated automatically. Review it; do not submit another order for these items." : ""); }
+  private cartUpdated(result: "updated" | "retained"): void {
+    if (this.destroyed) return;
+    this.cartRetained = result === "retained"; this.message(this.statusText);
+  }
+  private message(value: string): void { this.statusText = value; this.status.textContent = value + (this.cartRetained ? " Your order was received, but the cart could not be updated automatically. Review it; do not submit another order for these items." : ""); }
   private disposeWidget(): void {
     const widget = this.widget; this.widget = undefined;
     try { widget?.destroy(); } catch { /* A failed provider teardown must not prevent local privacy cleanup. */ }

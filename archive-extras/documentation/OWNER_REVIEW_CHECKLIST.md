@@ -53,3 +53,5 @@ For each unchecked item you test, record **pass/fail**, the page/screen, browser
 Current chunk10: please review the **1-year warranty** consistently in catalogue/footer/product/cart/policy copy. The official-script loader is local/unmounted preparation only; checkout testing must wait for lifecycle mounting, current-cart revision/CAS and complete customer-browser proof. All22 final owner checks remain pending.
 
 Current chunk11: opt-in route/cart reconciliation now has native synthetic customer-browser evidence, but it is not wired into the catalogue preview. Public entry/theme/persistent multi-tab cart/Worker package and final acceptance remain; this is not a request to test unfinished checkout. All22 checks remain pending.
+
+Current chunk12: owner review/account/operational tasks stay at the end, as requested. Native two-tab persistent cart proof is a code prerequisite, not actual catalogue checkout activation; please do not test checkout or send money yet. All22 items above remain pending. Keep the one simple application; no new owner tasks added.

@@ -15,10 +15,10 @@ const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
 async function until(predicate: () => boolean) { const deadline = Date.now() + 5000; while (!predicate() && Date.now() < deadline) await tick(); assert.ok(predicate(), "expected bounded checkout route state"); }
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>((yes) => { resolve = yes; }); return { promise, resolve }; }
 function envelope(data: unknown, status = 200) { return new Response(JSON.stringify({ data, request_id: "rf_synthetic_session_0001" }), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } }); }
-function fixture(options: { fetcher?: HttpFetch; port?: (store: RevisionedCheckoutCart) => CheckoutCartPort; navigation?: string; prepare?: (signal: AbortSignal) => Promise<CheckoutVerification> } = {}) {
+function fixture(options: { commit?: (update: () => "updated" | "retained") => Promise<"updated" | "retained">; fetcher?: HttpFetch; port?: (store: RevisionedCheckoutCart) => CheckoutCartPort; navigation?: string; prepare?: (signal: AbortSignal) => Promise<CheckoutVerification> } = {}) {
   const window = new JSDOM('<!doctype html><body><button id=open>Open checkout</button><div id=root></div></body>', { url: origin, pretendToBeVisual: true }).window;
   if (options.navigation !== undefined) Object.defineProperty(window.performance, "getEntriesByType", { value: () => [{ type: options.navigation }] });
-  const root = window.document.getElementById("root")!; const store = new RevisionedCheckoutCart([sofa()]); const source = new ReconciledCheckoutCart(options.port?.(store) ?? store);
+  const root = window.document.getElementById("root")!; const store = new RevisionedCheckoutCart([sofa()]); const source = new ReconciledCheckoutCart(options.port?.(store) ?? store, options.commit);
   const control = { preparations: 0, mounts: 0, destroys: 0, keys: 0, signal: undefined as AbortSignal | undefined };
   const verification: CheckoutVerification = { mount(host) { control.mounts++; host.append(window.document.createElement("span")); return { takeToken: () => "synthetic-fresh-session-token", reset() {}, destroy() { control.destroys++; host.replaceChildren(); } }; } };
   const prepare = async (signal: AbortSignal) => { control.preparations++; control.signal = signal; return options.prepare === undefined ? verification : await options.prepare(signal); };
@@ -144,4 +144,34 @@ test("L6 route rejects disconnected roots and non-revisioned cart ports before a
       assert.throws(() => new CheckoutRouteSession(root, { cart }), /Checkout is unavailable/u); assert.equal(window.document.scripts.length, 0); assert.equal(root.querySelector("form"), null);
     } finally { window.close(); }
   }
+});
+
+
+test("L6 async cart bookkeeping cannot delay or erase a known COD receipt, leak errors, or revive a destroyed view", async () => {
+  for (const exit of [false, true]) {
+    const late = deferred<"updated" | "retained">(); const h = fixture({ commit: () => late.promise });
+    try {
+      await h.ready(); h.customer(); h.submit(); await until(() => h.state() === "receipt");
+      assert.match(h.root.textContent!, /Order received/u); assert.equal(h.wire.length, 2);
+      const status = h.root.querySelector('[role="status"]')!;
+      if (exit) h.session.destroy(); const html = h.root.innerHTML; const detachedStatus = status.textContent;
+      late.resolve("retained"); await tick(); await tick();
+      if (exit) { assert.equal(h.root.innerHTML, html, "late cart result cannot revive retired UI"); assert.equal(status.textContent, detachedStatus, "no late mutation of detached receipt"); }
+      else { assert.match(h.root.textContent!, /cart could not be updated automatically/u); assert.equal(h.state(), "receipt"); assert.equal(h.wire.length, 2); }
+    } finally { late.resolve("retained"); h.close(); }
+  }
+});
+
+test("L6 asynchronous cart failure preserves native InstaPay controls and cannot reset the original proof form", async () => {
+  let reject!: (error: Error) => void; const late = new Promise<"updated" | "retained">((_, no) => { reject = no; });
+  const store = await createL4HttpFixture();
+  const h = fixture({ commit: () => late, fetcher: async (path, init) => { const headers = new Headers(init.headers); headers.set("Host", TEST_P5_WORKFLOW_INPUT.expectedPublicHost); headers.set("Origin", origin); return await store.handler(new Request(origin + path, { ...init, headers })); } });
+  h.source.accepted = () => late; // Explicitly exercise a rejecting application cart port, outside the reconciler's own catch.
+  try {
+    await h.ready(); h.customer("instapay"); h.submit(); await until(() => h.state() === "receipt");
+    const file = h.input("proof"); h.input("confirmed").checked = true; const mounts = h.control.mounts;
+    reject(new Error("PRIVATE storage failure")); await tick(); await tick();
+    assert.equal(h.input("proof"), file); assert.equal(h.input("confirmed").checked, true); assert.equal(h.control.mounts, mounts);
+    assert.match(h.root.textContent!, /cart could not be updated automatically/u); assert.doesNotMatch(h.root.textContent!, /PRIVATE/u); assert.equal(h.state(), "receipt"); assert.equal(h.wire.length, 2);
+  } finally { reject(new Error("cancel")); h.close(); await store.database.close(); }
 });

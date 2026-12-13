@@ -3,11 +3,12 @@ import { parseP5QuoteRequest, parseP5CartLines, P5_CART_LINE_LIMIT, type P5Quote
 import { checkoutQuoteBody } from "./model.js";
 import { isHttpRecord } from "../browser/http.js";
 
+export type CheckoutCartUpdate = "updated" | "retained";
 export interface CheckoutCartSource {
   read(): unknown;
   capture?(): unknown;
   unchanged?(): boolean;
-  accepted?(items: readonly P5CartLineInput[]): "updated" | "retained";
+  accepted?(items: readonly P5CartLineInput[]): CheckoutCartUpdate | Promise<CheckoutCartUpdate>;
 }
 export interface CheckoutDelivery { readonly governorate_city: string; readonly district: string; readonly address: string }
 

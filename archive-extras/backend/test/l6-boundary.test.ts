@@ -12,14 +12,15 @@ const root = resolve(import.meta.dirname, "..");
 const read = (path: string) => path === "../../runtime/index.html" ? publicDocument() : readFileSync(resolve(root, path), "utf8");
 
 test("L6 checkout graph excludes staff/server/provider/storage and has no mounted public surface or new dependency", async () => {
-  const result = await build({ absWorkingDir: root, entryPoints: ["src/checkout/view.ts", "src/checkout/verification.ts", "src/checkout/bootstrap.ts", "src/checkout/session.ts"], outdir: "dist/boundary-only", bundle: true, write: false, platform: "browser", format: "esm", target: "es2022", metafile: true });
+  const result = await build({ absWorkingDir: root, entryPoints: ["src/checkout/view.ts", "src/checkout/verification.ts", "src/checkout/bootstrap.ts", "src/checkout/session.ts", "src/checkout/persistent-cart.ts"], outdir: "dist/boundary-only", bundle: true, write: false, platform: "browser", format: "esm", target: "es2022", metafile: true });
   const allowedWorkflows = new Set(["p4-validation.ts", "p5-validation.ts", "p5-quote-token.ts", "p6-image.ts", "p6-reference.ts", "p6-proof-contract.ts", "p6-review.ts", "p6-validation.ts", "l4-instapay-instructions.ts"]);
   for (const input of Object.keys(result.metafile!.inputs)) {
     if (input.startsWith("node_modules/")) { assert.ok(input.startsWith("node_modules/zod/"), input); continue; }
     assert.ok(input.startsWith("src/")); assert.doesNotMatch(input, /(?:admin\/|security\/|adapters\/|persistence\/|repository|composition|config)/u);
     if (input.startsWith("src/workflows/")) assert.ok(allowedWorkflows.has(input.slice("src/workflows/".length)), input);
     const source = read(input);
-    assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB|caches\.|console\.|process\.|innerHTML|createObjectURL|readAsDataURL|\bimport\s*\(|\brequire\s*\(/u, input);
+    assert.doesNotMatch(source, /sessionStorage|indexedDB|caches\.|console\.|process\.|innerHTML|createObjectURL|readAsDataURL|\bimport\s*\(|\brequire\s*\(/u, input);
+    if (input !== "src/checkout/persistent-cart.ts") assert.doesNotMatch(source, /localStorage/u, input);
     if (input !== "src/browser/http.ts") assert.doesNotMatch(source, /globalThis\.fetch|\bfetch\s*\(/u, input);
   }
   assert.ok(result.metafile!.inputs["src/browser/http.ts"]);
@@ -27,7 +28,7 @@ test("L6 checkout graph excludes staff/server/provider/storage and has no mounte
   assert.ok(result.metafile!.inputs["src/checkout/controller.ts"]);
   assert.ok(result.metafile!.inputs["src/checkout/model.ts"]);
   for (const shared of ["browser/dom.ts", "browser/money.ts", "browser/validation.ts", "checkout/cart.ts", "workflows/p6-proof-contract.ts"]) assert.ok(result.metafile!.inputs[`src/${shared}`]);
-  assert.equal(result.outputFiles.length, 4); assert.ok(Object.values(result.metafile!.outputs).every((out) => out.imports.length === 0));
+  assert.equal(result.outputFiles.length, 5); assert.ok(Object.values(result.metafile!.outputs).every((out) => out.imports.length === 0));
   for (const file of ["src/adapters/worker.ts", "src/adapters/node.ts", "src/composition.ts", "src/admin/entry.ts", "../../runtime/index.html"]) {
     assert.doesNotMatch(read(file), /CheckoutTransport|CheckoutController|CheckoutView|checkout\/(?:transport|controller|view)/u, "no hidden/default public checkout activation");
   }
@@ -110,4 +111,13 @@ test("L6 session/cart reconciliation reuse controller/quote/verification owners 
   assert.equal(pkg.scripts["test:checkout-browser"], "tsx --test test/l6-customer.browser.ts");
   assert.ok(read("../development/scripts/verify_project.py").includes('"run", "test:checkout-browser"'), "central verification must execute native customer journeys");
   for (const path of ["src/adapters/worker.ts", "src/adapters/node.ts", "src/composition.ts", "../../runtime/index.html"]) assert.doesNotMatch(read(path), /CheckoutRouteSession|RevisionedCheckoutCart|ReconciledCheckoutCart|checkout\/session/u);
+});
+
+
+test("L6 persistent cart has one native exclusive storage owner, shared quantity/CAS rules and no business persistence or default activation", () => {
+  const source = read("src/checkout/persistent-cart.ts");
+  for (const owner of ["navigator.locks.request", 'mode: "exclusive"', "AbortSignal.timeout(2000)", "checkedCheckoutCartSnapshot", "RevisionedCheckoutCart.restore", "new ReconciledCheckoutCart", "checkoutCartItems", "this.write(cart.snapshot())"]) assert.ok(source.includes(owner), owner);
+  assert.equal((source.match(/localStorage\.setItem\(/gu) ?? []).length, 1);
+  assert.doesNotMatch(source, /sessionStorage|indexedDB|fetch\(|console\.|innerHTML|\.price|\.token|payment_state|new CheckoutController|new CheckoutTransport|setInterval|steal:|ifAvailable:/u);
+  for (const path of ["src/adapters/worker.ts", "src/adapters/node.ts", "src/composition.ts", "../../runtime/index.html"]) assert.doesNotMatch(read(path), /PersistentCheckoutCart|checkout\/persistent-cart/u);
 });

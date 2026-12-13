@@ -6,25 +6,30 @@ import type { Page } from "playwright-core";
 import { createL5BrowserFixture, l5BrowserPng } from "./support/l5-browser-fixture.js";
 import { P5_NOW, TEST_P5_WORKFLOW_INPUT } from "./support/p5-fixtures.js";
 import { resolve } from "node:path";
+import { CHECKOUT_CART_KEY } from "../src/checkout/persistent-cart.js";
 
 const origin = `https://${TEST_P5_WORKFLOW_INPUT.expectedPublicHost}`;
 const route = origin + "/checkout-test/";
-async function fixture() {
+async function fixture(persistent = false) {
   const built = await build({ stdin: { resolveDir: resolve(import.meta.dirname, ".."), contents: `
     import { CheckoutRouteSession } from './src/checkout/session.ts';
     import { RevisionedCheckoutCart, ReconciledCheckoutCart } from './src/checkout/cart-reconciliation.ts';
-    const store = new RevisionedCheckoutCart([{productId:'right-sofa',variantId:'standard',q:1}]);
+    import { PersistentCheckoutCart } from './src/checkout/persistent-cart.ts';
+    void (async () => {
+    const initial = [{productId:'right-sofa',variantId:'standard',q:1}];
+    const store = ${persistent} ? await PersistentCheckoutCart.open(window, () => initial) : new RevisionedCheckoutCart(initial);
     const session = new CheckoutRouteSession(document.getElementById('checkout-root'), {
-      cart: new ReconciledCheckoutCart(store), connection: {now: () => ${P5_NOW}},
+      cart: ${persistent} ? store.checkout : new ReconciledCheckoutCart(store), connection: {now: () => ${P5_NOW}},
       prepareVerification: async () => ({mount(host) { host.append(document.createTextNode('Synthetic verification')); return {
         takeToken: () => 'synthetic-native-customer-verification', reset() {}, destroy() {host.replaceChildren()}
       } }})
     });
-    window.syntheticCheckout = { quantities: () => store.snapshot().lines.map(x => x.q), replace: q => store.replace(q === 0 ? [] : [{productId:'right-sofa',variantId:'standard',q}]) };
+    window.syntheticCheckout = { quantities: () => store.snapshot().lines.map(x => x.q), replace: q => store.replace(q === 0 ? [] : [{productId:'right-sofa',variantId:'standard',q}]), adjust: delta => store.change('right-sofa','standard',delta) };
+    })();
   ` }, bundle: true, write: false, platform: "browser", format: "iife", target: "es2022", minify: true });
   const f = await createL5BrowserFixture({ publicScript: built.outputFiles[0]!.text });
   const page = await f.context.newPage(); const errors: string[] = []; page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto(route); return { ...f, page, browserErrors: errors };
+  await page.goto(route); await page.waitForFunction(() => "syntheticCheckout" in window); return { ...f, page, browserErrors: errors };
 }
 const state = async (page: Page, kind: string) => { await page.locator(`[data-rf-checkout][data-rf-state="${kind}"]`).waitFor(); };
 const quantities = async (page: Page) => await page.evaluate(() => (window as unknown as { syntheticCheckout: { quantities(): number[] } }).syntheticCheckout.quantities());
@@ -114,4 +119,55 @@ test("L6 native invalid proof and stale server quote fail closed without replace
     await g.page.getByRole("button", { name: "Confirm and upload this proof", exact: true }).click(); await state(g.page, "support");
     assert.equal(g.fixture.calls.put, 0); assert.equal(await g.page.locator('input[type="file"]').count(), 0); assert.doesNotMatch(await g.page.locator("body").innerText(), /PRIVATE-not-really-png/u); await safety(g.page, g.browserErrors);
   } finally { await g.close(); }
+});
+
+
+async function adjustment(page: Page, delta: number) {
+  await page.evaluate((n) => (window as unknown as { syntheticCheckout: { adjust(delta: number): Promise<void> } }).syntheticCheckout.adjust(n), delta);
+}
+async function cartStorageOnly(page: Page) {
+  const saved = await page.evaluate(() => ({ keys: Object.keys(localStorage), value: localStorage.getItem("rf-cart-v2"), session: sessionStorage.length }));
+  assert.deepEqual(saved.keys, [CHECKOUT_CART_KEY]); assert.equal(saved.session, 0);
+  assert.doesNotMatch(saved.value!, /Synthetic Native Customer|01012345678|example\.test|address|capability|turnstile|reference|payment|quote|price|token/u);
+  assert.equal(JSON.parse(saved.value!).version, 1);
+}
+
+test("L6 native persistent two-tab cart serializes additions and late COD debit; reload keeps cart but cannot restart an order", { timeout: 60000 }, async () => {
+  const f = await fixture(true);
+  try {
+    const other = await f.context.newPage(); await other.goto(route); await other.waitForFunction(() => "syntheticCheckout" in window);
+    await ready(f.page); await customer(f.page);
+    let release!: () => void; f.controls.delayNextMutation = new Promise<void>((yes) => { release = yes; });
+    await f.page.getByRole("button", { name: "Confirm and place this order", exact: true }).click(); await state(f.page, "submitting");
+    await Promise.all([adjustment(f.page, 2), adjustment(other, 3)]); assert.deepEqual(await quantities(other), [6]);
+    release(); await state(f.page, "receipt"); await f.page.waitForFunction(() => JSON.parse(localStorage.getItem("rf-cart-v2")!).lines[0]?.q === 5);
+    assert.deepEqual(await quantities(f.page), [5]); assert.deepEqual(await quantities(other), [5]);
+    assert.equal((await f.fixture.database.query("SELECT id FROM orders")).rows.length, 1); await cartStorageOnly(f.page);
+    await f.page.reload(); await f.page.getByText(/do not start another/u).waitFor(); assert.equal(await f.page.locator("form").count(), 0); assert.deepEqual(await quantities(f.page), [5]);
+    assert.deepEqual(f.errors, []); assert.deepEqual(f.browserErrors, []);
+  } finally { await f.close(); }
+});
+
+test("L6 native persistent held Web Lock times out without late writes; other-tab remove/readd invalidates the quoted revision", { timeout: 60000 }, async () => {
+  const f = await fixture(true);
+  try {
+    const other = await f.context.newPage(); await other.goto(route); await other.waitForFunction(() => "syntheticCheckout" in window);
+    await ready(f.page); await customer(f.page);
+    await other.evaluate(() => {
+      const host = window as unknown as { releaseLock: () => void; held: boolean };
+      void navigator.locks.request("rf-cart-v2", () => new Promise<void>((resolve) => { host.releaseLock = resolve; host.held = true; }));
+    });
+    await other.waitForFunction(() => (window as unknown as { held: boolean }).held);
+    const before = await f.page.evaluate(() => localStorage.getItem("rf-cart-v2"));
+    const error = await f.page.evaluate(async () => {
+      try { await (window as unknown as { syntheticCheckout: { adjust(n: number): Promise<void> } }).syntheticCheckout.adjust(1); return "UNEXPECTED"; }
+      catch (error) { return (error as Error).message; }
+    });
+    assert.match(error, /cart is unavailable/u); await other.evaluate(() => (window as unknown as { releaseLock(): void }).releaseLock());
+    await f.page.evaluate(() => navigator.locks.request("rf-cart-v2", () => {}));
+    assert.equal(await f.page.evaluate(() => localStorage.getItem("rf-cart-v2")), before, "timed-out writer cannot run late");
+    await adjustment(other, -1); await adjustment(other, 1); assert.deepEqual(await quantities(f.page), [1]);
+    await f.page.getByRole("button", { name: "Confirm and place this order", exact: true }).click(); await state(f.page, "idle"); await f.page.getByText(/cart changed/u).waitFor();
+    assert.equal((await f.fixture.database.query("SELECT id FROM orders")).rows.length, 0); await cartStorageOnly(f.page); assert.deepEqual(f.errors, []); assert.deepEqual(f.browserErrors, []);
+  } finally { await f.close(); }
 });
