@@ -109,3 +109,6 @@
 /* Public presentation: measurement is private, noninteractive and never visible. */
 .rf-cutout-measure{position:absolute;visibility:hidden;white-space:nowrap;font:800 100px Inter,system-ui,sans-serif;letter-spacing:-.055em}
 /* End public presentation. */
+
+/* Decorative words must not paint unmeasured geometry before the existing decoded reveal. */
+#intro:not(.is-ready) .rf-cutout-words{visibility:hidden}

@@ -317,6 +317,7 @@ kill(){this.on=0;this.ro.disconnect();this.io.disconnect();try{this.r.dispose();
   previous.addEventListener("click", () => go(current - 1, { announce: true }));
   next.addEventListener("click", () => go(current + 1, { announce: true }));
   addEventListener("keydown", event => {
+    if (!root.classList.contains("is-ready") || document.body.classList.contains("cop") || document.getElementById("ov")?.classList.contains("full")) return;
     const tag = document.activeElement && document.activeElement.tagName;
     if (tag && /INPUT|TEXTAREA|SELECT/.test(tag)) return;
     if (event.key === "ArrowRight") go(current + 1, { announce: true });
@@ -534,7 +535,7 @@ document.addEventListener("pointerdown",e=>{if(!e.target.closest(".sw2,.rs")&&ac
 addEventListener("scroll",navS,{passive:true});
 function syncRoute(){if(location.hash==="#checkout"){if(!COP)openCheckout({fromHistory:true})}else{if(COP)closeCheckout(null,{fromHistory:true});if(location.hash==="#all"&&!ALLP)swapAll(1);else if(location.hash!=="#all"&&ALLP)closeC()}}
 addEventListener("popstate",syncRoute);addEventListener("hashchange",syncRoute);
-addEventListener("keydown",e=>{if(e.key=="Escape"){const policyDialog=$("#rfPolicyDialog");if(policyDialog&&policyDialog.open){e.preventDefault();closePolicyDialog();return}const menuOpen=document.querySelector("[data-rf-menu].is-open"),mobOpen=document.querySelector("#nav.mob-open,.ht.mob-open"),o=ov.classList.contains("full"),dOpen=$("#dr").classList.contains("show");closeO();closeD();closeS();closeCategoryMenus(!!menuOpen);closeMobNav();if(!o&&!dOpen&&!menuOpen&&!mobOpen){if(COP)closeCheckout("#shop");else closeC()}}if(!ov.classList.contains("full")&&!COP&&window.__RF_INTRO&&!(e.target&&e.target.closest&&e.target.closest("input,textarea,select"))){if(e.key=="ArrowRight")window.__RF_INTRO.nudge(1);if(e.key=="ArrowLeft")window.__RF_INTRO.nudge(-1)}});
+addEventListener("keydown",e=>{if(e.key=="Escape"){const policyDialog=$("#rfPolicyDialog");if(policyDialog&&policyDialog.open){e.preventDefault();closePolicyDialog();return}const menuOpen=document.querySelector("[data-rf-menu].is-open"),mobOpen=document.querySelector("#nav.mob-open,.ht.mob-open"),o=ov.classList.contains("full"),dOpen=$("#dr").classList.contains("show");closeO();closeD();closeS();closeCategoryMenus(!!menuOpen);closeMobNav();if(!o&&!dOpen&&!menuOpen&&!mobOpen){if(COP)closeCheckout("#shop");else closeC()}}});
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove("show"),2300)}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.05,rootMargin:"120px 0px"});
 function rv(){requestAnimationFrame(()=>$$(".rv:not(.in)").forEach(e=>{const r=e.getBoundingClientRect();if(r.top<innerHeight*1.15&&r.bottom>-80)e.classList.add("in");else io.observe(e)}))}

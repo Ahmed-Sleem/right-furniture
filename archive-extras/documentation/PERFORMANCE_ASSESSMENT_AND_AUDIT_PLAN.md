@@ -1,5 +1,7 @@
 # L9 chunk24 — measured performance assessment and full-project audit plan
 
+Historical chunk24 baseline sections precede the **Chunk25 current disposition** below; that current section supersedes initial layout status only.
+
 Date: 2026-11-29. Baseline source: `3cac9d6020412dd11832672045dfe705d53d2379`. **Assessment and audit planning only; no production optimization or full-audit/launch acceptance claim.** Current application code, assets, headers, dependencies and activation defaults are unchanged. Use [repository map](REPOSITORY_MAP.md) §3.46 and [complete launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md) for ownership/release gates.
 
 ## Reproduction and bounds
@@ -83,3 +85,34 @@ Use existing launch-plan L8/L9 exits, not a parallel roadmap replacing them. Aud
 ### Restored verification receipt
 
 171project/375backend/strictTS/build/audit0/public3viewport-font/native11/packaged3 PASS; independent51/51; focused current-doc/provenance127/127. Fresh locked install161installed/162audited/0vulnerabilities,16meaningful faults restored/two manual reviews,974text credential scan0new candidates, protected production/default/owner files unchanged, diff check passed. Exact active-branch CI/remote/clean proof follows publication, not a deployment or L8/L9/full-audit acceptance claim.
+
+## Chunk25 current disposition — geometry fixed locally, image-loading work still OPEN
+
+2026-11-29; supersedes the chunk24 baseline's initial layout status only. **GAP-L9-INTRO-LAYOUT locally fixed** for the initial unmeasured decorative-word shifts; small splash/font/nav shifts remain observed. **GAP-L9-INTRO-LOADING remains OPEN**, as does GAP-L9-INTERACTION-ASSESSMENT. Audit partA is partially complete, not all intro performance work or partsB–I.
+
+Causal isolation first appended one test-only CSS response rule over baseline449e605 (unmodified module, deliberately altered diagnostic response): desktop CLS0.283396→0.001162/narrow0.103338→0.000157, unchanged readiness/LCP. This identifies pre-ready decorative title paint, not a reason to hide useful content longer. Production fix uses the existing `#intro.is-ready` boundary: only `.rf-cutout-words` are `visibility:hidden` before measured layout; they remain measurable, then reveal in the same task/time as before. Existing words were already decorative/aria-hidden. Images, descriptions, controls, all-five decode/fonts gate, preload order, autoplay, geometry math and post-readiness incoming/outgoing transitions are unchanged. MDN's [visibility reference source](https://github.com/mdn/content/blob/main/files/en-us/web/css/reference/properties/visibility/index.md) confirms hidden retains layout, unlike display:none. No production telemetry, observer filtering or arbitrary delay was introduced.
+
+The new full-page native test also exposed duplicate ArrowRight/Left ownership (intro listener plus general Escape dispatcher), skipped by the isolated intro VM. Removed the general dispatcher's arrow handling; the intro listener is now the one owner with existing product-modal/checkout-body/text-input suppression and explicit no-navigation-before-ready. Physical keys now move exactly one piece in either direction. General Escape behavior, auto/swipe/button controls and staff/payment/cart authority stay unchanged.
+
+### Same-setting before/after, three sequential samples per profile
+
+Exact unchanged-package measurement procedure/profile/cache/motion from chunk24; new before samples used449e605 again in this continuation. Before Worker script SHA256 `3ea78ca3dad8a8ff46aa7979e7b0d8f24a05a97dccfd3518e4f13f8a18d971f5`, final after `469d0e094f347ff3375307a9d75b73a3208a3d466a6d515e89e831c0e993e617`. OS-temp evidence `/tmp/rf-chunk25-{before,after-final}.json` and matching logs; original raw files are not checked in.
+
+| Profile | Before CLS (all3) | After CLS (runs1/2/3) | Median readiness before→after | Median pre-input LCP before→after |
+|---|---:|---|---|---|
+| desktop | 0.283396 | 0.001162 /0.001162 /0.001162 | 1436→1440ms | 336→344ms, splash logo |
+| narrow | 0.103338 | 0.000097 /0.000097 /0.000157 | 7881→7856ms | 9388→9332ms, active description |
+
+This is a **measured local layout-stability improvement**, NOT a loading-speed/field-INP/deployed/physical-phone claim. No meaningful readiness/LCP improvement is claimed. Resource counts stay33desktop/29narrow; body bytes grow77 to1,468,349desktop/1,427,313narrow. Canonical intro CSS9421→9574bytes (+153), classic JS91966→91890 (-76); deterministic gzip9/mtime0 CSS2581→2652/JS29153→29120. Byte change is footprint, not a runtime speed claim. Sampled interaction median desktop224→208ms/narrow208→272ms varied and is NOT INP or evidence of improvement/regression causality; representative interaction/deployed acceptance remains open. Do not hide the remaining≈7.9s narrow readiness problem behind the improved CLS result.
+
+### Regression coverage and review
+
+Centrally discovered native `intro-readiness.test.ts` reuses official Worker build/package/HTTPS/probe fixtures. It holds actual cutout responses before release, proves hidden-but-measurable five-word loading geometry (controls not hidden), no premature key navigation or first-load word shift, then all-five decode/readiness/reveal and single-step forward/reverse navigation. It verifies outgoing words stay visible, normal/reduced transitions, viewport resize/safe bounds/no horizontal overflow and no eager vendor/models/widget/provider work. Separate font+one-image404 case asserts the failures truly happened and existing rejection fallback still reveals. Product-modal guard uses the actual product UI; checkout guard uses only its synthetic `cop` visual state, without mounting a provider widget/submitting checkout; real checkout journeys remain covered elsewhere. No timing pass/fail budget.
+
+Native test development found a masked check: an input retained focus after closing search, so the input guard rescued a broken checkout guard. Test now focuses a non-input control first; the broken checkout guard genuinely fails. Initial screenshots also caught the legitimate900ms product close animation still in progress; the test now awaits actual overlay retirement, not a sleep. Desktop/narrow/reduced and blocked-font/failure screenshots are OS-temp artifacts, manually reviewed. Reversible `intro-readiness-correction.json` is applied first only in provenance identity tests; semantic/browser tests consume real current emitted bytes. Builder removes only obsolete digest assets. Two manual reviews trace (1) visibility/readiness/geometry/five-image/motion semantics and real key ownership, (2) unmasked guard subjects, error cleanup/serialization/synthetic-vs-real boundaries, provenance chain, screenshots and complete source diff. Final restored/fault/publication receipts follow in permanent logs.
+
+Next bounded work remains intro loading causal isolation (five-cutout contention/repeated no-store initial hero), then audit partsB–H and end-only all22 owner/P0b acceptance. Do not relax public/admin cache policy, change provider/default activation, renew intents or repeat completed scheduler/cart-estimate work. Paymob stays disabled/last.
+
+Chunk25 final proof: restored central172project/376backend/strictTS/build/audit0/public3viewport-font/native11/packaged3; independent52/52; final focused135/135, including latest readable full-hash provenance.18meaningful faults restored, two reviews/screenshots/fresh install/976textscan0new/protected-boundary/diff checks PASS. Staged public241files/75429639bytes/max3115291 (+77), Worker955.10KiB raw/218.26KiB gzip. Publication exactCI/remote/clean follows in Git/CI/final report; no deployment or full-audit acceptance.
+
+Final review also anchored resize assertions to the current native viewport height, not just mutually consistent old geometry. Removing the real resize listener now fails that exact assertion; restored native check passes. This18th fault is included in the final campaign.

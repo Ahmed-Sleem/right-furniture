@@ -84,3 +84,11 @@ test('cart estimate correction preserves its pre-edit source record without chan
   assert.match(current, /<h2>Cart estimate<\/h2>/u);
   assert.match(current, /<span>Estimated total<\/span>/u);
 });
+
+test('intro readiness correction reverses only declared latest source/digest edits without replacing current semantic styles', () => {
+  const { introReadiness, introReadinessBaseline } = require('./support/presentation-baseline');
+  assert.equal(introReadiness.commit, '449e605bb5785ab537f4ed5e630786c62f3016f0');
+  assert.deepEqual(Object.keys(introReadiness.files).sort(), ['archive-extras/frontend/scripts/storefront.js', 'archive-extras/frontend/styles/intro.css', 'runtime/index.html']);
+  for (const [file, info] of Object.entries(introReadiness.files)) assert.equal(createHash('sha256').update(introReadinessBaseline(file, read(file))).digest('hex'), info.sha256, file);
+  assert.match(publicDocument(), /#intro:not\(\.is-ready\) \.rf-cutout-words\{visibility:hidden\}/u);
+});
