@@ -10,6 +10,7 @@ const warranty = load('warranty-correction.json');
 const catalogue = load('catalogue-handoff.json');
 const cartEstimate = load('cart-estimate-correction.json');
 const introReadiness = load('intro-readiness-correction.json');
+const introLoading = load('intro-loading-correction.json');
 function reverseDeclaredEdits(file, source, registry) {
   const info = registry.files[file];
   if (!info) return source;
@@ -19,9 +20,10 @@ function reverseDeclaredEdits(file, source, registry) {
   }
   return source;
 }
-function introReadinessBaseline(file, source) { return reverseDeclaredEdits(file, source, introReadiness); }
+function introLoadingBaseline(file, source) { return reverseDeclaredEdits(file, source, introLoading); }
+function introReadinessBaseline(file, source) { return reverseDeclaredEdits(file, introLoadingBaseline(file, source), introReadiness); }
 function cartEstimateBaseline(file, source) { return reverseDeclaredEdits(file, introReadinessBaseline(file, source), cartEstimate); }
 function catalogueBaseline(file, source) { return reverseDeclaredEdits(file, cartEstimateBaseline(file, source), catalogue); }
 function warrantyBaseline(file, source) { return reverseDeclaredEdits(file, catalogueBaseline(file, source), warranty); }
 function presentationBaseline(file, source) { return reverseDeclaredEdits(file, warrantyBaseline(file, source), presentation); }
-module.exports = { introReadinessBaseline, introReadiness, presentationBaseline, presentation, warrantyBaseline, warranty, catalogueBaseline, catalogue, cartEstimateBaseline, cartEstimate };
+module.exports = { introLoadingBaseline, introLoading, introReadinessBaseline, introReadiness, presentationBaseline, presentation, warrantyBaseline, warranty, catalogueBaseline, catalogue, cartEstimateBaseline, cartEstimate };

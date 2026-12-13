@@ -32,11 +32,14 @@ test("intro readiness keeps decorative words measurable but unpainted until deco
         failed = failure; pending = new Promise<void>((resolve) => { release = resolve; });
         const context = await native.browser.newContext({ viewport: { width, height: 900 }, ignoreHTTPSErrors: true, reducedMotion: motion, serviceWorkers: "block" });
         try {
-          const page = await context.newPage(); page.setDefaultTimeout(20000); const errors: string[] = []; const paths: string[] = []; const foreign: string[] = [];
+          const page = await context.newPage(); page.setDefaultTimeout(20000); const errors: string[] = []; const paths: string[] = []; const foreign: string[] = []; const cutoutCache: string[] = [];
+          page.on("response", (response) => { if (new URL(response.url()).pathname.includes("/intro/product-cutouts/") && response.status() === 200) cutoutCache.push(response.headers()["cache-control"] ?? "missing"); });
           page.on("pageerror", (error) => errors.push(error.message));
           page.on("request", (request) => { const url = new URL(request.url()); paths.push(url.pathname); if (url.origin !== `https://${host}`) foreign.push(url.origin); });
           const cdp = await installLabProbe(page, LAB_PROFILES[0]!);
           assert.equal((await page.goto(`https://${host}/`, { waitUntil: "domcontentloaded" }))?.status(), 200);
+          assert.equal(await page.locator('link[rel="preload"][href*="/product-cutouts/"]').count(), 0, "Cutout preload hints must not compete with their actual decoded image consumers");
+          assert.deepEqual(await page.locator('link[rel="preload"][as="image"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")).sort()), ["assets/brand/logo-dark.svg", "assets/brand/logo.svg"], "Preserve both existing brand preload hints");
           await page.waitForFunction(() => Boolean((window as unknown as IntroHost).__RF_INTRO));
           assert.equal(await page.evaluate(() => (window as unknown as IntroHost).__RF_INTRO.getState().ready), false, "Held cutouts must keep original decoded readiness pending");
           const before = await page.locator(".rf-cutout-word").evaluateAll((words) => words.map((word) => ({ visibility: getComputedStyle(word).visibility, display: getComputedStyle(word).display, width: word.getBoundingClientRect().width, hidden: word.getAttribute("aria-hidden") })));
@@ -50,6 +53,7 @@ test("intro readiness keeps decorative words measurable but unpainted until deco
           await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
           const observed = await readLabProbe(page);
           assert.ok(!observed.shifts.some((entry) => entry.sources?.some((source) => source.includes("rf-cutout-word"))), "No initially unmeasured word may contribute a layout shift");
+          assert.deepEqual(cutoutCache, Array(failure ? 4 : 5).fill("no-store"), "Canonical cutouts must retain the existing no-store policy, not mask duplicate hints with cache relaxation");
           const state = await page.evaluate(() => (window as unknown as IntroHost).__RF_INTRO.getState());
           assert.deepEqual(state.ids, ["right-sofa", "flick", "couchy", "ety", "tri"]); assert.equal(state.count, 5);
           for (const image of await page.locator(".rf-cutout-picture img").evaluateAll((images) => images.map((image) => ({ complete: (image as HTMLImageElement).complete, width: (image as HTMLImageElement).naturalWidth })))) {

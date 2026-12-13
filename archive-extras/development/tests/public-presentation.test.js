@@ -92,3 +92,13 @@ test('intro readiness correction reverses only declared latest source/digest edi
   for (const [file, info] of Object.entries(introReadiness.files)) assert.equal(createHash('sha256').update(introReadinessBaseline(file, read(file))).digest('hex'), info.sha256, file);
   assert.match(publicDocument(), /#intro:not\(\.is-ready\) \.rf-cutout-words\{visibility:hidden\}/u);
 });
+
+test('intro loading correction removes only redundant cutout hints while preserving brands and immutable pre-edit provenance', () => {
+  const { introLoading, introLoadingBaseline } = require('./support/presentation-baseline');
+  assert.equal(introLoading.commit, '805f4901003a9d8e1056e024de4c25b28a6522a6');
+  assert.deepEqual(Object.keys(introLoading.files), ['runtime/index.html']);
+  for (const [file, info] of Object.entries(introLoading.files)) assert.equal(createHash('sha256').update(introLoadingBaseline(file, read(file))).digest('hex'), info.sha256, file);
+  const head = read('runtime/index.html').split('</head>')[0];
+  assert.doesNotMatch(head, /<link[^>]*rel="preload"[^>]*product-cutouts/u);
+  for (const name of ['logo-dark', 'logo']) assert.match(head, new RegExp(`<link rel="preload" as="image" type="image/svg\\+xml" href="assets/brand/${name}\\.svg">`, 'u'));
+});

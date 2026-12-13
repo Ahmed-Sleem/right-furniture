@@ -58,6 +58,11 @@ test("actual unchanged package exposes native LCP/CLS/longtask/event observation
       assert.ok(sample.landing.resources.length > 0); assert.ok(sample.landing.resources.every((r) => Number.isFinite(r.bytes) && r.bytes >= 0));
       assert.ok(sample.interaction.resources.length >= sample.landing.resources.length);
       assert.ok(!sample.landing.resources.some((r) => /three-bundle|\.glb$|\.usdz$|turnstile/u.test(r.path)));
+      for (const name of ["right-sofa", "flick", "couchy", "ety", "tri"]) {
+        const path = `/assets/intro/product-cutouts/${name}.webp`;
+        assert.equal(sample.landing.requestedPaths.filter((requested) => requested === path).length, 1, `Exactly one real ${name} request, not merely one completed timing`);
+        assert.equal(sample.landing.resources.filter((resource) => resource.path === path && resource.initiator === "img" && resource.bytes > 0).length, 1, `Exactly one completed image transfer per cutout: ${name}`);
+      }
     }
   } finally { await rm(temporary, { recursive: true, force: true }); }
 });
