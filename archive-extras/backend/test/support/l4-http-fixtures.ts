@@ -6,6 +6,7 @@ import type { ApplicationCompositionDependencies } from "../../src/composition.j
 import type { AdminShellOptions } from "../../src/security/admin-shell.js";
 import { L4InstapayReceiptService } from "../../src/workflows/l4-instapay-receipt.js";
 import { validateP5WorkflowConfig } from "../../src/workflows/p5-config.js";
+import { SignedP5QuoteTokens } from "../../src/workflows/p5-signed-quote.js";
 import { P5OrderRepository } from "../../src/workflows/p5-repository.js";
 import { P6ProofCapabilityService } from "../../src/workflows/p6-capability.js";
 import { P6ProofRepository } from "../../src/workflows/p6-repository.js";
@@ -13,7 +14,7 @@ import { P6ProofWorkflow } from "../../src/workflows/p6-workflow.js";
 import { createMigratedSyntheticDatabase, pgliteExecutor } from "./pglite.js";
 import { TEST_ADMIN_SECURITY_INPUT } from "./access-fixtures.js";
 import { createP6SequenceFactory, SyntheticPrivateObjectStore } from "./p6-fixtures.js";
-import { P5_NOW, TEST_P5_WORKFLOW_INPUT, createOrderReferenceFactory, createSequenceFactory, createSyntheticQuoteTokens, p5OrderBody, p5PublicRequest, p5QuoteBody } from "./p5-fixtures.js";
+import { P5_NOW, TEST_P5_WORKFLOW_INPUT, createOrderReferenceFactory, createSequenceFactory, p5OrderBody, p5PublicRequest, p5QuoteBody } from "./p5-fixtures.js";
 
 const host = TEST_P5_WORKFLOW_INPUT.expectedPublicHost;
 const encoder = new TextEncoder();
@@ -39,7 +40,7 @@ export async function createL4HttpFixture(adminOptions?: AdminShellOptions) {
     async delete(objectKey) { calls.delete++; await objects.delete(objectKey); },
   });
   const publicDependencies = {
-    repository, quoteTokens: createSyntheticQuoteTokens(),
+    repository, quoteTokens: new SignedP5QuoteTokens(encoder.encode("synthetic-quote-signing-key-000001"), TEST_P5_WORKFLOW_INPUT, { now: () => now }),
     turnstileVerifier: { async verify(input: { token: string; expectedAction: string; expectedHostname: string }) {
       calls.turnstile++;
       if (controls.turnstile === "throw") throw new Error("synthetic secret verifier failure");

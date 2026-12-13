@@ -164,7 +164,7 @@ export function createP5PublicRequestHandler(
     assertExpectedPublicRequest(context.req.raw, config);
     const submission = parseP5OrderSubmission(await readBoundedJsonBody(context.req.raw, config.publicBodyLimitBytes));
     await verifyOrderTurnstile(dependencies.turnstileVerifier, submission.turnstileToken, config);
-    const verifiedQuote = await dependencies.quoteTokens.verify(submission.quoteToken);
+    const verifiedQuote = await dependencies.quoteTokens.verify(submission.quoteToken, submission.items);
     if (verifiedQuote === undefined) {
       throw new P5DomainError("quote_stale");
     }
