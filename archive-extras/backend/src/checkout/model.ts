@@ -1,5 +1,5 @@
 /** Checkout input/display projection only; P5 owns prices/contact rules and P8/P6 own receipt/payment/proof authority. */
-import { z } from "zod";
+import * as z from "zod";
 import { parseP5QuoteRequest, parseP5OrderSubmission, P5_CART_LINE_LIMIT, type P5QuoteRequest } from "../workflows/p5-validation.js";
 import { sameP5CartLines } from "../workflows/p5-quote-token.js";
 import { normalizeBoundedPlainText } from "../workflows/p4-validation.js";

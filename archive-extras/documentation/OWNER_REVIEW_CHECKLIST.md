@@ -57,3 +57,5 @@ Current chunk11: opt-in route/cart reconciliation now has native synthetic custo
 Current chunk12: owner review/account/operational tasks stay at the end, as requested. Native two-tab persistent cart proof is a code prerequisite, not actual catalogue checkout activation; please do not test checkout or send money yet. All22 items above remain pending. Keep the one simple application; no new owner tasks added.
 
 Current chunk13: actual catalogue migration, cart controls, route/form/theme, desktop COD and mobile InstaPay now have opt-in native synthetic evidence. The public preview still does not call that mount. Please wait for the completed review environment; official widget/feature/Worker packaging and final audit remain, and all22 owner tasks stay at the end and unchecked.
+
+Current chunk14: preparing for launch within the existing simple e-commerce scope, not a demo. A real browser entry now replaces test-only startup; server bindings, Worker packaging and cleanup/audit must still be finished before review/launch. No new owner task or approval checkbox added; all22 tasks remain at the end and unchecked.

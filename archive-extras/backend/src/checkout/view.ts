@@ -1,5 +1,6 @@
 /** Unmounted native checkout: one controller, resolved-cart input and injected verification widget, no provider/storage owner. */
 import "../browser/validation.js";
+import { checkoutPaymentMethods, type CheckoutPaymentMethod } from "./configuration.js";
 import { actionButton, buttonElement, focusContent, tableElement, textElement } from "../browser/dom.js";
 import { formatEgp } from "../browser/money.js";
 import { P5_PUBLIC_TEXT_LIMITS, type P5CartLineInput } from "../workflows/p5-validation.js";
@@ -13,11 +14,7 @@ import { checkoutCartItems, checkoutCartRequest, type CheckoutCartSource } from 
 export interface CheckoutVerification {
   mount(container: HTMLElement, operation: "order" | "proof"): { takeToken(): string | undefined; reset(): void; destroy(): void };
 }
-export type CheckoutPaymentMethod = "cod" | "instapay";
-export function checkoutPaymentMethods(input: unknown = ["cod", "instapay"]): readonly CheckoutPaymentMethod[] {
-  if (!Array.isArray(input) || input.length === 0 || input.length > 2 || new Set(input).size !== input.length || [...input].some((method) => method !== "cod" && method !== "instapay")) throw new Error("Checkout is unavailable.");
-  return Object.freeze([...input] as CheckoutPaymentMethod[]);
-}
+export { checkoutPaymentMethods, type CheckoutPaymentMethod } from "./configuration.js";
 export interface CheckoutViewOptions {
   readonly cart: CheckoutCartSource;
   readonly paymentMethods?: readonly CheckoutPaymentMethod[];

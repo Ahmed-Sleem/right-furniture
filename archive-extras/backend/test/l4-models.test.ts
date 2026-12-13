@@ -44,11 +44,17 @@ test("L4 models distinguish safe original instructions, pending review and suppo
   raw.instapay.instructions.recipient_label = "Changed";
   if (receipt.kind !== "manual_transfer_awaiting_proof") throw new Error("receipt required");
   assert.equal(receipt.instructions.recipientLabel, "Synthetic Recipient");
+  const approved = wire(); approved.instapay.instructions.recipient_address = "approved-recipient@instapay";
+  const displayed = p8PublicReceipt({ status: 201, data: approved }, P5_NOW);
+  assert.equal(displayed.kind, "manual_transfer_awaiting_proof");
+  if (displayed.kind !== "manual_transfer_awaiting_proof") throw new Error("Expected bounded original transfer display");
+  assert.equal(displayed.instructions.recipientAddress, "approved-recipient@instapay");
+  assert.equal(displayed.paymentState, "awaiting_proof");
   for (const instapay of [undefined, { kind: "support_required", proof_upload: { capability: "discard" } }]) {
     assert.deepEqual(p8PublicReceipt({ status: 200, data: { ...wire(), instapay } }, P5_NOW), { kind: "manual_transfer_support_required", reference });
   }
   assert.deepEqual(p8PublicReceipt({ status: 200, data: wire() }, P5_NOW + 60000), { kind: "manual_transfer_support_required", reference });
-  for (const instapay of [null, {}, { ...wire().instapay, transfer_code: "bad code" }, { ...wire().instapay, expected_total_piastres: 1.1 }, { ...wire().instapay, currency: "USD" }, { ...wire().instapay, proof_upload: { capability: "", expires_at: "not-date" } }, { ...wire().instapay, proof_upload: { capability: "a", expires_at: "2027-02-30T10:00:00Z" } }, { ...wire().instapay, instructions: { ...wire().instapay.instructions, recipient_address: "real@example.com" } }]) {
+  for (const instapay of [null, {}, { ...wire().instapay, transfer_code: "bad code" }, { ...wire().instapay, expected_total_piastres: 1.1 }, { ...wire().instapay, currency: "USD" }, { ...wire().instapay, proof_upload: { capability: "", expires_at: "not-date" } }, { ...wire().instapay, proof_upload: { capability: "a", expires_at: "2027-02-30T10:00:00Z" } }, { ...wire().instapay, instructions: { ...wire().instapay.instructions, recipient_address: "<script>" } }]) {
     assert.deepEqual(p8PublicReceipt({ status: 200, data: { ...wire(), instapay } }, P5_NOW), { kind: "error" });
   }
   for (const badReference of ["RF-short", `RF-${"A".repeat(129)}`]) assert.deepEqual(p8PublicReceipt({ status: 200, data: { ...wire(), reference: badReference } }, P5_NOW), { kind: "error" });

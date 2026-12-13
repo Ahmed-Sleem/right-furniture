@@ -729,3 +729,13 @@ Owner tasks at the end, as requested; no account setup, payment or unfinished-ch
 
 
 Chunk13 bounded catalogue handoff verified:168project/304backend/106L6/9native customer/4protected/public3-config, TS/build/audit0,43 meaningful detected/restored faults and two manual reviews. See map§3.35 and matching implementation-log evidence. No public activation or complete-plan claim; production feature/widget binding, one-Worker packaging, cleanup/measured optimization/full audit and all22 end-only owner/operations gates remain open. Exact current-branch publication/CI/remote/clean proof follows validation.
+
+
+## L6 chunk14 — real launch browser entry (2026-11-29)
+
+Launch preparation, not a demo: the real deferred checkout entry now reads strictly validated public metadata and uses the existing cart/session/form and official verification loader. No test mounting script, token, clock, transport or provider bypass is configurable in the product entry. One shared validator owns enabled methods/exact-origin bootstrap config; the build emits one hashed/licensed/budgeted public script into ignored backend/dist. Bounded real-recipient display is separated from the synthetic backend's test-domain restriction; no default recipient or payment-success shortcut is supplied. Native COD/InstaPay tests use this actual artifact and intercept only the provider script response, not application fetch/storage/HTML/locks. See repository map§3.36 for design, source and verification evidence.
+
+No public activation: legacy Pages/default Worker are unchanged. GAP-LAUNCH-BINDINGS remains open for real server feature/recipient/widget/Access/database/storage configuration; GAP-LAUNCH-PACKAGE remains open for the one-Worker static/API/header/CSP/budget/emulation package. Full integrated customer/staff acceptance, obsolete/demo-copy cleanup, measured optimization and final audit also remain unfinished. These must be completed for launch, not left as demo substitutes. Owner tasks at the end; All22 owner checks remain pending. Keep the simple agreed scope and approved1-year warranty/bed-only assembly/EGP1000/14day/phone-only policies. Paymob last and disabled.
+
+
+Chunk14 verified:168project/310backend/112L6/11customer-native/4protected/public3-config, TS/build/audit0,33 meaningful detected/restored faults and two reviews; matching map§3.36/implementation-log evidence. Product entry has no test startup/default recipient and uses the existing official verification loader. No operational activation; real server bindings/one-Worker package/final cleanup/audit and all22 end-only owner tasks remain launch blockers. Keep scope simple and complete for launch, not a demo.

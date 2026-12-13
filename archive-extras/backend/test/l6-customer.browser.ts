@@ -9,6 +9,9 @@ import { resolve, extname, sep } from "node:path";
 import { readFile } from "node:fs/promises";
 import { CHECKOUT_CART_KEY } from "../src/checkout/persistent-cart.js";
 
+import { buildCheckoutSite } from "../scripts/build-checkout.js";
+import { publicCheckoutMetadata } from "../src/checkout/configuration.js";
+
 const origin = `https://${TEST_P5_WORKFLOW_INPUT.expectedPublicHost}`;
 const route = origin + "/checkout-test/";
 async function fixture(persistent = false) {
@@ -175,8 +178,9 @@ test("L6 native persistent held Web Lock times out without late writes; other-ta
 
 
 /** Actual offline catalogue/CSS/images/scripts; only the appended test mount/verification port is synthetic. */
-async function catalogueFixture(width: number, methods = ["cod", "instapay"], legacy: unknown = []) {
-  const built = await build({ stdin: { resolveDir: resolve(import.meta.dirname, ".."), contents: `
+async function catalogueFixture(width: number, methods = ["cod", "instapay"], legacy: unknown = [], productEntry = false) {
+  const product = productEntry ? await buildCheckoutSite() : undefined;
+  const built = productEntry ? undefined : await build({ stdin: { resolveDir: resolve(import.meta.dirname, ".."), contents: `
     import { mountStorefrontCheckout } from './src/checkout/storefront.ts';
     const app = mountStorefrontCheckout(window, { paymentMethods:${JSON.stringify(methods)}, connection:{now:()=>${P5_NOW}},
       prepareVerification:async()=>({mount(host){host.append(document.createTextNode('Synthetic verification'));return{takeToken:()=> 'synthetic-catalogue-verification',reset(){},destroy(){host.replaceChildren()}}}})
@@ -184,11 +188,15 @@ async function catalogueFixture(width: number, methods = ["cod", "instapay"], le
     app.ready.then(()=>{window.syntheticCatalogue=true});
   ` }, bundle: true, write: false, platform: "browser", format: "iife", target: "es2022", minify: true });
   const runtime = resolve(import.meta.dirname, "../../../runtime");
-  const html = (await readFile(resolve(runtime, "index.html"), "utf8")).replace("</body>", '<script src="/checkout-test/app.js" defer></script></body>');
+  const metadata = productEntry ? publicCheckoutMetadata({ version: 1, paymentMethods: methods, verification: { enabled: true, publicOrigin: origin, sitekey: "synthetic-native-sitekey", orderAction: "checkout_order" } }, origin) : "";
+  const scriptPath = product ? "/checkout-test" + product.script.path : "/checkout-test/app.js";
+  const html = (await readFile(resolve(runtime, "index.html"), "utf8")).replace("</head>", metadata + "</head>").replace("</body>", `<script src="${scriptPath}" defer></script></body>`);
   const policy = JSON.parse(await readFile(resolve(import.meta.dirname, "../../frontend/public-csp.json"), "utf8")) as { directives: Record<string, string[]> };
+  if (productEntry) { policy.directives["script-src"]!.push("https://challenges.cloudflare.com"); policy.directives["frame-src"] = ["https://challenges.cloudflare.com"]; }
   const csp = Object.entries(policy.directives).map(([name, values]) => name + " " + values.join(" ")).join("; ");
-  const f = await createL5BrowserFixture({ publicScript: built.outputFiles[0]!.text, publicDocument: html, publicCsp: csp,
+  const f = await createL5BrowserFixture({ publicScript: product?.script.body ?? built!.outputFiles[0]!.text, publicDocument: html, publicCsp: csp,
     publicAsset: async (path) => {
+      if (product && path === scriptPath) return new Response(product.script.body, { headers: { "Content-Type": "text/javascript", "Cache-Control": "public,max-age=31536000,immutable" } });
       const file = resolve(runtime, decodeURIComponent(new URL(path, origin).pathname.slice("/checkout-test/".length)));
       if (!file.startsWith(runtime + sep)) return undefined;
       try {
@@ -202,8 +210,14 @@ async function catalogueFixture(width: number, methods = ["cod", "instapay"], le
   const browserErrors: string[] = []; const violations: string[] = []; page.on("pageerror", (error) => browserErrors.push(error.message));
   await page.exposeFunction("catalogueViolation", (directive: string) => violations.push(directive));
   await page.addInitScript(() => document.addEventListener("securitypolicyviolation", (e) => { void (window as unknown as { catalogueViolation(d: string): Promise<void> }).catalogueViolation(e.effectiveDirective + ":" + e.blockedURI + ":" + e.sourceFile + ":" + e.lineNumber); }));
-  await page.goto(route + "#shop"); await page.waitForFunction(() => "syntheticCatalogue" in window && !document.body.classList.contains("ld"));
-  return { ...f, page, browserErrors, violations };
+  if (productEntry) await page.route("https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", async (request) => request.fulfill({ contentType: "text/javascript", body: `
+    window.turnstile={ready(callback){callback()},render(host,parameters){host.textContent='Test provider response';queueMicrotask(()=>parameters.callback());return 'test-provider-widget'},getResponse(){return 'synthetic-native-official-api-token'},remove(){}};
+  ` }));
+  try {
+    await page.goto(route + "#shop");
+    await page.waitForFunction((real) => (real ? localStorage.getItem("rf-cart-v2") !== null : "syntheticCatalogue" in window) && !document.body.classList.contains("ld"), productEntry, { timeout: 8000 });
+    return { ...f, page, browserErrors, violations };
+  } catch (error) { await f.close(); throw error; }
 }
 async function quoteCatalogue(page: Page) {
   await state(page, "idle"); await page.locator('[name="governorate_city"]').fill("Cairo"); await page.locator('[name="district"]').fill("Nasr City"); await page.locator('[name="address"]').fill("Synthetic native address 100");
@@ -276,5 +290,26 @@ test("L6 actual catalogue corrupt migration blocks checkout and all old writers 
     await f.page.getByRole("status").filter({ hasText: /^Cart unavailable/u }).waitFor(); assert.equal(await f.page.locator("form").count(), 0);
     assert.deepEqual(await f.page.evaluate(() => ({ old: JSON.parse(localStorage.getItem("rf-cart")!), current: localStorage.getItem("rf-cart-v2") })), { old: legacy, current: null });
     assert.equal(f.wire.filter((x) => x.path.startsWith("/api/v1/public/")).length, 0); assert.deepEqual(f.browserErrors, []); assert.deepEqual(f.violations, []); assert.deepEqual(f.wire.filter((entry) => entry.path.startsWith("/checkout-test/assets/") && entry.status !== 200), []);
+  } finally { await f.close(); }
+});
+
+
+for (const method of ["cod", "instapay"] as const) test(`L6 real production entry ${method}: hashed artifact, metadata and official-script lifecycle on actual catalogue`, { timeout: 60000 }, async () => {
+  const f = await catalogueFixture(390, [method], [{ i: 0, vi: 0, q: 1 }], true);
+  try {
+    assert.equal(await f.page.evaluate(() => "syntheticCatalogue" in window), false, "No test application facade in the product entry");
+    assert.equal(await f.page.locator('script[src^="https://challenges.cloudflare.com"]').count(), 0, "Provider is lazy before checkout");
+    await f.page.locator('#nav [data-rf-action="openD"]').click(); await f.page.locator('#dr [data-rf-action="openCheckout"]').click(); await quoteCatalogue(f.page);
+    assert.equal(await f.page.locator('script[src^="https://challenges.cloudflare.com"]').count(), 1); await customer(f.page, method);
+    await f.page.getByRole("button", { name: "Confirm and place this order", exact: true }).click(); await state(f.page, "receipt");
+    if (method === "instapay") {
+      await f.page.locator('input[type="file"]').setInputFiles({ name: "PRIVATE-product-entry.png", mimeType: "image/png", buffer: Buffer.from(l5BrowserPng()) }); await f.page.getByRole("checkbox").check();
+      await f.page.getByRole("button", { name: "Confirm and upload this proof", exact: true }).click(); await state(f.page, "receipt");
+      await f.page.getByRole("status").filter({ hasText: /^Proof received—payment awaiting staff verification/u }).waitFor(); assert.equal(f.fixture.calls.put, 1);
+    }
+    assert.equal((await f.fixture.database.query("SELECT id FROM orders")).rows.length, 1); await catalogueStorage(f.page);
+    await f.page.evaluate(() => window.scrollTo(0, 0)); await f.page.screenshot({ path: `/tmp/rf-product-entry-${method}.png`, fullPage: true });
+    assert.deepEqual(f.browserErrors, []); assert.deepEqual(f.violations, []); assert.deepEqual(f.errors, []);
+    assert.deepEqual(f.wire.filter((entry) => entry.path.startsWith("/checkout-test/assets/") && entry.status !== 200), []);
   } finally { await f.close(); }
 });

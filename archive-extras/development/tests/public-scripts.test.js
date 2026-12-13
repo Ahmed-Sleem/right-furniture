@@ -72,7 +72,7 @@ for (const [name, mutate, expected] of cases) test(`public deployment rejects ${
   assert.match(result.stderr, expected);
 }));
 
-test('L6 chunk13 current records preserve canonical ownership, staged-only policy and unfinished customer activation', () => {
+test('L6 chunk14 current records preserve canonical ownership, staged-only policy and unfinished customer activation', () => {
   const files = [
     `${FRONT}/README.md`, 'archive-extras/README.md', 'archive-extras/backend/README.md',
     'archive-extras/backend/P8_WORKSPACE_PUBLIC_FLOW_RUNBOOK.md',
@@ -82,11 +82,11 @@ test('L6 chunk13 current records preserve canonical ownership, staged-only polic
   ];
   for (const file of files) {
     const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
-    const current = text.slice(text.lastIndexOf('\n## L6 chunk13'));
-    for (const marker of ['L6 chunk13', 'persistent cart', 'actual catalogue', 'opt-in', 'Production feature/widget configuration', 'No public activation', 'Owner tasks at the end', 'All22 owner checks remain pending', 'Paymob last']) assert.ok(current.includes(marker), `${file}: missing ${marker}`);
+    const current = text.slice(text.lastIndexOf('\n## L6 chunk14'));
+    for (const marker of ['L6 chunk14', 'Launch preparation, not a demo', 'real deferred checkout entry', 'No public activation', 'GAP-LAUNCH-BINDINGS', 'GAP-LAUNCH-PACKAGE', 'Owner tasks at the end', 'All22 owner checks remain pending', 'Paymob last']) assert.ok(current.includes(marker), `${file}: missing ${marker}`);
   }
   const map = fs.readFileSync(path.join(ROOT, 'archive-extras/documentation/REPOSITORY_MAP.md'), 'utf8');
-  assert.match(map, /Version:\*\* 1\.34/);
+  assert.match(map, /Version:\*\* 1\.35/);
   assert.match(map, /### 3\.29 L6 chunk7/);
   assert.match(map, /### 3\.30 L6 chunk8/);
   assert.match(map, /### 3\.31 L6 chunk9/);
@@ -94,6 +94,7 @@ test('L6 chunk13 current records preserve canonical ownership, staged-only polic
   assert.match(map, /### 3\.33 L6 chunk11/);
   assert.match(map, /### 3\.34 L6 chunk12/);
   assert.match(map, /### 3\.35 L6 chunk13/);
+  assert.match(map, /### 3\.36 L6 chunk14/);
   const review = fs.readFileSync(path.join(ROOT, 'archive-extras/documentation/OWNER_REVIEW_CHECKLIST.md'), 'utf8');
   assert.equal((review.match(/^- \[ \]/gm) || []).length, 22);
   assert.doesNotMatch(review, /^- \[x\]/im);

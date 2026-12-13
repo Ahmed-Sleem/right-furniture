@@ -1,23 +1,15 @@
 /** Explicit, unmounted provider preparation. No default configuration or provider/network activation on import. */
-import { TurnstileCheckoutVerification, validateCheckoutVerificationConfig, type CheckoutTurnstileApi, type CheckoutVerificationConfig } from "./verification.js";
+import { TurnstileCheckoutVerification, type CheckoutTurnstileApi } from "./verification.js";
+
+import { checkoutBootstrapConfig, type CheckoutBootstrapConfig } from "./configuration.js";
 
 const SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 const LOAD_TIMEOUT_MS = 15_000;
 const unavailable = () => new Error("Security verification is unavailable.");
 interface ReadyApi extends CheckoutTurnstileApi { ready(callback: () => void): void }
-interface PublicConfig extends CheckoutVerificationConfig { readonly enabled: true; readonly publicOrigin: string }
 interface LoadState { readonly result: Promise<ReadyApi>; retired: boolean }
 const loads = new WeakMap<Document, LoadState>();
 
-function configuration(document: Document, input: unknown): PublicConfig {
-  if (!input || typeof input !== "object" || Array.isArray(input)) throw unavailable();
-  const config = input as PublicConfig;
-  if (Object.keys(config).sort().join(",") !== "enabled,orderAction,publicOrigin,sitekey" || config.enabled !== true || typeof config.publicOrigin !== "string") throw unavailable();
-  let origin: URL;
-  try { origin = new URL(config.publicOrigin); } catch { throw unavailable(); }
-  if (origin.protocol !== "https:" || origin.origin !== config.publicOrigin || document.location.origin !== config.publicOrigin) throw unavailable();
-  return Object.freeze({ ...validateCheckoutVerificationConfig(config), enabled: true, publicOrigin: config.publicOrigin });
-}
 function provider(window: Window): ReadyApi | undefined {
   try {
     const api = (window as Window & { turnstile?: ReadyApi }).turnstile;
@@ -69,8 +61,8 @@ function load(document: Document): LoadState {
 
 /** Caller cancellation retires only its waiter; a shared document load is terminal on failure until reload. */
 export async function prepareCheckoutVerification(document: Document, input: unknown, signal?: AbortSignal): Promise<TurnstileCheckoutVerification> {
-  let config: PublicConfig;
-  try { config = configuration(document, input); } catch { throw unavailable(); }
+  let config: CheckoutBootstrapConfig;
+  try { config = checkoutBootstrapConfig(input, document.location.origin); } catch { throw unavailable(); }
   const active = () => !signal?.aborted && !!document.defaultView && document.isConnected && !document.hidden && document.location.origin === config.publicOrigin;
   if (!active()) throw unavailable();
   const state = load(document);

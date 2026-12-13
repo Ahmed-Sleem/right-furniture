@@ -1,7 +1,7 @@
 /** Transient manual-transfer receipt/upload model only; P5/P6 remain payment and image authority. */
-import { z } from "zod";
+import * as z from "zod";
 import { parseStrictExplicitOffsetTimestamp } from "../timestamp.js";
-import { parseL4InstapayInstructions, type L4InstapayInstructions } from "../workflows/l4-instapay-instructions.js";
+import { parseInstapayInstructions, type InstapayInstructions } from "../workflows/instapay-instructions.js";
 import { requireIdempotencyKey } from "../workflows/p4-validation.js";
 import { P6_MAX_PROOF_BYTES } from "../workflows/p6-image.js";
 import { isP6OrderReference } from "../workflows/p6-reference.js";
@@ -15,7 +15,7 @@ export interface P8AwaitingProofReceipt {
   readonly transferCode: string;
   readonly expectedTotalPiastres: number;
   readonly currency: "EGP";
-  readonly instructions: L4InstapayInstructions;
+  readonly instructions: InstapayInstructions;
   readonly proofUpload: { readonly capability: string; readonly expiresAt: string };
 }
 export interface P8TransferSupportReceipt { readonly kind: "manual_transfer_support_required"; readonly reference: string }
@@ -40,7 +40,7 @@ export function p8InstapayContinuation(reference: string, raw: unknown, now: num
   const expires = parseStrictExplicitOffsetTimestamp(value.proof_upload.expires_at);
   if (expires === undefined) return undefined;
   try {
-    const instructions = parseL4InstapayInstructions({ version: value.instructions.version, recipientLabel: value.instructions.recipient_label, recipientAddress: value.instructions.recipient_address });
+    const instructions = parseInstapayInstructions({ version: value.instructions.version, recipientLabel: value.instructions.recipient_label, recipientAddress: value.instructions.recipient_address });
     if (expires.getTime() <= now) return { kind: "manual_transfer_support_required", reference };
     return {
       kind: "manual_transfer_awaiting_proof", reference, paymentState: "awaiting_proof",

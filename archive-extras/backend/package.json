@@ -9,7 +9,7 @@
   },
   "scripts": {
     "check": "tsc --noEmit -p tsconfig.json",
-    "build": "tsc -p tsconfig.build.json && tsx scripts/build-admin.ts",
+    "build": "tsc -p tsconfig.build.json && tsx scripts/build-admin.ts && tsx scripts/build-checkout.ts",
     "test": "tsx --test test/*.test.ts",
     "audit": "npm audit --audit-level=high",
     "verify": "npm run check && npm run test && npm run build && npm run audit",
