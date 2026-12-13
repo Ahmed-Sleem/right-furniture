@@ -6,6 +6,10 @@ This is the single owner-facing list of22 pending checks. Technical progress liv
 
 **Implementation progress:** The mounted checkout/cart now has opt-in actual-catalogue synthetic proof. This is not deployed CSP or customer acceptance. Real customer entry/widget configuration, complete explicit application bindings, one-Worker packaging, native customer/staff integration and default-off repair now have local automated evidence (map§3.36–3.49). These are not only unmounted form/controller prototypes. The current static preview nevertheless does not run that application: checkout stays disabled and the public dashboard has no records. No public synthetic checkout or protected review identities have been provisioned. Passing local tests is not your acceptance or proof of real providers/cloud/PostgreSQL/device/accessibility/retention operation.
 
+## Agreed deployed-test sequence
+
+Finish preparation → explicitly approved deployment on free `workers.dev` hostnames → deployment smoke/security checks → your tests and notes → fixes/retests → formal audit only after your authorization → custom-domain launch at the end. No domain setup now. The [Workers staging runbook](CLOUDFLARE_WORKERS_STAGING_RUNBOOK.md) records Repository secrets, one token and fresh confirmation before every token use/run/retry. No token use or deployment is authorized by “continue”. No owner-accessible checkout/staff URL exists yet; the local catalogue below is optional early review, not the requested full deployed test.
+
 ## Start here — what you can test now
 
 1. Use the current-branch catalogue preview, not a claim that the historical Pages publication contains this revision. On desktop and your phone, browse all five products, variants, quantity controls, search, wishlist, gallery/3D, themes and cart review. Check one-year warranty and bed-only assembly copy; shipping is an estimate until an authoritative checkout quote exists.

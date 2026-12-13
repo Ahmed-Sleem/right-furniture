@@ -1,5 +1,14 @@
 # RIGHT FURNITURE — Backend Owner Decisions and Launch-Evidence Ledger
 
+## Latest owner deployment decisions — overrides older sequencing
+
+Use free `workers.dev` hostnames for pre-launch testing; the owner has a custom domain but defers it to final launch. Finish preparation → explicitly approved staging deploy → deployment smoke/security checks → owner tests/notes → fixes/retests → owner-authorized formal audit → separately approved custom-domain launch. Do not start the next formal audit phase now.
+
+One user API token named `right-furniture-github`; `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` are **Repository secrets**, NOT Environment secrets. Before EVERY token use, including a read-only/validation call or any credentialed Actions run/retry, explain exact revision/operation/targets/exposure/cost and obtain fresh explicit owner confirmation. Secret presence/“continue”/push/merge/manual dispatch/previous approval is not authorization for a new run. Owner reports setup done; secret-name listing403 means presence/validity/scopes UNVERIFIED, not permission to test the token. No secrets in chat/source/logs. See [current Workers staging runbook](../CLOUDFLARE_WORKERS_STAGING_RUNBOOK.md).
+
+Do not change the agreed Workers/PostgreSQL/Hyperdrive/private-R2 design merely because the token also permits Pages/D1. Distinct exact public/admin hosts and signed Access/CSRF remain mandatory. GAP-STAGING-HOST-MAPPING and GAP-STAGING-DATABASE are OPEN; no automatic account lookup, substitute backend, paid plan, DNS change, credentialed workflow or deployment is authorized by offline preparation. A free hostname does not establish free infrastructure/billing. All22 owner checks remain pending; no payment/fulfilment approval, cron or Paymob activation.
+
+
 **Version:** 1.4 — L0 reconciliation ledger
 **Recorded:** 2026-11-29
 **Status:** P0a code-only authorization complete; P0b live-launch evidence remains deliberately open.

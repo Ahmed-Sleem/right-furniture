@@ -1,0 +1,75 @@
+# Cloudflare application staging — free hostname, Actions, explicit approval
+
+## Current authority and sequence
+
+This is the **current application staging runbook**, not the older static Pages recipe. The owner has a domain but defers custom-domain/DNS setup to the **final launch**. Use Cloudflare-provided `workers.dev` hostnames for pre-launch testing. Do not deploy only the static catalogue and call that working checkout/staff staging.
+
+**Finish preparation → owner-approved credentialed setup/deploy → deployment smoke/security checks → owner tests and notes → fixes and retests → owner-authorized formal audit → approved custom-domain launch.** The formal audit stays paused. Ordinary implementation regression and deployment safety checks are not that audit. No next audit phase starts while waiting for the owner's tests.
+
+All22 owner checks remain pending in [the single checklist](OWNER_REVIEW_CHECKLIST.md). Catalogue-only review is available locally now; an owner-accessible protected checkout/staff environment has NOT been deployed.
+
+## Credentials and confirmation — binding owner decision
+
+- Use **one user API token**, named `right-furniture-github`; no split provisioning/deploy token requirement.
+- Store `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as GitHub **Repository secrets**, NOT Environment secrets. Do not ask the owner to move them to Environment secrets. The existing GitHub Pages environment is unrelated and stays unchanged.
+- Owner reports adding them. GitHub secret-name listing was refused with403; presence, validity and actual permissions remain **UNVERIFIED**. This is not a failed Cloudflare-token test. Never retrieve, print, commit, screenshot or request secret values in chat.
+- **Before EVERY Cloudflare token use**, including a read-only validation, account lookup, upload, deploy, provisioning, rollback, retry or credential-consuming Actions run: explain the precise operation, commit/revision, target resources, changes/exposure, expected cost and rollback/stop conditions; obtain **fresh explicit owner confirmation for that operation/run**. A bounded multi-step run may be approved together only when its exact steps are explained beforehand. A rerun/new scope needs new approval.
+- Adding secrets, saying “continue”, merging/pushing code or approving a previous operation is NOT authorization for a new token use. Never access the token from the sandbox or run a credentialed check merely to see whether it works.
+- Future credentialed workflows must be manually dispatched, use read-only GitHub permissions unless justified, pass tests first, bind approval to a reviewed revision and fixed staging target, avoid PR/untrusted ref secret access, and expose credentials only to the approved steps. Manual dispatch alone is NOT the owner's conversational approval. Do not enable push/PR/scheduled/workflow_run deployment triggers or `secrets: inherit`.
+- No deploy workflow is added in this preparation checkpoint: host mapping/database/Access inputs are unresolved. Existing CI and historical GitHub Pages workflows do not reference repository secrets. The central repository-layout test keeps that boundary fail-closed until an explicit reviewed change and owner-approved execution path exist. This structural regression check is not a sandbox for malicious workflow/supply-chain code or an enforcement mechanism for human consent.
+
+## Free hostname does not mean a free complete backend
+
+Cloudflare documents the normal hostname as `<worker-name>.<account-subdomain>.workers.dev`. No owned domain or zone/DNS change is required for that URL. It is publicly reachable when enabled; `noindex` is not access control. Establish Access protection before exposing any usable application and verify unauthorized visitors are denied. Keep live customers and real transfers out of staging; only agreed synthetic records/images and visibly non-payable transfer instructions are permitted. Do not bypass Siteverify, accept dummy production keys or add fake staff authentication.
+
+Keep **Workers + PostgreSQL/Hyperdrive + private R2**, the existing real package and strict constructor. Pages/D1 permissions do not authorize an architecture/database migration. “Free” here refers to the supplied hostname: database, R2, Workers limits, Access seats, Turnstile and billing/plan requirements must be checked against this account before any billable operation. Do not enable paid plans/overages without approval.
+
+## Required host-mapping proof before executable deployment
+
+The real application requires distinct exact `RF_PUBLIC_HOST` and `RF_ADMIN_HOST`; requests also enforce exact HTTPS URL/Host, signed Access issuer/audience/JWKS, three approved staff identities and CSRF. Do not weaken those rules, combine both roles on one origin, add wildcard hosts or expose the public dashboard shell as staff software.
+
+**GAP-STAGING-HOST-MAPPING — OPEN:** determine how both hosts reach the same intended staging application without an unapproved topology change. Official options studied:
+
+| Candidate | Important constraint |
+|---|---|
+| Normal workers.dev host plus a stable aliased Version URL of the same staging Worker | Candidate only. Requires explicit Version URLs/alias creation and exact version/binding synchronization. Aliases share that version's configured resources; they are NOT isolated environments. Normal tail/Workers Logs/Logpush are unavailable for Version URLs. Verify hostname-based Access, admin AUD and rejection of arbitrary/old version hosts before adoption. |
+| Two separately named Workers running the same package | Supplies two normal workers.dev names, but changes the one-Worker deployment topology. Do not silently adopt it; explain/approve and prove routing/config consistency first. |
+
+Do not claim cloud compatibility from local hostname syntax validation. Canonical `wrangler.jsonc` stays `workers_dev:false`, `preview_urls:false`, no route/cron/binding IDs/vars. No fake hostname, placeholder resource ID, synthetic Access token, local database adapter or dummy widget configuration goes into a deployable config. A future staging overlay must be separate from the inactive canonical dry-run profile and validated before credential injection. Do not deploy the existing generated config unchanged and expect working checkout.
+
+## Offline work and remaining inputs
+
+**GAP-STAGING-DATABASE — OPEN:** the plan already selects Neon PostgreSQL. The actual staging project/branch, budget, secure credentials and connection/cache/role evidence are not supplied/verified; do not reopen the provider choice or assume a project exists.
+
+Run existing account-free verification from repository root:
+
+```sh
+npm ci --prefix archive-extras/backend
+python3 archive-extras/development/scripts/verify_project.py
+```
+
+This builds through pinned Wrangler **dry-run only** and exercises local synthetic infrastructure. Run with no Cloudflare credentials supplied. Do not replace dry-run with a connected command. These checks do not validate repository secrets or prove cloud acceptance.
+
+Before first credentialed setup/deploy, resolve and record non-secret decisions and use secure setup for secret values:
+
+1. Account's actual workers.dev subdomain, staging Worker identity and proven public/admin host mapping. Request the owner to read the subdomain in the dashboard, or ask confirmation for an explicitly described read-only Actions discovery run. No custom-domain request now.
+2. Actual Neon PostgreSQL staging project/branch, approved budget/region, direct migration credentials versus `rf_app` application role, migrated schema0010, TLS, Hyperdrive query-cache policy and safe rollback. Hyperdrive connects to a database; it does not supply one. Do not substitute D1/PGlite or choose paid infrastructure silently.
+3. Private staging R2 bucket, upload/privacy/retention/reset rules, explicit rate binding/thresholds; no public bucket URL/S3 credential in browser code.
+4. Zero Trust/Access availability and allowlisted testers, separate staff authorization policy/AUD/three intended identities, recovery/offboarding. Protection must be established without a window exposing usable business data. No account-wide policy change without describing its impact.
+5. Real Turnstile widget for the exact public hostname/action (register the full staging hostname, not broad workers.dev; provider subdomain inheritance does not replace the server's exact Siteverify hostname/action checks), server secret and independent random quote/proof keys through secure storage. Staff-only manual payment authority remains. No real bank details/transfer collection required for synthetic acceptance; review clearly non-payable staging instructions rather than invent merchant approval.
+6. Concrete manual workflow, reviewed revision, preflight failure/rollback, previous deployment identity, no logs/artifacts of secrets/customer records, expected costs and owner confirmation for each credentialed run. Do not automatically retry an unknown deployment/provisioning result.
+
+Deployment smoke checks must cover both exact URLs, public assets/CSP/cache, unauthorized staff/private proof denial, Access login/assertion/CSRF, real quote/COD/manual-InstaPay pending proof, database/R2/rate/Turnstile behaviour and safe outage/recovery. Deployment safety checks precede the owner's walkthrough and do not waive the later formal audit. Give the owner exact URLs/revision, safe identities/access instructions, test fixtures/reset policy and known limitations; never merely a green Actions link.
+
+Paymob remains disabled and last. Scheduler/cron activation and retention deletion are separate explicit operations. Final custom-domain launch requires successful tests/fixes/audit, real operating approvals, approved routing/SEO/indexing changes and separately authorized live activation. No automatic domain cutover after a staging deploy.
+
+## Official references studied (no authenticated requests)
+
+- [workers.dev hostnames and routing](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)
+- [Cloudflare Access for Workers and hostnames](https://developers.cloudflare.com/workers/configuration/cloudflare-access/)
+- [Version URLs and alias constraints](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/)
+- [Previews versus Version URLs and Wrangler environments](https://developers.cloudflare.com/workers/previews/compare-workflows/)
+- [Turnstile hostname management](https://developers.cloudflare.com/turnstile/additional-configuration/hostname-management/)
+- [GitHub Actions deployment authentication](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
+
+Read these alongside [WORKER_PACKAGE.md](../backend/WORKER_PACKAGE.md), [explicit application bindings](../backend/WORKER_APPLICATION_BINDINGS.md), [the launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md) and map§3.50. References establish supported mechanisms, not proof that this account is configured or every service is free.

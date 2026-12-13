@@ -8,9 +8,15 @@
 
 ---
 
-## Latest sequencing override — finish, owner tests, then authorized audit
+## Latest sequencing override — free-host staging, owner tests, then authorized audit
 
-The latest owner instruction supersedes older “audit next/end-only human tests” notes below. Finish already-known implementation gaps and normal regression verification; owner testing comes next. Formal audit partB and all other formal audit work remain paused until the owner returns and authorizes resumption. This does not waive any gate or authorize deployment/provider/account/cron activation. See map§3.49 and the [owner checklist](OWNER_REVIEW_CHECKLIST.md): static catalogue testing is possible now, but no owner-accessible protected checkout/staff review environment is claimed available. FullL8/L9, real PostgreSQL/cloud/provider/device/AT/bfcache/retention/P0b acceptance remain open; Paymob disabled/last.
+**Finish staging preparation → separately approved Cloudflare deployment on free workers.dev hostnames → deployment smoke/security checks → owner tests and notes → fixes/retests → explicitly resumed formal audit → approved custom-domain launch at the end.** No custom domain or DNS setup now. No next formal audit phase starts before the owner's deployed tests/notes and authorization; ordinary regression and deployment safety checks remain required.
+
+Use one user token named `right-furniture-github`, with `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in GitHub **Repository secrets**, NOT Environment secrets. **Before EVERY token use**, including validation/read-only calls and any credentialed Actions run/retry, explain the exact operation/revision/targets/exposure/cost and obtain fresh explicit owner confirmation. Secret presence, “continue”, a push/merge, workflow_dispatch or earlier approval is NOT approval for a new credentialed run. Owner reports secrets added; GitHub metadata listing returned403, so presence/validity/scopes remain UNVERIFIED. No token has been used to check them.
+
+The [Workers staging runbook](CLOUDFLARE_WORKERS_STAGING_RUNBOOK.md) is the current application deployment-preparation owner; the older Pages runbook is historical static-only guidance. Free hostnames are not a promise that every infrastructure service/plan is free. Keep Workers/PostgreSQL/Hyperdrive/private R2, real verification and distinct exact public/admin hosts; no implicit Pages/D1 switch or auth bypass. GAP-STAGING-HOST-MAPPING and GAP-STAGING-DATABASE remain OPEN before a working deployment workflow: determine the account subdomain, safe same-application two-host routing and actual Neon PostgreSQL staging project/branch/budget (Neon remains the selected provider). No placeholder deploy job or credential-consuming workflow is added while these prerequisites are absent.
+
+See map§3.50 and the [owner checklist](OWNER_REVIEW_CHECKLIST.md). No owner-accessible protected checkout/staff review environment exists yet. All22 human approvals, fullL8/L9, real PostgreSQL/cloud/provider/device/AT/bfcache/retention/P0b and final audit acceptance remain open. Paymob disabled/last; no merge/provision/deploy/cron/domain/live activation or token use is authorized merely by recording this preparation.
 
 ## 0. Purpose, precedence, and honest current state
 
@@ -558,6 +564,8 @@ These phases replace the unsafe interpretation that existing P1–P8 test seams 
 **Exit gate and permanent record:** exactly one Worker configuration/entry point owns all future routes; static and API paths coexist correctly; a missing binding cannot expose a half-operational feature; deliberate asset/API routing mutation fails.
 
 ### L9 — Final code quality, security, accessibility, performance, and operational readiness
+
+**Latest sequencing exception:** the owner now requires explicitly approved synthetic free-host staging and their tests/notes before the formal audit. The older audit-before-staging exit wording below is historical ordering, not permission to audit now; all substantive safety/acceptance/launch gates remain. Follow the latest override at the top and the Workers staging runbook.
 
 **Purpose:** Prove the complete application is robust before any real account configuration or customer-facing staging.
 

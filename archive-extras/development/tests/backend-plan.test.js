@@ -371,7 +371,7 @@ test('L6 native transport records one IO owner and unknown outcomes without clai
   assert.match(p8Runbook, /No dependency, public runtime\/default adapter, route\/security\/header\/migration\/domain or deployed configuration changed/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
   assert.match(review, /The mounted checkout\/cart now has opt-in actual-catalogue synthetic proof/);
-  assert.match(documentationReadme, /Now: chunk27, known build finishing and owner testing before formal audit/);
+  assert.match(documentationReadme, /Now: chunk28, free-host staging preparation before deployed owner testing and formal audit/);
   const readme = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/README.md'), 'utf8');
   assert.match(readme, /Actual catalogue mounting\/cart write-back now has opt-in synthetic proof/);
 });
@@ -415,7 +415,7 @@ test('L6 widget adapter records operation-bound single consumption and no provid
 test('L8 packaged native evidence and required safe reconciliation remain distinct from operational acceptance', () => {
   const packaged = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/WORKER_PACKAGE.md'), 'utf8');
   assert.match(repositoryMap, /3\.42 L8 chunk20/);
-  assert.match(documentationReadme, /Now: chunk27, known build finishing and owner testing before formal audit/);
+  assert.match(documentationReadme, /Now: chunk28, free-host staging preparation before deployed owner testing and formal audit/);
   for (const marker of ['test:package-browser', 'fetch_redirect_error', 'GAP-LAUNCH-RECONCILIATION', 'one underlying PGlite connection', 'all22 end-only owner/P0b checks']) assert.ok(packaged.includes(marker), marker);
   assert.match(completeLaunchPlan, /assessment is not implementation and not L8 exit/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
@@ -432,4 +432,22 @@ test('L8 scheduled recovery is implemented but inactive, durably fair, deadline-
   assert.match(packaged, /no cron\/trigger or enabling setting/);
   assert.match(packaged, /fixed `proof_reconciliation` event\/status/);
   assert.match(packaged, /NOT real PostgreSQL parallel lock\/session\/role\/pool acceptance/);
+});
+
+test('Cloudflare staging decisions preserve free-host deployed testing and per-run token consent without a backend switch', () => {
+  const runbook = fs.readFileSync(path.join(DOCUMENTATION, 'CLOUDFLARE_WORKERS_STAGING_RUNBOOK.md'), 'utf8');
+  for (const [label, text] of [['plan', completeLaunchPlan], ['owner ledger', ownerDecisions], ['runbook', runbook]]) {
+    for (const marker of ['workers.dev', 'Repository secrets', 'NOT Environment secrets', 'right-furniture-github', 'Before EVERY', 'fresh explicit owner confirmation', 'GAP-STAGING-HOST-MAPPING', 'GAP-STAGING-DATABASE']) {
+      assert.ok(text.includes(marker), `${label}: missing current staging/consent decision ${marker}`);
+    }
+  }
+  assert.match(completeLaunchPlan, /deployment smoke\/security checks → owner tests and notes → fixes\/retests → explicitly resumed formal audit → approved custom-domain launch at the end/);
+  assert.match(runbook, /No deploy workflow is added/);
+  assert.match(runbook, /Hyperdrive connects to a database; it does not supply one/);
+  assert.match(runbook, /Aliases share that version's configured resources; they are NOT isolated environments/);
+  assert.match(runbook, /Canonical `wrangler\.jsonc` stays `workers_dev:false`, `preview_urls:false`/);
+  assert.match(runbook, /Pages\/D1 permissions do not authorize an architecture\/database migration/);
+  const canonical = JSON.parse(fs.readFileSync(path.join(ROOT, 'archive-extras/backend/wrangler.jsonc'), 'utf8'));
+  assert.equal(canonical.workers_dev, false); assert.equal(canonical.preview_urls, false);
+  for (const key of ['routes', 'route', 'vars', 'triggers', 'account_id', 'hyperdrive', 'r2_buckets', 'ratelimits']) assert.equal(canonical[key], undefined, key);
 });

@@ -110,3 +110,16 @@ test('policy dialog opens the requested article, closes on Escape/cancel, and re
   assert.equal(dialog.open, false);
   assert.equal(opener.focused, true);
 });
+
+// Until a separately approved credentialed path exists, CI must not acquire repository secrets.
+// This is a structural regression boundary, not a substitute for workflow/supply-chain review.
+test('Cloudflare preparation keeps the existing workflows token-free until separately reviewed owner approval', () => {
+  const directory = path.join(ROOT, '.github/workflows');
+  const names = fs.readdirSync(directory).sort();
+  assert.deepEqual(names, ['backend-foundation.yml', 'pages.yml'], 'New workflows require an explicit reviewed consent boundary before inclusion');
+  for (const name of names) {
+    const source = fs.readFileSync(path.join(directory, name), 'utf8');
+    assert.doesNotMatch(source, /\bsecrets\b|CLOUDFLARE_API_TOKEN|cloudflare\/wrangler-action|wrangler\s+(?:deploy|publish|secret|versions|r2|hyperdrive)/iu,
+      `${name}: current workflows must not consume secrets or invoke connected Cloudflare operations`);
+  }
+});
