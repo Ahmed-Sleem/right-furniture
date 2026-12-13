@@ -146,3 +146,11 @@ test("enabled Worker composition reuses only the real shared owners and stays ou
   assert.doesNotMatch(bound, /(?:process\.env|Deno\.env|console\.|persistence\/migrations|@electric-sql|createSynthetic|TEST_FOUNDATION_CONFIG|new Hono|createP[456](?:Public|Admin)RequestHandler|assertionVerifier\?:|readonly now\?:)/u);
   assert.doesNotMatch(worker, /worker-application|createBoundWorkerApplication|validateEnabledWorkerApplicationConfig/u);
 });
+
+test("Worker I/O reuses the bounded byte owner and central build retains the asset preflight", async () => {
+  const adapter = await readFile(path.join(sourceRoot, "adapters/worker-production.ts"), "utf8");
+  const pkg = JSON.parse(await readFile(path.join(sourceRoot, "../package.json"), "utf8")) as { scripts: { build: string } };
+  assert.match(adapter, /import \{ boundedBytes, cancelHttpResponse \} from "\.\.\/browser\/http\.js"/u);
+  assert.doesNotMatch(adapter, /\.arrayBuffer\(|response\.json\(|console\.|process\.env/u);
+  assert.match(pkg.scripts.build, /(?:^| && )tsx scripts\/verify-worker-assets\.ts$/u);
+});

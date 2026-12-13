@@ -63,14 +63,12 @@ test("L2 R2 adapter exposes only P6 private put/get/delete behavior and fails cl
     async put(key: string, value: Uint8Array, options?: { readonly httpMetadata?: { readonly contentType?: string } }): Promise<void> {
       stored.set(key, { bytes: new Uint8Array(value), contentType: options?.httpMetadata?.contentType });
     },
-    async get(key: string): Promise<{ readonly httpMetadata?: { readonly contentType?: string }; arrayBuffer(): Promise<ArrayBuffer> } | undefined> {
+    async get(key: string): Promise<{ readonly httpMetadata?: { readonly contentType?: string }; readonly size: number; readonly body: ReadableStream<Uint8Array> } | undefined> {
       const value = stored.get(key);
       return value === undefined ? undefined : {
         ...(value.contentType === undefined ? {} : { httpMetadata: { contentType: value.contentType } }),
-        async arrayBuffer(): Promise<ArrayBuffer> {
-          const copy = new Uint8Array(value.bytes);
-          return copy.buffer;
-        },
+        size: value.bytes.byteLength,
+        body: new Response(new Uint8Array(value.bytes)).body!,
       };
     },
     async delete(key: string): Promise<void> { stored.delete(key); },
@@ -91,6 +89,8 @@ test("L2 Turnstile adapter posts only the token and injected secret to Siteverif
     requestCount += 1;
     assert.equal(input, TURNSTILE_SITEVERIFY_ENDPOINT);
     assert.equal(init?.method, "POST");
+    assert.equal(init?.redirect, "error");
+    assert.ok(init?.signal instanceof AbortSignal);
     assert.ok(init?.body instanceof FormData);
     assert.equal((init?.body as FormData).get("secret"), "synthetic-turnstile-secret");
     assert.equal((init?.body as FormData).get("response"), "synthetic-token");

@@ -52,7 +52,8 @@ export interface WorkerPrivateObjectBinding {
   put(key: string, value: Uint8Array, options?: { readonly httpMetadata?: { readonly contentType?: string } }): Promise<unknown>;
   get(key: string): Promise<{
     readonly httpMetadata?: { readonly contentType?: string };
-    arrayBuffer(): Promise<ArrayBuffer>;
+    readonly size: number;
+    readonly body: ReadableStream<Uint8Array>;
   } | null | undefined>;
   delete(key: string): Promise<void>;
 }

@@ -49,7 +49,7 @@ async function fixture() {
     ASSETS: { async fetch() { calls.assets++; return new Response("synthetic public asset"); } },
     RF_PRIVATE_PROOFS: {
       async put(key, bytes, options) { calls.put++; if (controls.storage === "throw") throw new Error("private-r2-failure"); objects.set(key, { bytes: new Uint8Array(bytes), ...(options?.httpMetadata?.contentType === undefined ? {} : { contentType: options.httpMetadata.contentType }) }); },
-      async get(key) { calls.get++; const value = objects.get(key); return value === undefined ? null : { httpMetadata: { ...(value.contentType === undefined ? {} : { contentType: value.contentType }) }, async arrayBuffer() { return new Uint8Array(value.bytes).buffer; } }; },
+      async get(key) { calls.get++; const value = objects.get(key); return value === undefined ? null : { httpMetadata: { ...(value.contentType === undefined ? {} : { contentType: value.contentType }) }, size: value.bytes.byteLength, body: new Response(new Uint8Array(value.bytes)).body! }; },
       async delete(key) { calls.delete++; objects.delete(key); },
     },
   };

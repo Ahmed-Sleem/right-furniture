@@ -1,9 +1,10 @@
+import { boundedBytes, cancelHttpResponse } from "../browser/http.js";
 import { isAdminSitePath } from "../admin-site/contract.js";
 import { normalizeExpectedDnsHost } from "../http-host.js";
 import { Client } from "pg";
 
 import type { FutureDatabaseAdapter, SqlExecutor, SqlQueryResult } from "../database-boundary.js";
-import { isP6ProofMediaType, type P6ProofMediaType } from "../workflows/p6-image.js";
+import { P6_MAX_PROOF_BYTES, isP6ProofMediaType, type P6ProofMediaType } from "../workflows/p6-image.js";
 import type { P6PrivateObjectStore } from "../workflows/p6-store.js";
 import type { P4TurnstileVerification, P4TurnstileVerifier } from "../workflows/p4-repository.js";
 import type {
@@ -162,6 +163,19 @@ export function createHyperdrivePgDatabaseAdapter(
   };
 }
 
+/** One total upstream deadline, including body reads; an ignored AbortSignal cannot hold the caller. */
+export const WORKER_UPSTREAM_TIMEOUT_MS = 10_000;
+export const SITEVERIFY_RESPONSE_LIMIT = 16 * 1024;
+async function withUpstreamDeadline<Result>(work: (signal: AbortSignal) => Promise<Result>): Promise<Result> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => { controller.abort("timeout"); reject(new Error("The upstream service is unavailable.")); }, WORKER_UPSTREAM_TIMEOUT_MS);
+  });
+  try { return await Promise.race([work(controller.signal), deadline]); }
+  finally { clearTimeout(timer); }
+}
+
 /**
  * Adapts a private R2 capability to the existing P6 three-operation contract.
  * It intentionally does not expose object enumeration, URL generation, signed
@@ -173,12 +187,19 @@ export function createR2PrivateObjectStore(bucket: WorkerPrivateObjectBinding): 
       await bucket.put(input.objectKey, input.bytes, { httpMetadata: { contentType: input.mediaType } });
     },
     async get(objectKey: string): Promise<{ readonly bytes: Uint8Array; readonly mediaType: P6ProofMediaType } | undefined> {
-      const object = await bucket.get(objectKey);
-      if (object == null || !isP6ProofMediaType(object.httpMetadata?.contentType)) return undefined;
-      return {
-        bytes: new Uint8Array(await object.arrayBuffer()),
-        mediaType: object.httpMetadata.contentType,
-      };
+      return await withUpstreamDeadline(async (signal) => {
+        const object = await bucket.get(objectKey);
+        if (object == null) return undefined;
+        const response = new Response(object.body);
+        if (signal.aborted) { void cancelHttpResponse(response); throw new Error("The private object is unavailable."); }
+        if (!isP6ProofMediaType(object.httpMetadata?.contentType)) { void cancelHttpResponse(response); return undefined; }
+        if (!Number.isSafeInteger(object.size) || object.size < 1 || object.size > P6_MAX_PROOF_BYTES) {
+          void cancelHttpResponse(response); throw new Error("The private object is unavailable.");
+        }
+        const bytes = await boundedBytes(response, signal, P6_MAX_PROOF_BYTES);
+        if (bytes.byteLength !== object.size) throw new Error("The private object is unavailable.");
+        return { bytes, mediaType: object.httpMetadata.contentType };
+      }).catch(() => { throw new Error("The private object is unavailable."); });
     },
     async delete(objectKey: string): Promise<void> {
       await bucket.delete(objectKey);
@@ -223,9 +244,15 @@ export function createTurnstileSiteverifyAdapter(
       body.set("secret", secret);
       body.set("response", input.token);
       try {
-        const response = await request(TURNSTILE_SITEVERIFY_ENDPOINT, { method: "POST", body });
-        if (!response.ok) return failedTurnstileVerification();
-        return turnstileVerification(await response.json());
+        return await withUpstreamDeadline(async (signal) => {
+          const response = await request(TURNSTILE_SITEVERIFY_ENDPOINT, { method: "POST", body, redirect: "error", signal });
+          if (signal.aborted || response.redirected || response.status !== 200
+            || response.headers.get("Content-Type")?.split(";", 1)[0]?.trim().toLowerCase() !== "application/json") {
+            void cancelHttpResponse(response); return failedTurnstileVerification();
+          }
+          const bytes = await boundedBytes(response, signal, SITEVERIFY_RESPONSE_LIMIT);
+          return turnstileVerification(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) as unknown);
+        });
       } catch {
         return failedTurnstileVerification();
       }

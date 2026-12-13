@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { createR2PrivateObjectStore } from "../src/adapters/worker-production.js";
+import { P6_MAX_PROOF_BYTES } from "../src/workflows/p6-image.js";
 import { P6ProofCapabilityService } from "../src/workflows/p6-capability.js";
 import { P6DomainError, P6ProofRepository } from "../src/workflows/p6-repository.js";
 import { P6ProofWorkflow } from "../src/workflows/p6-workflow.js";
@@ -230,5 +232,26 @@ test("L4 proof submission: database failure rolls back claim, capability consump
     assert.deepEqual(await snapshot(store), before);
     assert.deepEqual(calls, { put: 0, get: 0, delete: 0 });
     assert.deepEqual(await store.workflow.submitProof(token, [p6Png()], context), ack);
+  } finally { await store.database.close(); }
+});
+
+
+test("Bound R2 oversized original defers reconciliation without abandoning, deleting, or replacing a reservation", async () => {
+  const store = await createP6SyntheticStore();
+  try {
+    const token = await capability(store);
+    let puts = 0; let deletes = 0; let cancelled = 0;
+    const objects = createR2PrivateObjectStore({
+      async put() { puts++; throw new Error("synthetic interrupted handoff"); },
+      async get() { return { size: P6_MAX_PROOF_BYTES + 1, httpMetadata: { contentType: "image/png" }, body: new ReadableStream<Uint8Array>({ cancel() { cancelled++; } }) }; },
+      async delete() { deletes++; },
+    });
+    const workflow = new P6ProofWorkflow(store.repository, store.capabilities, objects);
+    await assert.rejects(workflow.submitProof(token, [p6Png()], context));
+    const reserved = await snapshot(store);
+    assert.deepEqual(await workflow.reconcileReservations(1), { finalized: 0, abandoned: 0, deferred: 1 });
+    await assert.rejects(workflow.submitProof(token, [p6Png()], context), { message: "The private object is unavailable." });
+    assert.deepEqual(await snapshot(store), reserved);
+    assert.equal(puts, 1); assert.equal(deletes, 0); assert.equal(cancelled, 2);
   } finally { await store.database.close(); }
 });

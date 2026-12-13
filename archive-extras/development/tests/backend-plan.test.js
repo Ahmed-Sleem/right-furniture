@@ -368,7 +368,7 @@ test('L6 native transport records one IO owner and unknown outcomes without clai
   assert.match(p8Runbook, /No dependency, public runtime\/default adapter, route\/security\/header\/migration\/domain or deployed configuration changed/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
   assert.match(review, /The mounted checkout\/cart now has opt-in actual-catalogue synthetic proof/);
-  assert.match(documentationReadme, /Now: L2 chunk17, complete explicit enabled bindings/);
+  assert.match(documentationReadme, /Now: L2 chunk18, bounded adapter I\/O and asset preflight/);
   const readme = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/README.md'), 'utf8');
   assert.match(readme, /Actual catalogue mounting\/cart write-back now has opt-in synthetic proof/);
 });
