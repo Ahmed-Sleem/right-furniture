@@ -263,3 +263,15 @@ test("bound Worker proof mode completeness admits only explicit manual/synthetic
   assert.throws(() => createP6PublicRequestHandler(config, { ...value, mode: "synthetic" } as unknown as P6PublicProofDependencies, verifier));
   assert.doesNotThrow(() => createP6PublicRequestHandler(config, { ...value, mode: "manual" } as unknown as P6PublicProofDependencies, verifier));
 });
+
+test("bound scheduled repair validates policy and refuses arbitrary pg startup options before dependency I/O", async () => {
+  const valid = await input(); let io = 0;
+  const noIo = { pgClients: { create() { io++; throw new Error("IO forbidden"); } }, fetch: async () => { io++; throw new Error("IO forbidden"); } };
+  const options = { version: 1 as const, enabled: true as const, batchLimit: 1, budgetMs: 1000 };
+  const app = createBoundWorkerApplication(valid, noIo);
+  await assert.rejects(app.reconcileProofs({ ...options, batchLimit: 21 }));
+  const connectionString = valid.bindings.HYPERDRIVE!.connectionString + "?options=-c%20statement_timeout%3D0";
+  const unsafe = createBoundWorkerApplication({ ...valid, bindings: { ...valid.bindings, HYPERDRIVE: { connectionString } } }, noIo);
+  await assert.rejects(unsafe.reconcileProofs(options), /complete Worker application configuration is unavailable/);
+  assert.equal(io, 0);
+});

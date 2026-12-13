@@ -179,6 +179,16 @@ function assertProofMetadata(metadata: P6ProofMetadata): void {
 
 /** Minimum quiet window is eligibility only; object fencing still arbitrates any unresolved put. */
 export const P6_RECONCILIATION_GRACE_MS = 15 * 60 * 1000;
+export const P6_RECONCILIATION_RETRY_MS = 15 * 60 * 1000;
+const RESERVED_PROOF_SELECT = `SELECT p.id, p.payment_attempt_id, p.object_key, p.media_type, p.byte_size,
+  p.width, p.height, p.checksum_sha256, p.state, a.order_id, o.payment_state
+  FROM proof_objects p JOIN payment_attempts a ON a.id = p.payment_attempt_id JOIN orders o ON o.id = a.order_id`;
+const RESERVED_PROOF_ELIGIBILITY = `WHERE p.state = 'reserved' AND a.state = 'proof_reserved' AND o.payment_state = 'proof_reserved'
+  AND a.method = 'instapay' AND o.payment_method = 'instapay'
+  AND p.created_at <= $2 AND a.capability_expires_at <= $2`;
+function reservedProofFrom(row: ProofRow): P6ReservedProof {
+  return { proofId: row.id, attemptId: row.payment_attempt_id, orderId: row.order_id, objectKey: row.object_key, ...metadataFrom(row) };
+}
 
 /** SQL-only P6 state machine. It never creates a storage client, URL, or route. */
 export class P6ProofRepository {
@@ -371,18 +381,35 @@ export class P6ProofRepository {
     });
   }
 
+  /** One persisted retry lease, committed before object I/O; no business-state/evidence mutation. */
+  public async claimReservedProof(): Promise<P6ReservedProof | undefined> {
+    const now = this.now();
+    const result = await this.database.query<ProofRow>(`
+      WITH candidate AS (
+        ${RESERVED_PROOF_SELECT}
+        ${RESERVED_PROOF_ELIGIBILITY}
+          AND (p.reconciliation_after IS NULL OR p.reconciliation_after <= $1)
+        ORDER BY COALESCE(p.reconciliation_after, p.created_at), p.id
+        LIMIT 1 FOR UPDATE OF p SKIP LOCKED
+      )
+      UPDATE proof_objects p SET reconciliation_after = $3
+      FROM candidate c WHERE p.id = c.id AND p.state = 'reserved'
+      RETURNING p.id, p.payment_attempt_id, p.object_key, p.media_type, p.byte_size, p.width, p.height,
+        p.checksum_sha256, p.state, c.order_id, c.payment_state;
+    `, [new Date(now).toISOString(), new Date(now - P6_RECONCILIATION_GRACE_MS).toISOString(),
+      new Date(now + P6_RECONCILIATION_RETRY_MS).toISOString()]);
+    const row = result.rows[0];
+    return row === undefined ? undefined : reservedProofFrom(row);
+  }
+
   public async listReservedProofs(limit: number): Promise<readonly P6ReservedProof[]> {
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new P6DomainError("service_unavailable");
     const result = await this.database.query<ProofRow>(`
-      SELECT p.id, p.payment_attempt_id, p.object_key, p.media_type, p.byte_size, p.width, p.height, p.checksum_sha256, p.state,
-        a.order_id, o.payment_state
-      FROM proof_objects p JOIN payment_attempts a ON a.id = p.payment_attempt_id JOIN orders o ON o.id = a.order_id
-      WHERE p.state = 'reserved' AND a.state = 'proof_reserved' AND o.payment_state = 'proof_reserved'
-        AND a.method = 'instapay' AND o.payment_method = 'instapay'
-        AND p.created_at <= $2 AND a.capability_expires_at <= $2
+      ${RESERVED_PROOF_SELECT}
+      ${RESERVED_PROOF_ELIGIBILITY}
       ORDER BY p.created_at ASC, p.id ASC LIMIT $1;
     `, [limit, new Date(this.now() - P6_RECONCILIATION_GRACE_MS).toISOString()]);
-    return result.rows.map((row) => ({ proofId: row.id, attemptId: row.payment_attempt_id, orderId: row.order_id, objectKey: row.object_key, ...metadataFrom(row) }));
+    return result.rows.map(reservedProofFrom);
   }
 
   /** Protected-only keyset queue. No customer join, broad snapshots, COUNT or object-store access. */

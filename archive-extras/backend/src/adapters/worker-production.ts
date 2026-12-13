@@ -26,13 +26,23 @@ export interface WorkerPgClient {
 }
 
 export interface WorkerPgClientFactory {
-  create(connectionString: string): WorkerPgClient;
+  create(connectionString: string, timeouts?: typeof WORKER_RECONCILIATION_PG_TIMEOUTS): WorkerPgClient;
 }
 
+export const WORKER_RECONCILIATION_PG_TIMEOUTS = Object.freeze({
+  connectionTimeoutMillis: 2000, query_timeout: 5000, statement_timeout: 5000,
+  lock_timeout: 1000, idle_in_transaction_session_timeout: 5000,
+});
 function defaultWorkerPgClientFactory(): WorkerPgClientFactory {
   return {
-    create(connectionString: string): WorkerPgClient {
-      const client = new Client({ connectionString });
+    create(connectionString: string, timeouts): WorkerPgClient {
+      if (timeouts !== undefined) {
+        const url = new URL(connectionString);
+        if (url.searchParams.has("options")) throw new Error("The database session is unavailable.");
+        for (const [key, value] of Object.entries(timeouts)) url.searchParams.set(key, String(value));
+        connectionString = url.toString();
+      }
+      const client = new Client({ connectionString, ...timeouts });
       return {
         async connect(): Promise<void> {
           await client.connect();
@@ -77,33 +87,49 @@ function executorFor(client: WorkerPgClient): SqlExecutor {
 export function createHyperdrivePgRequestSession(
   hyperdrive: WorkerHyperdriveBinding,
   clients: WorkerPgClientFactory = defaultWorkerPgClientFactory(),
+  signal?: AbortSignal,
 ): <Result>(work: (executor: SqlExecutor) => Promise<Result>) => Promise<Result> {
   const connectionString = hyperdrive.connectionString;
   return async <Result>(work: (executor: SqlExecutor) => Promise<Result>): Promise<Result> => {
     let client: WorkerPgClient | undefined;
     let connecting: Promise<WorkerPgClient> | undefined;
     let closed = false;
+    let ending: Promise<void> | undefined;
+    function retire(): Promise<void> {
+      if (client === undefined) return Promise.resolve();
+      ending ??= (async () => { try { await client?.end(); } catch { /* Preserve known outcomes; never log private diagnostics. */ } })();
+      return ending;
+    }
+    const aborted = () => { closed = true; void retire(); };
+    signal?.addEventListener("abort", aborted, { once: true });
+    function assertActive(): void {
+      if (closed || signal?.aborted) throw new Error("The database session is unavailable.");
+    }
     async function active(): Promise<WorkerPgClient> {
-      if (closed) throw new Error("The database session is unavailable.");
+      assertActive();
       connecting ??= (async () => {
-        client = clients.create(connectionString);
+        client = clients.create(connectionString, signal === undefined ? undefined : WORKER_RECONCILIATION_PG_TIMEOUTS);
         await client.connect();
         return client;
       })();
-      return await connecting;
+      const connected = await connecting;
+      assertActive();
+      return connected;
     }
     const executor: SqlExecutor = {
       async query<Row extends Record<string, unknown>>(statement: string, values?: readonly unknown[]): Promise<SqlQueryResult<Row>> {
-        return await (await active()).query<Row>(statement, values);
+        const connected = await active(); assertActive();
+        return await connected.query<Row>(statement, values);
       },
-      async exec(script: string): Promise<void> { await (await active()).query(script); },
+      async exec(script: string): Promise<void> { const connected = await active(); assertActive(); await connected.query(script); },
     };
     try { return await work(executor); }
     finally {
       closed = true;
       // A cleanup failure cannot replace a known committed receipt or mask the
       // original transaction failure. The Worker invocation also owns cleanup.
-      try { await client?.end(); } catch { /* No secret/error is reflected or logged. */ }
+      signal?.removeEventListener("abort", aborted);
+      await retire();
     }
   };
 }
@@ -182,10 +208,12 @@ async function withUpstreamDeadline<Result>(work: (signal: AbortSignal) => Promi
  * browser delivery, bucket credentials, or any browser-facing storage operation.
  */
 const PROOF_FENCE_MEDIA_TYPE = "application/x-rf-proof-fence";
-export function createR2PrivateObjectStore(bucket: WorkerPrivateObjectBinding): P6PrivateObjectStore {
+export function createR2PrivateObjectStore(bucket: WorkerPrivateObjectBinding, invocationSignal?: AbortSignal): P6PrivateObjectStore {
+  function assertActive(): void { invocationSignal?.throwIfAborted(); }
   return {
     async put(input): Promise<void> {
       await withUpstreamDeadline(async () => {
+        assertActive();
         const result = await bucket.put(input.objectKey, input.bytes, {
           httpMetadata: { contentType: input.mediaType }, onlyIf: { etagDoesNotMatch: "*" },
         });
@@ -194,35 +222,38 @@ export function createR2PrivateObjectStore(bucket: WorkerPrivateObjectBinding): 
     },
     async fenceMissing(objectKey: string): Promise<boolean> {
       return await withUpstreamDeadline(async (signal) => {
+        assertActive();
         const result = await bucket.put(objectKey, new Uint8Array(0), {
           httpMetadata: { contentType: PROOF_FENCE_MEDIA_TYPE }, onlyIf: { etagDoesNotMatch: "*" },
         });
-        if (signal.aborted) throw new Error("The private object is unavailable.");
+        if (signal.aborted || invocationSignal?.aborted) throw new Error("The private object is unavailable.");
         if (result !== null && (typeof result !== "object" || Array.isArray(result))) throw new Error("The private object is unavailable.");
         if (result !== null) return true;
         // Never trust a negative read after a competing put; recognize only our durable marker.
         const object = await bucket.get(objectKey);
         if (object == null) return false;
         void cancelHttpResponse(new Response(object.body));
-        return !signal.aborted && object.size === 0 && object.httpMetadata?.contentType === PROOF_FENCE_MEDIA_TYPE;
+        return !signal.aborted && !invocationSignal?.aborted && object.size === 0 && object.httpMetadata?.contentType === PROOF_FENCE_MEDIA_TYPE;
       }).catch(() => { throw new Error("The private object is unavailable."); });
     },
     async get(objectKey: string): Promise<{ readonly bytes: Uint8Array; readonly mediaType: P6ProofMediaType } | undefined> {
       return await withUpstreamDeadline(async (signal) => {
+        assertActive();
         const object = await bucket.get(objectKey);
         if (object == null) return undefined;
         const response = new Response(object.body);
-        if (signal.aborted) { void cancelHttpResponse(response); throw new Error("The private object is unavailable."); }
+        if (signal.aborted || invocationSignal?.aborted) { void cancelHttpResponse(response); throw new Error("The private object is unavailable."); }
         if (!isP6ProofMediaType(object.httpMetadata?.contentType)) { void cancelHttpResponse(response); return undefined; }
         if (!Number.isSafeInteger(object.size) || object.size < 1 || object.size > P6_MAX_PROOF_BYTES) {
           void cancelHttpResponse(response); throw new Error("The private object is unavailable.");
         }
-        const bytes = await boundedBytes(response, signal, P6_MAX_PROOF_BYTES);
+        const bytes = await boundedBytes(response, invocationSignal === undefined ? signal : AbortSignal.any([signal, invocationSignal]), P6_MAX_PROOF_BYTES);
         if (bytes.byteLength !== object.size) throw new Error("The private object is unavailable.");
         return { bytes, mediaType: object.httpMetadata.contentType };
       }).catch(() => { throw new Error("The private object is unavailable."); });
     },
     async delete(objectKey: string): Promise<void> {
+      assertActive();
       await bucket.delete(objectKey);
     },
   };

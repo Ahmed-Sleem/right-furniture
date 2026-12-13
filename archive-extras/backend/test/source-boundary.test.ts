@@ -190,3 +190,19 @@ test("packaged browser rehearsal executes unchanged artifact/native boundaries i
   assert.match(journey, /\.route\("https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js\?render=explicit"/u);
   assert.doesNotMatch(journey, /createPackagedWorker|createBoundWorkerApplication|createApplicationRequestHandler|\.setContent\(|syntheticCheckout\s*=|syntheticCatalogue\s*=|test\.skip|bypassCSP/u);
 });
+
+test("scheduled recovery remains one opt-in module handler with no configured cron, public route or default Worker activation", async () => {
+  const packaged = await readFile(path.join(sourceRoot, "adapters/worker-package.ts"), "utf8");
+  const bound = await readFile(path.join(sourceRoot, "adapters/worker-application.ts"), "utf8");
+  const runner = await readFile(path.join(sourceRoot, "adapters/worker-proof-reconciliation.ts"), "utf8");
+  const worker = await readFile(path.join(sourceRoot, "adapters/worker.ts"), "utf8");
+  const config = JSON.parse(await readFile(path.join(sourceRoot, "../wrangler.jsonc"), "utf8"));
+  assert.equal(config.triggers, undefined); assert.equal(config.vars?.RF_PROOF_RECONCILIATION, undefined);
+  assert.equal((packaged.match(/async scheduled\(/gu) ?? []).length, 1);
+  assert.match(packaged, /parseProofReconciliationOptions\(env\.RF_PROOF_RECONCILIATION\)/u);
+  assert.match(bound, /runProofReconciliation\(options/u);
+  assert.match(bound, /createHyperdrivePgRequestSession\(\{ connectionString \}, infrastructure\.pgClients, signal\)/u);
+  assert.match(runner, /reconcileNextReservation\(/u);
+  assert.doesNotMatch(runner, /reconcileReservations\(|\.fetch\(|\/api\/|\.delete\(|process\.env/u);
+  assert.doesNotMatch(worker, /scheduled|reconcil/iu);
+});

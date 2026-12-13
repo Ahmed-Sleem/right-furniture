@@ -75,7 +75,7 @@ export function p6Png(width = 2, height = 2): Uint8Array {
   return bytes;
 }
 
-export async function createP6SyntheticStore(): Promise<{
+export async function createP6SyntheticStore(input?: { readonly database: Awaited<ReturnType<typeof createMigratedSyntheticDatabase>>; readonly now: number }): Promise<{
   readonly database: Awaited<ReturnType<typeof createMigratedSyntheticDatabase>>;
   readonly repository: P6ProofRepository;
   readonly capabilities: P6ProofCapabilityService;
@@ -83,9 +83,9 @@ export async function createP6SyntheticStore(): Promise<{
   readonly workflow: P6ProofWorkflow;
   readonly advance: (milliseconds: number) => void;
 }> {
-  const database = await createMigratedSyntheticDatabase();
+  const database = input?.database ?? await createMigratedSyntheticDatabase();
   const ids = createP6SequenceFactory();
-  let now = P6_NOW;
+  let now = input?.now ?? P6_NOW;
   const repository = new P6ProofRepository(pgliteExecutor(database), {
     now: () => now,
     idFactory: ids,

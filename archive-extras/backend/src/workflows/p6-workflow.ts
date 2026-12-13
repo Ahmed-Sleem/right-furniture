@@ -69,6 +69,14 @@ export class P6ProofWorkflow {
     return { finalized, abandoned, deferred };
   }
 
+  /** Scheduled admission reuses the same object/SQL repair authority as library reconciliation. */
+  public async reconcileNextReservation(): Promise<"finalized" | "abandoned" | "deferred" | undefined> {
+    const reservation = await this.repository.claimReservedProof();
+    if (reservation === undefined) return undefined;
+    try { return await this.reconcileReservation(reservation); }
+    catch { return "deferred"; }
+  }
+
   public async listReviewAttempts(input: P6ReviewInput): Promise<{ readonly items: readonly P6ReviewSummary[]; readonly nextCursor?: string }> {
     return await this.repository.listReviewAttempts(input);
   }

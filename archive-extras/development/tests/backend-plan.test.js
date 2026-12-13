@@ -368,7 +368,7 @@ test('L6 native transport records one IO owner and unknown outcomes without clai
   assert.match(p8Runbook, /No dependency, public runtime\/default adapter, route\/security\/header\/migration\/domain or deployed configuration changed/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
   assert.match(review, /The mounted checkout\/cart now has opt-in actual-catalogue synthetic proof/);
-  assert.match(documentationReadme, /Now: L8 chunk20, packaged customer\/staff browser rehearsal/);
+  assert.match(documentationReadme, /Now: L8 chunk22, fair bounded scheduled recovery/);
   const readme = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/README.md'), 'utf8');
   assert.match(readme, /Actual catalogue mounting\/cart write-back now has opt-in synthetic proof/);
 });
@@ -412,9 +412,21 @@ test('L6 widget adapter records operation-bound single consumption and no provid
 test('L8 packaged native evidence and required safe reconciliation remain distinct from operational acceptance', () => {
   const packaged = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/WORKER_PACKAGE.md'), 'utf8');
   assert.match(repositoryMap, /3\.42 L8 chunk20/);
-  assert.match(documentationReadme, /Now: L8 chunk20, packaged customer\/staff browser rehearsal/);
+  assert.match(documentationReadme, /Now: L8 chunk22, fair bounded scheduled recovery/);
   for (const marker of ['test:package-browser', 'fetch_redirect_error', 'GAP-LAUNCH-RECONCILIATION', 'one underlying PGlite connection', 'all22 end-only owner/P0b checks']) assert.ok(packaged.includes(marker), marker);
   assert.match(completeLaunchPlan, /assessment is not implementation and not L8 exit/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
   assert.doesNotMatch(review, /^- \[x\]/im);
+});
+
+test('L8 scheduled recovery is implemented but inactive, durably fair, deadline-honest and aggregate-only', () => {
+  const packaged = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/WORKER_PACKAGE.md'), 'utf8');
+  assert.match(repositoryMap, /### 3\.44 L8 chunk22/);
+  assert.match(packaged, /scheduled repair \(implemented locally, default off\)/);
+  assert.match(packaged, /FOR UPDATE OF p SKIP LOCKED/);
+  assert.match(packaged, /reconciliation_after/);
+  assert.match(packaged, /not an exactly-once ledger/);
+  assert.match(packaged, /no cron\/trigger or enabling setting/);
+  assert.match(packaged, /fixed `proof_reconciliation` event\/status/);
+  assert.match(packaged, /NOT real PostgreSQL parallel lock\/session\/role\/pool acceptance/);
 });
