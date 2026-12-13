@@ -172,8 +172,10 @@ test("L5 browser evidence stays real, reproducible and development-only within t
   assert.match(pkg.scripts.test, /test\/\*\.test\.ts/u); assert.match(pkg.scripts["test:browser"], /test\/l5-browser\.test\.ts/u);
   for (const path of ts.sys.readDirectory(sourceRoot, [".ts"])) assert.doesNotMatch(readFileSync(path, "utf8"), /playwright|@sparticuz\/chromium/u, "browser tooling never enters product source");
   const fixture = read("test/support/l5-browser-fixture.ts");
-  for (const shared of ["buildAdminSite", "createL4HttpFixture", "createSyntheticAccessFixture", "createNodeApplicationHandler", "createServer", "server.listen(0, \"0.0.0.0\")", "Browser.getBrowserCommandLine"]) assert.ok(fixture.includes(shared), shared);
-  assert.doesNotMatch(fixture, /args:\s*chromium\.args|bypassCSP:\s*true|skip\(/u);
+  for (const shared of ["buildAdminSite", "createL4HttpFixture", "createSyntheticAccessFixture", "createNodeApplicationHandler", "createNativeHttpsBrowserFixture"]) assert.ok(fixture.includes(shared), shared);
+  const native = read("test/support/native-https-browser.ts");
+  for (const shared of ["createServer", 'server.listen(0, "0.0.0.0")', "Browser.getBrowserCommandLine"]) assert.ok(native.includes(shared), shared);
+  assert.doesNotMatch(native + fixture, /args:\s*chromium\.args|bypassCSP:\s*true|skip\(/u);
   const tests = read("test/l5-browser.test.ts"); assert.doesNotMatch(tests, /(?:page|context)\.(?:route|setContent)|dispatchEvent|test\.skip/u);
   assert.match(tests, /keyboard\.press\("Tab"\)/u); assert.match(tests, /image\.naturalWidth === 2/u);
 });

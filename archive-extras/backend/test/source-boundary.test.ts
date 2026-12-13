@@ -168,3 +168,25 @@ test("packaged Worker preserves one real root, inactive default and dry-run-only
   assert.match(builder, /inspectWorkerAssets\(publicRoot\)/u);
   assert.match(builder, /workerAssetSha256\(/u);
 });
+
+test("packaged browser rehearsal executes unchanged artifact/native boundaries in central verification only", async () => {
+  const read = (name: string) => readFile(path.join(sourceRoot, "..", name), "utf8");
+  const pkg = JSON.parse(await read("package.json"));
+  assert.equal(pkg.devDependencies["@electric-sql/pglite-socket"], "0.3.1");
+  assert.equal(pkg.dependencies["@electric-sql/pglite-socket"], undefined);
+  assert.equal(pkg.scripts["test:package-browser"], "tsx --test test/worker-package.browser.ts");
+  assert.match(await read("../development/scripts/verify_project.py"), /"run", "test:package-browser"/u);
+  const fixture = await read("test/support/worker-package-fixture.ts");
+  for (const owner of ["createMigratedSyntheticDatabase", "PGLiteSocketServer", "createSyntheticAccessFixture", "convertV4MiniflareOptions", "readFile(built.scriptPath", "hyperdrives:", "r2Buckets:"]) assert.ok(fixture.includes(owner), owner);
+  assert.doesNotMatch(fixture, /createBoundWorkerApplication|createApplicationRequestHandler|pgClients:|accessKeyResolver:|\.replace\(|writeFile\(/u);
+  const native = await read("test/support/native-https-browser.ts");
+  const old = await read("test/support/l5-browser-fixture.ts");
+  assert.match(old, /createNativeHttpsBrowserFixture\(/u);
+  assert.doesNotMatch(old, /playwright\.launch|createServer\(|Browser\.getBrowserCommandLine/u);
+  assert.match(native, /headers\.delete\("Cf-Access-Jwt-Assertion"\)/u);
+  assert.match(native, /headers\.get\("Host"\) === options\.adminHost && controls\.assertion/u);
+  const journey = await read("test/worker-package.browser.ts");
+  assert.equal((journey.match(/\.route\(/gu) ?? []).length, 1);
+  assert.match(journey, /\.route\("https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js\?render=explicit"/u);
+  assert.doesNotMatch(journey, /createPackagedWorker|createBoundWorkerApplication|createApplicationRequestHandler|\.setContent\(|syntheticCheckout\s*=|syntheticCatalogue\s*=|test\.skip|bypassCSP/u);
+});

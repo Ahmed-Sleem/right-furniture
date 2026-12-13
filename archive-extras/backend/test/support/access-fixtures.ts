@@ -1,5 +1,6 @@
 import {
   type JWTVerifyGetKey,
+  type JSONWebKeySet,
   createLocalJWKSet,
   exportJWK,
   generateKeyPair,
@@ -43,6 +44,7 @@ export interface SyntheticAssertionOptions {
 
 export interface SyntheticAccessFixture {
   readonly keyResolver: JWTVerifyGetKey;
+  readonly jwks: JSONWebKeySet;
   readonly config: AdminSecurityConfig;
   readonly verifier: AccessAssertionVerifier;
   createVerifier(input: AdminSecurityConfigInput): AccessAssertionVerifier;
@@ -58,14 +60,14 @@ export async function createSyntheticAccessFixture(
   const untrustedKeys = await generateKeyPair("RS256", { extractable: true });
   const publicJwk = await exportJWK(trustedKeys.publicKey);
   const keyId = "p3-synthetic-signing-key";
-  const keyResolver = createLocalJWKSet({
-    keys: [{ ...publicJwk, alg: "RS256", kid: keyId, use: "sig" }],
-  });
+  const jwks: JSONWebKeySet = { keys: [{ ...publicJwk, alg: "RS256", kid: keyId, use: "sig" }] };
+  const keyResolver = createLocalJWKSet(jwks);
   const createVerifier = (configInput: AdminSecurityConfigInput): AccessAssertionVerifier =>
     createAccessAssertionVerifier(validateAdminSecurityConfig(configInput), keyResolver);
 
   return {
     keyResolver,
+    jwks,
     config,
     verifier: createVerifier(input),
     createVerifier,

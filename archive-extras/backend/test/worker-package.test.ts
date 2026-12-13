@@ -11,6 +11,7 @@ import { inspectWorkerAssets } from "../scripts/verify-worker-assets.js";
 import { createBoundWorkerApplication } from "../src/adapters/worker-application.js";
 import { createPackagedWorker, renderWorkerStorefront, WORKER_APPLICATION_INPUT_LIMIT, type WorkerPackageEnvironment, type WorkerPackageArtifacts } from "../src/adapters/worker-package.js";
 import { WORKER_APPLICATION_CONFIG_KEYS } from "../src/worker-configuration.js";
+import { workerPackageRequestDriver } from "./support/worker-package-fixture.js";
 import { input, host, adminHost } from "./support/worker-bound-fixtures.js";
 import { workerAssetSha256 } from "../src/worker-asset-path.js";
 import { p5QuoteBody } from "./support/p5-fixtures.js";
@@ -124,6 +125,7 @@ test("one actual Worker artifact has measured public-only ASSETS, real hashed br
   assert.equal(config.workers_dev, false); assert.equal(config.preview_urls, false); assert.equal(config.assets.run_worker_first, true);
   assert.equal(config.assets.html_handling, "none"); assert.equal(config.assets.not_found_handling, "none"); assert.equal(config.assets.binding, "ASSETS");
   assert.ok(config.compatibility_flags.includes("nodejs_compat_do_not_populate_process_env"));
+  assert.ok(config.compatibility_flags.includes("fetch_redirect_error"));
   for (const name of ["routes", "route", "vars", "triggers", "account_id", "hyperdrive", "r2_buckets", "ratelimits"]) assert.equal(config[name], undefined, name);
   assert.deepEqual(await readdir(value.publicRoot), ["assets"]);
   assert.deepEqual(await inspectWorkerAssets(value.publicRoot), value.metrics);
@@ -154,7 +156,7 @@ test("actual bundled Worker runs in local workerd with real ASSETS/R2/rate bindi
   const config = JSON.parse(await readFile(resolve(root, "wrangler.jsonc"), "utf8"));
   // Node's local HTTP bridge rewrites Host to 127.0.0.1. A test-only native service caller
   // restores the intended header, then invokes the unchanged bundled application.
-  const driver = { name: "synthetic-request-driver", modules: [{ type: "ESModule" as const, path: "driver.js", contents: `export default {fetch(request,env){const headers=new Headers(request.headers);headers.set("Host",headers.get("X-Test-Host")||new URL(request.url).host);headers.delete("X-Test-Host");if(headers.has("X-Test-Origin")){headers.set("Origin",headers.get("X-Test-Origin"));headers.delete("X-Test-Origin");}return env.APPLICATION.fetch(new Request(request,{headers}));}}` }], compatibilityDate: config.compatibility_date, serviceBindings: { APPLICATION: "right-furniture" } };
+  const driver = workerPackageRequestDriver(config.compatibility_date);
   const mf = new Miniflare(convertV4MiniflareOptions({ workers: [driver, { name: "right-furniture", modules: [{ type: "ESModule", path: "entry.js", contents: await readFile(value.scriptPath, "utf8") }],
     compatibilityDate: config.compatibility_date, compatibilityFlags: config.compatibility_flags, bindings: JSON.parse(JSON.stringify(bindings)) as Record<string, string | { connectionString: string }>,
     r2Buckets: ["RF_PRIVATE_PROOFS"], ratelimits: { RF_WRITE_RATE_LIMIT: { namespace_id: "1", simple: { limit: 1000, period: 60 } } },
