@@ -1,9 +1,14 @@
 /** Bridge from the storefront's already-resolved cart, not a second migration/catalogue/storage owner. */
-import { parseP5QuoteRequest, parseP5CartLines, P5_CART_LINE_LIMIT, type P5QuoteRequest } from "../workflows/p5-validation.js";
+import { parseP5QuoteRequest, parseP5CartLines, P5_CART_LINE_LIMIT, type P5QuoteRequest, type P5CartLineInput } from "../workflows/p5-validation.js";
 import { checkoutQuoteBody } from "./model.js";
 import { isHttpRecord } from "../browser/http.js";
 
-export interface CheckoutCartSource { read(): unknown }
+export interface CheckoutCartSource {
+  read(): unknown;
+  capture?(): unknown;
+  unchanged?(): boolean;
+  accepted?(items: readonly P5CartLineInput[]): "updated" | "retained";
+}
 export interface CheckoutDelivery { readonly governorate_city: string; readonly district: string; readonly address: string }
 
 /** Local price/label/index metadata never crosses the API boundary. Invalid/unresolved lines are not silently repaired. */

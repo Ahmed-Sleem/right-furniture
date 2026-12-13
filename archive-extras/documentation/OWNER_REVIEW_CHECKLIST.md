@@ -4,7 +4,7 @@
 
 This is the single owner-facing list. Technical progress and evidence live in the [repository map](REPOSITORY_MAP.md) and [launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md). We will update this file as features are finished. **You may review the completed catalogue/copy/style changes in the current-branch preview. No account setup is needed; checkout testing must wait for its completed implementation.**
 
-**Implementation progress:** receipt messages, native transport/controller and the unmounted native form/cart handoff and operation-aware verification adapter have synthetic test coverage. Public styles, self-hosted fonts, external classic scripts and native action delegation also have static desktop/narrow/fallback browser evidence, not deployed CSP or customer acceptance. The mounted checkout/cart and complete customer browser flow are not finished; this is not a request to test an incomplete checkout. Universal assembly marketing is removed; the bed-specific description remains. All your review items remain pending.
+**Implementation progress:** receipt messages, native transport/controller and the unmounted native form/cart handoff and operation-aware verification adapter have synthetic test coverage. Public styles, self-hosted fonts, external classic scripts and native action delegation also have static desktop/narrow/fallback browser evidence, not deployed CSP or customer acceptance. The mounted checkout/cart and complete customer browser flow are not finished on the actual catalogue entry; this is not a request to test an incomplete checkout. Universal assembly marketing is removed; the bed-specific description remains. All your review items remain pending.
 
 ## 1. Website and checkout walkthrough — after implementation
 
@@ -51,3 +51,5 @@ These are not prerequisites for continuing code-only work. Technical deployment 
 For each unchecked item you test, record **pass/fail**, the page/screen, browser/device and a short description. Screenshots should contain synthetic data only. A failure remains open until fixed and retested. Your final review does not replace security, browser, Cloudflare, database/storage or payment-provider verification.
 
 Current chunk10: please review the **1-year warranty** consistently in catalogue/footer/product/cart/policy copy. The official-script loader is local/unmounted preparation only; checkout testing must wait for lifecycle mounting, current-cart revision/CAS and complete customer-browser proof. All22 final owner checks remain pending.
+
+Current chunk11: opt-in route/cart reconciliation now has native synthetic customer-browser evidence, but it is not wired into the catalogue preview. Public entry/theme/persistent multi-tab cart/Worker package and final acceptance remain; this is not a request to test unfinished checkout. All22 checks remain pending.

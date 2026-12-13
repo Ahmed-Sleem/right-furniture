@@ -16,6 +16,7 @@ import { TEST_FOUNDATION_CONFIG } from "../../src/config.js";
 import { ADMIN_CSRF_HEADER } from "../../src/security/admin-contract.js";
 import { createSyntheticAccessFixture, TEST_ADMIN_SECURITY_INPUT } from "./access-fixtures.js";
 import { createL4HttpFixture } from "./l4-http-fixtures.js";
+import { TEST_P5_WORKFLOW_INPUT } from "./p5-fixtures.js";
 
 export const L5_BROWSER_ORIGIN = `https://${TEST_ADMIN_SECURITY_INPUT.expectedAdminHost}`;
 
@@ -33,13 +34,13 @@ export function l5BrowserPng(): Uint8Array<ArrayBuffer> {
   return new Uint8Array(Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", header), chunk("IDAT", deflateSync(Buffer.from([...row, ...row]))), chunk("IEND", Buffer.alloc(0))]));
 }
 
-export async function createL5BrowserFixture() {
+export async function createL5BrowserFixture(options: { readonly publicScript?: string } = {}) {
   assert.equal(process.platform, "linux", "Bundled browser evidence requires Linux x64.");
   assert.equal(process.arch, "x64", "Bundled browser evidence requires Linux x64.");
   const access = await createSyntheticAccessFixture(); const fixture = await createL4HttpFixture({ assertionVerifier: access.verifier });
   const { bundle } = await buildAdminSite(); const app = createNodeApplicationHandler(TEST_FOUNDATION_CONFIG, { ...fixture.dependencies, workspace: bundle });
   const temporary = await mkdtemp(join(tmpdir(), "rf-l5-browser-")); let browser: Browser | undefined;
-  const controls = { assertion: await access.issueAssertion(), loseNextMutation: undefined as "before_headers" | "partial_body" | undefined };
+  const controls = { delayNextMutation: undefined as Promise<void> | undefined, assertion: await access.issueAssertion(), loseNextMutation: undefined as "before_headers" | "partial_body" | undefined };
   const wire: { method: string; path: string; status: number; hasCsrf: boolean; hasCookie: boolean }[] = [];
   const errors: string[] = [];
   const lifecycle: { event: string; persisted: boolean; images: number; active: number; state: string | null }[] = [];
@@ -67,8 +68,20 @@ export async function createL5BrowserFixture() {
       const eventProbe = new URL(`${L5_BROWSER_ORIGIN}${incoming.url ?? "/"}`).searchParams.get("rf_test_lifecycle");
       if (eventProbe !== null) lifecycle.push(JSON.parse(eventProbe));
       const method = incoming.method ?? "GET";
-      const response = await app(new Request(`${L5_BROWSER_ORIGIN}${incoming.url ?? "/"}`, { method, headers, ...(["GET", "HEAD"].includes(method) ? {} : { body: Buffer.concat(chunks) }) }));
+      const publicHost = TEST_P5_WORKFLOW_INPUT.expectedPublicHost;
+      const publicRequest = options.publicScript !== undefined && headers.get("Host") === publicHost;
+      const requestOrigin = publicRequest ? `https://${publicHost}` : L5_BROWSER_ORIGIN;
+      let response: Response;
+      // Optional native customer fixture shell only; never copied into runtime or used by a production adapter.
+      if (publicRequest && method === "GET" && ["/checkout-test/", "/checkout-test/app.js"].includes(incoming.url ?? "")) {
+        const script = incoming.url === "/checkout-test/app.js";
+        response = new Response(script ? options.publicScript : '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Synthetic checkout test</title><script src="/checkout-test/app.js" defer></script></head><body><a id="open" href="#checkout">Review checkout</a><div id="checkout-root"></div></body></html>', { headers: {
+          "Content-Type": script ? "text/javascript" : "text/html; charset=utf-8", "Cache-Control": "no-store",
+          "Content-Security-Policy": "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
+        } });
+      } else response = await app(new Request(`${requestOrigin}${incoming.url ?? "/"}`, { method, headers, ...(["GET", "HEAD"].includes(method) ? {} : { body: Buffer.concat(chunks) }) }));
       wire.push({ method, path: incoming.url ?? "/", status: response.status, hasCsrf: headers.has(ADMIN_CSRF_HEADER), hasCookie: headers.has("Cookie") });
+      if (method === "POST" && controls.delayNextMutation !== undefined) { const delay = controls.delayNextMutation; controls.delayNextMutation = undefined; await delay; }
       if (method === "POST" && controls.loseNextMutation !== undefined) {
         const mode = controls.loseNextMutation; controls.loseNextMutation = undefined;
         if (mode === "before_headers") { outgoing.destroy(); return; }
@@ -84,7 +97,7 @@ export async function createL5BrowserFixture() {
     browser = await playwright.launch({ executablePath: await chromium.executablePath(), headless: true,
       env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: temporary, TMPDIR: tmpdir(), LD_LIBRARY_PATH: join(libraries, "lib"), FONTCONFIG_PATH: join(tmpdir(), "fonts") },
       ignoreDefaultArgs: ["--disable-back-forward-cache"],
-      args: [`--host-resolver-rules=MAP ${TEST_ADMIN_SECURITY_INPUT.expectedAdminHost}:443 127.0.0.1:${address.port}, MAP * ~NOTFOUND`, "--no-proxy-server", "--enable-automation"] });
+      args: [`--host-resolver-rules=MAP ${TEST_ADMIN_SECURITY_INPUT.expectedAdminHost}:443 127.0.0.1:${address.port}, ${options.publicScript === undefined ? "" : `MAP ${TEST_P5_WORKFLOW_INPUT.expectedPublicHost}:443 127.0.0.1:${address.port}, `}MAP * ~NOTFOUND`, "--no-proxy-server", "--enable-automation"] });
     assert.match(browser.version(), /^158\./u, "Pinned real Chromium major must match reviewed tooling.");
     const browserSession = await browser.newBrowserCDPSession();
     const commandLine = await browserSession.send("Browser.getBrowserCommandLine");

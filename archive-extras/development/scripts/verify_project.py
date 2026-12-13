@@ -801,6 +801,7 @@ def main() -> None:
     subprocess.run(["node", "--test", *(str(path.relative_to(ROOT)) for path in test_files)], cwd=ROOT, check=True)
     subprocess.run(["npm", "--prefix", str(BACKEND.relative_to(ROOT)), "run", "verify"], cwd=ROOT, check=True)
     subprocess.run(["npm", "--prefix", str(BACKEND.relative_to(ROOT)), "run", "test:public-browser"], cwd=ROOT, check=True)
+    subprocess.run(["npm", "--prefix", str(BACKEND.relative_to(ROOT)), "run", "test:checkout-browser"], cwd=ROOT, check=True)
     print("PASS: runtime, archive, storefront, and local backend-contract project checks complete")
 
 

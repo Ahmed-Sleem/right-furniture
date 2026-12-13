@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { JSDOM } from "jsdom";
-import { CheckoutController, type CheckoutState } from "../src/checkout/controller.js";
+import { CheckoutController, type CheckoutState, type CheckoutControllerOptions } from "../src/checkout/controller.js";
 import { checkoutQuote } from "../src/checkout/model.js";
 import { parseP5QuoteRequest } from "../src/workflows/p5-validation.js";
 import { p6Png } from "./support/p6-fixtures.js";
@@ -31,7 +31,7 @@ function envelope(data: unknown, status = 200): Response { return new Response(J
 function problem(status: number, code: string): Response { return new Response(JSON.stringify({ error: { code, request_id: requestId, message: "PRIVATE SQL/PII" } }), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } }); }
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>((done) => { resolve = done; }); return { promise, resolve }; }
 interface Wire { path: string; init: RequestInit }
-function harness(options: { document?: Document; keyFactory?: () => string; now?: () => number } = {}) {
+function harness(options: Pick<CheckoutControllerOptions, "document" | "keyFactory" | "now" | "onOrderAccepted"> = {}) {
   let clock = P5_NOW; let keys = 0; const wire: Wire[] = [];
   const control = { respond: async (path: string, _init: RequestInit): Promise<Response> => path.endsWith("/quote") ? envelope(quoteData(clock)) : envelope({ reference, status: "new", payment_state: "pay_on_delivery" }, 201) };
   const controller = new CheckoutController({ ...options, now: options.now ?? (() => clock), keyFactory: options.keyFactory ?? (() => `synthetic-checkout-controller-key-${++keys}`),
@@ -361,5 +361,61 @@ test("L6 controller cart invalidation clears only an unsubmitted quote, never or
     h.controller.invalidateQuote(); assert.equal(h.controller.snapshot().kind, "uncertain"); assert.equal(h.keys(), 1);
     h.control.respond = async () => envelope({ reference, status: "new", payment_state: "pay_on_delivery" }); await h.controller.retryOrder(token + "fresh"); assert.equal(h.controller.snapshot().kind, "receipt"); assert.equal(h.wire.length, 4);
     h.controller.invalidateQuote(); assert.equal(h.controller.snapshot().kind, "receipt");
+  } finally { h.controller.destroy(); }
+});
+
+
+test("L6 accepted-order hook exposes frozen purchased identities once, not PII/capability or proof acknowledgments", async () => {
+  const received: unknown[] = []; const h = harness({ onOrderAccepted: (items) => { received.push(items); } });
+  try {
+    await h.controller.quote(p5QuoteBody()); await h.controller.submit(details(), token);
+    assert.equal(h.controller.snapshot().kind, "receipt"); assert.deepEqual(received, [[{ productId: "right-sofa", variantId: "standard", quantity: 1 }]]);
+    assert.ok(Object.isFrozen(received[0])); assert.ok(Object.isFrozen((received[0] as unknown[])[0]));
+    await h.controller.submit(details(), token); await h.controller.retryOrder(token); assert.equal(received.length, 1);
+    assert.doesNotMatch(JSON.stringify(received), /Synthetic Customer|quote|capability|mobile|address|token|reference/u);
+  } finally { h.controller.destroy(); }
+});
+
+test("L6 unaccepted/wrong-method/wrong-total/lost order responses never trigger cart acceptance", async () => {
+  for (const kind of ["wrong-method", "wrong-total", "malformed", "lost", "denied"] as const) {
+    let accepted = 0; const h = harness({ onOrderAccepted: () => { accepted++; } });
+    try {
+      await h.controller.quote(p5QuoteBody());
+      h.control.respond = async () => {
+        if (kind === "lost") throw new Error("PRIVATE lost order reply");
+        if (kind === "denied") return problem(422, "unprocessable_entity");
+        if (kind === "malformed") return envelope({ reference, status: "paid", payment_state: "paid" }, 201);
+        const transfer = transferData(); if (kind === "wrong-total") transfer.instapay.expected_total_piastres++;
+        return envelope(transfer, 201);
+      };
+      await h.controller.submit(details(kind === "wrong-total" ? "instapay" : "cod"), token); assert.equal(accepted, 0, kind);
+    } finally { h.controller.destroy(); }
+  }
+});
+
+test("L6 accepted bookkeeping exceptions cannot turn a server receipt into uncertain or allow another order", async () => {
+  let accepted = 0; const h = harness({ onOrderAccepted: () => { accepted++; throw new Error("PRIVATE cart failed"); } });
+  try {
+    await h.controller.quote(p5QuoteBody()); await h.controller.submit(details(), token); assert.equal(h.controller.snapshot().kind, "receipt");
+    await h.controller.quote(p5QuoteBody()); assert.equal(h.controller.snapshot().kind, "receipt"); assert.equal(accepted, 1); assert.equal(h.wire.length, 2);
+  } finally { h.controller.destroy(); }
+});
+
+test("L6 accepted hook reentrancy cannot revive a controller closed by local teardown", async () => {
+  let h: ReturnType<typeof harness>; h = harness({ onOrderAccepted: () => h.controller.close() });
+  try { await h.controller.quote(p5QuoteBody()); await h.controller.submit(details(), token); assert.equal(h.controller.snapshot().kind, "closed"); }
+  finally { h.controller.destroy(); }
+});
+
+
+test("L6 accepted-order hook is not repeated by an InstaPay proof acknowledgment", async () => {
+  let accepted = 0; const h = harness({ onOrderAccepted: () => { accepted++; } });
+  try {
+    await h.controller.quote(p5QuoteBody()); h.control.respond = async () => envelope(transferData(), 201);
+    await h.controller.submit(details("instapay"), token); assert.equal(accepted, 1);
+    h.control.respond = async () => envelope({ reference, payment_state: "awaiting_manual_check" }, 201);
+    await h.controller.upload(proof(), token); const state = h.controller.snapshot();
+    assert.equal(state.kind, "receipt"); if (state.kind === "receipt") assert.equal(state.receipt.kind, "manual_transfer_pending_review");
+    assert.equal(accepted, 1); assert.equal(h.wire.length, 3);
   } finally { h.controller.destroy(); }
 });

@@ -1,7 +1,7 @@
 /** One transient checkout intention. Server owns all business state; unknown mutations never unlock a new order. */
 import { CheckoutTransport } from "./transport.js";
 import { checkoutOrderBusiness, checkoutQuote, checkoutQuoteBody, type CheckoutBusiness, type CheckoutQuote, type CheckoutQuoteDisplay } from "./model.js";
-import { parseP5OrderSubmission, parseP5QuoteRequest, type P5QuoteRequest } from "../workflows/p5-validation.js";
+import { parseP5OrderSubmission, parseP5QuoteRequest, type P5QuoteRequest, type P5CartLineInput } from "../workflows/p5-validation.js";
 import { requireIdempotencyKey } from "../workflows/p4-validation.js";
 import { isP6OrderReference } from "../workflows/p6-reference.js";
 import { parseStrictExplicitOffsetTimestamp } from "../timestamp.js";
@@ -27,6 +27,8 @@ export interface CheckoutControllerOptions extends HttpTransportOptions {
   readonly now?: () => number;
   readonly keyFactory?: () => string;
   readonly document?: Document;
+  /** Synchronous bookkeeping only; failure cannot negate a server-accepted order. No PII/capability. */
+  readonly onOrderAccepted?: (items: readonly P5CartLineInput[]) => void;
 }
 
 export class CheckoutController extends EventTarget {
@@ -35,6 +37,7 @@ export class CheckoutController extends EventTarget {
   private readonly now: () => number;
   private readonly keyFactory: () => string;
   private readonly document: Document | undefined;
+  private readonly onOrderAccepted: CheckoutControllerOptions["onOrderAccepted"];
   private state: CheckoutState = { kind: "idle" };
   private cart: P5QuoteRequest | undefined;
   private quoteValue: CheckoutQuote | undefined;
@@ -51,6 +54,7 @@ export class CheckoutController extends EventTarget {
     super(); this.transportOptions = { ...(options.fetcher === undefined ? {} : { fetcher: options.fetcher }), ...(options.timeoutMs === undefined ? {} : { timeoutMs: options.timeoutMs }) };
     this.transport = new CheckoutTransport(this.transportOptions); this.now = options.now ?? Date.now;
     this.keyFactory = options.keyFactory ?? (() => crypto.randomUUID());
+    this.onOrderAccepted = options.onOrderAccepted;
     this.document = options.document ?? (typeof document === "undefined" ? undefined : document);
     this.document?.defaultView?.addEventListener("pagehide", this.onPageHide);
     this.document?.addEventListener("visibilitychange", this.onVisibility);
@@ -144,7 +148,11 @@ export class CheckoutController extends EventTarget {
       : ["manual_transfer_awaiting_proof", "manual_transfer_pending_review", "manual_transfer_support_required"].includes(receipt.kind);
     if (allowed && "reference" in receipt && isP6OrderReference(receipt.reference)) {
       if (receipt.kind === "manual_transfer_awaiting_proof" && receipt.expectedTotalPiastres !== this.quoteValue?.display.total_piastres) { this.unknown("order"); return; }
+      const purchased = Object.freeze(this.cart!.items.map((line) => Object.freeze({ ...line })));
       this.erase();
+      this.unresolved = receipt.kind === "manual_transfer_awaiting_proof" || receipt.kind === "manual_transfer_support_required";
+      try { this.onOrderAccepted?.(purchased); } catch { /* Cart bookkeeping is not server/order authority. */ }
+      if (generation !== this.generation || this.retired) return;
       if (receipt.kind === "manual_transfer_support_required") { this.support(receipt.reference); return; }
       if (receipt.kind === "manual_transfer_awaiting_proof") {
         this.transfer = receipt; const { proofUpload: _private, ...display } = receipt;

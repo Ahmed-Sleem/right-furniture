@@ -368,7 +368,7 @@ test('L6 native transport records one IO owner and unknown outcomes without clai
   assert.match(p8Runbook, /No dependency, public runtime\/default adapter, route\/security\/header\/migration\/domain or deployed configuration changed/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
   assert.match(review, /The mounted checkout\/cart and complete customer browser flow are not finished/);
-  assert.match(documentationReadme, /Now: L6 chunk10, one-year warranty and unmounted official bootstrap/);
+  assert.match(documentationReadme, /Now: L6 chunk11, opt-in route\/cart reconciliation and native synthetic customer proof/);
   const readme = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/README.md'), 'utf8');
   assert.match(readme, /Public storefront mounting\/cart write-back, production widget wiring, deployed CSP and complete customer browser flow are not finished/);
 });

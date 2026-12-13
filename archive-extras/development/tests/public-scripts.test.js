@@ -72,7 +72,7 @@ for (const [name, mutate, expected] of cases) test(`public deployment rejects ${
   assert.match(result.stderr, expected);
 }));
 
-test('L6 chunk10 current records preserve canonical ownership, staged-only policy and unfinished customer activation', () => {
+test('L6 chunk11 current records preserve canonical ownership, staged-only policy and unfinished customer activation', () => {
   const files = [
     `${FRONT}/README.md`, 'archive-extras/README.md', 'archive-extras/backend/README.md',
     'archive-extras/backend/P8_WORKSPACE_PUBLIC_FLOW_RUNBOOK.md',
@@ -82,15 +82,16 @@ test('L6 chunk10 current records preserve canonical ownership, staged-only polic
   ];
   for (const file of files) {
     const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
-    const current = text.slice(text.lastIndexOf('\n## L6 chunk10'));
-    for (const marker of ['L6 chunk10', '1-year warranty', 'checkout remains disabled/unmounted', 'exact current HTTPS origin', 'reload required', 'No automatic retry', 'test-fixture-only', 'revision/CAS', 'all22 final owner checks pending', 'Paymob last']) assert.ok(current.includes(marker), `${file}: missing ${marker}`);
+    const current = text.slice(text.lastIndexOf('\n## L6 chunk11'));
+    for (const marker of ['L6 chunk11', 'then-current CAS', 'surviving original units', 'No default/runtime activation', 'All22 owner checks pending', 'test:checkout-browser', 'actual catalogue', 'Paymob last']) assert.ok(current.includes(marker), `${file}: missing ${marker}`);
   }
   const map = fs.readFileSync(path.join(ROOT, 'archive-extras/documentation/REPOSITORY_MAP.md'), 'utf8');
-  assert.match(map, /Version:\*\* 1\.31/);
+  assert.match(map, /Version:\*\* 1\.32/);
   assert.match(map, /### 3\.29 L6 chunk7/);
   assert.match(map, /### 3\.30 L6 chunk8/);
   assert.match(map, /### 3\.31 L6 chunk9/);
   assert.match(map, /### 3\.32 L6 chunk10/);
+  assert.match(map, /### 3\.33 L6 chunk11/);
   const review = fs.readFileSync(path.join(ROOT, 'archive-extras/documentation/OWNER_REVIEW_CHECKLIST.md'), 'utf8');
   assert.equal((review.match(/^- \[ \]/gm) || []).length, 22);
   assert.doesNotMatch(review, /^- \[x\]/im);

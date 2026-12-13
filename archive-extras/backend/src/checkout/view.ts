@@ -16,7 +16,7 @@ export interface CheckoutVerification {
 export interface CheckoutViewOptions {
   readonly cart: CheckoutCartSource;
   readonly verification: CheckoutVerification;
-  readonly connection?: Omit<CheckoutControllerOptions, "document">;
+  readonly connection?: Omit<CheckoutControllerOptions, "document" | "onOrderAccepted">;
 }
 const RELOAD_WARNING = "Keep this checkout open. Refreshing or leaving loses recovery details; if an order or transfer may have been sent, call us before starting another. Switching to your payment app is supported after the original transfer instructions appear.";
 const SUPPORT = "Call +20 1222290290. Do not place another order, transfer again or upload a replacement proof for an uncertain payment.";
@@ -34,11 +34,15 @@ export class CheckoutView {
   private mode: "delivery" | "order" | "proof" | "recovery" | undefined;
   private quotedItems: readonly P5CartLineInput[] | undefined;
   private destroyed = false;
+  private cartRetained = false;
   private readonly onChange = () => this.render();
 
   public constructor(private readonly root: HTMLElement, private readonly options: CheckoutViewOptions) {
     this.document = root.ownerDocument;
-    this.controller = new CheckoutController({ ...options.connection, document: this.document });
+    this.controller = new CheckoutController({ ...options.connection, document: this.document, onOrderAccepted: (items) => {
+      try { this.cartRetained = this.options.cart.accepted?.(items) === "retained"; }
+      catch { this.cartRetained = true; }
+    } });
     const d = this.document;
     this.main = d.createElement("section"); this.main.dataset.rfCheckout = "native";
     this.main.setAttribute("aria-label", "Checkout");
@@ -49,7 +53,7 @@ export class CheckoutView {
     this.main.append(this.heading, textElement(d, "p", RELOAD_WARNING), this.status, this.content, help);
     root.replaceChildren(this.main); this.controller.addEventListener("change", this.onChange); this.render(false);
   }
-  private message(value: string): void { this.status.textContent = value; }
+  private message(value: string): void { this.status.textContent = value + (this.cartRetained ? " Your order was received, but the cart could not be updated automatically. Review it; do not submit another order for these items." : ""); }
   private disposeWidget(): void {
     const widget = this.widget; this.widget = undefined;
     try { widget?.destroy(); } catch { /* A failed provider teardown must not prevent local privacy cleanup. */ }
@@ -117,13 +121,13 @@ export class CheckoutView {
     fields.append(buttonElement(this.document, "Get current quote", "submit"));
     this.submit(form, () => {
       let request: Readonly<Record<string, unknown>>;
-      try { const cart = this.options.cart.read(); request = checkoutCartRequest(cart, { governorate_city: city.value, district: district.value, address: address.value }); this.quotedItems = checkoutCartItems(cart); }
+      try { const cart = this.options.cart.capture?.() ?? this.options.cart.read(); request = checkoutCartRequest(cart, { governorate_city: city.value, district: district.value, address: address.value }); this.quotedItems = checkoutCartItems(cart); }
       catch { this.quotedItems = undefined; this.message("Review your cart and delivery fields. Use valid product choices and quantities before requesting a quote. Nothing was sent."); return; }
       this.run(this.controller.quote(request));
     });
   }
   private cartUnchanged(): boolean {
-    try { if (this.quotedItems !== undefined && sameP5CartLines(this.quotedItems, checkoutCartItems(this.options.cart.read()))) return true; } catch { /* Invalid current cart must not submit a stale quote. */ }
+    try { if (this.options.cart.unchanged?.() !== false && this.quotedItems !== undefined && sameP5CartLines(this.quotedItems, checkoutCartItems(this.options.cart.read()))) return true; } catch { /* Invalid current cart must not submit a stale quote. */ }
     this.quotedItems = undefined; this.controller.invalidateQuote(); this.message("Your cart changed. Review it and request a new quote before ordering. Nothing was sent."); return false;
   }
   private order(state: Extract<CheckoutState, { kind: "ready" }>): void {
