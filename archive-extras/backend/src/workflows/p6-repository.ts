@@ -177,6 +177,9 @@ function assertProofMetadata(metadata: P6ProofMetadata): void {
   ) throw new P6DomainError("invalid_proof");
 }
 
+/** Minimum quiet window is eligibility only; object fencing still arbitrates any unresolved put. */
+export const P6_RECONCILIATION_GRACE_MS = 15 * 60 * 1000;
+
 /** SQL-only P6 state machine. It never creates a storage client, URL, or route. */
 export class P6ProofRepository {
   private readonly now: () => number;
@@ -374,9 +377,11 @@ export class P6ProofRepository {
       SELECT p.id, p.payment_attempt_id, p.object_key, p.media_type, p.byte_size, p.width, p.height, p.checksum_sha256, p.state,
         a.order_id, o.payment_state
       FROM proof_objects p JOIN payment_attempts a ON a.id = p.payment_attempt_id JOIN orders o ON o.id = a.order_id
-      WHERE p.state = 'reserved' AND a.state = 'proof_reserved'
-      ORDER BY p.created_at ASC LIMIT $1;
-    `, [limit]);
+      WHERE p.state = 'reserved' AND a.state = 'proof_reserved' AND o.payment_state = 'proof_reserved'
+        AND a.method = 'instapay' AND o.payment_method = 'instapay'
+        AND p.created_at <= $2 AND a.capability_expires_at <= $2
+      ORDER BY p.created_at ASC, p.id ASC LIMIT $1;
+    `, [limit, new Date(this.now() - P6_RECONCILIATION_GRACE_MS).toISOString()]);
     return result.rows.map((row) => ({ proofId: row.id, attemptId: row.payment_attempt_id, orderId: row.order_id, objectKey: row.object_key, ...metadataFrom(row) }));
   }
 

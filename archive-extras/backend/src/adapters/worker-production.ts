@@ -177,14 +177,35 @@ async function withUpstreamDeadline<Result>(work: (signal: AbortSignal) => Promi
 }
 
 /**
- * Adapts a private R2 capability to the existing P6 three-operation contract.
+ * Adapts private R2 to create-once P6 storage and durable same-key missing-upload fencing.
  * It intentionally does not expose object enumeration, URL generation, signed
  * browser delivery, bucket credentials, or any browser-facing storage operation.
  */
+const PROOF_FENCE_MEDIA_TYPE = "application/x-rf-proof-fence";
 export function createR2PrivateObjectStore(bucket: WorkerPrivateObjectBinding): P6PrivateObjectStore {
   return {
     async put(input): Promise<void> {
-      await bucket.put(input.objectKey, input.bytes, { httpMetadata: { contentType: input.mediaType } });
+      await withUpstreamDeadline(async () => {
+        const result = await bucket.put(input.objectKey, input.bytes, {
+          httpMetadata: { contentType: input.mediaType }, onlyIf: { etagDoesNotMatch: "*" },
+        });
+        if (result === null || typeof result !== "object" || Array.isArray(result)) throw new Error("The private object is unavailable.");
+      }).catch(() => { throw new Error("The private object is unavailable."); });
+    },
+    async fenceMissing(objectKey: string): Promise<boolean> {
+      return await withUpstreamDeadline(async (signal) => {
+        const result = await bucket.put(objectKey, new Uint8Array(0), {
+          httpMetadata: { contentType: PROOF_FENCE_MEDIA_TYPE }, onlyIf: { etagDoesNotMatch: "*" },
+        });
+        if (signal.aborted) throw new Error("The private object is unavailable.");
+        if (result !== null && (typeof result !== "object" || Array.isArray(result))) throw new Error("The private object is unavailable.");
+        if (result !== null) return true;
+        // Never trust a negative read after a competing put; recognize only our durable marker.
+        const object = await bucket.get(objectKey);
+        if (object == null) return false;
+        void cancelHttpResponse(new Response(object.body));
+        return !signal.aborted && object.size === 0 && object.httpMetadata?.contentType === PROOF_FENCE_MEDIA_TYPE;
+      }).catch(() => { throw new Error("The private object is unavailable."); });
     },
     async get(objectKey: string): Promise<{ readonly bytes: Uint8Array; readonly mediaType: P6ProofMediaType } | undefined> {
       return await withUpstreamDeadline(async (signal) => {

@@ -33,7 +33,7 @@ async function fixture() {
     RF_WRITE_RATE_LIMIT: { async limit({ key }) { calls.rate.push(key); if (controls.rate === "throw") throw new Error("private-rate-failure"); if (controls.rate === "malformed") return {} as { success: boolean }; return { success: controls.rate !== "deny" }; } },
     ASSETS: { async fetch() { calls.assets++; return new Response("synthetic public asset"); } },
     RF_PRIVATE_PROOFS: {
-      async put(key, bytes, options) { calls.put++; if (controls.storage === "throw") throw new Error("private-r2-failure"); objects.set(key, { bytes: new Uint8Array(bytes), ...(options?.httpMetadata?.contentType === undefined ? {} : { contentType: options.httpMetadata.contentType }) }); },
+      async put(key, bytes, options) { calls.put++; if (controls.storage === "throw") throw new Error("private-r2-failure"); if (options?.onlyIf?.etagDoesNotMatch === "*" && objects.has(key)) return null; objects.set(key, { bytes: new Uint8Array(bytes), ...(options?.httpMetadata?.contentType === undefined ? {} : { contentType: options.httpMetadata.contentType }) }); return {}; },
       async get(key) { calls.get++; const value = objects.get(key); return value === undefined ? null : { httpMetadata: { ...(value.contentType === undefined ? {} : { contentType: value.contentType }) }, size: value.bytes.byteLength, body: new Response(new Uint8Array(value.bytes)).body! }; },
       async delete(key) { calls.delete++; objects.delete(key); },
     },

@@ -36,6 +36,7 @@ export async function createL4HttpFixture(adminOptions?: AdminShellOptions) {
   const objects = new SyntheticPrivateObjectStore();
   const workflow = new P6ProofWorkflow(proofRepository, capabilities, {
     async put(input) { calls.put++; if (controls.put === "missing") throw new Error("synthetic private put unavailable"); await objects.put(input); if (controls.put === "lost") throw new Error("synthetic private response lost"); },
+    async fenceMissing(objectKey) { return await objects.fenceMissing(objectKey); },
     async get(objectKey) { calls.get++; return await objects.get(objectKey); },
     async delete(objectKey) { calls.delete++; await objects.delete(objectKey); },
   });
