@@ -68,6 +68,46 @@ function executorFor(client: WorkerPgClient): SqlExecutor {
 }
 
 /**
+ * One lazy SQL session per invocation. Repositories own BEGIN/COMMIT/ROLLBACK;
+ * passing the per-operation adapter below to them would split that transaction
+ * across clients. Construct no global client and perform no I/O without SQL.
+ * The executor must not escape the awaited callback/request lifetime.
+ */
+export function createHyperdrivePgRequestSession(
+  hyperdrive: WorkerHyperdriveBinding,
+  clients: WorkerPgClientFactory = defaultWorkerPgClientFactory(),
+): <Result>(work: (executor: SqlExecutor) => Promise<Result>) => Promise<Result> {
+  const connectionString = hyperdrive.connectionString;
+  return async <Result>(work: (executor: SqlExecutor) => Promise<Result>): Promise<Result> => {
+    let client: WorkerPgClient | undefined;
+    let connecting: Promise<WorkerPgClient> | undefined;
+    let closed = false;
+    async function active(): Promise<WorkerPgClient> {
+      if (closed) throw new Error("The database session is unavailable.");
+      connecting ??= (async () => {
+        client = clients.create(connectionString);
+        await client.connect();
+        return client;
+      })();
+      return await connecting;
+    }
+    const executor: SqlExecutor = {
+      async query<Row extends Record<string, unknown>>(statement: string, values?: readonly unknown[]): Promise<SqlQueryResult<Row>> {
+        return await (await active()).query<Row>(statement, values);
+      },
+      async exec(script: string): Promise<void> { await (await active()).query(script); },
+    };
+    try { return await work(executor); }
+    finally {
+      closed = true;
+      // A cleanup failure cannot replace a known committed receipt or mask the
+      // original transaction failure. The Worker invocation also owns cleanup.
+      try { await client?.end(); } catch { /* No secret/error is reflected or logged. */ }
+    }
+  };
+}
+
+/**
  * Creates a `pg` adapter over a Hyperdrive capability. It creates and ends one
  * client per operation/transaction; Hyperdrive, rather than global Worker
  * state, owns the underlying connection pool. No connection is opened until a
@@ -134,7 +174,7 @@ export function createR2PrivateObjectStore(bucket: WorkerPrivateObjectBinding): 
     },
     async get(objectKey: string): Promise<{ readonly bytes: Uint8Array; readonly mediaType: P6ProofMediaType } | undefined> {
       const object = await bucket.get(objectKey);
-      if (object === undefined || !isP6ProofMediaType(object.httpMetadata?.contentType)) return undefined;
+      if (object == null || !isP6ProofMediaType(object.httpMetadata?.contentType)) return undefined;
       return {
         bytes: new Uint8Array(await object.arrayBuffer()),
         mediaType: object.httpMetadata.contentType,

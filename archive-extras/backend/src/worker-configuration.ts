@@ -53,7 +53,7 @@ export interface WorkerPrivateObjectBinding {
   get(key: string): Promise<{
     readonly httpMetadata?: { readonly contentType?: string };
     arrayBuffer(): Promise<ArrayBuffer>;
-  } | undefined>;
+  } | null | undefined>;
   delete(key: string): Promise<void>;
 }
 
