@@ -1,12 +1,12 @@
 import { Hono } from "hono";
 
-import type { FoundationConfig } from "./config.js";
+import type { ApplicationRuntimeConfig } from "./config.js";
 import { safeErrorEnvelope } from "./errors.js";
 import { requestIdFromHeader } from "./request-id.js";
 import { assertP1RouteManifestIsReadOnly } from "./routes.js";
 
 interface AppVariables {
-  readonly config: FoundationConfig;
+  readonly config: ApplicationRuntimeConfig;
   readonly requestId: string;
 }
 
@@ -18,7 +18,7 @@ export type FoundationRequestHandler = (request: Request) => Promise<Response>;
  * Builds the sole P1 HTTP application. Its configuration is already validated
  * by an adapter, and the manifest assertion makes a write route fail fast.
  */
-export function createFoundationRequestHandler(config: FoundationConfig): FoundationRequestHandler {
+export function createFoundationRequestHandler(config: ApplicationRuntimeConfig): FoundationRequestHandler {
   assertP1RouteManifestIsReadOnly();
 
   const app = new Hono<AppEnvironment>();

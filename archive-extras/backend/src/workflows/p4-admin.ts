@@ -68,8 +68,8 @@ function csvCell(value: string | number): string {
 
 /**
  * Creates the P4 protected workflow seam. It uses the P3 host, Access, CSRF,
- * no-store, and redacted-log pipeline but is intentionally not mounted by the
- * public Worker/default export.
+ * no-store, and redacted-log pipeline and is reachable only through a complete
+ * L1 injected bundle; the default Worker/runtime expose no P4 workflow.
  */
 export function createP4AdminRequestHandler(
   adminConfigInput: AdminSecurityConfigInput,
@@ -307,7 +307,7 @@ export function createP4AdminRequestHandler(
       }
     });
 
-    app.get("/api/v1/admin/analytics", async (context) => {
+    app.get("/api/v1/admin/analytics/workflows", async (context) => {
       try {
         const from = parseExportDay(context.req.query("from"), "analytics start");
         const to = parseExportDay(context.req.query("to"), "analytics end");

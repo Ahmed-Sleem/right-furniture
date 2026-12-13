@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 import { validateInput } from "../validation.js";
 import {
@@ -40,14 +40,21 @@ export interface P5OrderSubmission extends P5QuoteRequest {
   readonly turnstileToken: string;
 }
 
+export const P5_CART_LINE_LIMIT = 30;
+export const P5_CUSTOMER_HISTORY_LIMIT = 100;
+/** Native public controls mirror these existing server text ceilings; P5 normalization remains authority. */
+export const P5_PUBLIC_TEXT_LIMITS = { name: 120, email: 254, area: 120, address: 500, notes: 500 } as const;
+
 const cartLineSchema = z.object({
   product_id: z.string().regex(SAFE_ID_PATTERN),
   variant_id: z.string().regex(SAFE_ID_PATTERN),
   quantity: z.number().int().min(1).max(20),
 }).strict();
 
+const cartLinesSchema = z.array(cartLineSchema).min(1).max(P5_CART_LINE_LIMIT);
+
 const quoteSchema = z.object({
-  items: z.array(cartLineSchema).min(1).max(30),
+  items: cartLinesSchema,
   governorate_city: z.string(),
   district: z.string(),
   address: z.string(),
@@ -79,12 +86,17 @@ function parseLines(lines: readonly z.infer<typeof cartLineSchema>[]): readonly 
   }).sort((left, right) => `${left.productId}:${left.variantId}`.localeCompare(`${right.productId}:${right.variantId}`));
 }
 
+/** Shared strict cart input owner for server requests and the browser's stable-ID handoff. */
+export function parseP5CartLines(input: unknown): readonly P5CartLineInput[] {
+  return parseLines(validateInput(cartLinesSchema, input));
+}
+
 function normalizeEmail(value: string): string {
   const normalized = value.normalize("NFC").trim();
   const parts = normalized.split("@");
   if (
     normalized.length < 3
-    || normalized.length > 254
+    || normalized.length > P5_PUBLIC_TEXT_LIMITS.email
     || parts.length !== 2
     || parts[0] === undefined
     || parts[1] === undefined
@@ -100,9 +112,9 @@ function normalizeEmail(value: string): string {
 
 function deliveryFrom(input: { readonly governorate_city: string; readonly district: string; readonly address: string }): P5QuoteRequest["delivery"] {
   return {
-    governorateCity: normalizeBoundedPlainText(input.governorate_city, 2, 120, "governorate or city"),
-    district: normalizeBoundedPlainText(input.district, 2, 120, "district"),
-    address: normalizeBoundedPlainText(input.address, 5, 500, "address"),
+    governorateCity: normalizeBoundedPlainText(input.governorate_city, 2, P5_PUBLIC_TEXT_LIMITS.area, "governorate or city"),
+    district: normalizeBoundedPlainText(input.district, 2, P5_PUBLIC_TEXT_LIMITS.area, "district"),
+    address: normalizeBoundedPlainText(input.address, 5, P5_PUBLIC_TEXT_LIMITS.address, "address"),
   };
 }
 
@@ -122,12 +134,12 @@ export function parseP5OrderSubmission(input: unknown): P5OrderSubmission {
     items: parseLines(parsed.items),
     delivery: {
       ...deliveryFrom(parsed),
-      ...(parsed.delivery_notes === undefined ? {} : { notes: normalizeBoundedPlainText(parsed.delivery_notes, 1, 500, "delivery notes") }),
+      ...(parsed.delivery_notes === undefined ? {} : { notes: normalizeBoundedPlainText(parsed.delivery_notes, 1, P5_PUBLIC_TEXT_LIMITS.notes, "delivery notes") }),
     },
     quoteToken: parsed.quote_token,
     catalogVersion: parsed.catalog_version,
     contact: {
-      name: normalizeBoundedPlainText(parsed.name, 2, 120, "customer name"),
+      name: normalizeBoundedPlainText(parsed.name, 2, P5_PUBLIC_TEXT_LIMITS.name, "customer name"),
       primaryMobile,
       email: normalizeEmail(parsed.email),
       spareMobiles,
@@ -136,6 +148,9 @@ export function parseP5OrderSubmission(input: unknown): P5OrderSubmission {
     turnstileToken: parsed.turnstile_token,
   };
 }
+
+export const P5_STAFF_NOTE_MAX = 1000;
+export const P5_CANCELLATION_REASON_MAX = 500;
 
 export function parseP5ExpectedRevision(input: unknown, options: { readonly cancellationReasonRequired?: boolean; readonly codConfirmationRequired?: boolean } = {}): {
   readonly expectedRevision: number;
@@ -157,8 +172,8 @@ export function parseP5ExpectedRevision(input: unknown, options: { readonly canc
   }
   return {
     expectedRevision: parsed.expected_revision,
-    ...(parsed.note === undefined ? {} : { note: normalizeBoundedPlainText(parsed.note, 1, 1000, "staff note") }),
-    ...(parsed.reason === undefined ? {} : { reason: normalizeBoundedPlainText(parsed.reason, 1, 500, "cancellation reason") }),
+    ...(parsed.note === undefined ? {} : { note: normalizeBoundedPlainText(parsed.note, 1, P5_STAFF_NOTE_MAX, "staff note") }),
+    ...(parsed.reason === undefined ? {} : { reason: normalizeBoundedPlainText(parsed.reason, 1, P5_CANCELLATION_REASON_MAX, "cancellation reason") }),
     ...(parsed.collection_confirmed === true ? { collectionConfirmed: true as const } : {}),
   };
 }
@@ -174,12 +189,15 @@ export function parseP5BoundedLimit(value: string | undefined, fallback: number,
   return parsed;
 }
 
+export const P5_SEARCH_MIN = 2;
+export const P5_SEARCH_MAX = 80;
+
 export function parseP5Search(value: string | undefined): string | undefined {
   if (value === undefined || value.length === 0) {
     return undefined;
   }
   const normalized = value.normalize("NFC").trim();
-  if (normalized.length < 2 || normalized.length > 80 || /[\u0000-\u001F\u007F<>]/u.test(normalized)) {
+  if (normalized.length < P5_SEARCH_MIN || normalized.length > P5_SEARCH_MAX || /[\u0000-\u001F\u007F<>]/u.test(normalized)) {
     throw new P4ValidationError("P5 search is not valid.");
   }
   return normalized;

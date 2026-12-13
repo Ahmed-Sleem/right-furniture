@@ -1,6 +1,6 @@
 # RIGHT FURNITURE — Backend Owner Decisions and Launch-Evidence Ledger
 
-**Version:** 1.3
+**Version:** 1.4 — L0 reconciliation ledger
 **Recorded:** 2026-11-29
 **Status:** P0a code-only authorization complete; P0b live-launch evidence remains deliberately open.
 
@@ -19,7 +19,7 @@ This is a non-secret decision record. It deliberately contains no password, API 
 | Static review staging | A temporary `*.pages.dev` static staging review may proceed after P8 only when the owner specifically authorizes that P9 review step, before purchasing a custom domain. | Use the repository’s runtime-only artifact, staging `noindex`, no production canonical/sitemap, and owner-controlled Access for private review. This is not a production hostname or a P0b completion; it may not mount a backend, form, database, staff workspace, provider, or payment path. |
 | Initial staff model | One owner plus two staff members; all approved staff have the same operational capability. | No staff email addresses, role hierarchy, password login, users page, or role-management UI is created now. Exact allow-list emails and offboarding evidence are a P0b/launch item. |
 | Intended payment scope | COD, manual InstaPay review, and Paymob hosted card payment are all intended. | Code may model these contract paths, but manual transfer/public recipient details remain disabled until owner-approved, and card payment remains absent/disabled until Paymob onboarding/configuration proof is complete. |
-| Public policy/copy | The owner approves these public claims: fixed shipping of EGP 1,000; inspection before accepting shipment; no change-of-mind/free-reason return; 14 days for repair, replacement, or refund when there is damage or another issue; a 3-year warranty; premium solid natural wood; and zero-tools assembly. The approved policy contact is +20 1222290290 only; no public email is approved. Terms/Privacy may identify only the RIGHT FURNITURE brand until legal details are confirmed. | Publish this wording consistently and do not add eligibility conditions, exclusions, delivery windows/coverage, procedures, privacy/retention terms, payment-review claims, legal identity/address/jurisdiction, or other unapproved promises. This approval does not activate a customer-support, payment, or backend workflow. |
+| Public policy/copy | The owner approves these public claims: fixed shipping of EGP 1,000; inspection before accepting shipment; no change-of-mind/free-reason return; 14 days for repair, replacement, or refund when there is damage or another issue; a 1-year warranty; premium solid natural wood. The later owner correction removes tool-free/self-assembly as a universal feature; retain only the bed-specific description. The approved policy contact is +20 1222290290 only; no public email is approved. Terms/Privacy may identify only the RIGHT FURNITURE brand until legal details are confirmed. | Publish this wording consistently and do not add eligibility conditions, exclusions, delivery windows/coverage, procedures, privacy/retention terms, payment-review claims, legal identity/address/jurisdiction, or other unapproved promises. This approval does not activate a customer-support, payment, or backend workflow. |
 | Existing business contract | Retain the reviewed minimal scope and locked rules in the checklist/contract unless the owner explicitly changes them. | In particular: no inventory/products/settings/roles expansion; integer server authority; EGP 1,000 delivery once per order; truthful states; manual staff contact; no automatic campaigns. |
 
 ---
@@ -53,13 +53,25 @@ After P8 code is complete and merged, and before **operational** staging or prod
 |---|---|
 | Owner-controlled public/admin hostnames, DNS, billing, recovery, and direct-origin denial test | Ensures the application cannot be orphaned or bypassed. |
 | Reviewed production catalog/version and exact `DELIVERY_FEE_PIASTRES=100000` configuration | Prevents incorrect price/fee behavior. |
-| Official InstaPay IPA, recipient display name, approved QR, and staff reconciliation procedure | Required before manual transfer is shown or proof is accepted. |
+| Official InstaPay IPA, recipient display name, approved QR, and staff reconciliation procedure | Required before manual transfer is shown or proof is accepted. The owner must also approve a final non-sequential transfer-note code format only after a controlled payment-note/search rehearsal proves staff can find the exact code; name the reviewer, cadence, unmatched/aged escalation, and truthful customer wording. |
 | Paymob merchant onboarding, matching environment/integration details, notification/return URLs, callback HMAC/inquiry/recovery evidence | Required before hosted cards are offered. |
 | Three exact approved staff emails, Cloudflare Access OTP/session policy, and tested offboarding/revocation procedure | Required before real admin access. |
 | Turnstile, rate/body-limit, and public-write abuse controls | Required before public forms are reachable. |
 | Database/storage ownership, cost/retention, backup/restore/RPO/RTO, private-proof risk decision, and future VPS account path | Required before durable customer/payment/proof records exist. |
-| Owner-reviewed operating text for privacy, retention/deletion, contact, and payment review, plus customer-support procedures for the approved shipping, warranty, and issue-resolution policy | Required before operating live customer support. |
+| Owner-reviewed operating text for privacy, retention/deletion, contact, and payment review, plus customer-support procedures for the approved shipping, warranty, and issue-resolution policy | Required before operating live customer support. It must name tax/invoice record handling, cancellation/refund/reversal ownership, consumer-support escalation, and payment/data incident ownership; the application may not promise an unapproved handling time or outcome. |
+| Production frontend CSP/font decision and Worker static-asset evidence | Required before production frontend release. Self-host approved font files by default; any external font processor requires an explicit privacy/security decision. Record the CSP/header rehearsal and current Worker asset size/count/budget check for the packaged release. |
 | Public staff-workspace isolation decision | The zero-record public staff-workspace shell must never become the production admin surface; a protected P8 workspace remains required before staff use. |
 | Separate explicit launch authorization | Confirms that the owner accepts the tested launch configuration and operational responsibility. |
 
 P0b does not block local/test code. It blocks real-world activation.
+
+
+## 4. Owner implementation/review direction — L6 code-only continuation (2026-11-29)
+
+The owner instructed: continue building and keep one file listing everything they need to test/review at the end. [The final owner review checklist](../OWNER_REVIEW_CHECKLIST.md) is that single queue; no item is accepted on their behalf and no credentials/account setup are requested now.
+
+The owner clarified the business workflow, not a new automation scope: COD customers place an order, staff see it, then staff call and continue fulfilment outside the checkout. InstaPay customers transfer and upload proof; staff see the order, exact code and proof, manually verify payment and mark it checked, then continue normal order handling. The existing external-code+amount reconciliation requirement remains: a proof upload is not payment confirmation and payment checking does not automatically advance fulfilment.
+
+This direction authorizes L6 synthetic code-only work while outstanding L5 human/device/AT/bfcache acceptance is deferred to final review. It does not mark L5 fully accepted, waive release evidence, authorize live deployment/payments, approve recipient details, or resolve P0b/operating-policy decisions. Use simple truthful receipt copy derived from the clarification; final owner wording review remains on the checklist, with no invented timing or success promises. Paymob is last; implementation precedes the full-project audit plan, complete map and part-by-part audit.
+
+Owner correction (2026-11-29): warranty is now **1 year**, superseding the earlier duration on all active public surfaces and current policy requirements. No other warranty eligibility, exclusions or operating promises approved.

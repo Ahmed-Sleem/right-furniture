@@ -1,3 +1,6 @@
+import { isExactHttpsHostRequest } from "../http-host.js";
+import { ADMIN_CSRF_COOKIE, ADMIN_CSRF_HEADER, isAdminActorId, isAdminCsrfToken, readAdminCsrfCookie } from "./admin-contract.js";
+export { ADMIN_CSRF_COOKIE, ADMIN_CSRF_HEADER } from "./admin-contract.js";
 import {
   createRemoteJWKSet,
   jwtVerify,
@@ -5,14 +8,10 @@ import {
 } from "jose";
 
 export const ACCESS_ASSERTION_HEADER = "Cf-Access-Jwt-Assertion";
-export const ADMIN_CSRF_COOKIE = "__Host-rf-csrf";
-export const ADMIN_CSRF_HEADER = "X-RF-CSRF";
 export const MAX_ACCESS_SESSION_SECONDS = 2_592_000;
 
 const EXPECTED_HOST_PATTERN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
-const SAFE_ACTOR_ID_PATTERN = /^[A-Za-z0-9:_-]{1,128}$/;
-const TOKEN_PATTERN = /^[A-Za-z0-9_-]{32,128}$/;
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 export interface AdminSecurityConfigInput {
@@ -131,12 +130,7 @@ export function validateAdminSecurityConfig(input: AdminSecurityConfigInput): Ad
 
 /** Returns true only for the configured HTTPS host and an exact Host header. */
 export function isExpectedAdminRequest(request: Request, config: AdminSecurityConfig): boolean {
-  const url = new URL(request.url);
-  return (
-    url.protocol === "https:"
-    && url.hostname.toLowerCase() === config.expectedAdminHost
-    && request.headers.get("Host")?.trim().toLowerCase() === config.expectedAdminHost
-  );
+  return isExactHttpsHostRequest(request, config.expectedAdminHost);
 }
 
 /**
@@ -169,7 +163,7 @@ export function createAccessAssertionVerifier(
         if (
           email === undefined
           || !config.approvedEmails.has(email)
-          || !SAFE_ACTOR_ID_PATTERN.test(subject)
+          || !isAdminActorId(subject)
           || typeof issuedAt !== "number"
           || typeof expiresAt !== "number"
           || expiresAt <= issuedAt
@@ -184,15 +178,6 @@ export function createAccessAssertionVerifier(
       }
     },
   };
-}
-
-function cookieValue(request: Request, name: string): string | undefined {
-  const matches = (request.headers.get("Cookie") ?? "")
-    .split(";")
-    .map((part) => part.trim())
-    .filter((part) => part.startsWith(`${name}=`))
-    .map((part) => part.slice(name.length + 1));
-  return matches.length === 1 ? matches[0] : undefined;
 }
 
 function equalCsrfTokens(left: string, right: string): boolean {
@@ -229,13 +214,13 @@ export function validateAdminMutationRequest(
     return { ok: false, reason: "invalid_content_type" };
   }
 
-  const cookieToken = cookieValue(request, ADMIN_CSRF_COOKIE);
+  const cookieToken = readAdminCsrfCookie(request.headers.get("Cookie") ?? "");
   const headerToken = request.headers.get(ADMIN_CSRF_HEADER);
   if (
     cookieToken === undefined
     || headerToken === null
-    || !TOKEN_PATTERN.test(cookieToken)
-    || !TOKEN_PATTERN.test(headerToken)
+    || !isAdminCsrfToken(cookieToken)
+    || !isAdminCsrfToken(headerToken)
     || !equalCsrfTokens(cookieToken, headerToken)
   ) {
     return { ok: false, reason: "invalid_csrf" };
@@ -245,7 +230,7 @@ export function validateAdminMutationRequest(
 
 /** Issues the one host-only CSRF cookie allowed to be read by protected admin JavaScript. */
 export function adminCsrfSetCookie(token: string): string {
-  if (!TOKEN_PATTERN.test(token)) {
+  if (!isAdminCsrfToken(token)) {
     throw new Error("P3 CSRF token factory returned an unsafe token shape.");
   }
   return `${ADMIN_CSRF_COOKIE}=${token}; Path=/; Secure; SameSite=Strict`;

@@ -1,0 +1,290 @@
+{
+  "commit": "b85dc34c9bb3ea26a25c29086d95731631124737",
+  "files": {
+    "runtime/index.html": {
+      "sha256": "a53bba3a241871a7023725c9e3cd9b58f574bd99f3e03178d8a5dd22758c4a4f",
+      "edits": [
+        {
+          "start": 122,
+          "after": "<meta name=\"description\" content=\"Explore RIGHT FURNITURE premium solid natural wood furniture, with a 3-year warranty.\">\n",
+          "before": "<meta name=\"description\" content=\"Explore RIGHT FURNITURE premium solid natural wood furniture, with a 3-year warranty and zero-tools assembly.\">\n"
+        },
+        {
+          "start": 1509,
+          "after": "<link rel=\"stylesheet\" data-rf-style=\"base\" href=\"assets/styles/base.9cf64dc509af4b9668c393da0cb46ea7cfb8b8b21b08db166b5225344aed29e2.css\"><link rel=\"stylesheet\" data-rf-style=\"shared-menu-search\" id=\"rf-shared-menu-search\" href=\"assets/styles/shared-menu-search.c443b058b0770454e4df8979ccf4ebab7504540dd67b3d4b189d39207d84f7ff.css\">\n",
+          "before": "<link rel=\"stylesheet\" data-rf-style=\"base\" href=\"assets/styles/base.bbdf0a85e991c459ca7f1c969f25096e75692fcf9cdc633b47c91bb07205c65c.css\"><link rel=\"stylesheet\" data-rf-style=\"shared-menu-search\" id=\"rf-shared-menu-search\" href=\"assets/styles/shared-menu-search.c443b058b0770454e4df8979ccf4ebab7504540dd67b3d4b189d39207d84f7ff.css\">\n"
+        },
+        {
+          "start": 2032,
+          "after": "<link rel=\"stylesheet\" data-rf-style=\"intro\" id=\"rf-intro-styles\" href=\"assets/styles/intro.72d3f429ca8b335171ddfa019f78c5effe39addf4e94f4c193e6be9de84da1bd.css\">\n",
+          "before": "<link rel=\"stylesheet\" data-rf-style=\"intro\" id=\"rf-intro-styles\" href=\"assets/styles/intro.8d9de1252209d1f158a9fd4e442240c8759978fedef21eb55a315c8c39cb3a20.css\">\n"
+        },
+        {
+          "start": 7825,
+          "after": "<footer id=\"why\"><div class=\"fi\"><div class=\"wh rv\"><span>Why us</span><h3>Made to be lived in, <em>built to last.</em></h3></div><div class=\"fv\"><div class=\"wc rv\" ><i class=\"wn\">01</i><div class=\"wi\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path pathLength=\"100\" d=\"M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z\"/><path pathLength=\"100\" d=\"m8.5 12 2.5 2.5 4.5-5\"/></svg></div><b>3-year warranty</b><span>A 3-year warranty.</span></div><div class=\"wc rv\" ><i class=\"wn\">02</i><div class=\"wi\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path pathLength=\"100\" d=\"M5 19c0-8 5-14 15-14 0 10-6 15-14 15\"/><path pathLength=\"100\" d=\"M5 19c3-5 6-8 10-10\"/></svg></div><b>Premium solid natural wood</b><span>Solid natural wood with premium-quality craftsmanship.</span></div></div><div class=\"fb\"><a class=\"fbig\" href=\"#top\" aria-label=\"RIGHT FURNITURE\"><img class=\"rf-brand-img\" src=\"assets/brand/logo-dark.svg\" alt=\"RIGHT FURNITURE\" width=\"1524\" height=\"307\"></a><nav class=\"fl\" aria-label=\"Footer navigation\"><a href=\"#shop\">Shop</a><a href=\"#rooms\">Rooms</a><a href=\"#custom\">Custom</a><a href=\"#delivery-policy\" data-rf-action=\"openPolicyDialog\" data-rf-policy=\"delivery-policy\">Delivery</a><a href=\"#returns-policy\" data-rf-action=\"openPolicyDialog\" data-rf-policy=\"returns-policy\">Returns</a><a href=\"#warranty-policy\" data-rf-action=\"openPolicyDialog\" data-rf-policy=\"warranty-policy\">Warranty</a><a href=\"#privacy-policy\" data-rf-action=\"openPolicyDialog\" data-rf-policy=\"privacy-policy\">Privacy</a><a href=\"#terms-policy\" data-rf-action=\"openPolicyDialog\" data-rf-policy=\"terms-policy\">Terms</a><a href=\"#top\">Top ↑</a></nav></div><div class=\"fc\"><span>© 2026 RIGHT FURNITURE</span><a href=\"tel:+201222290290\">Call +20 1222290290</a></div></div></footer>\n",
+          "before": "<footer id=\"why\"><div class=\"fi\"><div class=\"wh rv\"><span>Why us</span><h3>Made to be lived in, <em>built to last.</em></h3></div><div class=\"fv\"><div class=\"wc rv\" style=\"--dl:0.00s\"><i class=\"wn\">01</i><div class=\"wi\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path pathLength=\"100\" d=\"M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6z\"/><path pathLength=\"100\" d=\"m8.5 12 2.5 2.5 4.5-5\"/></svg></div><b>3-year warranty</b><span>A 3-year warranty.</span></div><div class=\"wc rv\" style=\"--dl:0.12s\"><i class=\"wn\">02</i><div class=\"wi\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path pathLength=\"100\" d=\"M5 19c0-8 5-14 15-14 0 10-6 15-14 15\"/><path pathLength=\"100\" d=\"M5 19c3-5 6-8 10-10\"/></svg></div><b>Premium solid natural wood</b><span>Solid natural wood with premium-quality craftsmanship.</span></div><div class=\"wc rv\" style=\"--dl:0.24s\"><i class=\"wn\">03</i><div class=\"wi\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path pathLength=\"100\" d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path pathLength=\"100\" d=\"M12 12l8-4.5M12 12v9M12 12 4 7.5\"/></svg></div><b>Zero-tools assembly</b><span>Every piece assembles without tools.</span></div></div><div class=\"fb\"><a class=\"fbig\" href=\"#top\" aria-label=\"RIGHT FURNITURE\"><img class=\"rf-brand-img\" src=\"assets/brand/logo-dark.svg\" alt=\"RIGHT FURNITURE\" width=\"1524\" height=\"307\"></a><nav class=\"fl\" aria-label=\"Footer navigation\"><a href=\"#shop\">Shop</a><a href=\"#rooms\">Rooms</a><a href=\"#custom\">Custom</a><a href=\"#delivery-policy\" data-rf-action=\"openPolicyDialog\" data-rf-policy=\"delivery-policy\">Delivery</a><a href=\"#returns-policy\" data-rf-action=\"openPolicyDialog\" data-rf-policy=\"returns-policy\">Returns</a><a href=\"#warranty-policy\" data-rf-action=\"openPolicyDialog\" data-rf-policy=\"warranty-policy\">Warranty</a><a href=\"#privacy-policy\" data-rf-action=\"openPolicyDialog\" data-rf-policy=\"privacy-policy\">Privacy</a><a href=\"#terms-policy\" data-rf-action=\"openPolicyDialog\" data-rf-policy=\"terms-policy\">Terms</a><a href=\"#top\">Top ↑</a></nav></div><div class=\"fc\"><span>© 2026 RIGHT FURNITURE</span><a href=\"tel:+201222290290\">Call +20 1222290290</a></div></div></footer>\n"
+        },
+        {
+          "start": 24040,
+          "after": "      <div class=\"co-policies\" aria-label=\"Store policies\"><b>3-year warranty</b><span>Premium solid natural wood.</span><span>Inspect before accepting shipment. For damage or another issue, support is available for 14 days with repair, replacement, or refund.</span><a href=\"#returns-policy\" data-rf-action=\"openPolicyDialog\" data-rf-policy=\"returns-policy\">View delivery, returns, and warranty policy.</a></div>\n",
+          "before": "      <div class=\"co-policies\" aria-label=\"Store policies\"><b>3-year warranty</b><span>Premium solid natural wood · Zero-tools assembly.</span><span>Inspect before accepting shipment. For damage or another issue, support is available for 14 days with repair, replacement, or refund.</span><a href=\"#returns-policy\" data-rf-action=\"openPolicyDialog\" data-rf-policy=\"returns-policy\">View delivery, returns, and warranty policy.</a></div>\n"
+        },
+        {
+          "start": 25904,
+          "after": "<aside id=\"dr\" class=\"gl\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Shopping cart\" aria-hidden=\"true\"><div class=\"dh\"><span>Your cart</span><button data-rf-action=\"closeD\" aria-label=\"Close\">✕</button></div><div id=\"ci\"></div><div class=\"dt\"><span>Subtotal</span><span id=\"st\">LE 0</span></div><div class=\"dt cart-shipping\"><span>Fixed shipping</span><span>EGP 1,000</span></div><p class=\"cart-policy\">Fixed shipping EGP 1,000 · 3-year warranty · Premium solid natural wood. <a href=\"#returns-policy\" data-rf-action=\"openPolicyDialog\" data-rf-policy=\"returns-policy\" data-rf-close-cart=\"true\">See delivery, returns, and warranty policy.</a></p><button class=\"btn acc\" data-rf-action=\"openCheckout\">View cart</button></aside>\n",
+          "before": "<aside id=\"dr\" class=\"gl\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Shopping cart\" aria-hidden=\"true\"><div class=\"dh\"><span>Your cart</span><button data-rf-action=\"closeD\" aria-label=\"Close\">✕</button></div><div id=\"ci\"></div><div class=\"dt\"><span>Subtotal</span><span id=\"st\">LE 0</span></div><div class=\"dt cart-shipping\"><span>Fixed shipping</span><span>EGP 1,000</span></div><p class=\"cart-policy\">Fixed shipping EGP 1,000 · 3-year warranty · Premium solid natural wood · Zero-tools assembly. <a href=\"#returns-policy\" data-rf-action=\"openPolicyDialog\" data-rf-policy=\"returns-policy\" data-rf-close-cart=\"true\">See delivery, returns, and warranty policy.</a></p><button class=\"btn acc\" style=\"width:100%\" data-rf-action=\"openCheckout\">View cart</button></aside>\n"
+        },
+        {
+          "start": 27377,
+          "after": "<script data-rf-script=\"storefront\" src=\"assets/scripts/storefront.6598ab57de5a7944a3934a7f818bd0a6c4ae135fa103f437c7d53098c51e6087.js\"></script>\n",
+          "before": "<script data-rf-script=\"storefront\" src=\"assets/scripts/storefront.62887a7e7b1acaf9b3bbca7b7d1f6140f53151d02e309323028da6f9d1721742.js\"></script>\n"
+        }
+      ]
+    },
+    "archive-extras/frontend/scripts/storefront.js": {
+      "sha256": "62887a7e7b1acaf9b3bbca7b7d1f6140f53151d02e309323028da6f9d1721742",
+      "edits": [
+        {
+          "start": 14745,
+          "after": "  measure.className = \"rf-cutout-measure\";\n",
+          "before": "  measure.style.cssText = \"position:absolute;visibility:hidden;white-space:nowrap;font:800 100px Inter,system-ui,sans-serif;letter-spacing:-.055em\";\n"
+        },
+        {
+          "start": 20580,
+          "after": "      product.word.style.setProperty(\"--rf-cutout-fs\", `${fontSize}px`);\n      product.word.style.top = `${product.wordTop}px`;\n",
+          "before": "      product.word.style.cssText = `--rf-cutout-fs:${fontSize}px;top:${product.wordTop}px`;\n"
+        },
+        {
+          "start": 21541,
+          "after": "      Object.assign(product.shadowPrimary.style, {width:`${floorLength * 1.08}px`,height:`${Math.max(16, floorLength * .13)}px`});\n      Object.assign(product.shadowContact.style, {width:`${floorLength * .88}px`,height:`${Math.max(9, floorLength * .04)}px`});\n",
+          "before": "      product.shadowPrimary.style.cssText = `width:${floorLength * 1.08}px;height:${Math.max(16, floorLength * .13)}px`;\n      product.shadowContact.style.cssText = `width:${floorLength * .88}px;height:${Math.max(9, floorLength * .04)}px`;\n"
+        },
+        {
+          "start": 29716,
+          "after": "/* Typed public presentation: explicit native CSSOM, never a style-string interpreter. */\nfunction applyPublicStyles(root){\n  if(!root||!root.querySelectorAll)return;\n  const position=value=>typeof value===\"string\"&&/^\\d+(?:\\.\\d+)?% \\d+(?:\\.\\d+)?%$/.test(value)&&value.split(\" \").every(part=>Number(part.slice(0,-1))<=100)?value:\"50% 60%\";\n  const number=(value,min,max,fallback)=>value!==\"\"&&value!==null&&value!==undefined&&Number.isFinite(Number(value))&&Number(value)>=min&&Number(value)<=max?Number(value):fallback;\n  root.querySelectorAll(\"[data-rf-crop],[data-rf-room],[data-rf-bar]\").forEach(node=>{\n    const data=node.dataset;\n    if(data.rfCrop!==undefined||data.rfRoom!==undefined){\n      let crop=null;\n      if(data.rfCrop!==undefined&&Object.hasOwn(IX,data.rfCrop)){const gallery=productGallery(ITEMS[IX[data.rfCrop]]);crop={fp:gallery.thumbPos,fo:gallery.thumbOrigin,fs:gallery.thumbScale}}\n      else if(data.rfRoom!==undefined&&/^(0|[1-9]\\d*)$/.test(data.rfRoom))crop=ROOM_COVERS[Number(data.rfRoom)];\n      node.style.setProperty(\"--fp\",position(crop&&crop.fp));node.style.setProperty(\"--fo\",position(crop&&crop.fo));\n      node.style.setProperty(\"--fs\",String(number(crop&&crop.fs,.1,4,1.14)));\n    }\n    if(data.rfBar!==undefined)node.style.setProperty(\"--w\",number(data.rfBar,0,100,0)+\"%\");\n  });\n}\n/* End typed public presentation. */\n",
+          "before": ""
+        },
+        {
+          "start": 31085,
+          "after": "let cat=\"All\",collectionFilter=\"\",sort=\"f\",ALLP=0,gc=0,ptb=0,imgEager=0;const cols=()=>Math.max(1,getComputedStyle($(\"#gd\")).gridTemplateColumns.split(\" \").length);const cats=[\"All\",\"Seating\",\"Bedroom\",\"Dining\",\"Storage\"],wish=new Set(),img=it=>{const g=productGallery(it),eager=imgEager>0&&(imgEager--,1),ld=eager?'fetchpriority=\"high\"':'loading=\"lazy\"',wp=g.cardWebp?`<source type=\"image/webp\" srcset=\"${g.cardWebp} 640w${g.heroWebp?\", \"+g.heroWebp+\" 1200w\":\"\"}\" sizes=\"(max-width:640px) 92vw,(max-width:1100px) 46vw,320px\">`:\"\";return`<picture>${wp}<img src=\"${POSTER[it.id]}\" alt=\"${it.n}\" ${ld} decoding=\"async\" data-rf-crop=\"${it.id}\"></picture>`};\n",
+          "before": "let cat=\"All\",collectionFilter=\"\",sort=\"f\",ALLP=0,gc=0,ptb=0,imgEager=0;const cols=()=>Math.max(1,getComputedStyle($(\"#gd\")).gridTemplateColumns.split(\" \").length);const cats=[\"All\",\"Seating\",\"Bedroom\",\"Dining\",\"Storage\"],wish=new Set(),img=it=>{const g=productGallery(it),eager=imgEager>0&&(imgEager--,1),ld=eager?'fetchpriority=\"high\"':'loading=\"lazy\"',st=`--fp:${g.thumbPos||\"50% 60%\"};--fo:${g.thumbOrigin||\"50% 60%\"};--fs:${g.thumbScale||1.14}`,wp=g.cardWebp?`<source type=\"image/webp\" srcset=\"${g.cardWebp} 640w${g.heroWebp?\", \"+g.heroWebp+\" 1200w\":\"\"}\" sizes=\"(max-width:640px) 92vw,(max-width:1100px) 46vw,320px\">`:\"\";return`<picture>${wp}<img src=\"${POSTER[it.id]}\" alt=\"${it.n}\" ${ld} decoding=\"async\" style=\"${st}\"></picture>`};\n"
+        },
+        {
+          "start": 32727,
+          "after": "$(\"#rm\").innerHTML=ROOM_COVERS.map((r,index)=>`<button class=\"rm rv\" type=\"button\" data-rf-action=\"setCat\" data-rf-category=\"${r.cat}\"><div><h3>${r.title}</h3><span>${ITEMS.filter(x=>x.g==r.cat).length} pieces</span></div><div class=\"a\"><picture>${r.cardWebp?`<source type=\"image/webp\" srcset=\"${r.cardWebp} 720w, ${r.webp} 1280w\" sizes=\"(max-width:820px) 94vw, 44vw\">`:\"\"}<img src=\"${r.src}\" alt=\"${r.alt}\" fetchpriority=\"high\" decoding=\"async\" data-rf-room=\"${index}\"></picture></div><div class=\"go\">→</div></button>`).join(\"\");applyPublicStyles($(\"#rm\"));\n",
+          "before": "$(\"#rm\").innerHTML=ROOM_COVERS.map(r=>`<button class=\"rm rv\" type=\"button\" data-rf-action=\"setCat\" data-rf-category=\"${r.cat}\"><div><h3>${r.title}</h3><span>${ITEMS.filter(x=>x.g==r.cat).length} pieces</span></div><div class=\"a\"><picture>${r.cardWebp?`<source type=\"image/webp\" srcset=\"${r.cardWebp} 720w, ${r.webp} 1280w\" sizes=\"(max-width:820px) 94vw, 44vw\">`:\"\"}<img src=\"${r.src}\" alt=\"${r.alt}\" fetchpriority=\"high\" decoding=\"async\" style=\"--fp:${r.fp};--fo:${r.fo};--fs:${r.fs}\"></picture></div><div class=\"go\">→</div></button>`).join(\"\");\n"
+        },
+        {
+          "start": 34373,
+          "after": "function grid(){const selected=RF_CATEGORIES.find(c=>c.handle===collectionFilter),source=collectionFilter?productsForCollection(collectionFilter):ITEMS.filter(p=>cat==\"All\"||p.g==cat),a=srt(source.slice(),sort),limit=gc=cols(),shown=ALLP?a:a.slice(0,limit*3),mw=$(\"#moreWrap\"),mb=$(\"#more\");$(\"#collectionTitle\").textContent=selected?selected.label:\"Shop all\";$(\"#ct2\").textContent=a.length+\" pieces\";imgEager=4;$(\"#gd\").innerHTML=a.length?shown.map(card).join(\"\"):`<div class=\"collection-empty\"><p>No ${selected?selected.label.toLowerCase():\"products\"} are available in this collection right now.</p><button class=\"btn o\" type=\"button\" data-rf-action=\"openC\">Browse all pieces</button></div>`;applyPublicStyles($(\"#gd\"));imgEager=0;if(mb)mb.textContent=a.length>shown.length?`View all ${ITEMS.length} products`:\"View all products\";if(mw)mw.hidden=!!ALLP||!a.length;rv()}\n",
+          "before": "function grid(){const selected=RF_CATEGORIES.find(c=>c.handle===collectionFilter),source=collectionFilter?productsForCollection(collectionFilter):ITEMS.filter(p=>cat==\"All\"||p.g==cat),a=srt(source.slice(),sort),limit=gc=cols(),shown=ALLP?a:a.slice(0,limit*3),mw=$(\"#moreWrap\"),mb=$(\"#more\");$(\"#collectionTitle\").textContent=selected?selected.label:\"Shop all\";$(\"#ct2\").textContent=a.length+\" pieces\";imgEager=4;$(\"#gd\").innerHTML=a.length?shown.map(card).join(\"\"):`<div class=\"collection-empty\"><p>No ${selected?selected.label.toLowerCase():\"products\"} are available in this collection right now.</p><button class=\"btn o\" type=\"button\" data-rf-action=\"openC\">Browse all pieces</button></div>`;imgEager=0;if(mb)mb.textContent=a.length>shown.length?`View all ${ITEMS.length} products`:\"View all products\";if(mw)mw.hidden=!!ALLP||!a.length;rv()}\n"
+        },
+        {
+          "start": 42663,
+          "after": "function renderCheckoutSummary(){const root=$(\"#items\"),cnt=$(\"#coItemCount\"),sub=$(\"#subtotalVal\"),totEl=$(\"#total\");if(!root||!cnt||!sub||!totEl)return;const totalQty=cart.reduce((s,x)=>s+x.q,0),subtotal=cart.reduce((s,x)=>s+ITEMS[x.i].v[x.vi].p*x.q,0),delivery=cart.length?1000:0;cnt.textContent=totalQty===1?\"1 piece\":totalQty+\" pieces\";sub.textContent=fmt(subtotal);totEl.textContent=fmt(subtotal+delivery);if(!cart.length){root.innerHTML='<div class=\"co-empty\"><p>Your cart is currently empty.</p><button class=\"btn o\" type=\"button\" data-rf-action=\"closeCheckout\" data-rf-target=\"#shop\">Browse collection</button></div>';return}root.innerHTML=cart.map((x,idx)=>{const p=ITEMS[x.i],v=p.v[x.vi],g=productGallery(p),src=g.hero||POSTER[p.id],wp=g.cardWebp?`<source type=\"image/webp\" srcset=\"${g.cardWebp}\">`:\"\";return`<div class=\"co-item\" data-product-id=\"${p.id}\" data-variant-id=\"${v.id}\"><div class=\"co-thumb\"><picture>${wp}<img src=\"${src}\" alt=\"${p.n}\" decoding=\"async\" data-rf-crop=\"${p.id}\"></picture></div><div class=\"co-item-meta\"><b>${p.n}</b><small>${p.v.length>1?v.l+\" · \":\"\"}${fmt(v.p)}</small><div class=\"co-qty\" aria-label=\"Quantity for ${p.n}\"><button type=\"button\" data-co-idx=\"${idx}\" data-co-delta=\"-1\" aria-label=\"Decrease quantity\">−</button><span>${x.q}</span><button type=\"button\" data-co-idx=\"${idx}\" data-co-delta=\"1\" aria-label=\"Increase quantity\">+</button></div></div><span class=\"co-line-price\">${fmt(v.p*x.q)}</span></div>`}).join(\"\");applyPublicStyles(root)}\n",
+          "before": "function renderCheckoutSummary(){const root=$(\"#items\"),cnt=$(\"#coItemCount\"),sub=$(\"#subtotalVal\"),totEl=$(\"#total\");if(!root||!cnt||!sub||!totEl)return;const totalQty=cart.reduce((s,x)=>s+x.q,0),subtotal=cart.reduce((s,x)=>s+ITEMS[x.i].v[x.vi].p*x.q,0),delivery=cart.length?1000:0;cnt.textContent=totalQty===1?\"1 piece\":totalQty+\" pieces\";sub.textContent=fmt(subtotal);totEl.textContent=fmt(subtotal+delivery);if(!cart.length){root.innerHTML='<div class=\"co-empty\"><p>Your cart is currently empty.</p><button class=\"btn o\" type=\"button\" data-rf-action=\"closeCheckout\" data-rf-target=\"#shop\">Browse collection</button></div>';return}root.innerHTML=cart.map((x,idx)=>{const p=ITEMS[x.i],v=p.v[x.vi],g=productGallery(p),src=g.hero||POSTER[p.id],wp=g.cardWebp?`<source type=\"image/webp\" srcset=\"${g.cardWebp}\">`:\"\",style=`--fp:${g.thumbPos||\"50% 60%\"};--fo:${g.thumbOrigin||\"50% 60%\"};--fs:${g.thumbScale||1.14}`;return`<div class=\"co-item\" data-product-id=\"${p.id}\" data-variant-id=\"${v.id}\"><div class=\"co-thumb\"><picture>${wp}<img src=\"${src}\" alt=\"${p.n}\" decoding=\"async\" style=\"${style}\"></picture></div><div class=\"co-item-meta\"><b>${p.n}</b><small>${p.v.length>1?v.l+\" · \":\"\"}${fmt(v.p)}</small><div class=\"co-qty\" aria-label=\"Quantity for ${p.n}\"><button type=\"button\" data-co-idx=\"${idx}\" data-co-delta=\"-1\" aria-label=\"Decrease quantity\">−</button><span>${x.q}</span><button type=\"button\" data-co-idx=\"${idx}\" data-co-delta=\"1\" aria-label=\"Increase quantity\">+</button></div></div><span class=\"co-line-price\">${fmt(v.p*x.q)}</span></div>`}).join(\"\")}\n"
+        },
+        {
+          "start": 45004,
+          "after": "$(\"#ci\").innerHTML=cart.length?cart.map((x,i)=>{const p=ITEMS[x.i],v=p.v[x.vi];return`<div class=\"it\"><div class=\"rt\">${img(p)}</div><div><b>${p.n}</b><small>${p.v.length>1?v.l+\" · \":\"\"}${fmt(v.p)}</small><br><div class=\"qt\"><button data-rf-action=\"chg\" data-rf-index=\"${i}\" data-rf-delta=\"-1\">−</button><b>${x.q}</b><button data-rf-action=\"chg\" data-rf-index=\"${i}\" data-rf-delta=\"1\">+</button></div></div><b>${fmt(v.p*x.q)}</b></div>`}).join(\"\"):`<div class=\"em\">Your cart is empty.<br>Find something you love.</div>`;applyPublicStyles($(\"#ci\"));if(typeof renderCheckoutSummary===\"function\")renderCheckoutSummary()}\n",
+          "before": "$(\"#ci\").innerHTML=cart.length?cart.map((x,i)=>{const p=ITEMS[x.i],v=p.v[x.vi];return`<div class=\"it\"><div class=\"rt\">${img(p)}</div><div><b>${p.n}</b><small>${p.v.length>1?v.l+\" · \":\"\"}${fmt(v.p)}</small><br><div class=\"qt\"><button data-rf-action=\"chg\" data-rf-index=\"${i}\" data-rf-delta=\"-1\">−</button><b>${x.q}</b><button data-rf-action=\"chg\" data-rf-index=\"${i}\" data-rf-delta=\"1\">+</button></div></div><b>${fmt(v.p*x.q)}</b></div>`}).join(\"\"):`<div class=\"em\">Your cart is empty.<br>Find something you love.</div>`;if(typeof renderCheckoutSummary===\"function\")renderCheckoutSummary()}\n"
+        },
+        {
+          "start": 53835,
+          "after": "function updateProductStats(){if(!cp)return;const box=$(\"#rfDimBars\");if(!box)return;const d=productDetailData(cp),vals=parseVariantDims(cp,cv_,d),labels=d.dimLabels||[\"Width\",\"Depth\",\"Height\"],refCm=300;box.innerHTML=vals.map((cm,idx)=>{const pct=Math.max(10,Math.min(100,Math.round(cm/refCm*100)));return`<div class=\"rf-dim-row\"><div class=\"rf-bar-head\"><span>${labels[idx]||\"Axis\"}</span><b>${fmtAxisVal(cm)}</b></div><i class=\"rf-bar-track\"><i class=\"rf-bar-fill\" data-rf-bar=\"${pct}\"></i></i></div>`}).join(\"\");applyPublicStyles(box);document.querySelectorAll(\"[data-rf-unit]\").forEach(b=>b.setAttribute(\"aria-pressed\",String(b.dataset.rfUnit===rfStatUnit)))}\n",
+          "before": "function updateProductStats(){if(!cp)return;const box=$(\"#rfDimBars\");if(!box)return;const d=productDetailData(cp),vals=parseVariantDims(cp,cv_,d),labels=d.dimLabels||[\"Width\",\"Depth\",\"Height\"],refCm=300;box.innerHTML=vals.map((cm,idx)=>{const pct=Math.max(10,Math.min(100,Math.round(cm/refCm*100)));return`<div class=\"rf-dim-row\"><div class=\"rf-bar-head\"><span>${labels[idx]||\"Axis\"}</span><b>${fmtAxisVal(cm)}</b></div><i class=\"rf-bar-track\"><i class=\"rf-bar-fill\" style=\"--w:${pct}%\"></i></i></div>`}).join(\"\");document.querySelectorAll(\"[data-rf-unit]\").forEach(b=>b.setAttribute(\"aria-pressed\",String(b.dataset.rfUnit===rfStatUnit)))}\n"
+        },
+        {
+          "start": 57950,
+          "after": "function renderProductDetails(p,i){const d=productDetailData(p),sections=d.sections||[],profile=d.profile||[];$(\"#rfDetailsCard\").innerHTML=`<header class=\"rf-card-head\"><div class=\"rf-card-eyebrow\"><span class=\"lb\">${p.c} · ${p.g}</span>${d.extraMetric?`<span class=\"rf-head-tag\">${d.extraMetric}</span>`:\"\"}</div><div class=\"rf-card-title\"><h2>${p.n}</h2></div><div class=\"rf-head-price-row\"><div class=\"rf-detail-price\" id=\"rfDetailPrice\">${fmt(p.v[cv_].p)}</div><span class=\"rf-head-dim\" id=\"rfHeadDim\">${p.v[cv_].z}</span></div></header><div class=\"rf-card-body\"><section class=\"rf-card-sec\"><div class=\"rf-sec-top\"><span class=\"lb\">Overview</span><span class=\"rf-sec-meta\">${p.f}</span></div><p class=\"rf-detail-description\">${p.d}</p></section><section class=\"rf-card-sec rf-stats\" id=\"rfStatsStudio\" aria-label=\"Dimensions and scale\"><div class=\"rf-stats-top\"><span class=\"lb\">Dimensions & scale</span><div class=\"rf-unit-switch\" role=\"group\" aria-label=\"Measurement unit\"><button type=\"button\" data-rf-unit=\"cm\" aria-pressed=\"${rfStatUnit===\"cm\"}\">cm</button><button type=\"button\" data-rf-unit=\"m\" aria-pressed=\"${rfStatUnit===\"m\"}\">m</button></div></div><div class=\"rf-dim-bars\" id=\"rfDimBars\"></div></section>${profile.length?`<section class=\"rf-card-sec\" id=\"rfProfSection\" aria-label=\"Craft and material profile\"><div class=\"rf-sec-top\"><span class=\"lb\">Craft & material profile</span><span class=\"rf-sec-meta\">${p.m.split(\",\")[0]}</span></div><div class=\"rf-prof-list\" id=\"rfProfList\">${profile.map(r=>`<div class=\"rf-prof-row\"><div class=\"rf-bar-head\"><span>${r.label}</span><b>${r.value}</b></div><i class=\"rf-bar-track\"><i class=\"rf-bar-fill\" data-rf-bar=\"${r.pct}\"></i></i>${r.note?`<p class=\"rf-detail-description rf-detail-craft\">${r.note}</p>`:\"\"}</div>`).join(\"\")}</div></section>`:\"\"}<section class=\"rf-card-sec\"><div class=\"rf-sec-top\"><span class=\"lb\">Specifications</span></div><dl class=\"rf-detail-facts\"><dt>Dimensions</dt><dd id=\"rfDimension\">${p.v[cv_].z}</dd>${d.extraMetric?`<dt>Key detail</dt><dd>${d.extraMetric}</dd>`:\"\"}<dt>Materials</dt><dd>${p.m}</dd><dt>Finish</dt><dd id=\"rfSpecFinish\">${p.f}</dd><dt>Fixed shipping</dt><dd>EGP 1,000.</dd><dt>Warranty</dt><dd>${d.warranty||\"3-year warranty.\"}</dd><dt>Inspection</dt><dd>Inspect before accepting shipment.</dd><dt>Issue resolution</dt><dd>For damage or another issue, 14 days for repair, replacement, or refund.</dd></dl></section><div class=\"rf-acc-list\">${sections.map((x,idx)=>`<details class=\"rf-acc\"${idx===0?\" open\":\"\"}><summary>${x.title}</summary><p>${x.text}</p></details>`).join(\"\")}</div></div>`;applyPublicStyles($(\"#rfDetailsCard\"));const sv=$(\"#rfSaveBtn\");if(sv)sv.onclick=function(){const on=!wish.has(p.id);on?wish.add(p.id):wish.delete(p.id);this.classList.toggle(\"on\",on);this.setAttribute(\"aria-pressed\",String(on));this.querySelector(\"svg\").setAttribute(\"fill\",on?\"currentColor\":\"none\");grid();toast(on?p.n+\" saved\":p.n+\" removed from saved\")};renderProductGallery(p);updateProductStats();const studio=$(\"#rfStatsStudio\");if(studio)studio.onclick=e=>{const ub=e.target.closest(\"[data-rf-unit]\");if(ub){rfStatUnit=ub.dataset.rfUnit;updateProductStats()}};syncRightDockWidth()}\n",
+          "before": "function renderProductDetails(p,i){const d=productDetailData(p),sections=d.sections||[],profile=d.profile||[];$(\"#rfDetailsCard\").innerHTML=`<header class=\"rf-card-head\"><div class=\"rf-card-eyebrow\"><span class=\"lb\">${p.c} · ${p.g}</span>${d.extraMetric?`<span class=\"rf-head-tag\">${d.extraMetric}</span>`:\"\"}</div><div class=\"rf-card-title\"><h2>${p.n}</h2></div><div class=\"rf-head-price-row\"><div class=\"rf-detail-price\" id=\"rfDetailPrice\">${fmt(p.v[cv_].p)}</div><span class=\"rf-head-dim\" id=\"rfHeadDim\">${p.v[cv_].z}</span></div></header><div class=\"rf-card-body\"><section class=\"rf-card-sec\"><div class=\"rf-sec-top\"><span class=\"lb\">Overview</span><span class=\"rf-sec-meta\">${p.f}</span></div><p class=\"rf-detail-description\">${p.d}</p></section><section class=\"rf-card-sec rf-stats\" id=\"rfStatsStudio\" aria-label=\"Dimensions and scale\"><div class=\"rf-stats-top\"><span class=\"lb\">Dimensions & scale</span><div class=\"rf-unit-switch\" role=\"group\" aria-label=\"Measurement unit\"><button type=\"button\" data-rf-unit=\"cm\" aria-pressed=\"${rfStatUnit===\"cm\"}\">cm</button><button type=\"button\" data-rf-unit=\"m\" aria-pressed=\"${rfStatUnit===\"m\"}\">m</button></div></div><div class=\"rf-dim-bars\" id=\"rfDimBars\"></div></section>${profile.length?`<section class=\"rf-card-sec\" id=\"rfProfSection\" aria-label=\"Craft and material profile\"><div class=\"rf-sec-top\"><span class=\"lb\">Craft & material profile</span><span class=\"rf-sec-meta\">${p.m.split(\",\")[0]}</span></div><div class=\"rf-prof-list\" id=\"rfProfList\">${profile.map(r=>`<div class=\"rf-prof-row\"><div class=\"rf-bar-head\"><span>${r.label}</span><b>${r.value}</b></div><i class=\"rf-bar-track\"><i class=\"rf-bar-fill\" style=\"--w:${r.pct}%\"></i></i>${r.note?`<p class=\"rf-detail-description rf-detail-craft\">${r.note}</p>`:\"\"}</div>`).join(\"\")}</div></section>`:\"\"}<section class=\"rf-card-sec\"><div class=\"rf-sec-top\"><span class=\"lb\">Specifications</span></div><dl class=\"rf-detail-facts\"><dt>Dimensions</dt><dd id=\"rfDimension\">${p.v[cv_].z}</dd>${d.extraMetric?`<dt>Key detail</dt><dd>${d.extraMetric}</dd>`:\"\"}<dt>Materials</dt><dd>${p.m}</dd><dt>Finish</dt><dd id=\"rfSpecFinish\">${p.f}</dd><dt>Fixed shipping</dt><dd>EGP 1,000.</dd><dt>Warranty</dt><dd>${d.warranty||\"3-year warranty.\"}</dd><dt>Assembly</dt><dd>Zero-tools assembly.</dd><dt>Inspection</dt><dd>Inspect before accepting shipment.</dd><dt>Issue resolution</dt><dd>For damage or another issue, 14 days for repair, replacement, or refund.</dd></dl></section><div class=\"rf-acc-list\">${sections.map((x,idx)=>`<details class=\"rf-acc\"${idx===0?\" open\":\"\"}><summary>${x.title}</summary><p>${x.text}</p></details>`).join(\"\")}</div></div>`;const sv=$(\"#rfSaveBtn\");if(sv)sv.onclick=function(){const on=!wish.has(p.id);on?wish.add(p.id):wish.delete(p.id);this.classList.toggle(\"on\",on);this.setAttribute(\"aria-pressed\",String(on));this.querySelector(\"svg\").setAttribute(\"fill\",on?\"currentColor\":\"none\");grid();toast(on?p.n+\" saved\":p.n+\" removed from saved\")};renderProductGallery(p);updateProductStats();const studio=$(\"#rfStatsStudio\");if(studio)studio.onclick=e=>{const ub=e.target.closest(\"[data-rf-unit]\");if(ub){rfStatUnit=ub.dataset.rfUnit;updateProductStats()}};syncRightDockWidth()}\n"
+        },
+        {
+          "start": 66460,
+          "after": "function openP(i,el){cancelProductClose();productFocusReturn=el||document.activeElement;closeS();closeMobNav();cp=ITEMS[i];cv_=defaultVariantIndex(cp);cq=1;rfSplitPct=RF_DEFAULT_SPLIT;rfStageMode=\"photo\";rfLoaded3dKey=\"\";rf3dReqId++;if(pv){pv.kill();pv=null}from=el?el.getBoundingClientRect():{top:innerHeight/2,left:innerWidth/2,width:0,height:0};const p=cp,v0=p.v[cv_],inStock=v0.inStock!==false,gallery=productGallery(p),heroImage=gallery.images&&gallery.images[0]||{src:gallery.hero,webp:gallery.heroWebp,w:1200,h:900},heroProgression=WEBP_OK&&typeof productImageProgression===\"function\"?productImageProgression(heroImage):[],heroUrl=heroProgression[0]||gallery.hero,cartN=cart.reduce((a,x)=>a+x.q,0),saved=wish.has(p.id),arIcon='<span class=\"rf-ar-badge\">AR</span>';$(\"#oc\").innerHTML=`<div class=\"rf-product-layout\" id=\"rfProductLayout\"><button type=\"button\" class=\"cb rf-corner-cart\" data-rf-action=\"openD\">Cart <b class=\"cc\">${cartN}</b></button><div class=\"rf-product-body\" id=\"rfProductBody\"><section class=\"rf-left-col\" id=\"rfLeftCol\" aria-label=\"Product visual showcase\"><div class=\"rf-main-stage\" id=\"rfMainStage\" data-stage-mode=\"photo\" aria-label=\"Primary product visual stage\"><div class=\"rf-stage-bar\"><div class=\"rf-stage-cluster\"><div class=\"rf-stage-toggle\" id=\"rfStageToggle\" role=\"group\" aria-label=\"Switch between product photo and 3D object\"><button type=\"button\" data-stage-mode=\"photo\" aria-pressed=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2.5\"/><circle cx=\"8.5\" cy=\"10\" r=\"1.5\"/><path d=\"m21 15-4.5-4.5L7 20\"/></svg><span>Photo</span></button><button type=\"button\" data-stage-mode=\"3d\" aria-pressed=\"false\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M12 12l8-4.5M12 12v9M12 12 4 7.5\"/></svg><span>3D</span></button></div><div class=\"rf-stage-orbs\"><a id=\"rfQuickLook\" class=\"rf-stage-orb rf-ar-orb\" rel=\"ar\" href=\"#\" aria-label=\"View in room in augmented reality\" title=\"View in room · AR\" hidden><img alt=\"\" src=\"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7\">${arIcon}</a><button id=\"rfArButton\" class=\"rf-stage-orb rf-ar-orb\" type=\"button\" data-rf-action=\"startAR\" aria-label=\"View in room in augmented reality\" title=\"View in room · AR\">${arIcon}</button><button type=\"button\" id=\"rfModelReset\" class=\"rf-stage-orb\" aria-label=\"Reset 3D view\" title=\"Reset 3D view\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 3-6.7L3 8\"/><path d=\"M3 3v5h5\"/></svg></button></div></div></div><div class=\"rf-stage-viewport\" id=\"rfStageViewport\"><div class=\"rf-gallery-frame\" id=\"rfGalleryFrame\"><img id=\"rfGalleryImage\" src=\"${heroUrl}\" width=\"${heroImage.w||1200}\" height=\"${heroImage.h||900}\" alt=\"${p.n}\" loading=\"eager\" fetchpriority=\"high\" decoding=\"async\"><div class=\"rf-lens\" id=\"rfGalleryLens\" aria-hidden=\"true\"><canvas id=\"rfGalleryLensCanvas\"></canvas></div><div class=\"rf-gallery-nav\"><button type=\"button\" id=\"rfGalleryPrev\" aria-label=\"Previous product image\">‹</button><button type=\"button\" id=\"rfGalleryNext\" aria-label=\"Next product image\">›</button></div></div><div class=\"rf-3d-stage\" id=\"dv\"><img alt=\"\" id=\"dvi\" aria-hidden=\"true\"><canvas id=\"dvc\" aria-label=\"Interactive 3D model of ${p.n}\"></canvas><span class=\"rf-3d-hint\" id=\"rf3dHint\">Drag to rotate · Scroll to zoom</span><div class=\"rf-3d-splash\" id=\"rf3dSplash\" role=\"status\" aria-live=\"polite\" aria-busy=\"false\" hidden><span class=\"rf-3d-splash__mark\">3D Studio</span><b class=\"rf-3d-splash__title\">${p.n}</b><div class=\"rf-3d-splash__bar\"><i id=\"rf3dSplashFill\"></i></div><small id=\"rf3dSplashText\">Loading 3D object · 16%</small></div><div class=\"rf-model-fallback\" id=\"rfModelFallback\" hidden><b>3D view unavailable</b><span>Use the product photos to explore this piece.</span></div></div></div></div><div class=\"rf-thumbs-panel\" aria-label=\"Product images\"><div class=\"rf-gallery-thumbs\" id=\"rfGalleryThumbs\" role=\"group\" aria-label=\"Choose product image\"></div></div></section><div class=\"rf-split-handle\" id=\"rfSplitHandle\" role=\"separator\" tabindex=\"0\" aria-orientation=\"vertical\" aria-controls=\"rfLeftCol rfRightCol\" aria-label=\"Drag to resize visual and details columns\" aria-valuemin=\"36\" aria-valuemax=\"76\" aria-valuenow=\"${RF_DEFAULT_SPLIT}\" title=\"Drag to resize · Double-click to reset\"><span class=\"rf-split-grip\" aria-hidden=\"true\"></span></div><aside class=\"rf-right-col\" id=\"rfRightCol\" aria-label=\"Product details and buying options\"><article class=\"rf-details-card\" id=\"rfDetailsCard\" aria-label=\"Product details and specifications\"></article><section class=\"rf-buy-dock\" id=\"rfBuyDock\" data-product-id=\"${p.id}\" data-variant-id=\"${v0.id}\" aria-label=\"Buying options\">${p.v.length>1?`<div class=\"rf-opt-group\"><div class=\"rf-opt-label\"><span>Size</span><b id=\"rfSizeVal\">${v0.l}</b></div><div class=\"rf-variant-row\" role=\"group\" aria-label=\"Choose size\">${p.v.map((x,j)=>`<button type=\"button\" class=\"${j===cv_?\"on\":\"\"}\" data-variant-id=\"${x.id}\" aria-pressed=\"${j===cv_}\" data-rf-action=\"selV\" data-rf-variant=\"${j}\">${x.l}</button>`).join(\"\")}</div></div>`:\"\"}<div class=\"rf-qty-row\"><div class=\"rf-qty\" aria-label=\"Quantity\"><button type=\"button\" data-rf-action=\"qty\" data-rf-delta=\"-1\" aria-label=\"Decrease quantity\">−</button><b id=\"qv\">1</b><button type=\"button\" data-rf-action=\"qty\" data-rf-delta=\"1\" aria-label=\"Increase quantity\">+</button></div><span class=\"rf-action-total\" id=\"rfActionTotal\" aria-live=\"polite\">${fmt(v0.p)}</span></div><div class=\"rf-dock-actions\"><button class=\"btn acc\" id=\"rfAddToCart\" type=\"button\"${inStock?\"\":\" disabled\"} data-rf-action=\"add\" data-rf-index=\"${i}\" data-rf-current=\"true\">${inStock?\"Add to cart\":\"Out of stock\"}</button><button class=\"btn rf-buy-now\" id=\"rfBuyNow\" type=\"button\"${inStock?\"\":\" disabled\"} data-rf-action=\"buyNow\" data-rf-index=\"${i}\" data-rf-current=\"true\">View cart</button><button class=\"rf-save-btn${saved?\" on\":\"\"}\" id=\"rfSaveBtn\" type=\"button\" aria-label=\"Save piece\" aria-pressed=\"${saved}\"><svg viewBox=\"0 0 24 24\" fill=\"${saved?\"currentColor\":\"none\"}\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z\"/></svg></button></div><button class=\"rf-custom-pdp\" type=\"button\" data-rf-action=\"openCustomConsultation\" data-rf-product=\"${p.id}\"><span aria-hidden=\"true\">↗</span>Talk to our team about a custom version of this piece.</button></section></aside></div></div>`;renderProductDetails(p,i);updateProductAR();Object.assign(ov.style,{top:from.top+\"px\",left:from.left+\"px\",width:from.width+\"px\",height:from.height+\"px\"});ov.classList.add(\"show\");if(ov.setAttribute)ov.setAttribute(\"aria-hidden\",\"false\");ov.offsetWidth;ov.classList.add(\"full\");Object.assign(ov.style,{top:\"0px\",left:\"0px\",width:\"100%\",height:\"100%\"});document.body.style.overflow=\"hidden\";requestAnimationFrame(()=>{const close=ov.querySelector&&ov.querySelector(\".cl\");if(close&&close.focus)close.focus()});bindProductSplit();requestAnimationFrame(()=>fitProductPhoto());$(\"#oc\").scrollTop=0;$(\"#rfProductBody\").scrollTop=0;$(\"#rfDetailsCard\").scrollTop=0;$(\"#rfMainStage\").addEventListener(\"wheel\",e=>{if(rfStageMode===\"photo\"&&innerWidth>=860){const card=$(\"#rfDetailsCard\");if(card&&card.scrollHeight>card.clientHeight){e.preventDefault();card.scrollTop+=e.deltaY}}},{passive:false});$(\"#rfStageToggle\").onclick=e=>{const b=e.target.closest(\"button[data-stage-mode]\");if(!b)return;const target=b.dataset.stageMode===rfStageMode?(rfStageMode===\"photo\"?\"3d\":\"photo\"):b.dataset.stageMode;setStageMode(target)}}\n",
+          "before": "function openP(i,el){cancelProductClose();productFocusReturn=el||document.activeElement;closeS();closeMobNav();cp=ITEMS[i];cv_=defaultVariantIndex(cp);cq=1;rfSplitPct=RF_DEFAULT_SPLIT;rfStageMode=\"photo\";rfLoaded3dKey=\"\";rf3dReqId++;if(pv){pv.kill();pv=null}from=el?el.getBoundingClientRect():{top:innerHeight/2,left:innerWidth/2,width:0,height:0};const p=cp,v0=p.v[cv_],inStock=v0.inStock!==false,gallery=productGallery(p),heroImage=gallery.images&&gallery.images[0]||{src:gallery.hero,webp:gallery.heroWebp,w:1200,h:900},heroProgression=WEBP_OK&&typeof productImageProgression===\"function\"?productImageProgression(heroImage):[],heroUrl=heroProgression[0]||gallery.hero,cartN=cart.reduce((a,x)=>a+x.q,0),saved=wish.has(p.id),arIcon='<span class=\"rf-ar-badge\">AR</span>';$(\"#oc\").innerHTML=`<div class=\"rf-product-layout\" id=\"rfProductLayout\" style=\"--rf-split:${RF_DEFAULT_SPLIT}%\"><button type=\"button\" class=\"cb rf-corner-cart\" data-rf-action=\"openD\">Cart <b class=\"cc\">${cartN}</b></button><div class=\"rf-product-body\" id=\"rfProductBody\"><section class=\"rf-left-col\" id=\"rfLeftCol\" aria-label=\"Product visual showcase\"><div class=\"rf-main-stage\" id=\"rfMainStage\" data-stage-mode=\"photo\" aria-label=\"Primary product visual stage\"><div class=\"rf-stage-bar\"><div class=\"rf-stage-cluster\"><div class=\"rf-stage-toggle\" id=\"rfStageToggle\" role=\"group\" aria-label=\"Switch between product photo and 3D object\"><button type=\"button\" data-stage-mode=\"photo\" aria-pressed=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2.5\"/><circle cx=\"8.5\" cy=\"10\" r=\"1.5\"/><path d=\"m21 15-4.5-4.5L7 20\"/></svg><span>Photo</span></button><button type=\"button\" data-stage-mode=\"3d\" aria-pressed=\"false\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M12 12l8-4.5M12 12v9M12 12 4 7.5\"/></svg><span>3D</span></button></div><div class=\"rf-stage-orbs\"><a id=\"rfQuickLook\" class=\"rf-stage-orb rf-ar-orb\" rel=\"ar\" href=\"#\" aria-label=\"View in room in augmented reality\" title=\"View in room · AR\" hidden><img alt=\"\" src=\"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7\">${arIcon}</a><button id=\"rfArButton\" class=\"rf-stage-orb rf-ar-orb\" type=\"button\" data-rf-action=\"startAR\" aria-label=\"View in room in augmented reality\" title=\"View in room · AR\">${arIcon}</button><button type=\"button\" id=\"rfModelReset\" class=\"rf-stage-orb\" aria-label=\"Reset 3D view\" title=\"Reset 3D view\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 3-6.7L3 8\"/><path d=\"M3 3v5h5\"/></svg></button></div></div></div><div class=\"rf-stage-viewport\" id=\"rfStageViewport\"><div class=\"rf-gallery-frame\" id=\"rfGalleryFrame\"><img id=\"rfGalleryImage\" src=\"${heroUrl}\" width=\"${heroImage.w||1200}\" height=\"${heroImage.h||900}\" alt=\"${p.n}\" loading=\"eager\" fetchpriority=\"high\" decoding=\"async\"><div class=\"rf-lens\" id=\"rfGalleryLens\" aria-hidden=\"true\"><canvas id=\"rfGalleryLensCanvas\"></canvas></div><div class=\"rf-gallery-nav\"><button type=\"button\" id=\"rfGalleryPrev\" aria-label=\"Previous product image\">‹</button><button type=\"button\" id=\"rfGalleryNext\" aria-label=\"Next product image\">›</button></div></div><div class=\"rf-3d-stage\" id=\"dv\"><img alt=\"\" id=\"dvi\" aria-hidden=\"true\"><canvas id=\"dvc\" aria-label=\"Interactive 3D model of ${p.n}\"></canvas><span class=\"rf-3d-hint\" id=\"rf3dHint\">Drag to rotate · Scroll to zoom</span><div class=\"rf-3d-splash\" id=\"rf3dSplash\" role=\"status\" aria-live=\"polite\" aria-busy=\"false\" hidden><span class=\"rf-3d-splash__mark\">3D Studio</span><b class=\"rf-3d-splash__title\">${p.n}</b><div class=\"rf-3d-splash__bar\"><i id=\"rf3dSplashFill\"></i></div><small id=\"rf3dSplashText\">Loading 3D object · 16%</small></div><div class=\"rf-model-fallback\" id=\"rfModelFallback\" hidden><b>3D view unavailable</b><span>Use the product photos to explore this piece.</span></div></div></div></div><div class=\"rf-thumbs-panel\" aria-label=\"Product images\"><div class=\"rf-gallery-thumbs\" id=\"rfGalleryThumbs\" role=\"group\" aria-label=\"Choose product image\"></div></div></section><div class=\"rf-split-handle\" id=\"rfSplitHandle\" role=\"separator\" tabindex=\"0\" aria-orientation=\"vertical\" aria-controls=\"rfLeftCol rfRightCol\" aria-label=\"Drag to resize visual and details columns\" aria-valuemin=\"36\" aria-valuemax=\"76\" aria-valuenow=\"${RF_DEFAULT_SPLIT}\" title=\"Drag to resize · Double-click to reset\"><span class=\"rf-split-grip\" aria-hidden=\"true\"></span></div><aside class=\"rf-right-col\" id=\"rfRightCol\" aria-label=\"Product details and buying options\"><article class=\"rf-details-card\" id=\"rfDetailsCard\" aria-label=\"Product details and specifications\"></article><section class=\"rf-buy-dock\" id=\"rfBuyDock\" data-product-id=\"${p.id}\" data-variant-id=\"${v0.id}\" aria-label=\"Buying options\">${p.v.length>1?`<div class=\"rf-opt-group\"><div class=\"rf-opt-label\"><span>Size</span><b id=\"rfSizeVal\">${v0.l}</b></div><div class=\"rf-variant-row\" role=\"group\" aria-label=\"Choose size\">${p.v.map((x,j)=>`<button type=\"button\" class=\"${j===cv_?\"on\":\"\"}\" data-variant-id=\"${x.id}\" aria-pressed=\"${j===cv_}\" data-rf-action=\"selV\" data-rf-variant=\"${j}\">${x.l}</button>`).join(\"\")}</div></div>`:\"\"}<div class=\"rf-qty-row\"><div class=\"rf-qty\" aria-label=\"Quantity\"><button type=\"button\" data-rf-action=\"qty\" data-rf-delta=\"-1\" aria-label=\"Decrease quantity\">−</button><b id=\"qv\">1</b><button type=\"button\" data-rf-action=\"qty\" data-rf-delta=\"1\" aria-label=\"Increase quantity\">+</button></div><span class=\"rf-action-total\" id=\"rfActionTotal\" aria-live=\"polite\">${fmt(v0.p)}</span></div><div class=\"rf-dock-actions\"><button class=\"btn acc\" id=\"rfAddToCart\" type=\"button\"${inStock?\"\":\" disabled\"} data-rf-action=\"add\" data-rf-index=\"${i}\" data-rf-current=\"true\">${inStock?\"Add to cart\":\"Out of stock\"}</button><button class=\"btn rf-buy-now\" id=\"rfBuyNow\" type=\"button\"${inStock?\"\":\" disabled\"} data-rf-action=\"buyNow\" data-rf-index=\"${i}\" data-rf-current=\"true\">View cart</button><button class=\"rf-save-btn${saved?\" on\":\"\"}\" id=\"rfSaveBtn\" type=\"button\" aria-label=\"Save piece\" aria-pressed=\"${saved}\"><svg viewBox=\"0 0 24 24\" fill=\"${saved?\"currentColor\":\"none\"}\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z\"/></svg></button></div><button class=\"rf-custom-pdp\" type=\"button\" data-rf-action=\"openCustomConsultation\" data-rf-product=\"${p.id}\"><span aria-hidden=\"true\">↗</span>Talk to our team about a custom version of this piece.</button></section></aside></div></div>`;renderProductDetails(p,i);updateProductAR();Object.assign(ov.style,{top:from.top+\"px\",left:from.left+\"px\",width:from.width+\"px\",height:from.height+\"px\"});ov.classList.add(\"show\");if(ov.setAttribute)ov.setAttribute(\"aria-hidden\",\"false\");ov.offsetWidth;ov.classList.add(\"full\");Object.assign(ov.style,{top:\"0px\",left:\"0px\",width:\"100%\",height:\"100%\"});document.body.style.overflow=\"hidden\";requestAnimationFrame(()=>{const close=ov.querySelector&&ov.querySelector(\".cl\");if(close&&close.focus)close.focus()});bindProductSplit();requestAnimationFrame(()=>fitProductPhoto());$(\"#oc\").scrollTop=0;$(\"#rfProductBody\").scrollTop=0;$(\"#rfDetailsCard\").scrollTop=0;$(\"#rfMainStage\").addEventListener(\"wheel\",e=>{if(rfStageMode===\"photo\"&&innerWidth>=860){const card=$(\"#rfDetailsCard\");if(card&&card.scrollHeight>card.clientHeight){e.preventDefault();card.scrollTop+=e.deltaY}}},{passive:false});$(\"#rfStageToggle\").onclick=e=>{const b=e.target.closest(\"button[data-stage-mode]\");if(!b)return;const target=b.dataset.stageMode===rfStageMode?(rfStageMode===\"photo\"?\"3d\":\"photo\"):b.dataset.stageMode;setStageMode(target)}}\n"
+        },
+        {
+          "start": 85687,
+          "after": "function q(v){searchQuery=v;const html=searchResultMarkup(matchingProducts(searchQuery));SBX.forEach(x=>{x.inp.value=searchQuery});searchResults.innerHTML=html;applyPublicStyles(searchResults);searchResults.classList.toggle(\"show\",!!activeSearch);searchResults.setAttribute(\"aria-hidden\",String(!activeSearch))}\n",
+          "before": "function q(v){searchQuery=v;const html=searchResultMarkup(matchingProducts(searchQuery));SBX.forEach(x=>{x.inp.value=searchQuery});searchResults.innerHTML=html;searchResults.classList.toggle(\"show\",!!activeSearch);searchResults.setAttribute(\"aria-hidden\",String(!activeSearch))}\n"
+        }
+      ]
+    },
+    "archive-extras/frontend/styles/base.css": {
+      "sha256": "bbdf0a85e991c459ca7f1c969f25096e75692fcf9cdc633b47c91bb07205c65c",
+      "edits": [
+        {
+          "start": 35907,
+          "after": "\n/* Public presentation: static declarations formerly in markup. */\n.fv .wc:nth-child(1){--dl:0s}.fv .wc:nth-child(2){--dl:.12s}#dr>.btn{width:100%}\n/* End public presentation. */\n",
+          "before": ""
+        }
+      ]
+    },
+    "archive-extras/frontend/styles/intro.css": {
+      "sha256": "8d9de1252209d1f158a9fd4e442240c8759978fedef21eb55a315c8c39cb3a20",
+      "edits": [
+        {
+          "start": 9164,
+          "after": "\n/* Public presentation: measurement is private, noninteractive and never visible. */\n.rf-cutout-measure{position:absolute;visibility:hidden;white-space:nowrap;font:800 100px Inter,system-ui,sans-serif;letter-spacing:-.055em}\n/* End public presentation. */\n",
+          "before": ""
+        }
+      ]
+    },
+    "runtime/assets/product-details.js": {
+      "sha256": "c27ba50f7f47387c18f1b3c30bbb2e2f1840071a951c69aac8d767aab61f2ec8",
+      "edits": [
+        {
+          "start": 3306,
+          "after": "      { label: \"Joinery system\", value: \"Japanese timber joints\", pct: 98, note: \"Precision interlocking timber joints give the bed frame a clean, minimal finish.\" },\n",
+          "before": "      { label: \"Joinery system\", value: \"Zero-tools Japanese\", pct: 98, note: \"Precision interlocking timber joints assemble cleanly without metal hardware or tools.\" },\n"
+        }
+      ]
+    },
+    "runtime/assets/product-tags.json": {
+      "sha256": "b9cd09c10bb1ab61182f170ac5062aa18603aa93e116451fec836af0ec56aeff",
+      "edits": [
+        {
+          "start": 739,
+          "after": "          \"natural wood\"\n",
+          "before": "          \"natural wood\",\n          \"zero tools\",\n          \"tool-free\"\n"
+        },
+        {
+          "start": 1323,
+          "after": "          \"خشب طبيعي\"\n",
+          "before": "          \"خشب طبيعي\",\n          \"بدون أدوات\"\n"
+        },
+        {
+          "start": 1978,
+          "after": "          \"natural wood\"\n",
+          "before": "          \"natural wood\",\n          \"zero tools\",\n          \"tool-free\"\n"
+        },
+        {
+          "start": 2449,
+          "after": "          \"خشب طبيعي\"\n",
+          "before": "          \"خشب طبيعي\",\n          \"بدون أدوات\"\n"
+        },
+        {
+          "start": 4440,
+          "after": "          \"natural wood\"\n",
+          "before": "          \"natural wood\",\n          \"zero tools\",\n          \"tool-free\"\n"
+        },
+        {
+          "start": 4995,
+          "after": "          \"خشب طبيعي\"\n",
+          "before": "          \"خشب طبيعي\",\n          \"بدون أدوات\"\n"
+        },
+        {
+          "start": 5604,
+          "after": "          \"natural wood\"\n",
+          "before": "          \"natural wood\",\n          \"zero tools\",\n          \"tool-free\"\n"
+        },
+        {
+          "start": 6060,
+          "after": "          \"خشب طبيعي صلب\"\n",
+          "before": "          \"خشب طبيعي صلب\",\n          \"بدون أدوات\"\n"
+        },
+        {
+          "start": 6725,
+          "after": "          \"natural wood\"\n",
+          "before": "          \"natural wood\",\n          \"zero tools\",\n          \"tool-free\"\n"
+        },
+        {
+          "start": 7217,
+          "after": "          \"خشب طبيعي\"\n",
+          "before": "          \"خشب طبيعي\",\n          \"بدون أدوات\"\n"
+        },
+        {
+          "start": 7944,
+          "after": "          \"natural wood\"\n",
+          "before": "          \"natural wood\",\n          \"zero tools\",\n          \"tool-free\"\n"
+        },
+        {
+          "start": 8582,
+          "after": "          \"خشب طبيعي\"\n",
+          "before": "          \"خشب طبيعي\",\n          \"بدون أدوات\"\n"
+        }
+      ]
+    },
+    "runtime/assets/product-tags.js": {
+      "sha256": "e240a4ae96c08801c78c6fdcef6d3445c286b92dc158dc62d0d8cdadac2f28a6",
+      "edits": [
+        {
+          "start": 764,
+          "after": "          \"natural wood\"\n",
+          "before": "          \"natural wood\",\n          \"zero tools\",\n          \"tool-free\"\n"
+        },
+        {
+          "start": 1348,
+          "after": "          \"خشب طبيعي\"\n",
+          "before": "          \"خشب طبيعي\",\n          \"بدون أدوات\"\n"
+        },
+        {
+          "start": 2003,
+          "after": "          \"natural wood\"\n",
+          "before": "          \"natural wood\",\n          \"zero tools\",\n          \"tool-free\"\n"
+        },
+        {
+          "start": 2474,
+          "after": "          \"خشب طبيعي\"\n",
+          "before": "          \"خشب طبيعي\",\n          \"بدون أدوات\"\n"
+        },
+        {
+          "start": 4465,
+          "after": "          \"natural wood\"\n",
+          "before": "          \"natural wood\",\n          \"zero tools\",\n          \"tool-free\"\n"
+        },
+        {
+          "start": 5020,
+          "after": "          \"خشب طبيعي\"\n",
+          "before": "          \"خشب طبيعي\",\n          \"بدون أدوات\"\n"
+        },
+        {
+          "start": 5629,
+          "after": "          \"natural wood\"\n",
+          "before": "          \"natural wood\",\n          \"zero tools\",\n          \"tool-free\"\n"
+        },
+        {
+          "start": 6085,
+          "after": "          \"خشب طبيعي صلب\"\n",
+          "before": "          \"خشب طبيعي صلب\",\n          \"بدون أدوات\"\n"
+        },
+        {
+          "start": 6750,
+          "after": "          \"natural wood\"\n",
+          "before": "          \"natural wood\",\n          \"zero tools\",\n          \"tool-free\"\n"
+        },
+        {
+          "start": 7242,
+          "after": "          \"خشب طبيعي\"\n",
+          "before": "          \"خشب طبيعي\",\n          \"بدون أدوات\"\n"
+        },
+        {
+          "start": 7969,
+          "after": "          \"natural wood\"\n",
+          "before": "          \"natural wood\",\n          \"zero tools\",\n          \"tool-free\"\n"
+        },
+        {
+          "start": 8607,
+          "after": "          \"خشب طبيعي\"\n",
+          "before": "          \"خشب طبيعي\",\n          \"بدون أدوات\"\n"
+        }
+      ]
+    },
+    "archive-extras/frontend/public-scripts.json": {
+      "sha256": "9af5c524cc02904cb0bc30702fe0eaa8a117de8e3a19a87d5eb4e9063b47386e",
+      "edits": [
+        {
+          "start": 1560,
+          "after": "      \"bytes\": 7677,\n      \"sha256\": \"65eb338ff80905a4335fde11cc52039914c7ddfdd5842329ca59fd34f21bbfe4\",\n",
+          "before": "      \"bytes\": 7680,\n      \"sha256\": \"c27ba50f7f47387c18f1b3c30bbb2e2f1840071a951c69aac8d767aab61f2ec8\",\n"
+        },
+        {
+          "start": 1740,
+          "after": "      \"bytes\": 9750,\n      \"sha256\": \"a0d76c8259c7b0c6307899ffef0dff384c97ae76790093930b85b1c77ba074b3\",\n",
+          "before": "      \"bytes\": 10230,\n      \"sha256\": \"e240a4ae96c08801c78c6fdcef6d3445c286b92dc158dc62d0d8cdadac2f28a6\",\n"
+        }
+      ]
+    }
+  }
+}

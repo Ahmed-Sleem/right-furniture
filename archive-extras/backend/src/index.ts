@@ -1,5 +1,14 @@
 export { createFoundationRequestHandler } from "./app.js";
 export {
+  createApplicationRequestHandler,
+  type ApplicationAdminCapability,
+  type ApplicationCompositionDependencies,
+  type ApplicationP4Capability,
+  type ApplicationP5Capability,
+  type ApplicationP6Capability,
+  type ApplicationRequestHandler,
+} from "./composition.js";
+export {
   assertP1DatabaseIsDisabled,
   P1_DATABASE_ACTIVATION,
   type FutureDatabaseAdapter,
@@ -14,8 +23,8 @@ export {
   type FoundationConfig,
   type FoundationConfigSource,
 } from "./config.js";
-export { createNodeFoundationHandler } from "./adapters/node.js";
-export { handleWorkerFoundationRequest } from "./adapters/worker.js";
+export { createNodeApplicationHandler, createNodeFoundationHandler } from "./adapters/node.js";
+export { handleWorkerApplicationRequest, handleWorkerFoundationRequest } from "./adapters/worker.js";
 export { createNodeAdminShellHandler } from "./adapters/admin-node.js";
 export { handleWorkerAdminShellRequest } from "./adapters/admin-worker.js";
 export { createNodeP4PublicHandler, createNodeP4AdminHandler } from "./adapters/p4-node.js";

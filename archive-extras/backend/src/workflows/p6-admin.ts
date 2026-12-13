@@ -15,6 +15,7 @@ import { P4ValidationError, readBoundedJsonBody } from "./p4-validation.js";
 import { requireUuid } from "./p5-validation.js";
 import { P6DomainError } from "./p6-repository.js";
 import { parseP6Confirmation, parseP6Rejection } from "./p6-validation.js";
+import { parseP6ReviewQuery, projectP6Review } from "./p6-review.js";
 import type { P6ProofWorkflow } from "./p6-workflow.js";
 
 export interface P6AdminHandlerDependencies {
@@ -37,6 +38,7 @@ function mapError(error: unknown): MappedError {
     return { code: "bad_request", status: 400, message: "The request could not be accepted." };
   }
   if (error instanceof P6DomainError) {
+    if (error.code === "service_unavailable") return { code: "service_unavailable", status: 503, message: "The service is not available." };
     if (error.code === "not_found") return { code: "not_found", status: 404, message: "The requested route does not exist." };
     if (error.code === "revision_conflict") return { code: "conflict", status: 409, message: "The request conflicts with a newer record." };
     if (error.code === "invalid_transition") return { code: "unprocessable_entity", status: 422, message: "The requested state change is not permitted." };
@@ -66,6 +68,23 @@ export function createP6AdminRequestHandler(
       const mapped = mapError(error);
       return context.json(safeErrorEnvelope(mapped.code, mapped.message, context.get("requestId")), mapped.status);
     };
+
+    app.get("/api/v1/admin/instapay/attempts", async (context) => {
+      try {
+        const page = await dependencies.workflow.listReviewAttempts(parseP6ReviewQuery(new URL(context.req.raw.url).searchParams));
+        return context.json({ data: page.items.map(projectP6Review), ...(page.nextCursor === undefined ? {} : { next_cursor: page.nextCursor }), request_id: context.get("requestId") });
+      } catch (error) { return operationError(context, error); }
+    });
+
+    app.get("/api/v1/admin/instapay/attempts/:attemptId", async (context) => {
+      try {
+        if (new URL(context.req.raw.url).search !== "") throw new P4ValidationError("P6 detail query is invalid.");
+        const detail = await dependencies.workflow.getReviewAttempt(requireUuid(context.req.param("attemptId"), "payment attempt ID"));
+        return context.json({ data: { ...projectP6Review(detail),
+          proof_path: detail.hasProof ? `/api/v1/admin/instapay/attempts/${detail.attemptId}/proof` : null,
+        }, request_id: context.get("requestId") });
+      } catch (error) { return operationError(context, error); }
+    });
 
     app.get("/api/v1/admin/instapay/attempts/:attemptId/proof", async (context) => {
       try {

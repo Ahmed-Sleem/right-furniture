@@ -1,3 +1,7 @@
+import { P6_PROOF_MEDIA_TYPES } from "../workflows/p6-image.js";
+import { ADMIN_CSRF_HEADER, isAdminCsrfToken } from "../security/admin-contract.js";
+import { parseP6ReviewInput, decodeP6ReviewCursor } from "../workflows/p6-review.js";
+import { parseP6Confirmation, parseP6Rejection } from "../workflows/p6-validation.js";
 import {
   assertP8ExpectedRevision,
   assertP8IsoDay,
@@ -19,8 +23,8 @@ export interface P8AdminClientOptions {
 
 function mutation(path: string, body: Readonly<Record<string, unknown>>, csrfToken: string): P8HttpRequest {
   assertP8RelativeApiPath(path);
-  if (!/^[A-Za-z0-9_-]{24,128}$/u.test(csrfToken)) throw new Error("P8 CSRF token has an invalid local shape.");
-  return { method: "POST", path, headers: { "Content-Type": "application/json", "X-RF-CSRF": csrfToken }, body };
+  if (!isAdminCsrfToken(csrfToken)) throw new Error("P8 CSRF token has an invalid local shape.");
+  return { method: "POST", path, headers: { "Content-Type": "application/json", [ADMIN_CSRF_HEADER]: csrfToken }, body };
 }
 
 function safePlainText(value: string, maximum: number, label: string): string {
@@ -54,16 +58,26 @@ function safeSearch(value: string | undefined, minimum: number): string | undefi
 }
 
 /** The local P4/P5 synthetic configurations cap exports and aggregate reads at 31 calendar days. */
-function assertP8CurrentDateRange(from: string, to: string, label: string): void {
+export const P8_CURRENT_DATE_RANGE_MAX_DAYS = 31;
+export function assertP8CurrentDateRange(from: string, to: string, label: string): void {
   assertP8IsoDay(from, `${label} start`);
   assertP8IsoDay(to, `${label} end`);
   const days = Math.floor((Date.parse(`${to}T00:00:00.000Z`) - Date.parse(`${from}T00:00:00.000Z`)) / 86_400_000) + 1;
-  if (days < 1 || days > 31) throw new Error(`P8 ${label} must span one through 31 calendar days.`);
+  if (days < 1 || days > P8_CURRENT_DATE_RANGE_MAX_DAYS) throw new Error(`P8 ${label} must span one through ${P8_CURRENT_DATE_RANGE_MAX_DAYS} calendar days.`);
 }
 
 /** Maps only exact protected read contracts; raw arbitrary admin paths are intentionally unavailable. */
 export function p8AdminReadRequest(command: P8AdminRead): P8HttpRequest {
   switch (command.kind) {
+    case "instapay_attempts": {
+      const { kind: _kind, ...raw } = command;
+      const query = parseP6ReviewInput(raw);
+      decodeP6ReviewCursor(query);
+      return read(queryPath("/api/v1/admin/instapay/attempts", query));
+    }
+    case "instapay_attempt":
+      assertP8Uuid(command.attemptId, "payment attempt ID");
+      return read(`/api/v1/admin/instapay/attempts/${command.attemptId}`);
     case "orders":
       assertP8Pagination(command.limit, command.cursor, 50);
       return read(queryPath("/api/v1/admin/orders", { limit: command.limit, cursor: command.cursor, query: safeSearch(command.query, 2), status: command.status }));
@@ -92,9 +106,12 @@ export function p8AdminReadRequest(command: P8AdminRead): P8HttpRequest {
       assertP8CurrentDateRange(command.from, command.to, "subscriber export");
       if (command.source !== undefined) assertP8Source(command.source);
       return read(queryPath("/api/v1/admin/subscribers/export.csv", { from: command.from, to: command.to, source: command.source }), { Accept: "text/csv" });
-    case "analytics":
-      assertP8CurrentDateRange(command.from, command.to, "analytics");
-      return read(queryPath("/api/v1/admin/analytics", { from: command.from, to: command.to }));
+    case "order_analytics":
+      assertP8CurrentDateRange(command.from, command.to, "order analytics");
+      return read(queryPath("/api/v1/admin/analytics/orders", { from: command.from, to: command.to }));
+    case "workflow_analytics":
+      assertP8CurrentDateRange(command.from, command.to, "workflow analytics");
+      return read(queryPath("/api/v1/admin/analytics/workflows", { from: command.from, to: command.to }));
   }
 }
 
@@ -118,12 +135,17 @@ export function p8AdminCommandRequest(command: P8AdminCommand, options: P8AdminC
     case "cod_confirm_collected":
       assertP8Uuid(command.orderId, "order ID");
       return mutation(`/api/v1/admin/orders/${command.orderId}/cod/confirm-collected`, { expected_revision: revision, collection_confirmed: true, ...safeOptionalNote(command.note) }, options.csrfToken);
-    case "instapay_confirm":
+    case "instapay_confirm": {
       assertP8Uuid(command.attemptId, "payment attempt ID");
-      return mutation(`/api/v1/admin/instapay/attempts/${command.attemptId}/confirm`, { expected_revision: revision, external_match_confirmed: true }, options.csrfToken);
-    case "instapay_reject":
+      const body = { expected_revision: revision, external_match_confirmed: command.externalMatchConfirmed };
+      parseP6Confirmation(body);
+      return mutation(`/api/v1/admin/instapay/attempts/${command.attemptId}/confirm`, body, options.csrfToken);
+    }
+    case "instapay_reject": {
       assertP8Uuid(command.attemptId, "payment attempt ID");
-      return mutation(`/api/v1/admin/instapay/attempts/${command.attemptId}/reject`, { expected_revision: revision, rejection_reason: safePlainText(command.reason, 500, "rejection reason") }, options.csrfToken);
+      const parsed = parseP6Rejection({ expected_revision: revision, rejection_reason: command.reason });
+      return mutation(`/api/v1/admin/instapay/attempts/${command.attemptId}/reject`, { expected_revision: parsed.expectedRevision, rejection_reason: parsed.reason }, options.csrfToken);
+    }
     case "consultation_contact": case "consultation_complete": {
       assertP8Uuid(command.consultationId, "consultation ID");
       const suffix = command.kind.replace("consultation_", "");
@@ -154,6 +176,12 @@ export function p8AdminCommandRequest(command: P8AdminCommand, options: P8AdminC
   }
 }
 
+/** Exact protected binary intent shared by the contract client and native transport. */
+export function p8AdminPrivateProofRequest(attemptId: string): P8HttpRequest {
+  assertP8Uuid(attemptId, "payment attempt ID");
+  return read(`/api/v1/admin/instapay/attempts/${attemptId}/proof`, { Accept: P6_PROOF_MEDIA_TYPES.join(", ") });
+}
+
 export class P8AdminClient {
   public constructor(private readonly transport: P8SameOriginTransport, private readonly options: P8AdminClientOptions) {}
 
@@ -167,7 +195,6 @@ export class P8AdminClient {
 
   /** Private proof bytes are never cached or persisted by this contract; this only asks the protected path. */
   public async requestPrivateProof(attemptId: string): Promise<P8HttpResponse> {
-    assertP8Uuid(attemptId, "payment attempt ID");
-    return await this.transport.send(read(`/api/v1/admin/instapay/attempts/${attemptId}/proof`, { Accept: "image/jpeg, image/png, image/webp" }));
+    return await this.transport.send(p8AdminPrivateProofRequest(attemptId));
   }
 }

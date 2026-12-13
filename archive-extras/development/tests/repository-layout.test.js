@@ -1,3 +1,4 @@
+const { publicDocument } = require('./support/public-document');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -24,7 +25,7 @@ test('runtime is the only static document root and archive-extras holds non-runt
 
 test('Pages publishes runtime only, checkout stays hidden, and the scoped footer owns its dark geometry', () => {
   const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/pages.yml'), 'utf8');
-  const html = fs.readFileSync(path.join(RUNTIME, 'index.html'), 'utf8');
+  const html = publicDocument();
   assert.match(workflow, /cp -R runtime\/\. _site\//);
   assert.match(workflow, /archive-extras\/ is never published/);
   assert.match(html, /#coView\[hidden\]\{display:none!important\}/);
@@ -44,10 +45,10 @@ test('Pages publishes runtime only, checkout stays hidden, and the scoped footer
 
 
 test('staging SEO and footer-opened policy dialog stay non-indexable, concise, and linked from public surfaces', () => {
-  const html = fs.readFileSync(path.join(RUNTIME, 'index.html'), 'utf8');
+  const html = publicDocument();
   const checkout = fs.readFileSync(path.join(RUNTIME, 'checkout.html'), 'utf8');
   const robots = fs.readFileSync(path.join(RUNTIME, 'robots.txt'), 'utf8');
-  assert.match(html, /<meta name="description" content="Explore RIGHT FURNITURE premium solid natural wood furniture, with a 3-year warranty and zero-tools assembly\.">/);
+  assert.match(html, /<meta name="description" content="Explore RIGHT FURNITURE premium solid natural wood furniture, with a 1-year warranty\.">/);
   assert.match(html, /<meta name="robots" content="noindex,nofollow,noarchive">/);
   assert.match(checkout, /<meta name="robots" content="noindex,nofollow,noarchive">/);
   assert.doesNotMatch(html, /<link rel="canonical"/);
@@ -60,7 +61,7 @@ test('staging SEO and footer-opened policy dialog stay non-indexable, concise, a
   assert.doesNotMatch(html, /<section id="policies"/, 'the policy cards must not occupy the main storefront flow');
   for (const policy of ['delivery-policy', 'returns-policy', 'warranty-policy', 'privacy-policy', 'terms-policy']) {
     assert.match(policyDialog, new RegExp(`id="${policy}"`));
-    assert.equal(html.includes(`href="#${policy}" onclick="openPolicyDialog('${policy}',this);return false;"`), true, `${policy} footer link must open its policy in the dialog`);
+    assert.equal(html.includes(`href="#${policy}" data-rf-action="openPolicyDialog" data-rf-policy="${policy}"`), true, `${policy} footer link must open its policy in the dialog`);
   }
   assert.match(policyDialog, /The fixed shipping fee is EGP 1,000\./);
   assert.match(policyDialog, /Customers may inspect the item before accepting shipment\./);
@@ -72,7 +73,7 @@ test('staging SEO and footer-opened policy dialog stay non-indexable, concise, a
 
 
 test('policy dialog opens the requested article, closes on Escape/cancel, and restores the footer trigger', () => {
-  const html = fs.readFileSync(path.join(RUNTIME, 'index.html'), 'utf8');
+  const html = publicDocument();
   const start = html.indexOf('const RF_POLICY_IDS=');
   const end = html.indexOf('let customFocusReturn=null;', start);
   assert.ok(start >= 0 && end > start, 'expected the policy-dialog runtime seam');

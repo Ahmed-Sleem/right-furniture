@@ -1,0 +1,38 @@
+{
+  "commit": "55a38d1c939f831b5865a35074ebdd36a4525ed7",
+  "styles": {
+    "base": {
+      "page": "index.html",
+      "bytes": 35907,
+      "sha256": "bbdf0a85e991c459ca7f1c969f25096e75692fcf9cdc633b47c91bb07205c65c"
+    },
+    "shared-menu-search": {
+      "page": "index.html",
+      "bytes": 5380,
+      "sha256": "c443b058b0770454e4df8979ccf4ebab7504540dd67b3d4b189d39207d84f7ff"
+    },
+    "product-checkout": {
+      "page": "index.html",
+      "bytes": 30716,
+      "sha256": "47d0236663bea01b46e58462fef5cfccec2fbd0087f58cf44885aa58b976391e"
+    },
+    "intro": {
+      "page": "index.html",
+      "bytes": 9164,
+      "sha256": "8d9de1252209d1f158a9fd4e442240c8759978fedef21eb55a315c8c39cb3a20"
+    },
+    "dashboard": {
+      "page": "dashboard.html",
+      "bytes": 2644,
+      "sha256": "397b00053925988784b46947c72324451e04a973342b60ede1544f2583ca9f0c",
+      "originalBytes": 2646,
+      "originalSha256": "a571c66d1a09ae3c07462adde6b35f10d5747c8143c26105b8b55e7eb00eb866",
+      "normalization": "Remove only the two closing-style-tag indentation spaces at EOF; every CSS declaration/rule byte unchanged."
+    },
+    "bridge": {
+      "page": "checkout.html",
+      "bytes": 475,
+      "sha256": "b986d2a43febd316f5d95e0d95b8e82455cf2de115a2b7d586bc1a9d01f68c34"
+    }
+  }
+}

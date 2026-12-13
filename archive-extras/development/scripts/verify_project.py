@@ -77,6 +77,7 @@ def main() -> None:
         assets / "product-images/gallery.js",
         assets / "models/catalog.js",
         assets / "models/hashes.js",
+        *sorted((assets / "scripts").glob("*.js")),
     )
     snapshot_dirs = (
         VERSION_SNAPSHOTS / "2026-11-29_05-36-54_Cairo",
@@ -109,7 +110,7 @@ def main() -> None:
         index, checkout, dashboard, robots, seo_guide, general_seo_playbook, cloudflare_runbook, payment_comparison, backend_plan, backend_contract, backend_owner_decisions, plan_creation_playbook, layout_readme, pages_workflow, backend_workflow,
         BACKEND / "package.json", BACKEND / "package-lock.json", BACKEND / "tsconfig.json", BACKEND / "tsconfig.build.json",
         BACKEND / ".env.example", BACKEND / "README.md", BACKEND / "DEPENDENCIES.md", BACKEND / "PERSISTENCE_RUNBOOK.md", BACKEND / "ACCESS_RUNBOOK.md", BACKEND / "P4_WORKFLOW_RUNBOOK.md", BACKEND / "P5_ORDER_COD_RUNBOOK.md", BACKEND / "P6_INSTAPAY_PROOF_RUNBOOK.md", BACKEND / "P7_PAYMOB_HOSTED_CHECKOUT_RUNBOOK.md", BACKEND / "P8_WORKSPACE_PUBLIC_FLOW_RUNBOOK.md",
-        BACKEND / "migrations/0001_core_schema.sql", BACKEND / "migrations/0002_invariants.sql", BACKEND / "migrations/0003_roles.sql", BACKEND / "migrations/0004_consultation_workflow_invariants.sql", BACKEND / "migrations/0005_p6_proof_invariants.sql", BACKEND / "migrations/0006_p7_card_gateway_invariants.sql",
+        BACKEND / "migrations/0001_core_schema.sql", BACKEND / "migrations/0002_invariants.sql", BACKEND / "migrations/0003_roles.sql", BACKEND / "migrations/0004_consultation_workflow_invariants.sql", BACKEND / "migrations/0005_p6_proof_invariants.sql", BACKEND / "migrations/0006_p7_card_gateway_invariants.sql", BACKEND / "migrations/0007_l4_transfer_reference_immutable.sql", BACKEND / "migrations/0008_l4_manual_instructions_snapshot.sql",
         BACKEND / "src/app.ts", BACKEND / "src/config.ts", BACKEND / "src/database-boundary.ts", BACKEND / "src/http-host.ts", BACKEND / "src/timestamp.ts", BACKEND / "src/persistence/migrations.ts", BACKEND / "src/persistence/idempotency.ts",
         BACKEND / "src/security/admin-security.ts", BACKEND / "src/security/admin-logging.ts", BACKEND / "src/security/admin-shell.ts",
         BACKEND / "src/workflows/p4-config.ts", BACKEND / "src/workflows/p4-validation.ts", BACKEND / "src/workflows/p4-repository.ts", BACKEND / "src/workflows/p4-public.ts", BACKEND / "src/workflows/p4-admin.ts",
@@ -147,7 +148,8 @@ def main() -> None:
             raw_snap = snap_file.read_bytes()
             if len(raw_snap) != entry["bytes"] or hashlib.sha256(raw_snap).hexdigest() != entry["sha256"]:
                 fail(f"archived snapshot integrity mismatch: {snap_file.relative_to(ROOT)}")
-    html = index.read_text(encoding="utf-8")
+    subprocess.run([sys.executable, str(DEVELOPMENT / "scripts/build_public_styles.py"), "--check"], check=True)
+    html = subprocess.check_output(["node", str(DEVELOPMENT / "tests/support/public-document.js"), "index.html"], text=True)
     for page in (index, checkout, dashboard):
         page_html = page.read_text(encoding="utf-8")
         for href in (
@@ -364,7 +366,7 @@ def main() -> None:
         fail("search must use one shared result panel, not duplicated result lists")
     if html.count('aria-controls="searchResults"') != 2:
         fail("both search inputs must control the one shared results panel")
-    checkout_html = checkout.read_text(encoding="utf-8")
+    checkout_html = subprocess.check_output(["node", str(DEVELOPMENT / "tests/support/public-document.js"), "checkout.html"], text=True)
     dashboard_html = dashboard.read_text(encoding="utf-8")
     robots_text = robots.read_text(encoding="utf-8")
     policy_dialog = re.search(r'<dialog class="rf-policy-dialog" id="rfPolicyDialog".*?</dialog>', html, re.S)
@@ -372,7 +374,7 @@ def main() -> None:
     policy_contract = (
         policy_dialog
         and '<section id="policies"' not in html
-        and '<meta name="description" content="Explore RIGHT FURNITURE premium solid natural wood furniture, with a 3-year warranty and zero-tools assembly.">' in html
+        and '<meta name="description" content="Explore RIGHT FURNITURE premium solid natural wood furniture, with a 1-year warranty.">' in html
         and '<meta name="robots" content="noindex,nofollow,noarchive">' in html
         and '<meta name="robots" content="noindex,nofollow,noarchive">' in checkout_html
         and '<link rel="canonical"' not in html
@@ -382,14 +384,14 @@ def main() -> None:
         and 'Disallow: /' not in robots_text
         and all(f'id="{policy_id}"' in policy_dialog.group(0) for policy_id in policy_ids)
         and all(
-            f"href=\"#{policy_id}\" onclick=\"openPolicyDialog('{policy_id}',this);return false;\"" in html
+            f'href="#{policy_id}" data-rf-action="openPolicyDialog" data-rf-policy="{policy_id}"' in html
             for policy_id in policy_ids
         )
         and all(text in policy_dialog.group(0) for text in (
             "The fixed shipping fee is EGP 1,000.",
             "Customers may inspect the item before accepting shipment.",
             "support is available for 14 days, with repair, replacement, or refund",
-            "3-year warranty",
+            "1-year warranty",
             "+20 1222290290",
         ))
         and not re.search(r"(?:currently in staging|No connected customer-data flow|change-of-mind|free-reason)", policy_dialog.group(0), re.I)
@@ -561,7 +563,7 @@ def main() -> None:
         or 'body.allp #top,body.allp #rooms,body.allp #custom,body.allp #subscribe,body.allp .more{display:none}' not in html
         or html.count('href="#custom"') != 3
         or custom_markup.count('<button') != 1
-        or 'onclick="openCustomConsultation()">Talk to our team' not in custom_markup
+        or 'data-rf-action="openCustomConsultation">Talk to our team' not in custom_markup
         or any(token in custom_markup for token in ('rf-custom-path', 'Request a design call'))
         or not custom_dialog
         or 'aria-describedby="rfConsultationDescription"' not in custom_dialog.group(0)
@@ -569,7 +571,7 @@ def main() -> None:
         or re.search(r'(?:<form|<input|type="submit"|fetch\(|localStorage|not connected|not sent|not saved)', custom_dialog.group(0), re.I)
         or not custom_runtime
         or re.search(r'(?:fetch\(|localStorage|JSON\.stringify|RF_CUSTOM_CONSULTATION_ENDPOINT)', custom_runtime)
-        or "openCustomConsultation({productId:'${p.id}'})" not in html
+        or 'data-rf-action="openCustomConsultation" data-rf-product="${p.id}"' not in html
     ):
         fail("Custom Furniture & Spaces must sit above the collection-help panel, expose one direct phone conversation action, and avoid collecting a disconnected request")
     if re.search(r'(?:call|appointment).{0,40}(?:confirmed|scheduled)|(?:confirmed|scheduled).{0,40}(?:call|appointment)', custom_dialog.group(0), re.I):
@@ -709,7 +711,7 @@ def main() -> None:
 
     style_match = re.search(r"<style>(.*?)</style>", html, re.S)
     if not style_match:
-        fail("inline application stylesheet not found")
+        fail("linked application stylesheet projection not found")
     css = style_match.group(1)
     nl_rules = re.findall(r"\.nl\s*\{([^{}]*)\}", css)
     footer_rules = re.findall(r"footer\s*\{([^{}]*)\}", css)
@@ -762,8 +764,10 @@ def main() -> None:
         # dashboard.html is deliberately a zero-record, no-client-state workspace
         # shell until an authorised server-hosted workspace exists. The storefront
         # and checkout bridge remain the only static documents with executable JS.
-        if not page_scripts and page is not dashboard:
-            fail(f"no inline executable scripts found in {page.name}")
+        if page_scripts:
+            fail(f"inline executable scripts must be extracted in {page.name}")
+        if not collector.scripts and page is not dashboard:
+            fail(f"no external executable scripts found in {page.name}")
         executable.extend(page_scripts)
     with tempfile.TemporaryDirectory(prefix="rf-js-check-") as temp_dir:
         for index_number, (page_name, code) in enumerate(executable):
@@ -780,6 +784,11 @@ def main() -> None:
     print(f"PASS: {len(executable)} inline and {len(external_scripts)} external JavaScript blocks parse successfully")
     subprocess.run([sys.executable, str(SOURCE_REFERENCE / "scripts/verify_inventory.py")], check=True)
     test_files = [
+        DEVELOPMENT / "tests/public-styles.test.js",
+        DEVELOPMENT / "tests/public-scripts.test.js",
+        DEVELOPMENT / "tests/public-actions.test.js",
+        DEVELOPMENT / "tests/public-presentation.test.js",
+        DEVELOPMENT / "tests/public-warranty.test.js",
         DEVELOPMENT / "tests/repository-layout.test.js",
         DEVELOPMENT / "tests/search.test.js",
         DEVELOPMENT / "tests/navigation.test.js",
@@ -791,6 +800,8 @@ def main() -> None:
     ]
     subprocess.run(["node", "--test", *(str(path.relative_to(ROOT)) for path in test_files)], cwd=ROOT, check=True)
     subprocess.run(["npm", "--prefix", str(BACKEND.relative_to(ROOT)), "run", "verify"], cwd=ROOT, check=True)
+    subprocess.run(["npm", "--prefix", str(BACKEND.relative_to(ROOT)), "run", "test:public-browser"], cwd=ROOT, check=True)
+    subprocess.run(["npm", "--prefix", str(BACKEND.relative_to(ROOT)), "run", "test:checkout-browser"], cwd=ROOT, check=True)
     print("PASS: runtime, archive, storefront, and local backend-contract project checks complete")
 
 

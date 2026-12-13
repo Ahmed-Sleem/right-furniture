@@ -1,8 +1,11 @@
+import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+
+const { publicDocument } = createRequire(import.meta.url)("../../development/tests/support/public-document.js") as { publicDocument: (page?: string) => string };
 
 const backendRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repositoryRoot = path.resolve(backendRoot, "..", "..");
@@ -18,18 +21,30 @@ async function sourceFiles(directory: string): Promise<string[]> {
   return nested.flat();
 }
 
-test("P1/P2/P3/P4/P5/P6/P7/P8 source remains secret-free and all P4/P5/P6/P7/P8 writes stay unmounted until P0b", async () => {
+test("P1–P8 source remains secret-free while L1 stays capability-gated and L2 configuration remains explicit and disabled", async () => {
   const files = await sourceFiles(sourceRoot);
   const source = (await Promise.all(files.map((file) => readFile(file, "utf8")))).join("\n");
+  const l4ReceiptSource = await readFile(path.join(sourceRoot, "workflows/l4-instapay-receipt.ts"), "utf8");
+  const p5PublicSource = await readFile(path.join(sourceRoot, "workflows/p5-public.ts"), "utf8");
+  const l4Source = await readFile(path.join(sourceRoot, "workflows/l4-transfer-code.ts"), "utf8");
+  const l3Source = await readFile(path.join(sourceRoot, "workflows/l3-catalog.ts"), "utf8");
   const p5Source = (await Promise.all(files.filter((file) => file.includes(`${path.sep}p5-`)).map(async (file) => await readFile(file, "utf8")))).join("\n");
-  const p6Source = (await Promise.all(files.filter((file) => file.includes(`${path.sep}p6-`)).map(async (file) => await readFile(file, "utf8")))).join("\n");
+  const p6PrivateSource = (await Promise.all(files.filter((file) => file.includes(`${path.sep}p6-`) && !file.endsWith("p6-public.ts")).map(async (file) => await readFile(file, "utf8")))).join("\n");
+  const p6ReviewSource = await readFile(path.join(sourceRoot, "workflows/p6-review.ts"), "utf8");
+  const p6RepositorySource = await readFile(path.join(sourceRoot, "workflows/p6-repository.ts"), "utf8");
+  const p6AdminSource = await readFile(path.join(sourceRoot, "workflows/p6-admin.ts"), "utf8");
+  const p6PublicSource = await readFile(path.join(sourceRoot, "workflows/p6-public.ts"), "utf8");
   const p7Source = (await Promise.all(files.filter((file) => file.includes(`${path.sep}p7-`)).map(async (file) => await readFile(file, "utf8")))).join("\n");
   const p8Source = (await Promise.all(files.filter((file) => file.includes(`${path.sep}workspace${path.sep}p8-`)).map(async (file) => await readFile(file, "utf8")))).join("\n");
   const appSource = await readFile(path.join(sourceRoot, "app.ts"), "utf8");
+  const compositionSource = await readFile(path.join(sourceRoot, "composition.ts"), "utf8");
   const workerSource = await readFile(path.join(sourceRoot, "adapters/worker.ts"), "utf8");
+  const workerProductionAdapterSource = await readFile(path.join(sourceRoot, "adapters/worker-production.ts"), "utf8");
+  const workerConfigurationSource = await readFile(path.join(sourceRoot, "worker-configuration.ts"), "utf8");
+  const adminLoggingSource = await readFile(path.join(sourceRoot, "security/admin-logging.ts"), "utf8");
   const accessSource = await readFile(path.join(sourceRoot, "security/admin-security.ts"), "utf8");
   const dashboardSource = await readFile(path.join(runtimeRoot, "dashboard.html"), "utf8");
-  const publicRuntimeSource = (await Promise.all(["index.html", "checkout.html", "dashboard.html"].map(async (file) => await readFile(path.join(runtimeRoot, file), "utf8")))).join("\n");
+  const publicRuntimeSource = ["index.html", "checkout.html", "dashboard.html"].map((file) => publicDocument(file)).join("\n");
 
   assert.equal(files.some((file) => file.endsWith("adapters/node.ts")), true);
   assert.equal(files.some((file) => file.endsWith("adapters/worker.ts")), true);
@@ -56,12 +71,62 @@ test("P1/P2/P3/P4/P5/P6/P7/P8 source remains secret-free and all P4/P5/P6/P7/P8 
   assert.doesNotMatch(source, /@electric-sql\/pglite/, "PGlite must remain test-only, never backend runtime source");
   assert.match(accessSource, /createRemoteJWKSet/);
   assert.match(accessSource, /Cf-Access-Jwt-Assertion/);
-  assert.doesNotMatch(workerSource, /admin-shell|admin-worker|p[4567]-worker|p[45]-public|p[456]-admin|p[78]-|workspace|instapay|paymob|card/i, "P3/P4/P5/P6 must remain unmounted from the current Worker entrypoint");
+  assert.match(workerSource, /createApplicationRequestHandler/, "the default Worker must use the one L1 composition root");
+  assert.doesNotMatch(workerSource, /worker-configuration|createDisabledWorkerApplicationConfiguration/i, "L2 configuration must not silently alter the default Worker activation path");
+  assert.doesNotMatch(workerSource, /createP[456](?:Public|Admin)RequestHandler|createAdminShellRequestHandler/i, "the Worker adapter may not silently construct a business handler outside the injected composition root");
+  assert.match(workerConfigurationSource, /WORKER_APPLICATION_CONFIG_KEYS/, "L2 must keep its explicit configuration-key authority in one source module");
+  assert.match(workerConfigurationSource, /assertWorkerApplicationBindingsAreDisabled/, "L2 must reject injected privileged bindings while every feature remains disabled");
+  assert.doesNotMatch(workerConfigurationSource, /(?:process\.env|Deno\.env|persistence\/migrations|createP[456](?:Public|Admin)RequestHandler|createAdminShellRequestHandler)/iu, "L2 configuration must be explicit and must not construct handlers, import migrations, or read ambient configuration");
+  assert.doesNotMatch(workerConfigurationSource, /(?:listObjects|presign|publicUrl|S3Client|PAYMOB_(?:API|HMAC|SECRET|KEY)|card_number|\bcvv\b|\bcvc\b)/iu, "L2 configuration must not add object listing/presigning, provider transport, or card handling");
+  assert.match(workerProductionAdapterSource, /createHyperdrivePgDatabaseAdapter/);
+  assert.match(workerProductionAdapterSource, /createR2PrivateObjectStore/);
+  assert.match(workerProductionAdapterSource, /createTurnstileSiteverifyAdapter/);
+  assert.match(workerProductionAdapterSource, /createWorkerStaticAssetRequestHandler/);
+  assert.doesNotMatch(workerProductionAdapterSource, /(?:process\.env|Deno\.env|persistence\/migrations|listObjects|presign|publicUrl|S3Client|PAYMOB_(?:API|HMAC|SECRET|KEY)|card_number|\bcvv\b|\bcvc\b|console\.)/iu, "L2 adapters must receive explicit bindings, avoid browser/object-provider shortcuts, and not log secrets");
+  assert.match(adminLoggingSource, /createSafeAdminAuditLogRecord/);
+  assert.match(adminLoggingSource, /SafeAdminLogSink/);
+  assert.doesNotMatch(adminLoggingSource, /(?:console\.|process\.env|Deno\.env|connectionString|PAYMOB_(?:API|HMAC|SECRET|KEY))/iu, "L2 logging must have an injected safe-record-only sink and never read/log ambient configuration, connection details, or provider secrets");
+  assert.doesNotMatch(l4ReceiptSource, /(?:console\.|fetch\(|process\.env|Deno\.env|localStorage|sessionStorage|presign|publicUrl|R2Bucket|S3Client|prepareCapability\()/u, "L4 receipt must reuse initial claims/signing without legacy reissue, transport, storage or ambient secrets");
+  assert.doesNotMatch(p5PublicSource, /\.\.\.receipt\b/u, "L4 HTTP must never spread a library receipt");
+  assert.match(p5PublicSource, /proofHandler !== undefined && receipt\.instapay !== undefined/u, "L4 projection requires the complete injected upload handler");
+  assert.match(p5PublicSource, /projectL4InstapayContinuation\(receipt\.instapay\)/u, "L4 continuation must use its explicit allowlist");
+  assert.match(p5PublicSource, /hasInstapayReceiptService/u);
+  assert.doesNotMatch(p5PublicSource, /(?:submitProof\(|MultipartParser|arrayBuffer\(|formData\()/u, "P5 delegates upload parsing/storage authority, never forks P6");
+  assert.doesNotMatch(workerSource + compositionSource, /L4InstapayReceiptService|instapayReceipts/u, "L4 continuation remains explicitly fixture-injected, never enabled in default composition");
+  assert.match(l4Source, /crypto\.getRandomValues/);
+  assert.match(l4Source, /ON CONFLICT \(manual_reference\) DO NOTHING/);
+  assert.doesNotMatch(l4Source, /(?:Math\.random|console\.|fetch\(|process\.env|Deno\.env|capability|publicUrl|presign|R2Bucket|S3Client)/u, "L4 code allocation must remain entropy-backed, internal, secret/log/provider/storage-free");
+  assert.doesNotMatch(l3Source, /(?:runtime\/|product-catalog\.js|fetch\(|process\.env|Deno\.env|createP5PublicRequestHandler)/iu, "L3 catalogue must not read browser display data, ambient inputs, or mount a handler");
+  assert.doesNotMatch(workerSource + compositionSource, /l3-catalog/iu, "L3 candidate must not silently become default or production composition input");
+  assert.match(compositionSource, /ApplicationCompositionDependencies/, "L1 composition must require typed injected dependencies");
+  assert.match(compositionSource, /assertApplicationRouteAuthority/, "L1 composition must fail fast for route authority collisions");
+  assert.match(compositionSource, /createP4PublicRequestHandler/);
+  assert.match(compositionSource, /createP5PublicRequestHandler/);
+  assert.match(compositionSource, /createP6AdminRequestHandler/);
+  assert.doesNotMatch(compositionSource, /(?:process\.env|Deno\.env|R2Bucket|S3Client|PAYMOB_|card_number|\bcvv\b|\bcvc\b)/iu, "L1 composition must not add real bindings, secrets, object storage, or card handling");
   assert.doesNotMatch(p5Source, /(?:fetch\([^)]*paymob|paymob.*fetch\(|siteverify|campaign|newsletter-subscribers\/send|instapay-proof)/iu, "P5 must not add provider, campaign, or proof implementation routes");
-  assert.doesNotMatch(p6Source, /(?:api\/v1\/public|presign|listObjects|publicUrl|R2Bucket|S3Client|PAYMOB|fetch\()/iu, "P6 must keep proof submission library-only and private-store/provider-free");
+  assert.doesNotMatch(p6PrivateSource, /(?:api\/v1\/public|presign|listObjects|publicUrl|R2Bucket|S3Client|PAYMOB|fetch\()/iu, "P6 domain/protected code stays private-store/provider-free, with HTTP upload isolated");
+  assert.doesNotMatch(p6PublicSource, /(?:presign|listObjects|publicUrl|R2Bucket|S3Client|PAYMOB|process\.env|console\.|(?<!\.)\bfetch\s*\(|objects\.(?:put|get|delete)|prepareCapability\(|issueUploadCapability\()/iu, "P6 HTTP must not access providers/storage directly, log sensitive material or renew claims");
+  assert.match(p6RepositorySource, /p6ReviewEligibility\(row\.state/u, "review projection must use shared domain eligibility");
+  assert.match(p6RepositorySource, /p6ReviewEligibility\(attempt\.state/u, "review mutation must use the same eligibility rule");
+  assert.match(p6AdminSource, /page\.items\.map\(projectP6Review\)/u, "queue must use shared explicit payment projection");
+  assert.match(p6AdminSource, /\.\.\.projectP6Review\(detail\)/u, "detail must use the same payment projection");
+  assert.doesNotMatch(p6AdminSource + p6ReviewSource, /(?:objects\.(?:get|put|delete)|object_key|checksum_sha256|contact_snapshot|delivery_snapshot|console\.|process\.env|Deno\.env)/u, "protected review HTTP/query code must not own storage, contact snapshots or logging");
+  assert.match(p6PublicSource, /@remix-run\/multipart-parser/u);
+  assert.match(p6PublicSource, /parser\.finish\(\)/u);
+  assert.match(p6PublicSource, /maxParts: 3/u);
+  assert.match(p6PublicSource, /maxHeaderSize: 1024/u);
+  assert.match(p6PublicSource, /reader\.cancel\(\)/u);
+  assert.match(p6PublicSource, /let block = new Uint8Array\(16 \* 1024\)/u, "transport fragments must be coalesced into bounded parser blocks");
+  assert.doesNotMatch(p6PublicSource, /parser\.write\(next\.value\)/u, "do not let one-byte transport fragments multiply retained parser objects");
   assert.doesNotMatch(p7Source, /(?:fetch\(|PAYMOB_(?:API|HMAC|SECRET|KEY)|process\.env|Deno\.env|S3Client|R2Bucket|card_number|cvv|cvc)/iu, "P7 must have injected provider fixtures only, no secret source, network client, storage, or card-field handling");
   assert.match(p7Source, /crypto\.subtle/iu, "P7 callback fixture verifier must use Web Crypto rather than a raw-body shortcut");
   assert.doesNotMatch(p8Source, /(?:fetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|localStorage|sessionStorage|indexedDB|process\.env|Deno\.env|PAYMOB_|EASYKASH|card_number|\bcvv\b|\bcvc\b)/iu, "P8 must use injected same-origin contracts only, with no runtime wiring, browser persistence, provider/client secret, or card-field handling");
+  assert.match(p8Source, /!isP6OrderReference\(reference\)/u, "P8 proof reference must reuse the issuer/upload rule");
+  assert.match(p8Source, /parseP6ReviewInput\(raw\)/u, "P8 review queries must reuse P6 validation");
+  assert.match(p8Source, /parseP6Confirmation\(body\)/u, "P8 confirmation must reuse explicit-match validation");
+  assert.match(p8Source, /body\.append\("proof", proof\.slice\(0, proof\.size, "application\/octet-stream"\), "proof"\)/u, "P8 multipart must use a fixed generic filename");
+  assert.doesNotMatch(p8Source, /(?:issueUploadCapability|prepareCapability|P6ProofCapabilityService|P6ProofRepository|P5OrderRepository|crypto\.subtle)/u, "P8 cannot import or recreate signing/storage/repository authority");
   assert.match(dashboardSource, /Staff workspace/iu, "the public dashboard must be a zero-record staff-workspace shell, never the P8 workspace");
   assert.match(dashboardSource, /Secure connection required/iu, "the public dashboard must disclose that protected access is still unavailable");
   assert.match(dashboardSource, /No records are displayed or stored in this page\./u, "the public dashboard must not present browser-only records as operational data");
@@ -71,4 +136,35 @@ test("P1/P2/P3/P4/P5/P6/P7/P8 source remains secret-free and all P4/P5/P6/P7/P8 
   assert.doesNotMatch(publicRuntimeSource, /\/api\/v1\//u, "P8 must not wire the static public runtime to any API path");
   assert.match(source, /RF_ENABLE_PUBLIC_WRITES/);
   assert.match(source, /RF_PAYMOB_MODE/);
+});
+
+
+test("enabled Worker composition reuses only the real shared owners and stays outside default/browser/migration activation", async () => {
+  const bound = await readFile(path.join(sourceRoot, "adapters/worker-application.ts"), "utf8");
+  const worker = await readFile(path.join(sourceRoot, "adapters/worker.ts"), "utf8");
+  for (const owner of ["createApplicationRequestHandler", "createHyperdrivePgRequestSession", "createR2PrivateObjectStore", "createTurnstileSiteverifyAdapter", "createAccessAssertionVerifier", "SignedP5QuoteTokens", "L4InstapayReceiptService", "P6ProofCapabilityService", "P6ProofWorkflow", "publicCheckoutConfig", "P4_PUBLIC_ROUTE_MANIFEST", "P5_PUBLIC_ROUTE_MANIFEST"]) assert.ok(bound.includes(owner), owner);
+  assert.doesNotMatch(bound, /(?:process\.env|Deno\.env|console\.|persistence\/migrations|@electric-sql|createSynthetic|TEST_FOUNDATION_CONFIG|new Hono|createP[456](?:Public|Admin)RequestHandler|assertionVerifier\?:|readonly now\?:)/u);
+  assert.doesNotMatch(worker, /worker-application|createBoundWorkerApplication|validateEnabledWorkerApplicationConfig/u);
+});
+
+test("Worker I/O reuses the bounded byte owner and central build retains the asset preflight", async () => {
+  const adapter = await readFile(path.join(sourceRoot, "adapters/worker-production.ts"), "utf8");
+  const pkg = JSON.parse(await readFile(path.join(sourceRoot, "../package.json"), "utf8")) as { scripts: { build: string } };
+  assert.match(adapter, /import \{ boundedBytes, cancelHttpResponse \} from "\.\.\/browser\/http\.js"/u);
+  assert.doesNotMatch(adapter, /\.arrayBuffer\(|response\.json\(|console\.|process\.env/u);
+  assert.match(pkg.scripts.build, /(?:^| && )tsx scripts\/verify-worker-assets\.ts && tsx scripts\/build-worker\.ts$/u);
+});
+
+test("packaged Worker preserves one real root, inactive default and dry-run-only build boundary", async () => {
+  const packaged = await readFile(path.join(sourceRoot, "adapters/worker-package.ts"), "utf8");
+  const worker = await readFile(path.join(sourceRoot, "adapters/worker.ts"), "utf8");
+  const builder = await readFile(path.join(sourceRoot, "../scripts/build-worker.ts"), "utf8");
+  assert.match(packaged, /createBoundWorkerApplication\(/u);
+  assert.match(packaged, /publicCheckoutMetadata\(/u);
+  assert.match(packaged, /workerAssetSha256\(/u);
+  assert.doesNotMatch(packaged, /new Hono|process\.env|synthetic|X-Test-|TEST_|pgClients|accessKeyResolver|readonly now/u);
+  assert.doesNotMatch(worker, /worker-package|createPackagedWorker/u);
+  assert.match(builder, /"deploy", "--dry-run"/u);
+  assert.match(builder, /inspectWorkerAssets\(publicRoot\)/u);
+  assert.match(builder, /workerAssetSha256\(/u);
 });

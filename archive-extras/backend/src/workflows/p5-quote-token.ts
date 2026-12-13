@@ -7,14 +7,14 @@ export interface P5VerifiedQuote {
 }
 
 /**
- * A quote capability is deliberately injected. Local tests use a synthetic
- * implementation; a later P0b deployment must provide a reviewed server-side
- * signing/verification binding. No signing key or production binding lives in
- * source code.
+ * A quote capability is deliberately injected. The real SignedP5QuoteTokens
+ * binds a digest to submitted cart context; tiny isolated tests may use a fake.
+ * Final runtime wiring must supply its independent secret binding, never source
+ * defaults. The repository remains authoritative for prices and expiry.
  */
 export interface P5QuoteTokenService {
   issue(quote: P5VerifiedQuote): Promise<string>;
-  verify(token: string): Promise<P5VerifiedQuote | undefined>;
+  verify(token: string, submittedItems: readonly P5CartLineInput[]): Promise<P5VerifiedQuote | undefined>;
 }
 
 export function sameP5CartLines(left: readonly P5CartLineInput[], right: readonly P5CartLineInput[]): boolean {

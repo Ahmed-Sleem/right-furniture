@@ -1,0 +1,220 @@
+{
+  "commit": "bb6225e0678a3a582ed2e077bd9972c0bffba04a",
+  "files": [
+    {
+      "path": "runtime/index.html",
+      "replacements": [
+        {
+          "before": "onclick=\"openD()\"",
+          "after": "data-rf-action=\"openD\"",
+          "count": 2
+        },
+        {
+          "before": "onclick=\"closeC('#shop')\"",
+          "after": "data-rf-action=\"closeC\" data-rf-target=\"#shop\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"openC()\"",
+          "after": "data-rf-action=\"openC\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"openCustomConsultation()\"",
+          "after": "data-rf-action=\"openCustomConsultation\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"openPolicyDialog('delivery-policy',this);return false;\"",
+          "after": "data-rf-action=\"openPolicyDialog\" data-rf-policy=\"delivery-policy\"",
+          "count": 2
+        },
+        {
+          "before": "onclick=\"openPolicyDialog('returns-policy',this);return false;\"",
+          "after": "data-rf-action=\"openPolicyDialog\" data-rf-policy=\"returns-policy\"",
+          "count": 3
+        },
+        {
+          "before": "onclick=\"openPolicyDialog('warranty-policy',this);return false;\"",
+          "after": "data-rf-action=\"openPolicyDialog\" data-rf-policy=\"warranty-policy\"",
+          "count": 2
+        },
+        {
+          "before": "onclick=\"openPolicyDialog('privacy-policy',this);return false;\"",
+          "after": "data-rf-action=\"openPolicyDialog\" data-rf-policy=\"privacy-policy\"",
+          "count": 2
+        },
+        {
+          "before": "onclick=\"openPolicyDialog('terms-policy',this);return false;\"",
+          "after": "data-rf-action=\"openPolicyDialog\" data-rf-policy=\"terms-policy\"",
+          "count": 2
+        },
+        {
+          "before": "onclick=\"closePolicyDialog()\"",
+          "after": "data-rf-action=\"closePolicyDialog\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"closeCustomConsultation()\"",
+          "after": "data-rf-action=\"closeCustomConsultation\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"event.preventDefault();closeCheckout('#top')\"",
+          "after": "data-rf-action=\"closeCheckout\" data-rf-target=\"#top\" data-rf-prevent=\"true\"",
+          "count": 2
+        },
+        {
+          "before": "onclick=\"closeCheckout('#shop')\"",
+          "after": "data-rf-action=\"closeCheckout\" data-rf-target=\"#shop\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"event.preventDefault();closeCheckout('#shop')\"",
+          "after": "data-rf-action=\"closeCheckout\" data-rf-target=\"#shop\" data-rf-prevent=\"true\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"closeS()\"",
+          "after": "data-rf-action=\"closeS\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"closeD()\"",
+          "after": "data-rf-action=\"closeD\"",
+          "count": 2
+        },
+        {
+          "before": "onclick=\"closeD();openPolicyDialog('returns-policy',this);return false;\"",
+          "after": "data-rf-action=\"openPolicyDialog\" data-rf-policy=\"returns-policy\" data-rf-close-cart=\"true\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"openCheckout()\"",
+          "after": "data-rf-action=\"openCheckout\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"closeO()\"",
+          "after": "data-rf-action=\"closeO\"",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "archive-extras/frontend/scripts/storefront.js",
+      "replacements": [
+        {
+          "before": "onclick=\"setCat('${r.cat}')\"",
+          "after": "data-rf-action=\"setCat\" data-rf-category=\"${r.cat}\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"setCat('${c}',1)\"",
+          "after": "data-rf-action=\"setCat\" data-rf-category=\"${c}\" data-rf-inline=\"1\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"openP(${IX[p.id]},this)\"",
+          "after": "data-rf-action=\"openP\" data-rf-index=\"${IX[p.id]}\" data-rf-opener=\"true\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"wl('${p.id}',this)\"",
+          "after": "data-rf-action=\"wl\" data-rf-product=\"${p.id}\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"add(${IX[p.id]},0)\"",
+          "after": "data-rf-action=\"add\" data-rf-index=\"${IX[p.id]}\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"openC()\"",
+          "after": "data-rf-action=\"openC\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"closeCheckout(\\'#shop\\')\"",
+          "after": "data-rf-action=\"closeCheckout\" data-rf-target=\"#shop\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"chg(${i},-1)\"",
+          "after": "data-rf-action=\"chg\" data-rf-index=\"${i}\" data-rf-delta=\"-1\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"chg(${i},1)\"",
+          "after": "data-rf-action=\"chg\" data-rf-index=\"${i}\" data-rf-delta=\"1\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"openD()\"",
+          "after": "data-rf-action=\"openD\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"startAR()\"",
+          "after": "data-rf-action=\"startAR\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"selV(${j})\"",
+          "after": "data-rf-action=\"selV\" data-rf-variant=\"${j}\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"qty(-1)\"",
+          "after": "data-rf-action=\"qty\" data-rf-delta=\"-1\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"qty(1)\"",
+          "after": "data-rf-action=\"qty\" data-rf-delta=\"1\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"add(${i},cv_,cq)\"",
+          "after": "data-rf-action=\"add\" data-rf-index=\"${i}\" data-rf-current=\"true\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"buyNow(${i},cv_,cq)\"",
+          "after": "data-rf-action=\"buyNow\" data-rf-index=\"${i}\" data-rf-current=\"true\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"openCustomConsultation({productId:'${p.id}'})\"",
+          "after": "data-rf-action=\"openCustomConsultation\" data-rf-product=\"${p.id}\"",
+          "count": 1
+        },
+        {
+          "before": "onclick=\"openP(${IX[p.id]})\"",
+          "after": "data-rf-action=\"openP\" data-rf-index=\"${IX[p.id]}\"",
+          "count": 1
+        }
+      ],
+      "corrections": [
+        {
+          "before": "function openP(i,el){",
+          "after": "function openP(i,el){cancelProductClose();",
+          "count": 1,
+          "reason": "Cancel stale delayed close on rapid reopen"
+        },
+        {
+          "before": "function closeO(instant,suppressFocus){",
+          "after": "function closeO(instant,suppressFocus){cancelProductClose();",
+          "count": 1,
+          "reason": "Cancel stale delayed close on rapid reopen"
+        },
+        {
+          "before": "setTimeout(()=>ov.classList.remove(\"show\"),900)",
+          "after": "productCloseTimer=setTimeout(()=>{productCloseTimer=null;ov.classList.remove(\"show\")},900)",
+          "count": 1,
+          "reason": "Cancel stale delayed close on rapid reopen"
+        }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@ import { assertP8OffsetTimestamp, P8_READ_ONLY_PAYMENT_STATES, type P8HttpReques
 const ID = "20000000-0000-7000-8000-000000000001";
 const OTHER_ID = "20000000-0000-7000-8000-000000000002";
 const CSRF = "x".repeat(32);
-const IDEMPOTENCY = "k".repeat(24);
+const IDEMPOTENCY = "k".repeat(32);
 
 class CaptureTransport implements P8SameOriginTransport {
   public readonly requests: P8HttpRequest[] = [];
@@ -74,7 +74,8 @@ test("P8 maps only current P4–P6 protected reads and commands to bounded same-
   assert.equal(p8AdminReadRequest({ kind: "consultations", limit: 20 }).path, "/api/v1/admin/consultations?limit=20");
   assert.equal(p8AdminReadRequest({ kind: "consultation", consultationId: ID }).path, `/api/v1/admin/consultations/${ID}`);
   assert.equal(p8AdminReadRequest({ kind: "subscribers", query: "٢٠١١", limit: 20 }).path, "/api/v1/admin/subscribers?limit=20&query=%D9%A2%D9%A0%D9%A1%D9%A1");
-  assert.equal(p8AdminReadRequest({ kind: "analytics", from: "2027-03-01", to: "2027-03-15" }).path, "/api/v1/admin/analytics?from=2027-03-01&to=2027-03-15");
+  assert.equal(p8AdminReadRequest({ kind: "order_analytics", from: "2027-03-01", to: "2027-03-15" }).path, "/api/v1/admin/analytics/orders?from=2027-03-01&to=2027-03-15");
+  assert.equal(p8AdminReadRequest({ kind: "workflow_analytics", from: "2027-03-01", to: "2027-03-15" }).path, "/api/v1/admin/analytics/workflows?from=2027-03-01&to=2027-03-15");
   assert.throws(() => p8AdminReadRequest({ kind: "orders", query: "x" }), /protected search/);
   assert.throws(() => p8AdminReadRequest({ kind: "subscriber_csv", from: "2027-03-15", to: "2027-03-01" }), /span one through 31/);
   assert.throws(() => assertP8OffsetTimestamp("2027-02-30T10:00:00+02:00", "appointment start"), /timestamp/);
@@ -86,7 +87,7 @@ test("P8 maps only current P4–P6 protected reads and commands to bounded same-
   for (const kind of ["order_contact", "order_confirm", "order_complete"] as const) {
     assert.equal(p8AdminCommandRequest({ kind, orderId: ID, expectedRevision: 3 }, { csrfToken: CSRF }).path, `/api/v1/admin/orders/${ID}/${kind.replace("order_", "")}`);
   }
-  assert.deepEqual(p8AdminCommandRequest({ kind: "instapay_confirm", attemptId: ID, expectedRevision: 3 }, { csrfToken: CSRF }).body, { expected_revision: 3, external_match_confirmed: true });
+  assert.deepEqual(p8AdminCommandRequest({ kind: "instapay_confirm", attemptId: ID, expectedRevision: 3, externalMatchConfirmed: true }, { csrfToken: CSRF }).body, { expected_revision: 3, external_match_confirmed: true });
   assert.deepEqual(p8AdminCommandRequest({ kind: "instapay_reject", attemptId: ID, expectedRevision: 3, reason: "No matching transfer" }, { csrfToken: CSRF }).body, { expected_revision: 3, rejection_reason: "No matching transfer" });
   assert.deepEqual(p8AdminCommandRequest({ kind: "consultation_note", consultationId: ID, expectedRevision: 3, note: "Call after lunch" }, { csrfToken: CSRF }), {
     method: "POST",
@@ -140,9 +141,9 @@ test("P8 public client permits only established relative contracts and renders t
   assert.deepEqual(p8PublicReceipt({ status: 200, data: { reference: "RF-ORDER", status: "new", payment_state: "paid" } }), { kind: "error" });
   assert.deepEqual(p8PublicReceipt({ status: 422, problem: { code: "unprocessable_entity", requestId: "rf_0123456789abcdef" } }), { kind: "rejected" });
   assert.match(p8PublicReceiptMessage({ kind: "rejected" }), /complete verification again/);
-  assert.match(p8PublicReceiptMessage({ kind: "manual_transfer_pending_review", reference: "RF-TRANSFER", paymentState: "awaiting_proof" }), /not payment confirmation/);
+  assert.match(p8PublicReceiptMessage({ kind: "manual_transfer_pending_review", reference: "RF-TRANSFER", paymentState: "awaiting_manual_check" }), /not payment confirmation/);
   const transport = new CaptureTransport({ status: 503, problem: { code: "service_unavailable", requestId: "rf_0123456789abcdef" } });
   assert.deepEqual(await new P8PublicFlowClient(transport).submit({ kind: "consultation", body: { name: "Transient" }, idempotencyKey: IDEMPOTENCY }), { kind: "unavailable" });
-  assert.equal((await handleWorkerFoundationRequest(new Request("https://www.synthetic-shop.test/api/v1/admin/orders"), TEST_FOUNDATION_CONFIG)).status, 404);
+  assert.equal((await handleWorkerFoundationRequest(new Request("https://www.synthetic-shop.test/api/v1/admin/orders"), TEST_FOUNDATION_CONFIG)).status, 503);
   assert.doesNotThrow(assertP8RouteManifestIsUnactivated);
 });

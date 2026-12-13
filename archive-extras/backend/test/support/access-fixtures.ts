@@ -1,4 +1,5 @@
 import {
+  type JWTVerifyGetKey,
   createLocalJWKSet,
   exportJWK,
   generateKeyPair,
@@ -41,6 +42,7 @@ export interface SyntheticAssertionOptions {
 }
 
 export interface SyntheticAccessFixture {
+  readonly keyResolver: JWTVerifyGetKey;
   readonly config: AdminSecurityConfig;
   readonly verifier: AccessAssertionVerifier;
   createVerifier(input: AdminSecurityConfigInput): AccessAssertionVerifier;
@@ -63,6 +65,7 @@ export async function createSyntheticAccessFixture(
     createAccessAssertionVerifier(validateAdminSecurityConfig(configInput), keyResolver);
 
   return {
+    keyResolver,
     config,
     verifier: createVerifier(input),
     createVerifier,

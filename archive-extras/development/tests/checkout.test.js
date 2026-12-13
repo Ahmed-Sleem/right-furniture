@@ -1,3 +1,5 @@
+const { runWithPresentation } = require('./support/public-presentation');
+const { publicDocument } = require('./support/public-document');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -8,9 +10,9 @@ const path = require('node:path');
 const RUNTIME = path.resolve(__dirname, '../../../runtime');
 process.chdir(RUNTIME);
 
-const indexHtml = fs.readFileSync('index.html', 'utf8');
-const checkoutBridgeHtml = fs.readFileSync('checkout.html', 'utf8');
-const dashboardHtml = fs.readFileSync('dashboard.html', 'utf8');
+const indexHtml = publicDocument();
+const checkoutBridgeHtml = publicDocument('checkout.html');
+const dashboardHtml = publicDocument('dashboard.html');
 const catalogJs = fs.readFileSync('assets/product-catalog.js', 'utf8');
 const galleryJs = fs.readFileSync('assets/product-images/gallery.js', 'utf8');
 
@@ -91,7 +93,7 @@ test('clean derived brand SVGs preserve logo-original.svg and wire sized light/d
 });
 
 test('cart drawer, View cart action, and checkout.html redirect bridge all route into the single-page cart review', () => {
-  assert.match(indexHtml, /onclick="openCheckout\(\)">View cart<\/button>/);
+  assert.match(indexHtml, /data-rf-action="openCheckout">View cart<\/button>/);
   assert.match(indexHtml, /function buyNow\(i,vi,q\)\{add\(i,vi,q\);openCheckout\(\)\}/);
   assert.doesNotMatch(indexHtml, /location\.href=["']checkout\.html["']/);
 
@@ -222,9 +224,9 @@ test('single-page cart review shares live cart state, resolves productId/variant
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(galleryJs, ctx);
-  vm.runInContext(catalogJs, ctx);
-  vm.runInContext(`
+  runWithPresentation(galleryJs, ctx);
+  runWithPresentation(catalogJs, ctx);
+  runWithPresentation(`
     const POSTER = Object.fromEntries(Object.entries(window.RF_PRODUCT_GALLERIES || {}).map(([id, g]) => [id, g.hero]));
     const ITEMS = window.RF_PRODUCT_CATALOG.map(x => {
       x.v = x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }];

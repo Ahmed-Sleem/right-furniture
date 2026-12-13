@@ -1,12 +1,18 @@
+import { P5_CUSTOMER_HISTORY_LIMIT } from "./p5-validation.js";
+import { isP5OrderActionAllowed, p5AllowedOrderActions, P5_ORDER_HISTORY_LIMIT, P5_ORDER_TRANSITIONS, type P5OrderAction, type P5LifecycleAction } from "./p5-order-policy.js";
 import { withinTransaction, type SqlExecutor } from "../database-boundary.js";
 import { claimIdempotency, IdempotencyFingerprintConflictError, IdempotencyReplayExpiredError } from "../persistence/idempotency.js";
 import type { P5CatalogLine } from "./p5-catalog.js";
 import type { P5WorkflowConfig } from "./p5-config.js";
 import { sameP5CartLines, type P5VerifiedQuote } from "./p5-quote-token.js";
 import type { P5CartLineInput, P5OrderSubmission, P5QuoteRequest } from "./p5-validation.js";
+import { L4InstapayReceiptService, L4InstapayReceiptUnavailableError, type L4InstapayContinuation } from "./l4-instapay-receipt.js";
+import { insertL4InstapayAttempt, L4TransferCodeUnavailableError } from "./l4-transfer-code.js";
 import { P4ValidationError } from "./p4-validation.js";
 
 export type P5OrderStatus = "new" | "contacted" | "confirmed" | "completed" | "cancelled";
+export type P5PaymentMethod = P5OrderSubmission["paymentMethod"];
+export type P5InitialPaymentState = "pay_on_delivery" | "awaiting_proof" | "gateway_initializing";
 export type P5CodPaymentState = "pay_on_delivery" | "paid";
 
 export class P5DomainError extends Error {
@@ -30,6 +36,10 @@ export interface P5RepositoryOptions {
   readonly now?: () => number;
   readonly idFactory?: () => string;
   readonly publicReferenceFactory?: () => string;
+  /** Injected only for deterministic local collision tests; native Web Crypto is the default. */
+  readonly transferCodeFactory?: () => string;
+  /** Library continuation only; never enabled or serialized by the default HTTP composition. */
+  readonly instapayReceipts?: L4InstapayReceiptService;
 }
 
 export interface P5OrderQuote {
@@ -54,8 +64,9 @@ export interface P5OrderQuote {
 export interface P5OrderReceipt {
   readonly reference: string;
   readonly status: "new";
-  readonly paymentState: "pay_on_delivery";
+  readonly paymentState: P5InitialPaymentState;
   readonly replayed: boolean;
+  readonly instapay?: L4InstapayContinuation;
 }
 
 export interface P5MutationContext {
@@ -75,6 +86,8 @@ export interface P5OrderSummary {
 }
 
 export interface P5OrderDetail extends P5OrderSummary {
+  readonly allowedActions: readonly P5OrderAction[];
+  readonly eventHistoryTruncated: boolean;
   readonly catalogVersion: string;
   readonly subtotalPiastres: number;
   readonly deliveryFeePiastres: 100000;
@@ -285,6 +298,8 @@ export class P5OrderRepository {
   private readonly now: () => number;
   private readonly idFactory: () => string;
   private readonly publicReferenceFactory: () => string;
+  private readonly transferCodeFactory: (() => string) | undefined;
+  private readonly instapayReceipts: L4InstapayReceiptService | undefined;
 
   public constructor(
     private readonly database: SqlExecutor,
@@ -294,7 +309,12 @@ export class P5OrderRepository {
     this.now = options.now ?? Date.now;
     this.idFactory = options.idFactory ?? safeUuidV7;
     this.publicReferenceFactory = options.publicReferenceFactory ?? safePublicReference;
+    this.transferCodeFactory = options.transferCodeFactory;
+    this.instapayReceipts = options.instapayReceipts;
   }
+
+  /** Construction-time gate only; does not read any order or return receipt material. */
+  public hasInstapayReceiptService(): boolean { return this.instapayReceipts !== undefined; }
 
   public quote(input: P5QuoteRequest): P5OrderQuote {
     const lines = input.items.map((item) => {
@@ -322,15 +342,20 @@ export class P5OrderRepository {
     };
   }
 
-  public async createCodOrder(
+  /**
+   * One local/test-only creation transaction for every locked payment method.
+   * Browser input supplies only the requested method; this factory owns the
+   * initial state, authoritative quote total, snapshots, single attempt,
+   * idempotency response, and append-only evidence. Card remains disabled
+   * before the transaction until its L7/P0b-owned configuration exists.
+   */
+  public async createOrder(
     submission: P5OrderSubmission,
     verifiedQuote: P5VerifiedQuote,
     idempotencyKey: string,
     requestId: string,
   ): Promise<P5OrderReceipt> {
-    if (submission.paymentMethod !== "cod") {
-      throw new P5DomainError("payment_method_unavailable");
-    }
+    const paymentState = this.initialPaymentState(submission.paymentMethod);
     const quoteExpiresAt = new Date(verifiedQuote.expiresAt).getTime();
     if (
       verifiedQuote.catalogVersion !== this.config.catalog.version
@@ -361,7 +386,9 @@ export class P5OrderRepository {
         reference,
       );
       if (existing !== undefined) {
-        return { reference: existing, status: "new", paymentState: "pay_on_delivery", replayed: true };
+        return { reference: existing, status: "new", paymentState, replayed: true,
+          ...(submission.paymentMethod === "instapay" ? await this.instapayContinuation(existing) : {}),
+        };
       }
 
       const timestamp = new Date(this.now()).toISOString();
@@ -384,11 +411,13 @@ export class P5OrderRepository {
           id, public_reference, customer_id, status, payment_method, payment_state, catalog_version,
           subtotal_piastres, delivery_fee_piastres, total_piastres, contact_snapshot, delivery_snapshot,
           revision, created_at, updated_at
-        ) VALUES ($1, $2, $3, 'new', 'cod', 'pay_on_delivery', $4, $5, $6, $7, $8::jsonb, $9::jsonb, 0, $10, $10);
+        ) VALUES ($1, $2, $3, 'new', $4, $5, $6, $7, $8, $9, $10::jsonb, $11::jsonb, 0, $12, $12);
       `, [
         orderId,
         reference,
         customerId,
+        submission.paymentMethod,
+        paymentState,
         quote.catalogVersion,
         quote.subtotalPiastres,
         quote.deliveryFeePiastres,
@@ -418,16 +447,30 @@ export class P5OrderRepository {
           line.unitPricePiastres, line.quantity, quote.catalogVersion, timestamp,
         ]);
       }
-      await this.database.query(`
-        INSERT INTO payment_attempts (id, order_id, method, amount_piastres, state, created_at, updated_at)
-        VALUES ($1, $2, 'cod', $3, 'pay_on_delivery', $4, $4);
-      `, [this.idFactory(), orderId, quote.totalPiastres, timestamp]);
+      if (submission.paymentMethod === "instapay") {
+        try {
+          await insertL4InstapayAttempt(this.database, {
+            attemptId: this.idFactory(), orderId, amountPiastres: quote.totalPiastres, timestamp,
+          }, this.transferCodeFactory);
+        } catch (error) {
+          if (error instanceof L4TransferCodeUnavailableError) throw new P5DomainError("service_unavailable");
+          throw error;
+        }
+      } else {
+        await this.database.query(`
+          INSERT INTO payment_attempts (id, order_id, method, amount_piastres, state, created_at, updated_at)
+          VALUES ($1, $2, $3, $4, $5, $6, $6);
+        `, [this.idFactory(), orderId, submission.paymentMethod, quote.totalPiastres, paymentState, timestamp]);
+      }
       await this.appendEvent(orderId, "order_requested", null, requestId, null, timestamp);
       await this.appendAudit(null, "order_requested", "order", orderId, requestId, {
         status: "new",
-        payment_state: "pay_on_delivery",
+        payment_method: submission.paymentMethod,
+        payment_state: paymentState,
       }, timestamp);
-      return { reference, status: "new", paymentState: "pay_on_delivery", replayed: false };
+      return { reference, status: "new", paymentState, replayed: false,
+        ...(submission.paymentMethod === "instapay" ? await this.instapayContinuation(reference, orderId) : {}),
+      };
     });
   }
 
@@ -487,13 +530,14 @@ export class P5OrderRepository {
       `, [id]),
       this.database.query<OrderEventRow>(`
         SELECT event_type, actor_id, safe_note, created_at
-        FROM order_events WHERE order_id = $1 ORDER BY created_at ASC, id ASC;
-      `, [id]),
+        FROM order_events WHERE order_id = $1 ORDER BY created_at DESC, id DESC LIMIT $2;
+      `, [id, P5_ORDER_HISTORY_LIMIT + 1]),
     ]);
     const contact = asObject(row.contact_snapshot);
     const delivery = asObject(row.delivery_snapshot);
     return {
       ...asOrderSummary(row),
+      allowedActions: p5AllowedOrderActions(asOrderSummary(row)),
       catalogVersion: row.catalog_version,
       subtotalPiastres: Number(row.subtotal_piastres),
       deliveryFeePiastres: 100000,
@@ -517,7 +561,8 @@ export class P5OrderRepository {
         unitPricePiastres: Number(line.unit_price_piastres),
         quantity: Number(line.quantity),
       })),
-      events: events.rows.map((event) => ({
+      eventHistoryTruncated: events.rows.length > P5_ORDER_HISTORY_LIMIT,
+      events: events.rows.slice(0, P5_ORDER_HISTORY_LIMIT).reverse().map((event) => ({
         type: event.event_type,
         actorId: event.actor_id,
         note: event.safe_note,
@@ -527,26 +572,26 @@ export class P5OrderRepository {
   }
 
   public async contactOrder(id: string, expectedRevision: number, note: string | undefined, context: P5MutationContext): Promise<P5OrderSummary> {
-    return this.changeOrder(id, expectedRevision, ["new"], "contacted", "order_contacted", note, context);
+    return this.changeOrder(id, expectedRevision, "order_contact", note, context);
   }
 
   public async confirmOrder(id: string, expectedRevision: number, note: string | undefined, context: P5MutationContext): Promise<P5OrderSummary> {
-    return this.changeOrder(id, expectedRevision, ["contacted"], "confirmed", "order_confirmed", note, context);
+    return this.changeOrder(id, expectedRevision, "order_confirm", note, context);
   }
 
   public async completeOrder(id: string, expectedRevision: number, note: string | undefined, context: P5MutationContext): Promise<P5OrderSummary> {
-    return this.changeOrder(id, expectedRevision, ["confirmed"], "completed", "order_completed", note, context);
+    return this.changeOrder(id, expectedRevision, "order_complete", note, context);
   }
 
   public async cancelOrder(id: string, expectedRevision: number, reason: string, context: P5MutationContext): Promise<P5OrderSummary> {
-    return this.changeOrder(id, expectedRevision, ["new", "contacted", "confirmed"], "cancelled", "order_cancelled", reason, context);
+    return this.changeOrder(id, expectedRevision, "order_cancel", reason, context);
   }
 
   public async confirmCodCollection(id: string, expectedRevision: number, note: string | undefined, context: P5MutationContext): Promise<P5OrderSummary> {
     return withinTransaction(this.database, async () => {
       const current = await this.requireOrder(id);
       this.assertExpectedRevision(current, expectedRevision);
-      if (current.paymentMethod !== "cod" || current.paymentState !== "pay_on_delivery" || !["confirmed", "completed"].includes(current.status)) {
+      if (!isP5OrderActionAllowed(current, "cod_confirm_collected")) {
         throw new P5DomainError("invalid_transition");
       }
       const timestamp = new Date(this.now()).toISOString();
@@ -613,12 +658,12 @@ export class P5OrderRepository {
       this.database.query<OrderRow>(`
         SELECT id, public_reference, status, payment_method, payment_state, catalog_version,
           subtotal_piastres, delivery_fee_piastres, total_piastres, contact_snapshot, delivery_snapshot, revision, created_at
-        FROM orders WHERE customer_id = $1 ORDER BY created_at DESC, id DESC LIMIT 100;
-      `, [id]),
+        FROM orders WHERE customer_id = $1 ORDER BY created_at DESC, id DESC LIMIT $2;
+      `, [id, P5_CUSTOMER_HISTORY_LIMIT]),
       this.database.query<ConsultationHistoryRow>(`
         SELECT id, public_reference, lifecycle, created_at FROM consultation_requests
-        WHERE customer_id = $1 ORDER BY created_at DESC, id DESC LIMIT 100;
-      `, [id]),
+        WHERE customer_id = $1 ORDER BY created_at DESC, id DESC LIMIT $2;
+      `, [id, P5_CUSTOMER_HISTORY_LIMIT]),
     ]);
     return {
       ...asCustomerSummary(row),
@@ -660,6 +705,31 @@ export class P5OrderRepository {
     };
   }
 
+  private async instapayContinuation(reference: string, newOrderId?: string): Promise<{ readonly instapay?: L4InstapayContinuation }> {
+    if (this.instapayReceipts === undefined) return {};
+    try {
+      const instapay = newOrderId === undefined
+        ? await this.instapayReceipts.replay(this.database, reference, this.now())
+        : await this.instapayReceipts.initialize(this.database, newOrderId, reference, this.now());
+      return { instapay };
+    } catch (error) {
+      if (error instanceof L4InstapayReceiptUnavailableError) throw new P5DomainError("service_unavailable");
+      throw error;
+    }
+  }
+
+  private initialPaymentState(method: P5PaymentMethod): P5InitialPaymentState {
+    if (method === "cod") {
+      return "pay_on_delivery";
+    }
+    if (method === "instapay") {
+      return "awaiting_proof";
+    }
+    // The P5 contract admits no enabled card configuration. Keep this branch
+    // before quote/idempotency/transaction work so card cannot persist a row.
+    throw new P5DomainError("payment_method_unavailable");
+  }
+
   private catalogLine(item: P5CartLineInput): P5CatalogLine {
     const line = this.config.catalog.lines.get(`${item.productId}:${item.variantId}`);
     if (line === undefined) {
@@ -671,18 +741,15 @@ export class P5OrderRepository {
   private async changeOrder(
     id: string,
     expectedRevision: number,
-    allowed: readonly P5OrderStatus[],
-    next: P5OrderStatus,
-    event: string,
+    action: P5LifecycleAction,
     note: string | undefined,
     context: P5MutationContext,
   ): Promise<P5OrderSummary> {
     return withinTransaction(this.database, async () => {
       const current = await this.requireOrder(id);
       this.assertExpectedRevision(current, expectedRevision);
-      if (!allowed.includes(current.status)) {
-        throw new P5DomainError("invalid_transition");
-      }
+      if (!isP5OrderActionAllowed(current, action)) throw new P5DomainError("invalid_transition");
+      const { next, event } = P5_ORDER_TRANSITIONS[action];
       const timestamp = new Date(this.now()).toISOString();
       const updated = await this.database.query<OrderRow>(`
         UPDATE orders SET status = $1, revision = revision + 1, updated_at = $2

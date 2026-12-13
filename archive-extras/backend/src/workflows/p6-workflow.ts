@@ -1,6 +1,7 @@
 import { P6ProofCapabilityService } from "./p6-capability.js";
-import { P6DomainError, P6ProofRepository, type P6MutationContext, type P6PrivateProofRecord, type P6ProofReservation } from "./p6-repository.js";
-import { validateSingleP6ProofImage, type P6ProofMetadata } from "./p6-image.js";
+import { P6DomainError, P6ProofRepository, type P6MutationContext, type P6PrivateProofRecord, type P6ProofReservation, type P6ProofSubmissionContext } from "./p6-repository.js";
+import { validateSingleP6ProofImage, type P6ProofMetadata, type P6ProofMediaType } from "./p6-image.js";
+import type { P6ReviewInput, P6ReviewSummary } from "./p6-review.js";
 import type { P6PrivateObjectStore } from "./p6-store.js";
 
 function sameMetadata(left: P6ProofMetadata, right: P6ProofMetadata): boolean {
@@ -12,8 +13,8 @@ function sameMetadata(left: P6ProofMetadata, right: P6ProofMetadata): boolean {
 }
 
 /**
- * Library-only P6 proof flow. A future P0b-approved multipart route may call
- * this workflow, but P6 intentionally does not define or mount that route.
+ * Library P6 proof authority. The separately gated synthetic multipart handler
+ * reuses this workflow; this module defines no HTTP route or provider adapter.
  */
 export class P6ProofWorkflow {
   public constructor(
@@ -28,14 +29,23 @@ export class P6ProofWorkflow {
   }
 
   /** One valid binary image transitions only to awaiting manual review, never paid. */
-  public async submitProof(capability: string, files: readonly Uint8Array[]): Promise<{ readonly paymentState: "awaiting_manual_check" }> {
-    const verification = await this.capabilities.verify(capability);
+  public async submitProof(
+    capability: string,
+    files: readonly Uint8Array[],
+    submission?: P6ProofSubmissionContext,
+  ): Promise<{ readonly paymentState: "awaiting_manual_check" }> {
+    const verification = await this.capabilities.verify(capability, submission === undefined ? {} : { orderReference: submission.orderReference });
     if (verification.kind === "invalid") throw new P6DomainError("capability_invalid");
     if (verification.kind === "expired") throw new P6DomainError("capability_expired");
     const image = await validateSingleP6ProofImage(files);
-    const reservation = await this.repository.reserveProof(verification.claims, image);
-    await this.objects.put({ objectKey: reservation.objectKey, bytes: image.bytes, mediaType: image.mediaType });
-    await this.finalizeFromPrivateStore(reservation);
+    const reservation = await this.repository.reserveProof(verification.claims, image, submission);
+    if (reservation.submission === "fresh") {
+      await this.objects.put({ objectKey: reservation.objectKey, bytes: image.bytes, mediaType: image.mediaType });
+    }
+    if (reservation.submission !== "accepted") {
+      // A retry must not overwrite, purge, or abandon an in-flight original upload.
+      await this.finalizeFromPrivateStore(reservation, reservation.submission === "fresh");
+    }
     return { paymentState: "awaiting_manual_check" };
   }
 
@@ -58,7 +68,15 @@ export class P6ProofWorkflow {
     return { finalized, abandoned, deferred };
   }
 
-  public async readPrivateProof(attemptId: string): Promise<{ readonly bytes: Uint8Array; readonly mediaType: "image/jpeg" | "image/png" | "image/webp" }> {
+  public async listReviewAttempts(input: P6ReviewInput): Promise<{ readonly items: readonly P6ReviewSummary[]; readonly nextCursor?: string }> {
+    return await this.repository.listReviewAttempts(input);
+  }
+
+  public async getReviewAttempt(attemptId: string): Promise<P6ReviewSummary> {
+    return await this.repository.getReviewAttempt(attemptId);
+  }
+
+  public async readPrivateProof(attemptId: string): Promise<{ readonly bytes: Uint8Array; readonly mediaType: P6ProofMediaType }> {
     const expected = await this.repository.getPrivateProof(attemptId);
     const stored = await this.objects.get(expected.objectKey);
     if (stored === undefined || stored.mediaType !== expected.mediaType) throw new P6DomainError("not_found");
@@ -75,24 +93,30 @@ export class P6ProofWorkflow {
     return await this.repository.rejectInstapay(attemptId, expectedRevision, reason, context);
   }
 
-  private async finalizeFromPrivateStore(reservation: P6ProofReservation): Promise<void> {
+  private async finalizeFromPrivateStore(reservation: P6ProofReservation, abandonMismatch = true): Promise<void> {
     const stored = await this.objects.get(reservation.objectKey);
     if (stored === undefined || stored.mediaType !== reservation.mediaType) {
-      await this.objects.delete(reservation.objectKey);
-      await this.repository.abandonProof(reservation.proofId);
+      if (abandonMismatch) {
+        await this.objects.delete(reservation.objectKey);
+        await this.repository.abandonProof(reservation.proofId);
+      }
       throw new P6DomainError("object_mismatch");
     }
     let image;
     try {
       image = await validateSingleP6ProofImage([stored.bytes]);
     } catch {
-      await this.objects.delete(reservation.objectKey);
-      await this.repository.abandonProof(reservation.proofId);
+      if (abandonMismatch) {
+        await this.objects.delete(reservation.objectKey);
+        await this.repository.abandonProof(reservation.proofId);
+      }
       throw new P6DomainError("object_mismatch");
     }
     if (!sameMetadata(reservation, image)) {
-      await this.objects.delete(reservation.objectKey);
-      await this.repository.abandonProof(reservation.proofId);
+      if (abandonMismatch) {
+        await this.objects.delete(reservation.objectKey);
+        await this.repository.abandonProof(reservation.proofId);
+      }
       throw new P6DomainError("object_mismatch");
     }
     // A database finalization conflict must not delete a potentially accepted object.

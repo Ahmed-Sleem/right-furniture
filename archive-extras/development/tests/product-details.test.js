@@ -1,3 +1,5 @@
+const { runWithPresentation } = require('./support/public-presentation');
+const { publicDocument } = require('./support/public-document');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -8,7 +10,7 @@ const RUNTIME = path.resolve(__dirname, '../../../runtime');
 const SOURCE_REFERENCE = path.resolve(__dirname, '../../source-reference/legacy-site');
 process.chdir(RUNTIME);
 
-const html = fs.readFileSync('index.html', 'utf8');
+const html = publicDocument();
 const details = fs.readFileSync('assets/product-details.js', 'utf8');
 const catalogJs = fs.readFileSync('assets/product-catalog.js', 'utf8');
 const modelJs = fs.readFileSync('assets/models/catalog.js', 'utf8');
@@ -33,24 +35,25 @@ test('brand favicon renders crisp black Inter R inside a white circle while pres
   }
 });
 
-test('owner-approved shipping, warranty, material, assembly, inspection, and issue-resolution copy stays consistent across the storefront', () => {
-  const productWarrantyEntries = details.match(/warranty: "3-year warranty\."/g) || [];
+test('owner-approved shipping, warranty, material, inspection, and issue-resolution copy stays consistent across the storefront', () => {
+  const productWarrantyEntries = details.match(/warranty: "1-year warranty\."/g) || [];
   const footer = html.slice(html.indexOf('<footer id="why">'), html.indexOf('</footer>') + '</footer>'.length);
   const tags = JSON.parse(fs.readFileSync('assets/product-tags.json', 'utf8'));
   assert.equal(productWarrantyEntries.length, 8, 'the default plus every product detail entry must publish the same owner-confirmed warranty');
   assert.doesNotMatch(footer, /shipping/i, 'shipping belongs at purchase surfaces, not in the marketing cards');
-  assert.equal((footer.match(/class="wc rv"/g) || []).length, 3, 'the reassurance area contains only the approved warranty, material, and assembly claims');
-  assert.match(footer, /<b>3-year warranty<\/b><span>A 3-year warranty\.<\/span>/);
+  assert.equal((footer.match(/class="wc rv"/g) || []).length, 2, 'the reassurance area contains only warranty and material, not bed-specific assembly');
+  assert.match(footer, /<b>1-year warranty<\/b><span>A 1-year warranty\.<\/span>/);
   assert.match(footer, /<b>Premium solid natural wood<\/b><span>Solid natural wood with premium-quality craftsmanship\.<\/span>/);
-  assert.match(footer, /<b>Zero-tools assembly<\/b><span>Every piece assembles without tools\.<\/span>/);
+  assert.doesNotMatch(footer, /assembly|tools|بدون أدوات/i);
   assert.doesNotMatch(footer, /Issue support|Refund, repair, or replacement if a piece has an issue/);
-  assert.match(html, /<dt>Materials<\/dt><dd>\$\{p\.m\}<\/dd><dt>Finish<\/dt><dd id="rfSpecFinish">\$\{p\.f\}<\/dd><dt>Fixed shipping<\/dt><dd>EGP 1,000\.<\/dd><dt>Warranty<\/dt><dd>\$\{d\.warranty\|\|"3-year warranty\."\}<\/dd><dt>Assembly<\/dt><dd>Zero-tools assembly\.<\/dd><dt>Inspection<\/dt><dd>Inspect before accepting shipment\.<\/dd><dt>Issue resolution<\/dt><dd>For damage or another issue, 14 days for repair, replacement, or refund\.<\/dd>/);
-  assert.match(html, /<div class="dt cart-shipping"><span>Fixed shipping<\/span><span>EGP 1,000<\/span><\/div><p class="cart-policy">Fixed shipping EGP 1,000 · 3-year warranty · Premium solid natural wood · Zero-tools assembly\. <a href="#returns-policy" onclick="closeD\(\);openPolicyDialog\('returns-policy',this\);return false;">See delivery, returns, and warranty policy\.<\/a><\/p>/);
-  assert.match(html, /<div class="co-policies" aria-label="Store policies"><b>3-year warranty<\/b><span>Premium solid natural wood · Zero-tools assembly\.<\/span><span>Inspect before accepting shipment\. For damage or another issue, support is available for 14 days with repair, replacement, or refund\.<\/span><a href="#returns-policy" onclick="openPolicyDialog\('returns-policy',this\);return false;">View delivery, returns, and warranty policy\.<\/a><\/div>/);
+  assert.match(html, /<dt>Materials<\/dt><dd>\$\{p\.m\}<\/dd><dt>Finish<\/dt><dd id="rfSpecFinish">\$\{p\.f\}<\/dd><dt>Fixed shipping<\/dt><dd>EGP 1,000\.<\/dd><dt>Warranty<\/dt><dd>\$\{d\.warranty\|\|"1-year warranty\."\}<\/dd><dt>Inspection<\/dt><dd>Inspect before accepting shipment\.<\/dd><dt>Issue resolution<\/dt><dd>For damage or another issue, 14 days for repair, replacement, or refund\.<\/dd>/);
+  assert.match(html, /<div class="dt cart-shipping"><span>Fixed shipping<\/span><span>EGP 1,000<\/span><\/div><p class="cart-policy">Fixed shipping EGP 1,000 · 1-year warranty · Premium solid natural wood\. <a href="#returns-policy" data-rf-action="openPolicyDialog" data-rf-policy="returns-policy" data-rf-close-cart="true">See delivery, returns, and warranty policy\.<\/a><\/p>/);
+  assert.match(html, /<div class="co-policies" aria-label="Store policies"><b>1-year warranty<\/b><span>Premium solid natural wood\.<\/span><span>Inspect before accepting shipment\. For damage or another issue, support is available for 14 days with repair, replacement, or refund\.<\/span><a href="#returns-policy" data-rf-action="openPolicyDialog" data-rf-policy="returns-policy">View delivery, returns, and warranty policy\.<\/a><\/div>/);
   assert.doesNotMatch(catalogJs, /\b(?:MDF|veneer|plywood)\b/i, 'catalog copy must not contradict the solid-natural-wood claim');
   for (const product of tags.products) {
     assert.ok(product.tags.en.includes('premium solid natural wood'), `${product.id} must remain discoverable by the universal material claim`);
-    assert.ok(product.tags.en.includes('zero tools'), `${product.id} must remain discoverable by the universal assembly claim`);
+    assert.equal(product.tags.en.includes('zero tools'), product.id === 'right-bed', `${product.id} assembly search is bed-only`);
+    assert.equal(product.tags.ar.includes('بدون أدوات'), product.id === 'right-bed');
   }
 });
 
@@ -76,10 +79,10 @@ test('product gallery and model catalogs resolve to real local assets', () => {
 });
 
 test('product cards expose one semantic detail button without nesting their wishlist/cart controls', () => {
-  assert.match(html, /const card=p=>`<article class="pc rv"><div class="pa"><button class="pa-main" type="button" onclick="openP\(\$\{IX\[p\.id\]\},this\)" aria-label="View details for \$\{p\.n\}">/);
-  assert.doesNotMatch(html, /<div class="pa" onclick="openP\(/);
-  assert.match(html, /<button class="hr gl \$\{wish\.has\(p\.id\)\?"on":""\}" onclick="wl\('/);
-  assert.match(html, /<button class="qa gl" onclick="add\(\$\{IX\[p\.id\]\},0\)">Add to cart<\/button>/);
+  assert.match(html, /const card=p=>`<article class="pc rv"><div class="pa"><button class="pa-main" type="button" data-rf-action="openP" data-rf-index="\$\{IX\[p\.id\]\}" data-rf-opener="true" aria-label="View details for \$\{p\.n\}">/);
+  assert.doesNotMatch(html, /<div class="pa" data-rf-action="openP"/);
+  assert.match(html, /<button class="hr gl \$\{wish\.has\(p\.id\)\?"on":""\}" data-rf-action="wl" data-rf-product="\$\{p\.id\}"/);
+  assert.match(html, /<button class="qa gl" data-rf-action="add" data-rf-index="\$\{IX\[p\.id\]\}">Add to cart<\/button>/);
 });
 
 test('cart and product overlays declare modal semantics and restore their opening focus', () => {
@@ -87,7 +90,7 @@ test('cart and product overlays declare modal semantics and restore their openin
   assert.match(html, /<div id="ov" role="dialog" aria-modal="true"[^>]*aria-hidden="true"/);
   assert.match(html, /function openD\(\)\{[\s\S]*?cartFocusReturn=document\.activeElement/);
   assert.match(html, /function closeD\(\)\{[\s\S]*?restoreFocus\(returnFocus\)/);
-  assert.match(html, /function openP\(i,el\)\{productFocusReturn=el\|\|document\.activeElement/);
+  assert.match(html, /function openP\(i,el\)\{cancelProductClose\(\);productFocusReturn=el\|\|document\.activeElement/);
   assert.match(html, /function closeO\(instant,suppressFocus\)\{[\s\S]*?restoreFocus\(returnFocus\)/);
 });
 
@@ -103,7 +106,7 @@ test('AR controls have their DOM elements, navigation has no guessed hamburger g
 });
 
 test('dedicated pre-scaled variant GLBs use 1:1 X scale in 3D viewer and WebXR AR while fallback variants preserve sx', async () => {
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const modelVarMatch = currentHtml.match(/function modelVariant\(id,vi\)\{[^\n]+\}/);
   const scaleMatch = currentHtml.match(/function variantScaleX\(p,vi,files\)\{[^\n]+\}/);
   const selVMatch = currentHtml.match(/function selV\(j\)\{[^\n]+\}/);
@@ -179,9 +182,9 @@ test('dedicated pre-scaled variant GLBs use 1:1 X scale in 3D viewer and WebXR A
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(catalogJs, ctx);
-  vm.runInContext(modelJs, ctx);
-  vm.runInContext(`
+  runWithPresentation(catalogJs, ctx);
+  runWithPresentation(modelJs, ctx);
+  runWithPresentation(`
     const ITEMS = window.RF_PRODUCT_CATALOG.map(x => {
       x.v = x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }];
       return x;
@@ -235,7 +238,7 @@ test('dedicated pre-scaled variant GLBs use 1:1 X scale in 3D viewer and WebXR A
 });
 
 test('Right Bed uses styled mattress-front photo as hero/thumbnail and cards crop thumbnails edge-to-edge', () => {
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const currentGalleries = JSON.parse(fs.readFileSync('assets/product-images/gallery.json', 'utf8'));
   assert.equal(currentGalleries['right-bed'].hero, 'assets/product-images/right-bed/right-bed-mattress-front.jpeg');
   assert.equal(currentGalleries['right-bed'].images[0].src, 'assets/product-images/right-bed/right-bed-mattress-front.jpeg');
@@ -252,7 +255,7 @@ test('Right Bed uses styled mattress-front photo as hero/thumbnail and cards cro
 });
 
 test('scoped #intro omits Drag to rotate hint, shop cards omit 3D badge, and #rm renders systematic Living/Bedroom/Dining room covers', () => {
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const heroMatch = currentHtml.match(/<main id="intro"[\s\S]*?<\/main>/);
   assert.ok(heroMatch, 'expected <main id="intro">');
   assert.doesNotMatch(heroMatch[0], /Drag to rotate|id="hint"|class="hint"/);
@@ -275,8 +278,8 @@ test('scoped #intro omits Drag to rotate hint, shop cards omit 3D badge, and #rm
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(catalogJs, ctx);
-  vm.runInContext(`
+  runWithPresentation(catalogJs, ctx);
+  runWithPresentation(`
     const ITEMS = window.RF_PRODUCT_CATALOG.map(x => { const v = x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }]; return { ...x, v, p: Math.min(...v.map(z => z.p)) }; });
     const IX = Object.fromEntries(ITEMS.map((x, i) => [x.id, i]));
     const img = it => { const g = productGallery(it); return '<img src="' + POSTER[it.id] + '" alt="' + it.n + '">'; };
@@ -300,13 +303,13 @@ test('scoped #intro omits Drag to rotate hint, shop cards omit 3D badge, and #rm
   for (const r of ROOM_COVERS) {
     assert.ok(fs.existsSync(r.src), `missing room cover file: ${r.src}`);
     assert.ok(rmHtml.includes(`src="${r.src}"`), `#rm must render ${r.src}`);
-    assert.ok(rmHtml.includes(`onclick="setCat('${r.cat}')"`), `#rm must wire ${r.title} to setCat('${r.cat}')`);
+    assert.ok(rmHtml.includes(`data-rf-action="setCat" data-rf-category="${r.cat}"`), `#rm must wire ${r.title} to setCat('${r.cat}')`);
   }
   assert.doesNotMatch(cardsHtml, /d3|>3D</, 'shop cards must not include any 3D badge');
 });
 
 test('resizable 2-column product page resets split to 60% on every openP, maximizes adaptive Photo & 3D stage across drag, and syncs right-column widths', async () => {
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const styleMatch = currentHtml.match(/<style id="rf-product-checkout">([\s\S]*?)<\/style>/);
   assert.ok(styleMatch, 'expected #rf-product-checkout style block');
   const productCss = styleMatch[1];
@@ -502,9 +505,9 @@ test('resizable 2-column product page resets split to 60% on every openP, maximi
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(catalogJs, ctx);
-  vm.runInContext(modelJs, ctx);
-  vm.runInContext(`
+  runWithPresentation(catalogJs, ctx);
+  runWithPresentation(modelJs, ctx);
+  runWithPresentation(`
     const RF_DEFAULT_SPLIT = 60, RF_3D_FILL_W = .8, RF_3D_FILL_H = .82;
     const ITEMS = window.RF_PRODUCT_CATALOG.map(x => ({ ...x, v: x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }] }));
     const IX = Object.fromEntries(ITEMS.map((x, i) => [x.id, i]));
@@ -599,7 +602,7 @@ test('resizable 2-column product page resets split to 60% on every openP, maximi
 });
 
 test('horizontal thumbnail filmstrip and full-width right details card render Dimensions & 4-bar Craft profile across all 7 products', () => {
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const currentDetailsJs = fs.readFileSync('assets/product-details.js', 'utf8');
   const galleryJsRaw = fs.readFileSync('assets/product-images/gallery.js', 'utf8');
 
@@ -666,10 +669,10 @@ test('horizontal thumbnail filmstrip and full-width right details card render Di
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(catalogJs, ctx);
-  vm.runInContext(currentDetailsJs, ctx);
-  vm.runInContext(galleryJsRaw, ctx);
-  vm.runInContext(`
+  runWithPresentation(catalogJs, ctx);
+  runWithPresentation(currentDetailsJs, ctx);
+  runWithPresentation(galleryJsRaw, ctx);
+  runWithPresentation(`
     const ITEMS = window.RF_PRODUCT_CATALOG.map(x => {
       x.v = x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }];
       return x;
@@ -699,6 +702,7 @@ test('horizontal thumbnail filmstrip and full-width right details card render Di
     const item = api.ITEMS[i];
     const detailEntry = api.detailsMap[item.id];
     const { cardHtml, barsHtml, thumbsHtml } = api.inspectProduct(i, 0, 'cm');
+    assert.match(cardHtml, /<dt>Warranty<\/dt><dd>1-year warranty\.<\/dd>/, `${item.id}: rendered warranty`);
     assert.ok(cardHtml.includes(`<h2>${item.n}</h2>`), `${item.id}: details card must render big h2 product title`);
     assert.ok(cardHtml.includes(item.d), `${item.id}: details card must render description`);
     assert.ok(cardHtml.includes(detailEntry.extraMetric), `${item.id}: details card must render extraMetric (${detailEntry.extraMetric})`);
@@ -710,7 +714,7 @@ test('horizontal thumbnail filmstrip and full-width right details card render Di
     );
     for (const row of detailEntry.profile) {
       assert.ok(cardHtml.includes(`<span>${row.label}</span><b>${row.value}</b>`), `${item.id}: missing profile bar header ${row.label}`);
-      assert.ok(cardHtml.includes(`style="--w:${row.pct}%"`), `${item.id}: missing profile bar width ${row.pct}%`);
+      assert.ok(cardHtml.includes(`data-rf-bar="${row.pct}"`), `${item.id}: missing profile bar width ${row.pct}%`);
       assert.ok(cardHtml.includes(row.note), `${item.id}: craft note "${row.note}" must appear under its bar`);
     }
     assert.match(cardHtml, /id="rfProfList"/);
@@ -718,9 +722,13 @@ test('horizontal thumbnail filmstrip and full-width right details card render Di
     assert.doesNotMatch(cardHtml, /rfAddToCart|Buy now|rf-prof-note|rf-scale-note|rf-finish-chip/);
     assert.match(cardHtml, /id="rfDimension"/);
     assert.match(barsHtml, /class="rf-bar-head"/);
-    assert.match(barsHtml, /class="rf-bar-fill" style="--w:\d+%"/);
+    assert.match(barsHtml, /class="rf-bar-fill" data-rf-bar="\d+"/);
     assert.doesNotMatch(thumbsHtml, /Gallery|\d+\s*\/\s*\d+/);
   }
+
+  // Exercise renderer fallback independently of all product and default overrides.
+  for (const entry of Object.values(api.detailsMap)) delete entry.warranty;
+  assert.match(api.inspectProduct(0).cardHtml, /<dt>Warranty<\/dt><dd>1-year warranty\.<\/dd>/, 'Missing overrides use the same one-year fallback');
 
   assert.ok(typeof wheelHandler === 'function', 'expected horizontal wheel listener on #rfGalleryThumbs');
   let prevented = false;
@@ -738,7 +746,7 @@ test('horizontal thumbnail filmstrip and full-width right details card render Di
 });
 
 test('storefront cart stores backend-ready productId/variantId, resolves shifted indices, and enforces 1..20 qty cap', () => {
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const fnNames = ['resolveCartLine', 'add', 'chg'];
   const extracted = fnNames.map((name) => {
     const m = currentHtml.match(new RegExp(`function ${name}\\([^)]*\\)\\{[^\\n]+\\}`));
@@ -758,8 +766,8 @@ test('storefront cart stores backend-ready productId/variantId, resolves shifted
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(catalogJs, ctx);
-  vm.runInContext(`
+  runWithPresentation(catalogJs, ctx);
+  runWithPresentation(`
     const ITEMS = window.RF_PRODUCT_CATALOG.map(x => ({ ...x, v: x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }] }));
     const IX = Object.fromEntries(ITEMS.map((x, i) => [x.id, i]));
     ${extracted}
@@ -815,7 +823,7 @@ test('external three-bundle.js parses reverted original couchy & right-sofa GLBs
   ctx.window = ctx;
   ctx.self = ctx;
   vm.createContext(ctx);
-  vm.runInContext(threeCode, ctx);
+  runWithPresentation(threeCode, ctx);
 
   const T = ctx.window.THREE;
   assert.ok(T && T.GLTFLoader && T.RoomEnvironment);
@@ -849,7 +857,7 @@ test('external three-bundle.js parses reverted original couchy & right-sofa GLBs
     });
   }
 
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const fitMatch = currentHtml.match(/function fitProductPhoto\(meta\)\{[^\n]+\}/);
   assert.ok(fitMatch, 'expected fitProductPhoto in index.html');
   const currentGalleries = JSON.parse(fs.readFileSync('assets/product-images/gallery.json', 'utf8'));
@@ -862,7 +870,7 @@ test('external three-bundle.js parses reverted original couchy & right-sofa GLBs
     $: (s) => (s === '#rfStageViewport' || s === '#rfGalleryFrame' ? vpEl : s === '#rfGalleryImage' ? imgEl : null),
   };
   vm.createContext(fitCtx);
-  vm.runInContext(fitMatch[0], fitCtx);
+  runWithPresentation(fitMatch[0], fitCtx);
 
   for (const [, g] of Object.entries(currentGalleries)) {
     for (const im of g.images) {
@@ -898,7 +906,7 @@ test('external three-bundle.js parses reverted original couchy & right-sofa GLBs
 });
 
 test('three-bundle.js stays lazy until a 3D or AR request while product 3D/AR models auto-bust cache via RF_MODEL_HASHES', async () => {
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const hashesJs = fs.readFileSync('assets/models/hashes.js', 'utf8');
   assert.doesNotMatch(currentHtml, /<script src="assets\/vendor\/three-bundle\.js"><\/script>/, 'three-bundle.js must not block initial page load');
   const ensureThreeMatch = currentHtml.match(/function ensureThree\(\)\{[^\n]+\}/);
@@ -928,10 +936,10 @@ test('three-bundle.js stays lazy until a 3D or AR request while product 3D/AR mo
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(catalogJs, ctx);
-  vm.runInContext(modelJs, ctx);
-  vm.runInContext(hashesJs, ctx);
-  vm.runInContext(`
+  runWithPresentation(catalogJs, ctx);
+  runWithPresentation(modelJs, ctx);
+  runWithPresentation(hashesJs, ctx);
+  runWithPresentation(`
     let T = window.THREE, threePromise = null;
     const ITEMS = window.RF_PRODUCT_CATALOG.map(x => ({ ...x, v: x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }] }));
     const IX = Object.fromEntries(ITEMS.map((x, i) => [x.id, i]));
@@ -960,7 +968,7 @@ test('three-bundle.js stays lazy until a 3D or AR request while product 3D/AR mo
 });
 
 test('PDP serves the light WebP first, then sequentially promotes only fully loaded higher-quality candidates and safely recovers to JPEG', async () => {
-  const currentHtml = fs.readFileSync('index.html', 'utf8');
+  const currentHtml = publicDocument();
   const progressionMatch = currentHtml.match(/function productImageProgression\(image\)\{[^\n]+\}/);
   const renderMatch = currentHtml.match(/function renderProductGallery\(p\)\{[^\n]+\}/);
   assert.ok(progressionMatch && renderMatch, 'expected progressive-image and gallery renderer helpers');
@@ -1004,7 +1012,7 @@ test('PDP serves the light WebP first, then sequentially promotes only fully loa
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(`${progressionMatch[0]}\n${renderMatch[0]}`, ctx);
+  runWithPresentation(`${progressionMatch[0]}\n${renderMatch[0]}`, ctx);
   const item = { id: 'right-sofa', n: 'RIGHT SOFA' }, gallery = galleries[item.id], first = gallery.images[0];
   ctx.renderProductGallery(item);
   assert.equal(galleryImage.src, first.pdp480Webp, 'the light 480w asset is the only immediate PDP image request');

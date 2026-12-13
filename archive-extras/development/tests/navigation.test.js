@@ -1,3 +1,4 @@
+const { publicDocument } = require('./support/public-document');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -7,7 +8,7 @@ const path = require('node:path');
 const RUNTIME = path.resolve(__dirname, '../../../runtime');
 process.chdir(RUNTIME);
 
-const html = fs.readFileSync('index.html', 'utf8');
+const html = publicDocument();
 const floatingNav = html.match(/<nav id="nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || '';
 const heroNav = html.match(/<div class="ht">[\s\S]*?<nav>([\s\S]*?)<\/nav>/)?.[1] || '';
 const configStart = html.indexOf('const RF_CATEGORIES=[');
@@ -63,7 +64,7 @@ test('both navigation bars render the same shared dropdown and accessible contro
 
 test('product search uses ordinary focusable buttons rather than an incomplete listbox pattern', () => {
   assert.doesNotMatch(html, /role="(?:combobox|listbox|option)"/);
-  assert.match(html, /function searchResultMarkup\(m\)\{[\s\S]*?<button type="button" onclick="openP\(\$\{IX\[p\.id\]\}\)">/);
+  assert.match(html, /function searchResultMarkup\(m\)\{[\s\S]*?<button type="button" data-rf-action="openP" data-rf-index="\$\{IX\[p\.id\]\}">/);
   assert.doesNotMatch(html, /aria-activedescendant|aria-autocomplete="list"/);
 });
 
@@ -97,8 +98,8 @@ test('the storefront has only the seven selected products and maps their source 
 
 test('mobile navigation menu, View all products back control, and phone-only collection help stay honest', () => {
   assert.equal((html.match(/<button[^>]+class="rf-mob-btn"[^>]+data-rf-mob-toggle/g) || []).length, 2, 'both floating nav and hero nav render mobile menu toggles');
-  assert.match(html, /id="allBackBtn"[^>]*onclick="closeC\('#shop'\)"/);
-  assert.match(html, /id="moreWrap"[\s\S]*?id="more"[^>]*onclick="openC\(\)"/);
+  assert.match(html, /id="allBackBtn"[^>]*data-rf-action="closeC" data-rf-target="#shop"/);
+  assert.match(html, /id="moreWrap"[\s\S]*?id="more"[^>]*data-rf-action="openC"/);
   const contactPanel = html.match(/<section id="subscribe"[\s\S]*?<\/section>/)?.[0] || '';
   assert.match(contactPanel, /For questions about the collection, delivery, or a tailored piece, speak with RIGHT FURNITURE\./);
   assert.match(contactPanel, /<a class="btn acc" href="tel:\+201222290290">Call \+20 1222290290<\/a>/);
@@ -123,7 +124,7 @@ test('Custom Furniture & Spaces is compact and directs customers to a direct pho
   const customMarkup = html.match(/<section id="custom"[\s\S]*?<\/section>/)?.[0] || '';
   assert.equal((html.match(/<section id="custom"/g) || []).length, 1, 'the custom service must have one home-flow instance');
   assert.equal((customMarkup.match(/<button\b/g) || []).length, 1, 'the home surface must expose one contact action');
-  assert.match(customMarkup, /onclick="openCustomConsultation\(\)">Talk to our team/);
+  assert.match(customMarkup, /data-rf-action="openCustomConsultation">Talk to our team/);
   assert.doesNotMatch(customMarkup, /rf-custom-path|Request a design call|What can we help with/);
   assert.match(html, /section\{padding:110px var\(--pad\) 0;max-width:1440px;margin:auto\}/, 'shared section geometry must constrain home-flow surfaces');
   assert.match(html, /<section id="subscribe" aria-labelledby="subscribeTitle">/, 'the contact panel must use the same constrained section frame');
@@ -141,7 +142,7 @@ test('Custom Furniture & Spaces is compact and directs customers to a direct pho
   assert.match(dialogMarkup, /aria-labelledby="rfConsultationTitle" aria-describedby="rfConsultationDescription"/);
   assert.match(dialogMarkup, /id="rfConsultationCall" href="tel:\+201222290290">Call \+20 1222290290<\/a>/);
   assert.doesNotMatch(dialogMarkup, /<form|<input|type="submit"|fetch\(|localStorage|not connected|not sent|not saved/i);
-  assert.match(html, /openCustomConsultation\(\{productId:'\$\{p\.id\}'\}\)/, 'a product detail page must retain its direct custom-conversation entry point');
+  assert.match(html, /data-rf-action="openCustomConsultation" data-rf-product="\$\{p\.id\}"/, 'a product detail page must retain its direct custom-conversation entry point');
 
   const customStart = html.indexOf('let customFocusReturn=null;function openCustomConsultation()');
   const customEnd = html.indexOf('/* all products: same site, shop section only, curtain transition */', customStart);

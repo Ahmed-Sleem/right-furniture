@@ -1,3 +1,5 @@
+const { runWithPresentation } = require('./support/public-presentation');
+const { publicDocument } = require('./support/public-document');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -7,7 +9,7 @@ const path = require('node:path');
 const RUNTIME = path.resolve(__dirname, '../../../runtime');
 process.chdir(RUNTIME);
 
-const html = fs.readFileSync('index.html', 'utf8');
+const html = publicDocument();
 const start = html.indexOf('let searchQuery="",activeSearch=null;');
 const end = html.indexOf('function openSearch(){', start);
 if (start < 0 || end < 0) throw new Error('Could not locate the production shared-search controller');
@@ -55,7 +57,7 @@ function createContext() {
     closeCategoryMenus() {},
     document: { body: { classList: new ClassList() } },
   };
-  vm.runInNewContext(`${controller}\nglobalThis.__activeSearch=()=>activeSearch; globalThis.__searchQuery=()=>searchQuery;`, context);
+  runWithPresentation(`${controller}\nglobalThis.__activeSearch=()=>activeSearch; globalThis.__searchQuery=()=>searchQuery;`, context);
   return { context, SBX, searchResults, nav };
 }
 
@@ -132,9 +134,9 @@ test('hidden English and Arabic tags power storefront search behind the scenes w
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(catalogJs, ctx);
-  vm.runInContext(tagsJs, ctx);
-  vm.runInContext(`
+  runWithPresentation(catalogJs, ctx);
+  runWithPresentation(tagsJs, ctx);
+  runWithPresentation(`
     const ITEMS = window.RF_PRODUCT_CATALOG.map(x => ({ ...x, v: x.v || [{ id: 'standard', l: 'Standard', p: x.p, z: x.z, sx: 1 }], p: x.p || x.v[0].p }));
     const IX = Object.fromEntries(ITEMS.map((x, i) => [x.id, i]));
     ${controller}
@@ -149,7 +151,9 @@ test('hidden English and Arabic tags power storefront search behind the scenes w
   assert.deepEqual(matchIds('blue chair'), ['tri']);
   assert.deepEqual(matchIds('dining table'), ['ety']);
   assert.deepEqual(matchIds('closet'), ['drobe-3']);
-  assert.deepEqual(matchIds('zero tools'), ['right-sofa', 'flick', 'right-bed', 'couchy', 'ety', 'drobe-3', 'tri']);
+  assert.deepEqual(matchIds('zero tools'), ['right-bed']);
+  assert.deepEqual(matchIds('tool-free'), ['right-bed']);
+  assert.deepEqual(matchIds('بدون أدوات'), ['right-bed']);
   assert.deepEqual(matchIds('premium solid natural wood'), ['right-sofa', 'flick', 'right-bed', 'couchy', 'ety', 'drobe-3', 'tri']);
 
   // Arabic hidden tags + orthographic normalization (أ/إ/آ -> ا, ة -> ه, ى -> ي, Eastern digits ٠-٩ -> 0-9):

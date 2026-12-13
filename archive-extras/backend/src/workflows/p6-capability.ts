@@ -3,6 +3,8 @@
  * future configured runtime; this module deliberately provides no secret,
  * environment lookup, or browser-storage credential path.
  */
+import { isP6OrderReference } from "./p6-reference.js";
+
 export interface P6ProofCapabilityClaims {
   readonly attemptId: string;
   readonly orderReference: string;
@@ -23,7 +25,6 @@ export interface P6ProofCapabilityOptions {
 const VERSION = "rfp1";
 const MAX_TTL_SECONDS = 86_400;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
-const REFERENCE_PATTERN = /^RF-[A-Z0-9-]{8,128}$/u;
 
 function asArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   const copy = new Uint8Array(bytes.byteLength);
@@ -64,7 +65,7 @@ function parsedClaims(bytes: Uint8Array): P6ProofCapabilityClaims | undefined {
       || typeof value.v !== "number"
       || typeof value.e !== "string"
       || !UUID_PATTERN.test(value.a)
-      || !REFERENCE_PATTERN.test(value.r)
+      || !isP6OrderReference(value.r)
       || !Number.isSafeInteger(value.v)
       || value.v < 1
       || Number.isNaN(new Date(value.e).getTime())
@@ -98,7 +99,7 @@ export class P6ProofCapabilityService {
   }
 
   public async issue(input: Omit<P6ProofCapabilityClaims, "expiresAt"> & { readonly expiresAt?: string }): Promise<{ readonly capability: string; readonly expiresAt: string }> {
-    if (!UUID_PATTERN.test(input.attemptId) || !REFERENCE_PATTERN.test(input.orderReference) || !Number.isSafeInteger(input.capabilityVersion) || input.capabilityVersion < 1) {
+    if (!UUID_PATTERN.test(input.attemptId) || !isP6OrderReference(input.orderReference) || !Number.isSafeInteger(input.capabilityVersion) || input.capabilityVersion < 1) {
       throw new Error("P6 proof capability claims are malformed.");
     }
     const expiresAt = input.expiresAt ?? this.expiresAt();

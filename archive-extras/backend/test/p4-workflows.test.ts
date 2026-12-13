@@ -332,8 +332,10 @@ test("P4 protected staff workflow requires P3 identity/CSRF, books only through 
       status: "booked",
     }));
     assert.equal(genericStatus.status, 404);
-    const analytics = await adminHandler(adminRequest(assertion, "/api/v1/admin/analytics?from=2027-03-10&to=2027-03-10"));
+    const analytics = await adminHandler(adminRequest(assertion, "/api/v1/admin/analytics/workflows?from=2027-03-10&to=2027-03-10"));
     assert.equal(analytics.status, 200);
+    assert.equal((await adminHandler(adminRequest(assertion, "/api/v1/admin/analytics?from=2027-03-10&to=2027-03-10"))).status, 404, "the former ambiguous analytics path must not dispatch P4 aggregates");
+    assert.equal((await adminHandler(adminRequest(assertion, "/api/v1/admin/analytics/orders?from=2027-03-10&to=2027-03-10"))).status, 404, "P4 must not answer P5 order aggregates");
     assert.deepEqual((await analytics.json() as { data: { aggregates: { consultationCounts: Record<string, number>; subscriberRecordsUpdated: number } } }).data.aggregates, {
       consultationCounts: {
         requested: 0,
@@ -403,7 +405,7 @@ test("P4 subscriber search/export is Access-protected, range-constrained, formul
   }
 });
 
-test("P4 Node/Worker seams agree and the current public Worker remains unmounted", async () => {
+test("P4 Node/Worker seams agree and the default composition safely withholds P4 without an injected bundle", async () => {
   const nodeStore = await createP4SyntheticStore();
   const workerStore = await createP4SyntheticStore();
   try {
@@ -427,8 +429,8 @@ test("P4 Node/Worker seams agree and the current public Worker remains unmounted
       publicRequest(CONSULTATIONS_PATH, consultationBody(), p4Key("foundation-unmounted")),
       TEST_FOUNDATION_CONFIG,
     );
-    assert.equal(publicFoundation.status, 404);
-    assert.equal((await publicFoundation.json() as { error: { code: string } }).error.code, "not_found");
+    assert.equal(publicFoundation.status, 503);
+    assert.equal((await publicFoundation.json() as { error: { code: string } }).error.code, "service_unavailable");
   } finally {
     await nodeStore.database.close();
     await workerStore.database.close();

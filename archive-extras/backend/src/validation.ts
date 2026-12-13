@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 export class InputValidationError extends Error {
   public readonly issues: readonly string[];
