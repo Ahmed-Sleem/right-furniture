@@ -4,14 +4,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const ROOT = path.resolve(__dirname, '../../../..');
-const presentation = JSON.parse(fs.readFileSync(path.join(ROOT,'archive-extras/frontend/presentation-extraction.json'),'utf8'));
-function presentationBaseline(file, source) {
-  const info = presentation.files[file];
+const load = (name) => JSON.parse(fs.readFileSync(path.join(ROOT,'archive-extras/frontend',name),'utf8'));
+const presentation = load('presentation-extraction.json');
+const warranty = load('warranty-correction.json');
+function reverseDeclaredEdits(file, source, registry) {
+  const info = registry.files[file];
   if (!info) return source;
   for (const {start, after, before} of [...info.edits].reverse()) {
-    assert.equal(source.slice(start,start+after.length),after,`Declared presentation edit: ${file}`);
+    assert.equal(source.slice(start,start+after.length),after,`Declared ${registry === warranty ? 'warranty' : 'presentation'} edit: ${file}`);
     source = source.slice(0,start)+before+source.slice(start+after.length);
   }
   return source;
 }
-module.exports = { presentationBaseline, presentation };
+function warrantyBaseline(file, source) { return reverseDeclaredEdits(file, source, warranty); }
+function presentationBaseline(file, source) { return reverseDeclaredEdits(file, warrantyBaseline(file, source), presentation); }
+module.exports = { presentationBaseline, presentation, warrantyBaseline, warranty };

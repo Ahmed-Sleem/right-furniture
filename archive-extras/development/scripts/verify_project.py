@@ -374,7 +374,7 @@ def main() -> None:
     policy_contract = (
         policy_dialog
         and '<section id="policies"' not in html
-        and '<meta name="description" content="Explore RIGHT FURNITURE premium solid natural wood furniture, with a 3-year warranty.">' in html
+        and '<meta name="description" content="Explore RIGHT FURNITURE premium solid natural wood furniture, with a 1-year warranty.">' in html
         and '<meta name="robots" content="noindex,nofollow,noarchive">' in html
         and '<meta name="robots" content="noindex,nofollow,noarchive">' in checkout_html
         and '<link rel="canonical"' not in html
@@ -391,7 +391,7 @@ def main() -> None:
             "The fixed shipping fee is EGP 1,000.",
             "Customers may inspect the item before accepting shipment.",
             "support is available for 14 days, with repair, replacement, or refund",
-            "3-year warranty",
+            "1-year warranty",
             "+20 1222290290",
         ))
         and not re.search(r"(?:currently in staging|No connected customer-data flow|change-of-mind|free-reason)", policy_dialog.group(0), re.I)
@@ -788,6 +788,7 @@ def main() -> None:
         DEVELOPMENT / "tests/public-scripts.test.js",
         DEVELOPMENT / "tests/public-actions.test.js",
         DEVELOPMENT / "tests/public-presentation.test.js",
+        DEVELOPMENT / "tests/public-warranty.test.js",
         DEVELOPMENT / "tests/repository-layout.test.js",
         DEVELOPMENT / "tests/search.test.js",
         DEVELOPMENT / "tests/navigation.test.js",

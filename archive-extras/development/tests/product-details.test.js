@@ -36,19 +36,19 @@ test('brand favicon renders crisp black Inter R inside a white circle while pres
 });
 
 test('owner-approved shipping, warranty, material, inspection, and issue-resolution copy stays consistent across the storefront', () => {
-  const productWarrantyEntries = details.match(/warranty: "3-year warranty\."/g) || [];
+  const productWarrantyEntries = details.match(/warranty: "1-year warranty\."/g) || [];
   const footer = html.slice(html.indexOf('<footer id="why">'), html.indexOf('</footer>') + '</footer>'.length);
   const tags = JSON.parse(fs.readFileSync('assets/product-tags.json', 'utf8'));
   assert.equal(productWarrantyEntries.length, 8, 'the default plus every product detail entry must publish the same owner-confirmed warranty');
   assert.doesNotMatch(footer, /shipping/i, 'shipping belongs at purchase surfaces, not in the marketing cards');
   assert.equal((footer.match(/class="wc rv"/g) || []).length, 2, 'the reassurance area contains only warranty and material, not bed-specific assembly');
-  assert.match(footer, /<b>3-year warranty<\/b><span>A 3-year warranty\.<\/span>/);
+  assert.match(footer, /<b>1-year warranty<\/b><span>A 1-year warranty\.<\/span>/);
   assert.match(footer, /<b>Premium solid natural wood<\/b><span>Solid natural wood with premium-quality craftsmanship\.<\/span>/);
   assert.doesNotMatch(footer, /assembly|tools|بدون أدوات/i);
   assert.doesNotMatch(footer, /Issue support|Refund, repair, or replacement if a piece has an issue/);
-  assert.match(html, /<dt>Materials<\/dt><dd>\$\{p\.m\}<\/dd><dt>Finish<\/dt><dd id="rfSpecFinish">\$\{p\.f\}<\/dd><dt>Fixed shipping<\/dt><dd>EGP 1,000\.<\/dd><dt>Warranty<\/dt><dd>\$\{d\.warranty\|\|"3-year warranty\."\}<\/dd><dt>Inspection<\/dt><dd>Inspect before accepting shipment\.<\/dd><dt>Issue resolution<\/dt><dd>For damage or another issue, 14 days for repair, replacement, or refund\.<\/dd>/);
-  assert.match(html, /<div class="dt cart-shipping"><span>Fixed shipping<\/span><span>EGP 1,000<\/span><\/div><p class="cart-policy">Fixed shipping EGP 1,000 · 3-year warranty · Premium solid natural wood\. <a href="#returns-policy" data-rf-action="openPolicyDialog" data-rf-policy="returns-policy" data-rf-close-cart="true">See delivery, returns, and warranty policy\.<\/a><\/p>/);
-  assert.match(html, /<div class="co-policies" aria-label="Store policies"><b>3-year warranty<\/b><span>Premium solid natural wood\.<\/span><span>Inspect before accepting shipment\. For damage or another issue, support is available for 14 days with repair, replacement, or refund\.<\/span><a href="#returns-policy" data-rf-action="openPolicyDialog" data-rf-policy="returns-policy">View delivery, returns, and warranty policy\.<\/a><\/div>/);
+  assert.match(html, /<dt>Materials<\/dt><dd>\$\{p\.m\}<\/dd><dt>Finish<\/dt><dd id="rfSpecFinish">\$\{p\.f\}<\/dd><dt>Fixed shipping<\/dt><dd>EGP 1,000\.<\/dd><dt>Warranty<\/dt><dd>\$\{d\.warranty\|\|"1-year warranty\."\}<\/dd><dt>Inspection<\/dt><dd>Inspect before accepting shipment\.<\/dd><dt>Issue resolution<\/dt><dd>For damage or another issue, 14 days for repair, replacement, or refund\.<\/dd>/);
+  assert.match(html, /<div class="dt cart-shipping"><span>Fixed shipping<\/span><span>EGP 1,000<\/span><\/div><p class="cart-policy">Fixed shipping EGP 1,000 · 1-year warranty · Premium solid natural wood\. <a href="#returns-policy" data-rf-action="openPolicyDialog" data-rf-policy="returns-policy" data-rf-close-cart="true">See delivery, returns, and warranty policy\.<\/a><\/p>/);
+  assert.match(html, /<div class="co-policies" aria-label="Store policies"><b>1-year warranty<\/b><span>Premium solid natural wood\.<\/span><span>Inspect before accepting shipment\. For damage or another issue, support is available for 14 days with repair, replacement, or refund\.<\/span><a href="#returns-policy" data-rf-action="openPolicyDialog" data-rf-policy="returns-policy">View delivery, returns, and warranty policy\.<\/a><\/div>/);
   assert.doesNotMatch(catalogJs, /\b(?:MDF|veneer|plywood)\b/i, 'catalog copy must not contradict the solid-natural-wood claim');
   for (const product of tags.products) {
     assert.ok(product.tags.en.includes('premium solid natural wood'), `${product.id} must remain discoverable by the universal material claim`);
@@ -702,6 +702,7 @@ test('horizontal thumbnail filmstrip and full-width right details card render Di
     const item = api.ITEMS[i];
     const detailEntry = api.detailsMap[item.id];
     const { cardHtml, barsHtml, thumbsHtml } = api.inspectProduct(i, 0, 'cm');
+    assert.match(cardHtml, /<dt>Warranty<\/dt><dd>1-year warranty\.<\/dd>/, `${item.id}: rendered warranty`);
     assert.ok(cardHtml.includes(`<h2>${item.n}</h2>`), `${item.id}: details card must render big h2 product title`);
     assert.ok(cardHtml.includes(item.d), `${item.id}: details card must render description`);
     assert.ok(cardHtml.includes(detailEntry.extraMetric), `${item.id}: details card must render extraMetric (${detailEntry.extraMetric})`);
@@ -724,6 +725,10 @@ test('horizontal thumbnail filmstrip and full-width right details card render Di
     assert.match(barsHtml, /class="rf-bar-fill" data-rf-bar="\d+"/);
     assert.doesNotMatch(thumbsHtml, /Gallery|\d+\s*\/\s*\d+/);
   }
+
+  // Exercise renderer fallback independently of all product and default overrides.
+  for (const entry of Object.values(api.detailsMap)) delete entry.warranty;
+  assert.match(api.inspectProduct(0).cardHtml, /<dt>Warranty<\/dt><dd>1-year warranty\.<\/dd>/, 'Missing overrides use the same one-year fallback');
 
   assert.ok(typeof wheelHandler === 'function', 'expected horizontal wheel listener on #rfGalleryThumbs');
   let prevented = false;

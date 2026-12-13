@@ -1,4 +1,4 @@
-/** Explicit provider API binding only. Script loading/site configuration/CSP/mount remain the public-shell owner's job. */
+/** Explicit provider API binding only. Bootstrap owns script loading/config; CSP/mount remain the public-shell owner's job. */
 import { P8_PROOF_VERIFICATION_MAX_BYTES } from "../workspace/p8-instapay.js";
 import type { CheckoutVerification } from "./view.js";
 import { P6_PROOF_ACTION } from "../workflows/p6-proof-contract.js";
@@ -30,14 +30,21 @@ const TOKEN_LIFETIME_MS = 300_000;
 
 const unavailable = () => new Error("Security verification is unavailable.");
 
+export interface CheckoutVerificationConfig { readonly sitekey: string; readonly orderAction: string }
+/** One validator shared by bootstrap (before network) and direct injected API binding. */
+export function validateCheckoutVerificationConfig(config: CheckoutVerificationConfig): CheckoutVerificationConfig {
+  if (!config || typeof config.sitekey !== "string" || !/^[A-Za-z0-9_-]{3,100}$/u.test(config.sitekey)
+    || typeof config.orderAction !== "string" || !/^[A-Za-z0-9_-]{1,32}$/u.test(config.orderAction) || config.orderAction === P6_PROOF_ACTION) throw unavailable();
+  return Object.freeze({ sitekey: config.sitekey, orderAction: config.orderAction });
+}
+
 export class TurnstileCheckoutVerification implements CheckoutVerification {
   private readonly sitekey: string;
   private readonly orderAction: string;
   private readonly now: () => number;
-  public constructor(private readonly api: CheckoutTurnstileApi, config: { readonly sitekey: string; readonly orderAction: string; readonly now?: () => number }) {
-    if (!api || typeof api.render !== "function" || typeof api.getResponse !== "function" || typeof api.remove !== "function"
-      || typeof config.sitekey !== "string" || !/^[A-Za-z0-9_-]{3,100}$/u.test(config.sitekey)
-      || typeof config.orderAction !== "string" || !/^[A-Za-z0-9_-]{1,32}$/u.test(config.orderAction) || config.orderAction === P6_PROOF_ACTION) throw unavailable();
+  public constructor(private readonly api: CheckoutTurnstileApi, config: CheckoutVerificationConfig & { readonly now?: () => number }) {
+    validateCheckoutVerificationConfig(config);
+    if (!api || typeof api.render !== "function" || typeof api.getResponse !== "function" || typeof api.remove !== "function") throw unavailable();
     this.sitekey = config.sitekey; this.orderAction = config.orderAction; this.now = config.now ?? (() => performance.now());
   }
   public mount(container: HTMLElement, operation: "order" | "proof"): ReturnType<CheckoutVerification["mount"]> {

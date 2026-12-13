@@ -31,7 +31,7 @@ Only these product-policy facts are currently approved for public use:
 - customers may inspect an item before accepting shipment;
 - no change-of-mind or free-reason return;
 - when there is damage or another issue: **14 days** for repair, replacement, or refund;
-- **3-year warranty**;
+- **1-year warranty**;
 - premium solid natural wood; and
 - Do not advertise tool-free/self-assembly as a universal feature; that wording belongs only in the specific bed description.
 

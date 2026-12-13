@@ -49,3 +49,5 @@ These are not prerequisites for continuing code-only work. Technical deployment 
 ## How to report a finding later
 
 For each unchecked item you test, record **pass/fail**, the page/screen, browser/device and a short description. Screenshots should contain synthetic data only. A failure remains open until fixed and retested. Your final review does not replace security, browser, Cloudflare, database/storage or payment-provider verification.
+
+Current chunk10: please review the **1-year warranty** consistently in catalogue/footer/product/cart/policy copy. The official-script loader is local/unmounted preparation only; checkout testing must wait for lifecycle mounting, current-cart revision/CAS and complete customer-browser proof. All22 final owner checks remain pending.

@@ -12,7 +12,7 @@ const root = resolve(import.meta.dirname, "..");
 const read = (path: string) => path === "../../runtime/index.html" ? publicDocument() : readFileSync(resolve(root, path), "utf8");
 
 test("L6 checkout graph excludes staff/server/provider/storage and has no mounted public surface or new dependency", async () => {
-  const result = await build({ absWorkingDir: root, entryPoints: ["src/checkout/view.ts", "src/checkout/verification.ts"], outdir: "dist/boundary-only", bundle: true, write: false, platform: "browser", format: "esm", target: "es2022", metafile: true });
+  const result = await build({ absWorkingDir: root, entryPoints: ["src/checkout/view.ts", "src/checkout/verification.ts", "src/checkout/bootstrap.ts"], outdir: "dist/boundary-only", bundle: true, write: false, platform: "browser", format: "esm", target: "es2022", metafile: true });
   const allowedWorkflows = new Set(["p4-validation.ts", "p5-validation.ts", "p5-quote-token.ts", "p6-image.ts", "p6-reference.ts", "p6-proof-contract.ts", "p6-review.ts", "p6-validation.ts", "l4-instapay-instructions.ts"]);
   for (const input of Object.keys(result.metafile!.inputs)) {
     if (input.startsWith("node_modules/")) { assert.ok(input.startsWith("node_modules/zod/"), input); continue; }
@@ -27,7 +27,7 @@ test("L6 checkout graph excludes staff/server/provider/storage and has no mounte
   assert.ok(result.metafile!.inputs["src/checkout/controller.ts"]);
   assert.ok(result.metafile!.inputs["src/checkout/model.ts"]);
   for (const shared of ["browser/dom.ts", "browser/money.ts", "browser/validation.ts", "checkout/cart.ts", "workflows/p6-proof-contract.ts"]) assert.ok(result.metafile!.inputs[`src/${shared}`]);
-  assert.equal(result.outputFiles.length, 2); assert.ok(Object.values(result.metafile!.outputs).every((out) => out.imports.length === 0));
+  assert.equal(result.outputFiles.length, 3); assert.ok(Object.values(result.metafile!.outputs).every((out) => out.imports.length === 0));
   for (const file of ["src/adapters/worker.ts", "src/adapters/node.ts", "src/composition.ts", "src/admin/entry.ts", "../../runtime/index.html"]) {
     assert.doesNotMatch(read(file), /CheckoutTransport|CheckoutController|CheckoutView|checkout\/(?:transport|controller|view)/u, "no hidden/default public checkout activation");
   }
@@ -87,4 +87,13 @@ test("L6 explicit widget adapter shares proof action/token bound and cannot load
   assert.match(view, /"Recover this original submission only", state\.operation/u);
   assert.match(read("src/workflows/p6-public.ts"), /export \{ P6_PROOF_ACTION \} from "\.\/p6-proof-contract.js"/u);
   for (const path of ["src/adapters/worker.ts", "src/adapters/node.ts", "src/composition.ts", "../../runtime/index.html"]) assert.doesNotMatch(read(path), /TurnstileCheckoutVerification|checkout\/verification/u);
+});
+
+
+test("L6 bootstrap has one official script owner, shared pre-network configuration validation and no default/public activation", () => {
+  const bootstrap = read("src/checkout/bootstrap.ts");
+  for (const owner of ["validateCheckoutVerificationConfig", "new WeakMap<Document, LoadState>", 'document.createElement("script")', "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", "new TurnstileCheckoutVerification(api, config)", 'addEventListener("pagehide", failed)', 'removeEventListener("abort", abort)']) assert.ok(bootstrap.includes(owner), owner);
+  assert.equal((bootstrap.match(/createElement\(/gu) ?? []).length, 1);
+  assert.doesNotMatch(bootstrap, /fetch\(|\.mount\(|getResponse\(|localStorage|sessionStorage|innerHTML|console\.|process\.|siteverify|secret|setInterval|\beval\(|new Function/u);
+  for (const file of ["src/adapters/worker.ts", "src/adapters/node.ts", "src/composition.ts", "src/admin/entry.ts", "../../runtime/index.html"]) assert.doesNotMatch(read(file), /prepareCheckoutVerification|checkout\/bootstrap/u);
 });

@@ -125,6 +125,7 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       await assertCrop('#searchResults img[data-rf-crop]');
       await page.locator('#searchResults button').first().click();
       assert.equal(await page.locator('#ov').getAttribute('aria-hidden'), 'false', 'Generated search-result action opens the product');
+      assert.match(await page.locator('#rfDetailsCard').innerText(), /1-year warranty\./, 'Bed has one-year warranty');
       assert.match(await page.locator('#rfDetailsCard .rf-detail-description').first().innerText(), /zero-tools platform bed/i, 'Bed description remains specific');
       assert.doesNotMatch(await page.locator('#rfProfList').innerText(), /zero.tools|without.*tools/i);
       assert.ok(await page.locator('.rf-variant-row button').count() > 1, 'Multi-variant proof cannot silently skip');
@@ -141,6 +142,7 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       await page.locator('#chs [data-rf-category="All"]').click();
       await page.locator('#gd .pa-main').first().click();
       assert.doesNotMatch(await page.locator('#rfDetailsCard').innerText(), /zero.tools|without.*tools|zero.tools assembly/i, 'Non-bed product has no assembly promise');
+      assert.match(await page.locator('#rfDetailsCard').innerText(), /1-year warranty\./, 'Non-bed product has one-year warranty');
       const bar = await page.locator('#rfDimBars [data-rf-bar]').first().evaluate((el) => ({declared:el.dataset.rfBar, applied:el.style.getPropertyValue('--w')}));
       assert.equal(bar.applied, bar.declared+'%', 'Dimension bars use typed CSSOM');
       const profile = await page.locator('#rfProfList [data-rf-bar]').first().evaluate((el) => ({declared:el.dataset.rfBar,applied:el.style.getPropertyValue('--w')}));
@@ -171,6 +173,7 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       await page.keyboard.press('Enter'); // Native keyboard activation routes through the same delegated click.
       assert.equal(await page.locator('#dr').getAttribute('aria-hidden'), 'false');
       assert.equal(await page.locator('#ci > .it').count(), 1);
+      assert.match(await page.locator('#dr .cart-policy').innerText(), /1-year warranty/, 'Drawer warranty');
       await assertCrop('#ci img[data-rf-crop]');
       assert.equal(await page.locator('#ci .qt > b').innerText(), '1');
       await page.locator('#ci [data-rf-action="chg"][data-rf-delta="1"]').click();
@@ -179,6 +182,8 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       await page.locator('#dr .cart-policy a').click();
       assert.equal(await page.locator('#rfPolicyDialog').evaluate((el) => (el as HTMLDialogElement).open), true);
       await page.waitForFunction(() => document.activeElement === document.getElementById('returns-policy'));
+      assert.match(await page.locator('#warranty-policy').innerText(), /1-year warranty/, 'Policy warranty');
+      assert.doesNotMatch(await page.locator('#rfPolicyDialog').innerText(), /3.year|three.year/i);
       await page.screenshot({ path: `/tmp/rf-public-policy-${width}-${blocked}.png`, animations: 'disabled' });
       await page.getByRole('button', { name: 'Close policies', exact: true }).click();
       if (width < 700) await page.locator('.ht [data-rf-mob-toggle]').click();
@@ -187,6 +192,7 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       await page.locator('#gd .pa-main').first().click();
       await page.locator('#rfBuyNow').click();
       assert.equal(await page.locator('#coView').isVisible(), true, 'Buy now routes to existing cart review, not a payment');
+      assert.equal(await page.locator('#coView .co-policies b').innerText(), '1-year warranty', 'Cart-review warranty');
       await assertCrop('#items img[data-rf-crop]');
       assert.equal(await page.locator('#items .co-qty > span').innerText(), '2', 'Buy uses then-current variant and quantity');
       await page.locator('#coBackBtn').click();
@@ -197,6 +203,10 @@ test('public assets: desktop/narrow real local fonts, staged CSP, blocked-font f
       await page.locator('#why').scrollIntoViewIfNeeded();
       await page.screenshot({path:`/tmp/rf-public-footer-${width}-${blocked}.png`,animations:'disabled'});
       assert.equal(await page.locator('#why .wc').count(), 2, 'Only warranty and natural-wood footer features remain');
+      assert.equal(await page.locator('#why .wc').first().locator('b').innerText(), '1-year warranty', 'Footer warranty title');
+      assert.equal(await page.locator('#why .wc').first().locator('span').innerText(), 'A 1-year warranty.', 'Footer warranty description');
+      assert.match(await page.locator('meta[name=description]').getAttribute('content') ?? '', /1-year warranty/, 'Metadata warranty');
+      assert.doesNotMatch(await page.locator('body').innerText(), /(?:3|three)[ -]years?\b/i, 'No visible obsolete warranty duration');
       assert.doesNotMatch(await page.locator('#why').innerText(), /tools|assembly|بدون أدوات/i);
       assert.doesNotMatch(await page.locator('#dr').innerText(), /tools|assembly|بدون أدوات/i);
       // Explicit script/style/attribute/font denial probes; fixture evidence, not deployed policy.
