@@ -111,7 +111,7 @@ test('GitHub notice output is sanitized projection only and escapes workflow-com
 });
 
 
-test('configuration refusal exposes only fixed per-input states, without normalization, network, values or lengths', async () => {
+test('configuration refusal exposes only fixed per-input states, without normalization or values; malformed token never reaches network', async () => {
   const cases = [
     [{ CLOUDFLARE_ACCOUNT_ID: undefined }, 'absent', 'format_valid'],
     [{ CLOUDFLARE_ACCOUNT_ID: '' }, 'absent', 'format_valid'],
@@ -134,11 +134,12 @@ test('configuration refusal exposes only fixed per-input states, without normali
   ];
   for (const [overrides, account, token] of cases) {
     let calls = 0;
-    const current = { ...env, ...overrides }; const result = await main(current, async () => { calls++; return envelope(values[0]); }, []);
-    assert.equal(result.code, 1); assert.equal(calls, 0);
-    assert.deepEqual(JSON.parse(result.output), { kind: 'cloudflare_read_only_configuration', version: 1, status: 'refused', inputs: { account_id: account, api_token: token } });
+    const current = { ...env, ...overrides }; const result = await main(current, async () => { calls++; return new Response(null, { status: 403 }); }, []);
+    const lookupCalls = token === 'format_valid' ? 1 : 0;
+    assert.equal(result.code, 1); assert.equal(calls, lookupCalls);
+    assert.deepEqual(JSON.parse(result.output), { kind: 'cloudflare_read_only_configuration', version: 1, status: 'refused', inputs: { account_id: account, api_token: token }, ...(lookupCalls ? { account_lookup: { status: 'http_403' } } : {}) });
     assert.equal(result.output.includes(privateText), false);
-    await assert.rejects(discover(current, async () => { calls++; return envelope(values[0]); })); assert.equal(calls, 0);
+    await assert.rejects(discover(current, async () => { calls++; return envelope(values[0]); })); assert.equal(calls, lookupCalls);
   }
   for (const overrides of [{ EXPECTED_SHA: '' }, { GITHUB_SHA: 'c'.repeat(40) }]) {
     let calls = 0; const result = await main({ ...env, CLOUDFLARE_ACCOUNT_ID: '', ...overrides }, async () => { calls++; return envelope(values[0]); }, []);
@@ -156,11 +157,60 @@ test('real Actions CLI emits only sanitized configuration states in its notice a
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'rf-readonly-config-')); const summary = path.join(directory, 'summary.md');
   try {
     const result = spawnSync(process.execPath, [path.join(__dirname, '../scripts/cloudflare-read-only.cjs')], {
-      env: { PATH: process.env.PATH, GITHUB_ACTIONS: 'true', GITHUB_STEP_SUMMARY: summary, EXPECTED_SHA: env.EXPECTED_SHA, GITHUB_SHA: env.GITHUB_SHA, CLOUDFLARE_ACCOUNT_ID: privateText+'::error::\n', CLOUDFLARE_API_TOKEN: env.CLOUDFLARE_API_TOKEN }, encoding: 'utf8', timeout: 5000,
+      env: { PATH: process.env.PATH, GITHUB_ACTIONS: 'true', GITHUB_STEP_SUMMARY: summary, EXPECTED_SHA: env.EXPECTED_SHA, GITHUB_SHA: env.GITHUB_SHA, CLOUDFLARE_ACCOUNT_ID: privateText+'::error::\n', CLOUDFLARE_API_TOKEN: env.CLOUDFLARE_API_TOKEN+'/' }, encoding: 'utf8', timeout: 5000,
     });
-    const output = JSON.stringify({ kind: 'cloudflare_read_only_configuration', version: 1, status: 'refused', inputs: { account_id: 'invalid', api_token: 'format_valid' } });
+    const output = JSON.stringify({ kind: 'cloudflare_read_only_configuration', version: 1, status: 'refused', inputs: { account_id: 'invalid', api_token: 'invalid' } });
     assert.equal(result.status, 1); assert.equal(result.stderr, ''); assert.equal(result.stdout, output+'\n'+githubNotice(output)+'\n');
     const text = fs.readFileSync(summary, 'utf8'); assert.ok(text.includes(output));
     for (const secret of [privateText, env.CLOUDFLARE_API_TOKEN, '::error::']) assert.equal((text+result.stdout+result.stderr).includes(secret), false);
   } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+});
+
+
+const accountEnvelope = (result, result_info) => Response.json({ success: true, result, result_info, secret: privateText });
+const singleInfo = { page: 1, per_page: 5, count: 1, total_count: 1 };
+test('invalid supplied account can discover only a complete singleton for bounded metadata reads, never persisting or emitting its identity', async () => {
+  for (const supplied of ['', 'invalid-private-account']) {
+    const calls = []; const candidate = 'd'.repeat(32);
+    const result = await main({ ...env, CLOUDFLARE_ACCOUNT_ID: supplied }, async (url, options) => {
+      calls.push({ url, options });
+      return calls.length === 1 ? accountEnvelope([{ id: candidate, name: privateText, settings: { abuse_contact_email: privateText } }], singleInfo) : envelope(values[calls.length-2]);
+    }, []);
+    assert.equal(result.code, 0); assert.equal(calls.length, 6);
+    assert.equal(calls[0].url, 'https://api.cloudflare.com/client/v4/accounts?page=1&per_page=5');
+    for (const { url, options } of calls) {
+      assert.equal(options.method, 'GET'); assert.equal(options.redirect, 'error'); assert.equal(options.body, undefined);
+      assert.equal(options.headers.Authorization, 'Bearer '+env.CLOUDFLARE_API_TOKEN); assert.ok(options.signal.aborted);
+      assert.ok(url.startsWith('https://api.cloudflare.com/client/v4/accounts'));
+    }
+    assert.ok(calls.slice(1).every((call) => call.url.includes('/accounts/'+candidate+'/')));
+    const data = JSON.parse(result.output); assert.deepEqual(data.account_selection, { source: 'single_accessible_account', provided_account_id: supplied ? 'invalid' : 'absent', status: 'read_only_candidate' });
+    assert.equal(data.inventory_complete, false); assert.equal(Object.values(data.observations).every((item) => item.status === 'ok'), true);
+    for (const secret of [candidate, supplied || 'never-private', env.CLOUDFLARE_ACCOUNT_ID, env.CLOUDFLARE_API_TOKEN, privateText]) assert.equal(result.output.includes(secret), false);
+  }
+});
+
+test('account lookup denies ambiguous, incomplete, invalid and denied results without account guessing, raw output, pagination or retries', async () => {
+  const account = { id: 'd'.repeat(32), name: privateText };
+  const cases = [
+    [() => accountEnvelope([], { ...singleInfo, count: 0, total_count: 0 }), { status: 'account_selection_required', observed_page_count: 0 }],
+    [() => accountEnvelope([account, account], { ...singleInfo, count: 2, total_count: 2 }), { status: 'account_selection_required', observed_page_count: 2 }],
+    [() => accountEnvelope(Array(5).fill(account), { ...singleInfo, count: 5, total_count: 6 }), { status: 'account_selection_required', observed_page_count: 5 }],
+    ...[undefined, { ...singleInfo, page: 2 }, { ...singleInfo, total_count: '1' }, { ...singleInfo, total_count: undefined }, { ...singleInfo, total_count: 6.5 }, { ...singleInfo, total_count: Number.MAX_SAFE_INTEGER+1 }, { ...singleInfo, total_count: -1 }, { ...singleInfo, total_count: 2 }, { ...singleInfo, per_page: 20 }, { ...singleInfo, count: 0 }].map((info) => [() => accountEnvelope([account], info), { status: 'invalid_result' }]),
+    [() => accountEnvelope([{ id: privateText }], singleInfo), { status: 'invalid_result' }],
+    [() => accountEnvelope([null], singleInfo), { status: 'invalid_result' }],
+    [() => accountEnvelope(Array(6).fill(account), { ...singleInfo, count: 6, total_count: 6 }), { status: 'invalid_result' }],
+    [() => new Response(privateText, { status: 403 }), { status: 'http_403' }],
+    [() => Response.json({ success: false, result: [account], result_info: singleInfo }), { status: 'api_error' }],
+    [() => new Response(' '.repeat(262145), { headers: { 'content-type': 'application/json' } }), { status: 'response_too_large' }],
+    [() => { throw new Error(privateText); }, { status: 'unavailable' }],
+  ];
+  for (const [response, expected] of cases) {
+    let calls = 0; const result = await main({ ...env, CLOUDFLARE_ACCOUNT_ID: '' }, async () => { calls++; return response(); }, []);
+    assert.equal(result.code, 1); assert.equal(calls, 1); assert.deepEqual(JSON.parse(result.output).account_lookup, expected);
+    for (const secret of [account.id, privateText, env.CLOUDFLARE_API_TOKEN]) assert.equal(result.output.includes(secret), false);
+  }
+  let calls = 0;
+  const partial = await main({ ...env, CLOUDFLARE_ACCOUNT_ID: '' }, async () => ++calls === 1 ? accountEnvelope([account], singleInfo) : new Response(null, { status: 403 }), []);
+  assert.equal(calls, 6); assert.equal(partial.code, 1); assert.equal(Object.values(JSON.parse(partial.output).observations).every((item) => item.status === 'http_403'), true);
 });

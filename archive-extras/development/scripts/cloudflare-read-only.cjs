@@ -31,7 +31,15 @@ function credentials(env) {
   if (!configurationReady(configurationStatus(env))) throw new Error('Repository credentials are absent or malformed.');
   return { account: env.CLOUDFLARE_ACCOUNT_ID, token: env.CLOUDFLARE_API_TOKEN };
 }
-function projection(label, value) {
+function projection(label, value, info) {
+  if (label === 'account_lookup') {
+    // A complete singleton is a read-only candidate, not approval for deployment or secret repair.
+    if (!Array.isArray(value) || value.length > 5 || value.some((item) => !item || typeof item.id !== 'string' || !ACCOUNT.test(item.id)) ||
+        info?.page !== 1 || info?.per_page !== 5 || info?.count !== value.length || !Number.isSafeInteger(info?.total_count) || info.total_count < value.length ||
+        (info.total_count <= 5 && info.total_count !== value.length)) return { status: 'invalid_result' };
+    if (info.total_count !== 1 || value.length !== 1) return { status: 'account_selection_required', observed_page_count: value.length };
+    return { status: 'ok', observed_page_count: 1, account: value[0].id }; // Internal only; main strips account before any output.
+  }
   if (label === 'workers_subdomain') {
     if (!value || typeof value.subdomain !== 'string' || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u.test(value.subdomain)) return { status: 'invalid_result' };
     return { status: 'ok', configured: true };
@@ -49,7 +57,7 @@ async function getMetadata(label, path, account, token, fetchImpl, timeoutMs) {
   const timeout = new Promise((resolve) => { timer = setTimeout(() => { controller.abort(); resolve({ status: 'timeout' }); }, timeoutMs); });
   const request = (async () => {
     try {
-      const response = await fetchImpl(`https://api.cloudflare.com/client/v4/accounts/${account}/${path}`, {
+      const response = await fetchImpl(label === 'account_lookup' ? 'https://api.cloudflare.com/client/v4/accounts?page=1&per_page=5' : `https://api.cloudflare.com/client/v4/accounts/${account}/${path}`, {
         method: 'GET', redirect: 'error', signal: controller.signal,
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', 'User-Agent': 'right-furniture-staging-read-only/1' },
       });
@@ -73,7 +81,7 @@ async function getMetadata(label, path, account, token, fetchImpl, timeoutMs) {
       }
       const bytes = Buffer.concat(chunks); const data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
       if (data?.success !== true || !Object.hasOwn(data, 'result')) return { status: 'api_error' };
-      return projection(label, data.result);
+      return projection(label, data.result, data.result_info);
     } catch {
       return { status: controller.signal.aborted ? 'timeout' : 'unavailable' };
     }
@@ -98,10 +106,21 @@ async function main(env = process.env, fetchImpl = fetch, args = process.argv.sl
   try {
     checkRevision(env); // Reject stale/missing revision before observing even credential availability.
     const inputs = configurationStatus(env);
-    if (!configurationReady(inputs)) return { code: 1, output: JSON.stringify({
+    let readEnv = env; let accountSelection;
+    const refusal = (accountLookup) => ({ code: 1, output: JSON.stringify({
       kind: 'cloudflare_read_only_configuration', version: 1, status: 'refused', inputs,
-    }) };
-    const result = await discover(env, fetchImpl);
+      ...(accountLookup ? { account_lookup: accountLookup } : {}),
+    }) });
+    if (inputs.api_token !== 'format_valid') return refusal(); // Never look up accounts with absent/malformed token.
+    if (inputs.account_id !== 'format_valid') {
+      const { account, ...accountLookup } = await getMetadata('account_lookup', '', '', env.CLOUDFLARE_API_TOKEN, fetchImpl, TIMEOUT_MS);
+      if (!account) return refusal(accountLookup);
+      // Transient safe-read candidate only. Do not modify the Repository secret or persist/account-name-match it.
+      readEnv = { ...env, CLOUDFLARE_ACCOUNT_ID: account };
+      accountSelection = { source: 'single_accessible_account', provided_account_id: inputs.account_id, status: 'read_only_candidate' };
+    }
+    const result = await discover(readEnv, fetchImpl);
+    if (accountSelection) result.account_selection = accountSelection;
     const output = JSON.stringify(result);
     // Optional-service failures remain visible; if every endpoint read fails, discovery must fail.
     const code = Object.values(result.observations).some((item) => item.status === 'ok') ? 0 : 1;

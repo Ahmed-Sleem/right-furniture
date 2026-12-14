@@ -371,7 +371,7 @@ test('L6 native transport records one IO owner and unknown outcomes without clai
   assert.match(p8Runbook, /No dependency, public runtime\/default adapter, route\/security\/header\/migration\/domain or deployed configuration changed/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
   assert.match(review, /The mounted checkout\/cart now has opt-in actual-catalogue synthetic proof/);
-  assert.match(documentationReadme, /Now: chunk30, authorized read-only staging discovery before deployed owner testing and formal audit/);
+  assert.match(documentationReadme, /Now: chunk31, authorized read-only staging discovery before deployed owner testing and formal audit/);
   const readme = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/README.md'), 'utf8');
   assert.match(readme, /Actual catalogue mounting\/cart write-back now has opt-in synthetic proof/);
 });
@@ -415,7 +415,7 @@ test('L6 widget adapter records operation-bound single consumption and no provid
 test('L8 packaged native evidence and required safe reconciliation remain distinct from operational acceptance', () => {
   const packaged = fs.readFileSync(path.join(ROOT, 'archive-extras/backend/WORKER_PACKAGE.md'), 'utf8');
   assert.match(repositoryMap, /3\.42 L8 chunk20/);
-  assert.match(documentationReadme, /Now: chunk30, authorized read-only staging discovery before deployed owner testing and formal audit/);
+  assert.match(documentationReadme, /Now: chunk31, authorized read-only staging discovery before deployed owner testing and formal audit/);
   for (const marker of ['test:package-browser', 'fetch_redirect_error', 'GAP-LAUNCH-RECONCILIATION', 'one underlying PGlite connection', 'all22 end-only owner/P0b checks']) assert.ok(packaged.includes(marker), marker);
   assert.match(completeLaunchPlan, /assessment is not implementation and not L8 exit/);
   const review = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
@@ -458,5 +458,14 @@ test('staging input diagnostics distinguish names from values and preserve safe 
   assert.match(repositoryMap, /### 3\.52 Staging chunk30/);
   for (const text of [completeLaunchPlan, ownerDecisions, runbook]) {
     for (const marker of ['This confirms placement/names only', 'absent/invalid/format_valid', 'Format-valid never means authenticated', 'after revision check', 'no values/lengths/prefixes/normalization']) assert.ok(text.includes(marker), marker);
+  }
+});
+
+
+test('singleton account lookup remains bounded read-only discovery without intended-account or deployment approval', () => {
+  const runbook = fs.readFileSync(path.join(DOCUMENTATION, 'CLOUDFLARE_WORKERS_STAGING_RUNBOOK.md'), 'utf8');
+  assert.match(repositoryMap, /### 3\.53 Staging chunk31/);
+  for (const text of [completeLaunchPlan, ownerDecisions, runbook]) {
+    for (const marker of ['one conditional fixed GET accounts?page=1&per_page=5', 'only after revision validation', 'Only a complete singleton page', 'No guessing from partial/multiple/empty/denied accounts', 'No ID/name/settings/raw body printed or persisted', 'malformed token/stale revision still zero network']) assert.ok(text.includes(marker), marker);
   }
 });
