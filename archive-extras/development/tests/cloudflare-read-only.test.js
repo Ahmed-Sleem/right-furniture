@@ -15,7 +15,7 @@ function fixture() {
 
 test('read-only client uses exactly five fixed HTTPS GET endpoints, no redirects/body/retries and aggregate-only output', async () => {
   const f = fixture(); const result = await discover(env, f.fetchImpl);
-  assert.deepEqual(f.calls.map((call) => call.url), ['workers/subdomain', 'workers/scripts', 'r2/buckets?per_page=50', 'hyperdrive/configs?per_page=50', 'access/organizations'].map((suffix) => `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/${suffix}`));
+  assert.deepEqual(f.calls.map((call) => call.url), ['workers/subdomain', 'workers/workers?page=1&per_page=50', 'r2/buckets?per_page=50', 'hyperdrive/configs?per_page=50', 'access/organizations'].map((suffix) => `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/${suffix}`));
   for (const { options } of f.calls) {
     assert.equal(options.method, 'GET'); assert.equal(options.redirect, 'error'); assert.equal(options.body, undefined);
     assert.equal(options.headers.Authorization, `Bearer ${env.CLOUDFLARE_API_TOKEN}`); assert.ok(options.signal instanceof AbortSignal);
@@ -213,4 +213,51 @@ test('account lookup denies ambiguous, incomplete, invalid and denied results wi
   let calls = 0;
   const partial = await main({ ...env, CLOUDFLARE_ACCOUNT_ID: '' }, async () => ++calls === 1 ? accountEnvelope([account], singleInfo) : new Response(null, { status: 403 }), []);
   assert.equal(calls, 6); assert.equal(partial.code, 1); assert.equal(Object.values(JSON.parse(partial.output).observations).every((item) => item.status === 'http_403'), true);
+});
+
+
+test('HTTP diagnostics preserve failure and emit only bounded numeric codes, never error messages or other provider fields', async () => {
+  for (const status of [301, 401, 403, 404, 429, 500]) {
+    let calls = 0; const signals = []; const result = await main(env, async (url, options) => { calls++; signals.push(options.signal); return Response.json({ success: false,
+      errors: [{ code: 10042, message: privateText, source: { pointer: env.CLOUDFLARE_API_TOKEN } }, { code: 10000 }, { code: 10042 }, { code: privateText }, { code: '10000' }, { code: 999 }, { code: 1000000 }, { code: 1000.5 }, { code: null }, null],
+      result: { account_id: env.CLOUDFLARE_ACCOUNT_ID }, messages: [privateText],
+    }, { status }); }, []);
+    assert.equal(calls, 5); assert.equal(result.code, 1); assert.ok(signals.every((signal) => signal.aborted));
+    for (const item of Object.values(JSON.parse(result.output).observations)) assert.deepEqual(item, { status: [401, 403, 404, 429].includes(status) ? `http_${status}` : 'http_error', error_codes: [10042, 10000] });
+    for (const secret of [privateText, env.CLOUDFLARE_ACCOUNT_ID, env.CLOUDFLARE_API_TOKEN, 'message', 'pointer']) assert.equal(result.output.includes(secret), false);
+  }
+  const cases = [
+    [{ success: true, errors: [{ code: 10042 }] }, undefined],
+    [{ errors: [{ code: 10042 }] }, undefined],
+    [{ success: false, errors: '10042' }, undefined],
+    [{ success: false, errors: Array(21).fill({ code: 10042 }) }, undefined],
+    [{ success: false, errors: [{ code: 999 }, { code: 1000000 }, { code: -1 }, { code: NaN }, { code: Number.MAX_SAFE_INTEGER+1 }, { code: '10000' }] }, undefined],
+    [{ success: false, errors: [1000, 999999, 1001, 1002, 1003, 1004].map((code) => ({ code })) }, [1000, 999999, 1001, 1002, 1003]],
+  ];
+  for (const [data, expected] of cases) {
+    const result = await main(env, async () => Response.json(data, { status: 403 }), []);
+    assert.equal(result.code, 1);
+    for (const item of Object.values(JSON.parse(result.output).observations)) assert.deepEqual(item, expected ? { status: 'http_403', error_codes: expected } : { status: 'http_403' });
+  }
+});
+
+test('HTTP diagnostic parsing shares byte/UTF8/deadline bounds and never hides status behind malformed bodies', async () => {
+  for (const response of [
+    () => new Response(JSON.stringify({ success: false, errors: [{ code: 10042 }] }), { status: 403, headers: { 'content-type': 'text/html' } }),
+    () => new Response('{'+privateText, { status: 403, headers: { 'content-type': 'application/json' } }),
+    () => new Response(null, { status: 403, headers: { 'content-type': 'application/json' } }),
+    () => new Response(JSON.stringify({ success: false, errors: [{ code: 10042 }] }), { status: 403, headers: { 'content-type': 'application/json', 'content-length': '262145' } }),
+    () => new Response(JSON.stringify({ success: false, errors: [{ code: 10042 }] }), { status: 403, headers: { 'content-type': 'application/json', 'content-length': 'broken' } }),
+    () => new Response(' '.repeat(262145)+JSON.stringify({ success: false, errors: [{ code: 10042 }] }), { status: 403, headers: { 'content-type': 'application/json' } }),
+    () => new Response(Buffer.concat([Buffer.from('{"success":false,"errors":[{"code":10042}],"hidden":"'), Buffer.from([0xff]), Buffer.from('"}')]), { status: 403, headers: { 'content-type': 'application/json' } }),
+  ]) {
+    let calls = 0; const result = await main(env, async () => { calls++; return response(); }, []);
+    assert.equal(calls, 5); assert.equal(result.code, 1); assert.equal(result.output.includes(privateText), false);
+    for (const item of Object.values(JSON.parse(result.output).observations)) assert.deepEqual(item, { status: 'http_403' });
+  }
+  // A stalled error-body read is bounded even when it never produces bytes or resolves cancellation.
+  const signals = [];
+  const stalled = await discover(env, async (url, options) => { signals.push(options.signal); return new Response(new ReadableStream({ pull() { return new Promise(() => {}); }, cancel() { return new Promise(() => {}); } }), { status: 403, headers: { 'content-type': 'application/json' } }); }, 5);
+  assert.equal(signals.length, 5); assert.ok(signals.every((signal) => signal.aborted));
+  assert.ok(Object.values(stalled.observations).every((item) => item.status === 'timeout'));
 });

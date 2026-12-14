@@ -7,7 +7,7 @@ const LIMIT = 256 * 1024;
 const TIMEOUT_MS = 8000;
 const ENDPOINTS = Object.freeze([
   ['workers_subdomain', 'workers/subdomain'],
-  ['workers', 'workers/scripts'],
+  ['workers', 'workers/workers?page=1&per_page=50'],
   ['r2_buckets', 'r2/buckets?per_page=50'],
   ['hyperdrive', 'hyperdrive/configs?per_page=50'],
   ['access_organization', 'access/organizations'],
@@ -52,10 +52,16 @@ function projection(label, value, info) {
   if (!Array.isArray(list) || list.length > 10000 || list.some((item) => !item || typeof item !== 'object' || Array.isArray(item))) return { status: 'invalid_result' };
   return { status: 'ok', observed_page_count: list.length };
 }
+// Diagnostic codes only: bounded integers cannot contain credential strings, messages, URLs or account identities.
+function errorCodes(data) {
+  if (data?.success !== false || !Array.isArray(data.errors) || data.errors.length > 20) return [];
+  return [...new Set(data.errors.map((item) => item?.code).filter((code) => Number.isSafeInteger(code) && code >= 1000 && code <= 999999))].slice(0, 5);
+}
 async function getMetadata(label, path, account, token, fetchImpl, timeoutMs) {
   const controller = new AbortController(); let timer; let reader;
   const timeout = new Promise((resolve) => { timer = setTimeout(() => { controller.abort(); resolve({ status: 'timeout' }); }, timeoutMs); });
   const request = (async () => {
+    let httpFailure;
     try {
       const response = await fetchImpl(label === 'account_lookup' ? 'https://api.cloudflare.com/client/v4/accounts?page=1&per_page=5' : `https://api.cloudflare.com/client/v4/accounts/${account}/${path}`, {
         method: 'GET', redirect: 'error', signal: controller.signal,
@@ -63,27 +69,33 @@ async function getMetadata(label, path, account, token, fetchImpl, timeoutMs) {
       });
       if (controller.signal.aborted) return { status: 'timeout' };
       if (response.status !== 200) {
-        // Never read or print an error body: it can contain request/account/provider data.
-        void response.body?.cancel().catch(() => {}); // Best-effort cancellation, no retry or raw exception output.
-        return { status: [401, 403, 404, 429].includes(response.status) ? `http_${response.status}` : 'http_error' };
+        httpFailure = { status: [401, 403, 404, 429].includes(response.status) ? `http_${response.status}` : 'http_error' };
       }
-      if (!/^application\/json(?:\s*;|$)/iu.test(response.headers.get('content-type') || '') || !response.body) return { status: 'invalid_response' };
+      // Error responses use the SAME byte/time/UTF8/JSON bounds as successful metadata, never raw output.
+      if (!/^application\/json(?:\s*;|$)/iu.test(response.headers.get('content-type') || '') || !response.body) {
+        void response.body?.cancel().catch(() => {});
+        return httpFailure || { status: 'invalid_response' };
+      }
       const length = response.headers.get('content-length');
-      if (length !== null && (!/^\d+$/u.test(length) || Number(length) > LIMIT)) return { status: 'response_too_large' };
+      if (length !== null && (!/^\d+$/u.test(length) || Number(length) > LIMIT)) return httpFailure || { status: 'response_too_large' };
       reader = response.body.getReader(); const chunks = []; let size = 0;
       for (;;) {
         const part = await reader.read();
         if (controller.signal.aborted) return { status: 'timeout' };
         if (part.done) break;
         size += part.value.byteLength;
-        if (size > LIMIT) return { status: 'response_too_large' };
+        if (size > LIMIT) return httpFailure || { status: 'response_too_large' };
         chunks.push(part.value);
       }
       const bytes = Buffer.concat(chunks); const data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+      if (httpFailure) {
+        const codes = errorCodes(data);
+        return codes.length ? { ...httpFailure, error_codes: codes } : httpFailure;
+      }
       if (data?.success !== true || !Object.hasOwn(data, 'result')) return { status: 'api_error' };
       return projection(label, data.result, data.result_info);
     } catch {
-      return { status: controller.signal.aborted ? 'timeout' : 'unavailable' };
+      return controller.signal.aborted ? { status: 'timeout' } : httpFailure || { status: 'unavailable' };
     }
   })();
   try { return await Promise.race([request, timeout]); }
