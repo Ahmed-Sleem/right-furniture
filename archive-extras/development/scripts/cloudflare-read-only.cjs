@@ -16,11 +16,20 @@ const ENDPOINTS = Object.freeze([
 function checkRevision(env) {
   if (!SHA.test(env.EXPECTED_SHA || '') || env.EXPECTED_SHA !== env.GITHUB_SHA) throw new Error('Reviewed revision is required and must match the dispatch revision.');
 }
+// These fixed states describe syntax/availability only, never provider validity or token permissions.
+function configurationStatus(env) {
+  const state = (value, pattern) => value === undefined || value === '' ? 'absent' :
+    typeof value === 'string' && pattern.test(value) ? 'format_valid' : 'invalid';
+  return {
+    account_id: state(env.CLOUDFLARE_ACCOUNT_ID, ACCOUNT),
+    api_token: state(env.CLOUDFLARE_API_TOKEN, /^[A-Za-z0-9_-]{20,512}$/u),
+  };
+}
+function configurationReady(status) { return Object.values(status).every((value) => value === 'format_valid'); }
 function credentials(env) {
   checkRevision(env);
-  const account = env.CLOUDFLARE_ACCOUNT_ID || ''; const token = env.CLOUDFLARE_API_TOKEN || '';
-  if (!ACCOUNT.test(account) || !/^[A-Za-z0-9_-]{20,512}$/u.test(token)) throw new Error('Repository credentials are absent or malformed.');
-  return { account, token };
+  if (!configurationReady(configurationStatus(env))) throw new Error('Repository credentials are absent or malformed.');
+  return { account: env.CLOUDFLARE_ACCOUNT_ID, token: env.CLOUDFLARE_API_TOKEN };
 }
 function projection(label, value) {
   if (label === 'workers_subdomain') {
@@ -87,6 +96,11 @@ async function main(env = process.env, fetchImpl = fetch, args = process.argv.sl
   if (args.length === 1 && args[0] === '--preflight') { checkRevision(env); return { code: 0, output: 'Reviewed revision matched; no Cloudflare credentials used.' }; }
   if (args.length !== 0) return { code: 1, output: 'Unsupported read-only invocation.' };
   try {
+    checkRevision(env); // Reject stale/missing revision before observing even credential availability.
+    const inputs = configurationStatus(env);
+    if (!configurationReady(inputs)) return { code: 1, output: JSON.stringify({
+      kind: 'cloudflare_read_only_configuration', version: 1, status: 'refused', inputs,
+    }) };
     const result = await discover(env, fetchImpl);
     const output = JSON.stringify(result);
     // Optional-service failures remain visible; if every endpoint read fails, discovery must fail.

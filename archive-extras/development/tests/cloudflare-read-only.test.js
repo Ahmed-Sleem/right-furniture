@@ -109,3 +109,58 @@ test('GitHub notice output is sanitized projection only and escapes workflow-com
   assert.equal(result.status, 0); assert.ok(result.stdout.includes(githubNotice('Reviewed revision matched; no Cloudflare credentials used.')));
   assert.equal(result.stdout.includes(env.CLOUDFLARE_API_TOKEN), false);
 });
+
+
+test('configuration refusal exposes only fixed per-input states, without normalization, network, values or lengths', async () => {
+  const cases = [
+    [{ CLOUDFLARE_ACCOUNT_ID: undefined }, 'absent', 'format_valid'],
+    [{ CLOUDFLARE_ACCOUNT_ID: '' }, 'absent', 'format_valid'],
+    [{ CLOUDFLARE_API_TOKEN: undefined }, 'format_valid', 'absent'],
+    [{ CLOUDFLARE_API_TOKEN: '' }, 'format_valid', 'absent'],
+    [{ CLOUDFLARE_ACCOUNT_ID: 'A'.repeat(32) }, 'invalid', 'format_valid'],
+    [{ CLOUDFLARE_ACCOUNT_ID: 'a'.repeat(31) }, 'invalid', 'format_valid'],
+    [{ CLOUDFLARE_ACCOUNT_ID: 'a'.repeat(33) }, 'invalid', 'format_valid'],
+    [{ CLOUDFLARE_ACCOUNT_ID: ' '+env.CLOUDFLARE_ACCOUNT_ID }, 'invalid', 'format_valid'],
+    [{ CLOUDFLARE_ACCOUNT_ID: env.CLOUDFLARE_ACCOUNT_ID+'\n' }, 'invalid', 'format_valid'],
+    [{ CLOUDFLARE_ACCOUNT_ID: null }, 'invalid', 'format_valid'],
+    [{ CLOUDFLARE_API_TOKEN: 'Bearer '+env.CLOUDFLARE_API_TOKEN }, 'format_valid', 'invalid'],
+    [{ CLOUDFLARE_API_TOKEN: ' '+env.CLOUDFLARE_API_TOKEN }, 'format_valid', 'invalid'],
+    [{ CLOUDFLARE_API_TOKEN: env.CLOUDFLARE_API_TOKEN+'\n' }, 'format_valid', 'invalid'],
+    [{ CLOUDFLARE_API_TOKEN: 't'.repeat(19) }, 'format_valid', 'invalid'],
+    [{ CLOUDFLARE_API_TOKEN: 't'.repeat(513) }, 'format_valid', 'invalid'],
+    [{ CLOUDFLARE_API_TOKEN: null }, 'format_valid', 'invalid'],
+    [{ CLOUDFLARE_API_TOKEN: privateText+'::error::\n' }, 'format_valid', 'invalid'],
+    [{ CLOUDFLARE_ACCOUNT_ID: privateText, CLOUDFLARE_API_TOKEN: privateText+'/' }, 'invalid', 'invalid'],
+  ];
+  for (const [overrides, account, token] of cases) {
+    let calls = 0;
+    const current = { ...env, ...overrides }; const result = await main(current, async () => { calls++; return envelope(values[0]); }, []);
+    assert.equal(result.code, 1); assert.equal(calls, 0);
+    assert.deepEqual(JSON.parse(result.output), { kind: 'cloudflare_read_only_configuration', version: 1, status: 'refused', inputs: { account_id: account, api_token: token } });
+    assert.equal(result.output.includes(privateText), false);
+    await assert.rejects(discover(current, async () => { calls++; return envelope(values[0]); })); assert.equal(calls, 0);
+  }
+  for (const overrides of [{ EXPECTED_SHA: '' }, { GITHUB_SHA: 'c'.repeat(40) }]) {
+    let calls = 0; const result = await main({ ...env, CLOUDFLARE_ACCOUNT_ID: '', ...overrides }, async () => { calls++; return envelope(values[0]); }, []);
+    assert.equal(calls, 0); assert.deepEqual(result, { code: 1, output: 'Read-only discovery refused: check reviewed revision and Repository secret configuration. Values are not logged.' });
+  }
+  // Both boundary tokens are syntactically accepted; a provider denial must still be reported as denial, not configuration success.
+  for (const length of [20, 512]) {
+    let calls = 0; const result = await main({ ...env, CLOUDFLARE_API_TOKEN: 't'.repeat(length) }, async () => { calls++; return new Response(null, { status: 403 }); }, []);
+    assert.equal(result.code, 1); assert.equal(calls, 5); assert.equal(JSON.parse(result.output).observations.workers.status, 'http_403');
+  }
+});
+
+test('real Actions CLI emits only sanitized configuration states in its notice and summary and exits nonzero', () => {
+  const { spawnSync } = require('node:child_process'); const os = require('node:os');
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'rf-readonly-config-')); const summary = path.join(directory, 'summary.md');
+  try {
+    const result = spawnSync(process.execPath, [path.join(__dirname, '../scripts/cloudflare-read-only.cjs')], {
+      env: { PATH: process.env.PATH, GITHUB_ACTIONS: 'true', GITHUB_STEP_SUMMARY: summary, EXPECTED_SHA: env.EXPECTED_SHA, GITHUB_SHA: env.GITHUB_SHA, CLOUDFLARE_ACCOUNT_ID: privateText+'::error::\n', CLOUDFLARE_API_TOKEN: env.CLOUDFLARE_API_TOKEN }, encoding: 'utf8', timeout: 5000,
+    });
+    const output = JSON.stringify({ kind: 'cloudflare_read_only_configuration', version: 1, status: 'refused', inputs: { account_id: 'invalid', api_token: 'format_valid' } });
+    assert.equal(result.status, 1); assert.equal(result.stderr, ''); assert.equal(result.stdout, output+'\n'+githubNotice(output)+'\n');
+    const text = fs.readFileSync(summary, 'utf8'); assert.ok(text.includes(output));
+    for (const secret of [privateText, env.CLOUDFLARE_API_TOKEN, '::error::']) assert.equal((text+result.stdout+result.stderr).includes(secret), false);
+  } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+});
