@@ -261,3 +261,29 @@ test('HTTP diagnostic parsing shares byte/UTF8/deadline bounds and never hides s
   assert.equal(signals.length, 5); assert.ok(signals.every((signal) => signal.aborted));
   assert.ok(Object.values(stalled.observations).every((item) => item.status === 'timeout'));
 });
+
+
+test('Access disabled diagnostic requires the same error code and exact symbolic prefix and reveals only a fixed boolean', async () => {
+  const marker = 'access.api.error.not_enabled:';
+  const cases = [
+    [[{ code: 9999, message: marker+' '+privateText }], true],
+    [[{ code: 9999, message: marker }], true],
+    [[{ code: 9999, message: privateText }], false],
+    [[{ code: 9999, message: 'prefix '+marker }], false],
+    [[{ code: 9999, message: 'access.api.error.not_enabled' }], false],
+    [[{ code: 10000, message: marker }], false],
+    [[{ code: '9999', message: marker }], false],
+    [[{ code: 9999, message: privateText }, { code: 10000, message: marker }], false],
+    [[{ code: 9999, message: { marker } }], false],
+    [Array(21).fill({ code: 9999, message: marker }), false],
+  ];
+  for (const [errors, expected] of cases) {
+    let calls = 0; const result = await main(env, async () => { calls++; return Response.json({ success: false, errors, result: { message: marker }, messages: [marker] }, { status: 403 }); }, []);
+    assert.equal(calls, 5); assert.equal(result.code, 1);
+    const data = JSON.parse(result.output);
+    assert.equal(data.observations.access_organization.access_not_enabled, expected ? true : undefined);
+    assert.equal(data.observations.access_organization.status, 'http_403');
+    for (const [label, value] of Object.entries(data.observations)) if (label !== 'access_organization') assert.equal(value.access_not_enabled, undefined);
+    for (const hidden of [marker, privateText, env.CLOUDFLARE_API_TOKEN]) assert.equal(result.output.includes(hidden), false);
+  }
+});

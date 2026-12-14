@@ -90,7 +90,10 @@ async function getMetadata(label, path, account, token, fetchImpl, timeoutMs) {
       const bytes = Buffer.concat(chunks); const data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
       if (httpFailure) {
         const codes = errorCodes(data);
-        return codes.length ? { ...httpFailure, error_codes: codes } : httpFailure;
+        // Code 9999 alone is ambiguous. Match this fixed symbolic prefix on the SAME error, never output its text.
+        const accessNotEnabled = label === 'access_organization' && codes.includes(9999) && data.errors.some((item) =>
+          item?.code === 9999 && typeof item.message === 'string' && item.message.startsWith('access.api.error.not_enabled:'));
+        return { ...httpFailure, ...(codes.length ? { error_codes: codes } : {}), ...(accessNotEnabled ? { access_not_enabled: true } : {}) };
       }
       if (data?.success !== true || !Object.hasOwn(data, 'result')) return { status: 'api_error' };
       return projection(label, data.result, data.result_info);
