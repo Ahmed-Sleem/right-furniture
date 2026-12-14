@@ -96,10 +96,16 @@ async function main(env = process.env, fetchImpl = fetch, args = process.argv.sl
     return { code: 1, output: 'Read-only discovery refused: check reviewed revision and Repository secret configuration. Values are not logged.' };
   }
 }
-module.exports = { checkRevision, discover, main };
+// GitHub check annotations are readable through api.github.com even where external log downloads are unavailable.
+// Only main's sanitized projection/refusal is passed here, and workflow-command control characters are escaped.
+function githubNotice(output) {
+  return '::notice title=Cloudflare read-only metadata::' + output.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A');
+}
+module.exports = { checkRevision, discover, main, githubNotice };
 if (require.main === module) {
   main().then(async ({ code, output }) => {
     console.log(output);
+    if (process.env.GITHUB_ACTIONS === 'true') console.log(githubNotice(output));
     if (process.env.GITHUB_STEP_SUMMARY) {
       try { await appendFile(process.env.GITHUB_STEP_SUMMARY, `\n### Cloudflare read-only discovery\n\n\`\`\`json\n${output}\n\`\`\`\n\nObserved metadata only; not a deployment, complete inventory or security acceptance.\n`); }
       catch { console.error('Unable to write the sanitized job summary.'); process.exitCode = 1; return; }

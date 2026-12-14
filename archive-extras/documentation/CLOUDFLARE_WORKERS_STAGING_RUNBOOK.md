@@ -83,3 +83,6 @@ Paymob remains disabled and last. Scheduler/cron activation and retention deleti
 - [GitHub Actions deployment authentication](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
 
 Read these alongside [WORKER_PACKAGE.md](../backend/WORKER_PACKAGE.md), [explicit application bindings](../backend/WORKER_APPLICATION_BINDINGS.md), [the launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md) and map§3.51. References establish supported mechanisms, not proof that this account is configured or every service is free.
+
+
+Read-only observability correction: initial exact-successful-code CI49181071396/commit3c0a0aeb62b3cf7228a4139830abe3256dd95ed1 was followed by authorized manual discovery49181497006. Revision preflight passed; metadata step failed. Raw logs download redirects to hosts unavailable to this sandbox, so no result/credential/service diagnosis is inferred from exit1. Add only a fixed-title GitHub notice containing the already-sanitized projection/refusal, with workflow-command controls escaped; retrieve that notice through check-run annotations on api.github.com. No new repository/cloud permission, artifact upload, secret dump, response body or resource mutation. Retest/fault/central/republish/re-dispatch authorized safe GETs before claiming actual Cloudflare observations.

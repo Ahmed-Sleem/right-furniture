@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { discover, main, checkRevision } = require('../scripts/cloudflare-read-only.cjs');
+const { discover, main, checkRevision, githubNotice } = require('../scripts/cloudflare-read-only.cjs');
 const env = { EXPECTED_SHA: 'a'.repeat(40), GITHUB_SHA: 'a'.repeat(40), CLOUDFLARE_ACCOUNT_ID: 'b'.repeat(32), CLOUDFLARE_API_TOKEN: 'synthetic-token-not-a-real-credential' };
 const privateText = 'PRIVATE_PROVIDER_ACCOUNT_ORIGIN_PASSWORD_EMAIL';
 const envelope = (result) => Response.json({ success: true, result, errors: [{ message: privateText }] });
@@ -97,4 +97,15 @@ test('metadata projection rejects malformed hostnames and oversized/poisoned lis
     assert.equal(Object.values(result.observations)[index].status, 'invalid_result');
     assert.equal(JSON.stringify(result).includes('foreign'), false);
   }
+});
+
+
+test('GitHub notice output is sanitized projection only and escapes workflow-command control characters', () => {
+  assert.equal(githubNotice('safe%\r\n::error::not-a-command'), '::notice title=Cloudflare read-only metadata::safe%25%0D%0A::error::not-a-command');
+  const { spawnSync } = require('node:child_process');
+  const result = spawnSync(process.execPath, [path.join(__dirname, '../scripts/cloudflare-read-only.cjs'), '--preflight'], {
+    env: { PATH: process.env.PATH, GITHUB_ACTIONS: 'true', EXPECTED_SHA: env.EXPECTED_SHA, GITHUB_SHA: env.GITHUB_SHA }, encoding: 'utf8',
+  });
+  assert.equal(result.status, 0); assert.ok(result.stdout.includes(githubNotice('Reviewed revision matched; no Cloudflare credentials used.')));
+  assert.equal(result.stdout.includes(env.CLOUDFLARE_API_TOKEN), false);
 });
