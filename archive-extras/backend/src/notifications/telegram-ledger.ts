@@ -52,12 +52,14 @@ export class TelegramDeliveryLedger {
     // A fifth attempt whose sender died becomes a visible terminal failure, not an endless spinner.
     await this.database.query(`UPDATE telegram_delivery_parts SET state = 'dead', lease_id = NULL, lease_until = NULL
       WHERE destination = $1 AND attempts = 5 AND state NOT IN ('accepted', 'dead')
+      AND rf_telegram_event_sendable(event_id)
       AND (lease_until IS NULL OR lease_until <= $2) AND ($3::uuid IS NULL OR event_id = $3);`, [destination, timestamp, eventId ?? null]);
     const leaseId = crypto.randomUUID();
     const result = await this.database.query<{ event_id: string; destination: string; part: number; kind: "text" | "document"; content: string }>(`
       WITH candidate AS (
         SELECT event_id, destination, part FROM telegram_delivery_parts
         WHERE destination = $1 AND ($2::uuid IS NULL OR event_id = $2) AND attempts < 5
+          AND rf_telegram_event_sendable(event_id)
           AND (kind = 'text' OR ($3 AND $2::uuid IS NOT NULL))
           AND ((state IN ('pending', 'retry', 'unknown') AND due_at <= $4) OR (state = 'sending' AND lease_until <= $4))
         ORDER BY due_at, event_id, part LIMIT 1 FOR UPDATE SKIP LOCKED

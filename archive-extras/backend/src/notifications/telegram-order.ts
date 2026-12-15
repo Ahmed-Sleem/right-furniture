@@ -3,7 +3,7 @@ import type { P5OrderDetail } from "../workflows/p5-repository.js";
 import { splitTelegramText } from "./telegram-transport.js";
 
 export const TELEGRAM_ORDER_EVENTS = ["order_requested", "order_contacted", "order_confirmed", "order_completed", "order_cancelled",
-  "cod_collected", "instapay_manually_confirmed", "instapay_manually_rejected", "instapay_proof_awaiting_manual_check", "instapay_receipt_forwarding_requested"] as const;
+  "cod_collected", "instapay_manually_confirmed", "instapay_manually_rejected", "instapay_proof_awaiting_manual_check", "instapay_receipt_forwarding_requested", "instapay_receipt_recovery_authorized"] as const;
 export type TelegramOrderEvent = typeof TELEGRAM_ORDER_EVENTS[number];
 export interface TelegramOrderNotification {
   readonly eventId: string;

@@ -4,11 +4,12 @@ import { claimIdempotency, IdempotencyFingerprintConflictError, IdempotencyRepla
 import { P6ProofCapabilityService, type P6ProofCapabilityClaims } from "../workflows/p6-capability.js";
 import { isAdminActorId } from "../security/admin-contract.js";
 import { isRequestId } from "../request-id.js";
+import { parseTelegramReceiptRecovery } from "../workflows/p6-validation.js";
 import { requireUuid } from "../workflows/p5-validation.js";
 import { P6DomainError, type P6MutationContext } from "../workflows/p6-repository.js";
 import { requireIdempotencyKey } from "../workflows/p4-validation.js";
 import type { P5OrderRepository } from "../workflows/p5-repository.js";
-import { telegramOrderTarget, type TelegramOrderTarget } from "./telegram-events.js";
+import { recordTelegramOrderEvent, telegramOrderTarget, type TelegramOrderTarget } from "./telegram-events.js";
 import { formatTelegramOrder } from "./telegram-order.js";
 import { deliverTelegramPart, TelegramDeliveryLedger } from "./telegram-ledger.js";
 import { TELEGRAM_LIMITS, type TelegramSender } from "./telegram-transport.js";
@@ -20,7 +21,7 @@ export interface TelegramReceiptProgress {
   readonly totalParts: number;
 }
 interface Attempt extends Record<string, unknown> {
-  revision: number | string; id: string; order_id: string; state: string; payment_state: string; method: string; payment_method: string;
+  status: string; manual_instructions_snapshot: unknown; revision: number | string; id: string; order_id: string; state: string; payment_state: string; method: string; payment_method: string;
   public_reference: string; receipt_delivery_mode: string; capability_version: number;
   capability_expires_at: Date | string | null; capability_consumed_at: Date | string | null;
   amount_piastres: number | string; total_piastres: number | string; currency: string; manual_reference: string | null;
@@ -51,7 +52,7 @@ export class TelegramReceiptWorkflow {
     return result.claims;
   }
   private async lockedAttempt(id: string): Promise<Attempt | undefined> {
-    return (await this.database.query<Attempt>(`SELECT a.*, o.public_reference, o.payment_method, o.payment_state, o.total_piastres, o.revision
+    return (await this.database.query<Attempt>(`SELECT a.*, o.public_reference, o.payment_method, o.payment_state, o.total_piastres, o.revision, o.status
       FROM payment_attempts a JOIN orders o ON o.id = a.order_id WHERE a.id = $1 FOR UPDATE OF a, o;`, [id])).rows[0];
   }
   private businessMatches(row: Attempt): boolean {
@@ -73,7 +74,7 @@ export class TelegramReceiptWorkflow {
       && (row.state === "pending" ? attempt.state === "proof_reserved" : ["awaiting_manual_check", "paid", "rejected"].includes(attempt.state));
   }
   private async receipt(claims: P6ProofCapabilityClaims, attempt: Attempt): Promise<Receipt | undefined> {
-    const row = (await this.database.query<Receipt>("SELECT * FROM telegram_receipts WHERE payment_attempt_id = $1;", [claims.attemptId])).rows[0];
+    const row = (await this.database.query<Receipt>("SELECT * FROM telegram_receipts WHERE payment_attempt_id = $1 AND capability_version = $2;", [claims.attemptId, claims.capabilityVersion])).rows[0];
     if (row) {
       if (!this.receiptMatches(row, attempt) || Number(row.capability_version) !== claims.capabilityVersion
         || iso(row.capability_expires_at) !== claims.expiresAt) throw bad();
@@ -151,12 +152,57 @@ export class TelegramReceiptWorkflow {
       const attempt = await this.lockedAttempt(attemptId);
       if (!attempt || !this.businessMatches(attempt)) throw new P6DomainError("not_found");
       if (Number(attempt.revision) !== expectedRevision) throw new P6DomainError("revision_conflict");
-      const receipt = (await this.database.query<Receipt>("SELECT * FROM telegram_receipts WHERE payment_attempt_id = $1;", [attemptId])).rows[0];
+      const receipt = (await this.database.query<Receipt>("SELECT * FROM telegram_receipts WHERE payment_attempt_id = $1 AND capability_version = $2;", [attemptId, Number(attempt.capability_version) - 1])).rows[0];
       if (!receipt || !this.receiptMatches(receipt, attempt)
         || !["proof_reserved", "awaiting_manual_check"].includes(attempt.state)) throw new P6DomainError("invalid_transition");
       // Same finalization and SQL evidence guard as customer status. Never manufacture a lost acknowledgement.
       const changed = await this.finalize(attempt, receipt, context);
       return { paymentState: "awaiting_manual_check", revision: Number(attempt.revision) + (changed ? 1 : 0) };
+    });
+  }
+
+  /** Library-only staff recovery. Caller must authenticate staff and arrange a separately secured customer handoff.
+   * Never expose via code-only lookup, order replay, or automatic customer retry. Old generations stay immutable.
+   */
+  public async recoverForStaff(attemptId: string, input: unknown, context: P6MutationContext): Promise<{
+    readonly paymentState: "awaiting_proof"; readonly revision: number;
+    readonly proofUpload: { readonly capability: string; readonly expiresAt: string };
+  }> {
+    requireUuid(attemptId, "payment attempt ID");
+    const { expectedRevision, reason } = parseTelegramReceiptRecovery(input);
+    if (!isAdminActorId(context.actorId) || !isRequestId(context.requestId)) throw new P6DomainError("invalid_submission");
+    return await withinTransaction(this.database, async () => {
+      const attempt = await this.lockedAttempt(attemptId);
+      if (!attempt || !this.businessMatches(attempt)) throw new P6DomainError("not_found");
+      if (Number(attempt.revision) !== expectedRevision) throw new P6DomainError("revision_conflict");
+      if (!["awaiting_proof", "proof_reserved", "rejected"].includes(attempt.state) || attempt.state !== attempt.payment_state
+        || ["completed", "cancelled"].includes(attempt.status) || !attempt.manual_instructions_snapshot
+        || !Number.isSafeInteger(Number(attempt.capability_version)) || Number(attempt.capability_version) < 1
+        || Number(attempt.capability_version) >= 2147483646 || attempt.capability_expires_at === null) throw new P6DomainError("invalid_transition");
+      const receipt = (await this.database.query<Receipt>("SELECT * FROM telegram_receipts WHERE payment_attempt_id = $1 AND capability_version = $2;",
+        [attemptId, Number(attempt.capability_version) - 1])).rows[0];
+      if (attempt.state === "awaiting_proof" ? attempt.capability_consumed_at !== null || receipt !== undefined
+        : !receipt || !this.receiptMatches(receipt, attempt)) throw new P6DomainError("invalid_transition");
+      if (receipt) {
+        const progress = await this.ledger.status(receipt.event_id, receipt.destination);
+        const inFlight = (await this.database.query<{ active: boolean }>("SELECT rf_telegram_event_inflight($1, $2) AS active;", [receipt.event_id, new Date(this.now()).toISOString()])).rows[0]?.active;
+        if (!progress || inFlight !== false || (attempt.state === "proof_reserved" && progress.state === "accepted")) throw new P6DomainError("invalid_transition");
+      }
+      const id = crypto.randomUUID();
+      const version = Number(attempt.capability_version) + 1;
+      const proofUpload = await this.capabilities.issue({ attemptId, orderReference: attempt.public_reference, capabilityVersion: version });
+      // Record after async signing: a full 24h capability must not exceed the recovery record's 24h bound by clock drift.
+      const timestamp = new Date(this.now()).toISOString();
+      await this.database.query(`INSERT INTO telegram_receipt_recoveries
+        (id,payment_attempt_id,expected_revision,previous_version,next_version,expires_at,previous_event_id,previous_state,reason,actor_id,request_id,created_at)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12);`,
+        [id, attemptId, expectedRevision, Number(attempt.capability_version), version, proofUpload.expiresAt, receipt?.event_id ?? null, attempt.state, reason, context.actorId, context.requestId, timestamp]);
+      await this.database.query(`UPDATE payment_attempts SET state = 'awaiting_proof', capability_version = $2,
+        capability_expires_at = $3, capability_consumed_at = NULL, updated_at = $4 WHERE id = $1;`, [attemptId, version, proofUpload.expiresAt, timestamp]);
+      await this.database.query("UPDATE orders SET payment_state = 'awaiting_proof', revision = revision + 1, updated_at = $2 WHERE id = $1;", [attempt.order_id, timestamp]);
+      await this.event(attempt.order_id, id, "instapay_receipt_recovery_authorized", timestamp, context, reason);
+      await recordTelegramOrderEvent(this.database, this.target, { id, type: "instapay_receipt_recovery_authorized", at: timestamp }, await this.orders.getOrder(attempt.order_id));
+      return { paymentState: "awaiting_proof", revision: expectedRevision + 1, proofUpload };
     });
   }
 
@@ -167,17 +213,17 @@ export class TelegramReceiptWorkflow {
     if (receipt.state === "accepted") return false;
     if (attempt.state !== "proof_reserved" || attempt.payment_state !== "proof_reserved") throw new P6DomainError("invalid_transition");
     const timestamp = new Date(this.now()).toISOString();
-    await this.database.query("UPDATE telegram_receipts SET state = 'accepted', accepted_at = $2 WHERE payment_attempt_id = $1;", [attempt.id, timestamp]);
+    await this.database.query("UPDATE telegram_receipts SET state = 'accepted', accepted_at = $2 WHERE event_id = $1;", [receipt.event_id, timestamp]);
     await this.database.query("UPDATE payment_attempts SET state = 'awaiting_manual_check', updated_at = $2 WHERE id = $1;", [attempt.id, timestamp]);
     await this.database.query("UPDATE orders SET payment_state = 'awaiting_manual_check', revision = revision + 1, updated_at = $2 WHERE id = $1;", [attempt.order_id, timestamp]);
     await this.event(attempt.order_id, crypto.randomUUID(), "instapay_receipt_forwarded", timestamp, context);
     return true;
   }
-  private async event(orderId: string, id: string, type: string, timestamp: string, context?: P6MutationContext): Promise<void> {
+  private async event(orderId: string, id: string, type: string, timestamp: string, context?: P6MutationContext, note: string | null = null): Promise<void> {
     const requestId = context?.requestId ?? "system-telegram-receipt";
     const actorId = context?.actorId ?? null;
-    await this.database.query(`INSERT INTO order_events (id,order_id,event_type,request_id,created_at,actor_id)
-      VALUES ($1,$2,$3,$4,$5,$6);`, [id, orderId, type, requestId, timestamp, actorId]);
+    await this.database.query(`INSERT INTO order_events (id,order_id,event_type,request_id,created_at,actor_id,safe_note)
+      VALUES ($1,$2,$3,$4,$5,$6,$7);`, [id, orderId, type, requestId, timestamp, actorId, note]);
     await this.database.query(`INSERT INTO audit_events (id,action,entity_type,entity_id,request_id,safe_metadata,created_at,actor_id)
       VALUES ($1,$2,'order',$3,$4,'{}'::jsonb,$5,$6);`, [crypto.randomUUID(), type, orderId, requestId, timestamp, actorId]);
   }

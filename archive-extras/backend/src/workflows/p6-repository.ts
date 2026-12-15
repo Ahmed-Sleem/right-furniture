@@ -111,6 +111,8 @@ const REVIEW_SELECT = `
     EXISTS (SELECT 1 FROM proof_objects p WHERE p.payment_attempt_id = a.id AND p.state = 'accepted') AS has_proof,
     a.receipt_delivery_mode,
     EXISTS (SELECT 1 FROM telegram_receipts r WHERE r.payment_attempt_id = a.id AND r.state = 'accepted'
+      AND r.capability_version + 1 = a.capability_version AND a.capability_consumed_at IS NOT NULL
+      AND r.capability_expires_at = a.capability_expires_at
       AND rf_telegram_receipt_complete(r.event_id, r.destination)) AS telegram_forwarded
   FROM payment_attempts a JOIN orders o ON o.id = a.order_id
 `;

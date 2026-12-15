@@ -2,6 +2,10 @@ import { createTelegramReceiptAdminRequestHandler } from "../src/workflows/teleg
 import { TEST_ADMIN_SECURITY_INPUT, createSyntheticAccessFixture } from "./support/access-fixtures.js";
 import { ADMIN_CSRF_COOKIE, ADMIN_CSRF_HEADER } from "../src/security/admin-security.js";
 import { P6_CSRF_TOKEN } from "./support/p6-fixtures.js";
+import { InputValidationError } from "../src/validation.js";
+import { P4ValidationError } from "../src/workflows/p4-validation.js";
+import { PGlite } from "@electric-sql/pglite";
+import { readMigrations } from "../src/persistence/migrations.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { setImmediate } from "node:timers/promises";
@@ -28,10 +32,10 @@ const bytes = new Uint8Array([0, 9, 123, 255]);
 const key = p5Key("telegram-receipt");
 const context = { actorId: "synthetic-staff", requestId: "synthetic-review" };
 const errorCode = (code: P6DomainError["code"]) => (error: unknown) => error instanceof P6DomainError && error.code === code;
-async function fixture(mode: "telegram" | "private" = "telegram") {
-  const database = await createMigratedSyntheticDatabase();
+async function fixture(mode: "telegram" | "private" = "telegram", databaseInput?: PGlite, ttlSeconds = 3600) {
+  const database = databaseInput ?? await createMigratedSyntheticDatabase();
   const sql = pgliteExecutor(database); let time = P5_NOW; const now = () => time;
-  const capabilities = new P6ProofCapabilityService(new Uint8Array(32).fill(71), { now, ttlSeconds: 3600 });
+  const capabilities = new P6ProofCapabilityService(new Uint8Array(32).fill(71), { now, ttlSeconds });
   const receipts = new L4InstapayReceiptService({ mode: "synthetic", instructions: { version: "synthetic-v1", recipientLabel: "Synthetic Recipient", recipientAddress: "receipt@synthetic.test" } }, capabilities);
   const orders = new P5OrderRepository(sql, validateP5WorkflowConfig(TEST_P5_WORKFLOW_INPUT), { now,
     idFactory: createSequenceFactory(), publicReferenceFactory: createOrderReferenceFactory(), telegram: target,
@@ -46,10 +50,10 @@ async function fixture(mode: "telegram" | "private" = "telegram") {
   const orderId = (await sql.query<{ id: string }>("SELECT id FROM orders WHERE public_reference = $1;", [order.reference])).rows[0]!.id;
   let documentOutcome: TelegramOutcome = { kind: "accepted", messageId: 22, fileId: "synthetic_receipt_file" };
   let textOutcome: TelegramOutcome = { kind: "accepted", messageId: 21 };
-  let texts = 0; let documents = 0;
+  let texts = 0; let documents = 0; let expectedDocumentBytes: Uint8Array = bytes;
   const sender: TelegramSender = { destination: target.destination,
     sendText: async () => { texts++; return textOutcome; },
-    sendDocument: async (input) => { documents++; assert.deepEqual(input, bytes); return documentOutcome; } };
+    sendDocument: async (input) => { documents++; assert.deepEqual(input, expectedDocumentBytes); return documentOutcome; } };
   const workflowWith = (db: SqlExecutor = sql, selectedTarget = target, selectedSender = sender) => new TelegramReceiptWorkflow(db, capabilities, orders, selectedTarget, selectedSender, now);
   const workflow = workflowWith();
   const reviews = new P6ProofRepository(sql, { now, telegram: { target, orders } });
@@ -58,7 +62,7 @@ async function fixture(mode: "telegram" | "private" = "telegram") {
   const complete = async () => { let progress = await submit(); for (let n = 0; n < 64 && progress.state !== "sent"; n++) { advance(); progress = await submit(); } assert.equal(progress.state, "sent"); return progress; };
   const event = async () => (await sql.query<{ event_id: string }>("SELECT event_id FROM telegram_receipts WHERE payment_attempt_id = $1;", [attemptId])).rows[0]!.event_id;
   return { database, sql, now, advance, capabilities, claims: claimsResult.claims, capability, order, orderId, attemptId, orders, reviews, workflow, workflowWith, sender, submit, complete, event,
-    counts: () => ({ texts, documents }), setDocument: (outcome: TelegramOutcome) => { documentOutcome = outcome; }, setText: (outcome: TelegramOutcome) => { textOutcome = outcome; } };
+    counts: () => ({ texts, documents }), setExpectedBytes: (input: Uint8Array) => { expectedDocumentBytes = input; }, setDocument: (outcome: TelegramOutcome) => { documentOutcome = outcome; }, setText: (outcome: TelegramOutcome) => { textOutcome = outcome; } };
 }
 
 test("Telegram receipt completion requires every detail and document ack; metadata-only review never claims private proof or paid", async () => {
@@ -601,5 +605,247 @@ test("Protected reconciliation HTTP projects saved-ack success and safe conflict
     }
     assert.deepEqual(s.counts(), { texts: 1, documents: 0 });
     assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int AS n FROM audit_events WHERE actor_id IS NOT NULL AND action = 'instapay_receipt_forwarded';")).rows[0]!.n, 1);
+  } finally { await s.database.close(); }
+});
+
+const recoveryInput = (revision: number) => ({ expected_revision: revision, reason: "Customer contacted by phone; deliberate receipt correction.", customer_contact_confirmed: true, duplicate_delivery_acknowledged: true });
+async function completeRecovered(s: Awaited<ReturnType<typeof fixture>>, capability: string, input = bytes) {
+  let result = await s.workflow.submit(capability, s.order.reference, p5Key("recovered"), input);
+  for (let n = 0; result.state !== "sent" && n < 64; n++) { s.advance(); result = await s.workflow.submit(capability, s.order.reference, p5Key("recovered"), input); }
+  assert.equal(result.state, "sent");
+}
+
+test("Recovery reauthorizes expired unused customer scope explicitly without a new order or automatic payment", async () => {
+  const s = await fixture();
+  try {
+    s.advance(3600001); const before = await s.orders.getOrder(s.orderId); const counts = s.counts();
+    const result = await s.workflow.recoverForStaff(s.attemptId, recoveryInput(0), staffRecoveryContext);
+    assert.equal(result.paymentState, "awaiting_proof"); assert.equal(result.revision, 1); assert.deepEqual(s.counts(), counts);
+    const initialOnly = new L4InstapayReceiptService({ mode: "synthetic", instructions: { version: "synthetic-v1", recipientLabel: "Synthetic Recipient", recipientAddress: "receipt@synthetic.test" } }, s.capabilities);
+    assert.deepEqual(await initialOnly.replay(s.sql, s.order.reference, s.now()), { kind: "support_required" }, "old checkout replay must never hand out recovery authority");
+    const verified = await s.capabilities.verify(result.proofUpload.capability); assert.equal(verified.kind, "valid");
+    if (verified.kind === "valid") { assert.equal(verified.claims.capabilityVersion, 2); assert.equal(verified.claims.attemptId, s.attemptId); }
+    await assert.rejects(() => s.submit(), errorCode("capability_expired"));
+    const current = await s.orders.getOrder(s.orderId); assert.equal(current.reference, before.reference); assert.deepEqual(current.lines, before.lines); assert.equal(current.totalPiastres, before.totalPiastres); assert.equal(current.status, before.status);
+    await assert.rejects(() => s.workflow.recoverForStaff(s.attemptId, recoveryInput(0), staffRecoveryContext), errorCode("revision_conflict"));
+    await completeRecovered(s, result.proofUpload.capability);
+    assert.equal((await s.reviews.getReviewAttempt(s.attemptId)).canConfirm, true);
+    assert.equal((await s.orders.getOrder(s.orderId)).paymentState, "awaiting_manual_check");
+    assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int AS n FROM orders;")).rows[0]!.n, 1);
+    assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int AS n FROM payment_attempts;")).rows[0]!.n, 1);
+    const record = (await s.sql.query<{ reason: string; actor_id: string; request_id: string; previous_event_id: string | null }>("SELECT * FROM telegram_receipt_recoveries;")).rows[0]!;
+    assert.equal(record.reason, recoveryInput(0).reason); assert.equal(record.actor_id, staffRecoveryContext.actorId); assert.equal(record.request_id, staffRecoveryContext.requestId); assert.equal(record.previous_event_id, null);
+    assert.equal((await s.sql.query<{ safe_note: string }>("SELECT safe_note FROM order_events WHERE event_type = 'instapay_receipt_recovery_authorized';")).rows[0]!.safe_note, recoveryInput(0).reason);
+    const notice = await s.sql.query<{ content: string }>("SELECT content FROM telegram_delivery_parts WHERE event_id IN (SELECT id FROM telegram_receipt_recoveries);");
+    assert.equal(notice.rows.length, 1); assert.match(notice.rows[0]!.content, /instapay_receipt_recovery_authorized/u); assert.doesNotMatch(notice.rows[0]!.content, /rfp1\./u);
+    assert.ok(notice.rows[0]!.content.includes(s.order.reference));
+    for (const table of ["order_events", "audit_events"]) {
+      const rows = await s.sql.query<{ actor_id: string; request_id: string }>(`SELECT actor_id, request_id FROM ${table} WHERE ${table === "order_events" ? "event_type" : "action"} = 'instapay_receipt_recovery_authorized';`);
+      assert.deepEqual(rows.rows, [{ actor_id: staffRecoveryContext.actorId, request_id: staffRecoveryContext.requestId }]);
+    }
+  } finally { await s.database.close(); }
+});
+
+test("Recovery preserves incomplete unknown and failed generations, fences old tokens and forbids old event sends", async () => {
+  for (const scenario of ["partial", "unknown", "failed"] as const) {
+    const s = await fixture();
+    try {
+      await s.submit();
+      if (scenario !== "partial") { s.advance(); s.setDocument(scenario === "unknown" ? { kind: "unknown" } : { kind: "rejected", reason: "permission" }); await s.submit(); }
+      const eventId = await s.event();
+      const evidence = await s.sql.query("SELECT * FROM telegram_receipts;");
+      const parts = await s.sql.query("SELECT * FROM telegram_delivery_parts WHERE event_id = $1 ORDER BY part;", [eventId]);
+      const counts = s.counts(); const result = await s.workflow.recoverForStaff(s.attemptId, recoveryInput(1), staffRecoveryContext);
+      assert.deepEqual(s.counts(), counts); assert.deepEqual(await s.sql.query("SELECT * FROM telegram_receipts;"), evidence);
+      const ledger = new TelegramDeliveryLedger(s.sql, s.now); s.advance(10001);
+      assert.equal(await ledger.claim(target.destination, eventId, true), undefined);
+      assert.deepEqual(await s.sql.query("SELECT * FROM telegram_delivery_parts WHERE event_id = $1 ORDER BY part;", [eventId]), parts);
+      await assert.rejects(() => s.workflow.check(s.capability, s.order.reference), errorCode("capability_invalid"));
+      await assert.rejects(() => s.submit(), errorCode("capability_invalid"));
+      assert.deepEqual(await s.workflow.check(result.proofUpload.capability, s.order.reference), { state: "pending", acceptedParts: 0, totalParts: 0 });
+      // Bypass the candidate query to exercise the final locked SQL send fence independently.
+      await assert.rejects(() => s.sql.query(`UPDATE telegram_delivery_parts SET state = 'sending', attempts = attempts + 1,
+        lease_id = $2, lease_until = $3 WHERE event_id = $1 AND kind = 'document';`, [eventId, crypto.randomUUID(), new Date(s.now() + 60000).toISOString()]), /superseded Telegram send|immutable Telegram delivery evidence/u);
+      if (scenario === "partial") {
+        const corrected = new Uint8Array([1, 2, 3, 4]); s.setExpectedBytes(corrected);
+        await completeRecovered(s, result.proofUpload.capability, corrected);
+        assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int AS n FROM telegram_receipts;")).rows[0]!.n, 2);
+        assert.deepEqual(await s.sql.query("SELECT * FROM telegram_receipts WHERE event_id = $1;", [eventId]), evidence);
+      }
+    } finally { await s.database.close(); }
+  }
+});
+
+test("Recovery of rejected receipt preserves accepted history without reusing its evidence for manual paid", async () => {
+  const s = await fixture();
+  try {
+    await s.complete(); const eventId = await s.event();
+    const evidence = await s.sql.query("SELECT * FROM telegram_receipts;");
+    await s.reviews.rejectInstapay(s.attemptId, 2, "synthetic mismatch", context);
+    const result = await s.workflow.recoverForStaff(s.attemptId, recoveryInput(3), staffRecoveryContext);
+    assert.equal(result.revision, 4);
+    assert.deepEqual(await s.sql.query("SELECT * FROM telegram_receipts WHERE event_id = $1;", [eventId]), evidence);
+    const review = await s.reviews.getReviewAttempt(s.attemptId); assert.equal(review.telegramReceiptForwarded, false); assert.equal(review.hasProof, false); assert.equal(review.canConfirm, false);
+    await assert.rejects(() => s.reviews.confirmInstapay(s.attemptId, 4, context), errorCode("invalid_transition"));
+    await assert.rejects(() => s.sql.query("UPDATE payment_attempts SET state = 'awaiting_manual_check' WHERE id = $1;", [s.attemptId]), /delivery is not complete|illegal payment transition/u);
+    await assert.rejects(() => s.workflow.check(s.capability, s.order.reference), errorCode("capability_invalid"));
+    await completeRecovered(s, result.proofUpload.capability);
+    assert.equal((await s.orders.getOrder(s.orderId)).paymentState, "awaiting_manual_check");
+    assert.deepEqual(await s.sql.query("SELECT * FROM telegram_receipts WHERE event_id = $1;", [eventId]), evidence);
+    assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int AS n FROM telegram_receipts;")).rows[0]!.n, 2);
+    assert.equal((await s.reviews.getReviewAttempt(s.attemptId)).canConfirm, true);
+  } finally { await s.database.close(); }
+});
+
+test("Recovery refuses active send and complete-unfinalized evidence; expired late acknowledgement stays historical", async () => {
+  const s = await fixture();
+  try {
+    await s.submit(); s.advance(); const ledger = new TelegramDeliveryLedger(s.sql, s.now);
+    const document = await ledger.claim(target.destination, await s.event(), true); assert.ok(document);
+    await assert.rejects(() => s.workflow.recoverForStaff(s.attemptId, recoveryInput(1), staffRecoveryContext), errorCode("invalid_transition"));
+    s.advance(60001);
+    const result = await s.workflow.recoverForStaff(s.attemptId, recoveryInput(1), staffRecoveryContext);
+    assert.equal(await ledger.finish(document, { kind: "accepted", messageId: 91, fileId: "synthetic_late_old" }), true);
+    assert.equal((await s.orders.getOrder(s.orderId)).paymentState, "awaiting_proof");
+    assert.equal((await s.reviews.getReviewAttempt(s.attemptId)).telegramReceiptForwarded, false);
+    await assert.rejects(() => s.sql.query("UPDATE telegram_receipts SET state = 'accepted', accepted_at = now();"), /superseded Telegram receipt/u);
+    assert.equal((await s.workflow.check(result.proofUpload.capability, s.order.reference)).state, "pending");
+  } finally { await s.database.close(); }
+  const complete = await fixture();
+  try {
+    await savedAcknowledgements(complete);
+    await assert.rejects(() => complete.workflow.recoverForStaff(complete.attemptId, recoveryInput(1), staffRecoveryContext), errorCode("invalid_transition"));
+    assert.equal((await complete.workflow.reconcileForStaff(complete.attemptId, 1, staffRecoveryContext)).paymentState, "awaiting_manual_check");
+  } finally { await complete.database.close(); }
+});
+
+test("Recovery validates explicit consent reason revision and authority and refuses private paid review and closed orders", async () => {
+  const s = await fixture();
+  try {
+    const noDatabase: SqlExecutor = { query: async () => { assert.fail("Recovery input must fail before SQL"); }, exec: async () => { assert.fail("Recovery input must fail before transaction"); } };
+    for (const input of [{}, { ...recoveryInput(0), customer_contact_confirmed: false }, { ...recoveryInput(0), duplicate_delivery_acknowledged: false }, { ...recoveryInput(0), unexpected: true }, { ...recoveryInput(-1) }, { ...recoveryInput(0.5) }, { ...recoveryInput(0), reason: " " }, { ...recoveryInput(0), reason: "a".repeat(501) }, { ...recoveryInput(0), reason: "<tag>" }, { ...recoveryInput(0), reason: "bad\u0000note" }]) await assert.rejects(() => s.workflowWith(noDatabase).recoverForStaff(s.attemptId, input, staffRecoveryContext), (error) => error instanceof InputValidationError || error instanceof P4ValidationError);
+    for (const ctx of [{ ...staffRecoveryContext, actorId: "bad actor" }, { ...staffRecoveryContext, requestId: "bad request" }]) await assert.rejects(() => s.workflow.recoverForStaff(s.attemptId, recoveryInput(0), ctx), errorCode("invalid_submission"));
+    await assert.rejects(() => s.workflow.recoverForStaff(s.attemptId, recoveryInput(1), staffRecoveryContext), errorCode("revision_conflict"));
+    await assert.rejects(() => s.workflowWith(noDatabase).recoverForStaff("invalid", recoveryInput(0), staffRecoveryContext), /payment attempt ID/u);
+    await assert.rejects(() => s.workflow.recoverForStaff("10000000-0000-4000-8000-000000000099", recoveryInput(0), staffRecoveryContext), errorCode("not_found"));
+    await s.complete();
+    await assert.rejects(() => s.workflow.recoverForStaff(s.attemptId, recoveryInput(2), staffRecoveryContext), errorCode("invalid_transition"));
+    await s.reviews.confirmInstapay(s.attemptId, 2, context);
+    await assert.rejects(() => s.workflow.recoverForStaff(s.attemptId, recoveryInput(3), staffRecoveryContext), errorCode("invalid_transition"));
+  } finally { await s.database.close(); }
+  const privateStore = await fixture("private");
+  try { await assert.rejects(() => privateStore.workflow.recoverForStaff(privateStore.attemptId, recoveryInput(0), staffRecoveryContext), errorCode("not_found")); }
+  finally { await privateStore.database.close(); }
+  for (const state of ["cancelled", "completed"]) {
+    const closed = await fixture();
+    try {
+      // Legal status path, independent of payment state.
+      await closed.sql.query("UPDATE orders SET status = 'contacted' WHERE id = $1;", [closed.orderId]);
+      if (state === "completed") await closed.sql.query("UPDATE orders SET status = 'confirmed' WHERE id = $1;", [closed.orderId]);
+      await closed.sql.query("UPDATE orders SET status = $2 WHERE id = $1;", [closed.orderId, state]);
+      await assert.rejects(() => closed.workflow.recoverForStaff(closed.attemptId, recoveryInput(0), staffRecoveryContext), errorCode("invalid_transition"));
+    } finally { await closed.database.close(); }
+  }
+});
+
+test("Recovery is atomic with authorization event audit and notification and existing app grants prohibit erasing history", async () => {
+  const s = await fixture();
+  try {
+    await s.submit();
+    for (const table of ["order_events", "audit_events", "telegram_delivery_events"]) {
+      await s.sql.exec(`CREATE FUNCTION synthetic_recovery_fault() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic recovery rollback'; END; $$; CREATE TRIGGER synthetic_recovery_fault BEFORE INSERT ON ${table} FOR EACH ROW EXECUTE FUNCTION synthetic_recovery_fault();`);
+      await assert.rejects(() => s.workflow.recoverForStaff(s.attemptId, recoveryInput(1), staffRecoveryContext), /synthetic recovery rollback/u);
+      assert.equal((await s.orders.getOrder(s.orderId)).revision, 1);
+      assert.equal((await s.orders.getOrder(s.orderId)).paymentState, "proof_reserved");
+      assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int AS n FROM telegram_receipt_recoveries;")).rows[0]!.n, 0);
+      await s.sql.exec(`DROP TRIGGER synthetic_recovery_fault ON ${table}; DROP FUNCTION synthetic_recovery_fault();`);
+    }
+    await s.sql.exec("SET ROLE rf_app;");
+    try {
+      await assert.rejects(() => s.sql.query("UPDATE payment_attempts SET state = 'awaiting_proof', capability_version = capability_version + 1, capability_consumed_at = NULL;"), /requires recovery record/u);
+      const result = await s.workflow.recoverForStaff(s.attemptId, recoveryInput(1), staffRecoveryContext); assert.equal(result.revision, 2);
+      await assert.rejects(() => s.sql.query("UPDATE telegram_receipt_recoveries SET reason = 'changed';"), /permission denied/u);
+      await assert.rejects(() => s.sql.query("DELETE FROM telegram_receipt_recoveries;"), /permission denied/u);
+      await assert.rejects(() => s.sql.query("DELETE FROM telegram_receipts;"), /permission denied/u);
+    } finally { await s.sql.exec("RESET ROLE;"); }
+    await assert.rejects(() => s.sql.query("UPDATE telegram_receipt_recoveries SET reason = 'changed';"), /append-only/u);
+    await assert.rejects(() => s.sql.query("DELETE FROM telegram_receipt_recoveries;"), /append-only/u);
+    assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int AS n FROM telegram_receipts;")).rows[0]!.n, 1);
+  } finally { await s.database.close(); }
+});
+
+test("Recovery forward migration preserves a populated accepted legacy Telegram generation and permits deliberate correction", async () => {
+  const database = new PGlite(); const migrations = await readMigrations();
+  for (const migration of migrations.filter((m) => !m.name.startsWith("0013_"))) await database.exec(migration.sql);
+  const s = await fixture("telegram", database);
+  try {
+    const eventId = crypto.randomUUID(); const timestamp = new Date(s.now()).toISOString();
+    await s.sql.query("UPDATE payment_attempts SET state = 'proof_reserved', capability_version = 2, capability_consumed_at = $1;", [timestamp]);
+    await s.sql.query("UPDATE orders SET payment_state = 'proof_reserved', revision = 1;");
+    await s.sql.query("INSERT INTO order_events (id,order_id,event_type,request_id) VALUES ($1,$2,'instapay_receipt_forwarding_requested','synthetic-old');", [eventId, s.orderId]);
+    const ledger = new TelegramDeliveryLedger(s.sql, s.now); await ledger.enqueue(eventId, target.destination, ["Synthetic historical order details"], "Synthetic historical receipt");
+    await s.sql.query(`INSERT INTO telegram_receipts (payment_attempt_id,event_id,destination,capability_version,capability_expires_at,byte_size,transport_sha256)
+      VALUES ($1,$2,$3,1,$4,4,$5);`, [s.attemptId, eventId, target.destination, s.claims.expiresAt, "a".repeat(64)]);
+    // Seed synthetic acknowledgements using the PRE-0013 ledger/receipt guards; no new sendability function or fake migration shim.
+    const leaseId = crypto.randomUUID();
+    await s.sql.query("UPDATE telegram_delivery_parts SET state = 'sending', attempts = 1, lease_id = $2, lease_until = $3 WHERE event_id = $1;", [eventId, leaseId, new Date(s.now() + 60000).toISOString()]);
+    for (const [part, kind] of [[0, "text"], [1, "document"]] as const) await ledger.finish({ eventId, destination: target.destination, part, kind, content: "synthetic", leaseId }, { kind: "accepted", messageId: part + 70, ...(kind === "document" ? { fileId: "synthetic_historical" } : {}) });
+    await s.sql.query("UPDATE telegram_receipts SET state = 'accepted', accepted_at = $1;", [timestamp]);
+    await s.sql.query("UPDATE payment_attempts SET state = 'awaiting_manual_check';");
+    await s.sql.query("UPDATE orders SET payment_state = 'awaiting_manual_check', revision = 2;");
+    const receipt = await s.sql.query("SELECT * FROM telegram_receipts;");
+    const parts = await s.sql.query("SELECT * FROM telegram_delivery_parts WHERE event_id = $1 ORDER BY part;", [eventId]);
+    await s.sql.exec(migrations.find((m) => m.name.startsWith("0013_"))!.sql);
+    assert.deepEqual(await s.sql.query("SELECT * FROM telegram_receipts;"), receipt);
+    assert.deepEqual(await s.sql.query("SELECT * FROM telegram_delivery_parts WHERE event_id = $1 ORDER BY part;", [eventId]), parts);
+    assert.equal((await s.reviews.getReviewAttempt(s.attemptId)).canConfirm, true);
+    await s.reviews.rejectInstapay(s.attemptId, 2, "synthetic historical mismatch", context);
+    const result = await s.workflow.recoverForStaff(s.attemptId, recoveryInput(3), staffRecoveryContext);
+    await completeRecovered(s, result.proofUpload.capability);
+    assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int AS n FROM telegram_receipts;")).rows[0]!.n, 2);
+    assert.deepEqual(await s.sql.query("SELECT * FROM telegram_receipts WHERE event_id = $1;", [eventId]), receipt);
+  } finally { await s.database.close(); }
+});
+
+test("Recovery SQL authority rejects malformed generations and live sending masked by another failed part", async () => {
+  const s = await fixture();
+  try {
+    await s.submit(); const eventId = await s.event();
+    const timestamp = new Date(s.now()).toISOString();
+    const recoveryEvent = crypto.randomUUID();
+    await s.sql.query("INSERT INTO order_events (id,order_id,event_type,actor_id,request_id) VALUES ($1,$2,'instapay_receipt_recovery_authorized',$3,$4);", [recoveryEvent, s.orderId, staffRecoveryContext.actorId, staffRecoveryContext.requestId]);
+    const good: unknown[] = [recoveryEvent, s.attemptId, 1, 2, 3, new Date(s.now() + 3600000).toISOString(), eventId, "proof_reserved", "Synthetic guarded correction", staffRecoveryContext.actorId, staffRecoveryContext.requestId, timestamp];
+    const insert = (values: unknown[]) => s.sql.query(`INSERT INTO telegram_receipt_recoveries
+      (id,payment_attempt_id,expected_revision,previous_version,next_version,expires_at,previous_event_id,previous_state,reason,actor_id,request_id,created_at)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12);`, values);
+    for (const [index, value] of [[2, 0], [3, 1], [6, null], [7, "rejected"]] as const) {
+      const changed = [...good]; changed[index] = value;
+      await assert.rejects(() => insert(changed), /invalid Telegram recovery authority|quiescent evidence/u);
+    }
+    // Force a text to final refusal while a document lease is active: aggregate status prioritizes dead over sending.
+    // Use a new receipt where the text has failed and claim the still-pending document directly.
+    const firstRecovery = await s.workflow.recoverForStaff(s.attemptId, recoveryInput(1), staffRecoveryContext);
+    s.setText({ kind: "rejected", reason: "permission" }); s.advance();
+    await s.workflow.submit(firstRecovery.proofUpload.capability, s.order.reference, p5Key("masked"), bytes);
+    const currentEvent = (await s.sql.query<{ event_id: string }>("SELECT event_id FROM telegram_receipts ORDER BY capability_version DESC LIMIT 1;")).rows[0]!.event_id;
+    const leaseId = crypto.randomUUID();
+    await s.sql.query("UPDATE telegram_delivery_parts SET state = 'sending', attempts = 1, lease_id = $2, lease_until = $3 WHERE event_id = $1 AND kind = 'document';", [currentEvent, leaseId, new Date(s.now() + 60000).toISOString()]);
+    assert.equal((await new TelegramDeliveryLedger(s.sql, s.now).status(currentEvent, target.destination))!.state, "dead");
+    await assert.rejects(() => s.workflow.recoverForStaff(s.attemptId, recoveryInput(3), staffRecoveryContext), errorCode("invalid_transition"));
+    assert.equal((await s.orders.getOrder(s.orderId)).revision, 3);
+  } finally { await s.database.close(); }
+});
+
+
+test("Recovery maximum capability lifetime tolerates clock advancement during asynchronous signing", async () => {
+  const s = await fixture("telegram", undefined, 86400);
+  try {
+    const issue = s.capabilities.issue.bind(s.capabilities);
+    s.capabilities.issue = async (input) => { s.advance(5); return await issue(input); };
+    const result = await s.workflow.recoverForStaff(s.attemptId, recoveryInput(0), staffRecoveryContext);
+    const record = (await s.sql.query<{ expires_at: Date; created_at: Date }>("SELECT expires_at, created_at FROM telegram_receipt_recoveries;")).rows[0]!;
+    assert.equal(new Date(record.expires_at).getTime() - new Date(record.created_at).getTime(), 86400000);
+    assert.equal(result.proofUpload.expiresAt, new Date(record.expires_at).toISOString());
+    assert.equal((await s.capabilities.verify(result.proofUpload.capability)).kind, "valid");
   } finally { await s.database.close(); }
 });
