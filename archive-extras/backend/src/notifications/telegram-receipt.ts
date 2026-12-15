@@ -12,6 +12,7 @@ import { TELEGRAM_LIMITS, type TelegramSender } from "./telegram-transport.js";
 
 export interface TelegramReceiptProgress {
   readonly state: "pending" | "sending" | "sent" | "retry" | "uncertain" | "failed";
+  readonly retryAfterSeconds?: number;
   readonly acceptedParts: number;
   readonly totalParts: number;
 }
@@ -131,7 +132,8 @@ export class TelegramReceiptWorkflow {
         return { state: "sent", acceptedParts: progress.accepted, totalParts: progress.parts };
       }
       const state = progress.state === "dead" ? "failed" : progress.state === "unknown" ? "uncertain" : progress.state;
-      return { state, acceptedParts: progress.accepted, totalParts: progress.parts };
+      return { state, acceptedParts: progress.accepted, totalParts: progress.parts,
+        ...(state === "retry" ? { retryAfterSeconds: await this.ledger.retryAfterSeconds(receipt.event_id, receipt.destination) } : {}) };
     });
   }
   private async event(orderId: string, id: string, type: string, timestamp: string): Promise<void> {

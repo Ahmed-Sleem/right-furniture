@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { setImmediate } from "node:timers/promises";
+import { createTelegramReceiptRequestHandler, TELEGRAM_RECEIPT_STATUS_ACTION, type TelegramReceiptHttpDependencies } from "../src/workflows/telegram-receipt-http.js";
+import { P6_PROOF_ACTION } from "../src/workflows/p6-proof-contract.js";
+import { P6_MULTIPART_BODY_LIMIT } from "../src/workflows/receipt-multipart.js";
 import type { SqlExecutor } from "../src/database-boundary.js";
 import { TelegramReceiptWorkflow } from "../src/notifications/telegram-receipt.js";
 import { TelegramDeliveryLedger } from "../src/notifications/telegram-ledger.js";
@@ -303,4 +307,131 @@ test("Telegram receipt finalization rollback is repaired by scoped status withou
     const counts = s.counts(); assert.equal((await s.workflow.check(s.capability, s.order.reference)).state, "sent");
     assert.deepEqual(s.counts(), counts); assert.equal((await s.orders.getOrder(s.orderId)).revision, 2);
   } finally { await s.database.close(); }
+});
+
+
+function receiptRequest(reference: string, capability: string, statusOnly = false, headers: Record<string, string> = {}, extra?: (form: FormData) => void) {
+  const form = new FormData(); form.append("capability", capability); form.append("turnstile_token", "synthetic-turnstile");
+  if (!statusOnly) form.append("proof", new Blob([bytes], { type: "application/octet-stream" }), "opaque.bin");
+  extra?.(form);
+  return new Request(`https://${TEST_P5_WORKFLOW_INPUT.expectedPublicHost}/api/v1/public/orders/${reference}/instapay-receipt${statusOnly ? "/status" : ""}`, {
+    method: "POST", headers: { Host: TEST_P5_WORKFLOW_INPUT.expectedPublicHost, Origin: `https://${TEST_P5_WORKFLOW_INPUT.expectedPublicHost}`,
+      "Idempotency-Key": key, "Sec-Fetch-Site": "same-origin", ...headers }, body: form,
+  });
+}
+function receiptHandler(dependencies: Partial<TelegramReceiptHttpDependencies> = {}) {
+  return createTelegramReceiptRequestHandler(validateP5WorkflowConfig(TEST_P5_WORKFLOW_INPUT), {
+    rateLimiter: { consume: async () => true },
+    turnstileVerifier: { verify: async (input) => ({ success: true, action: input.expectedAction, hostname: input.expectedHostname }) },
+    withWorkflow: async (_signal, work) => await work({ submit: async () => ({ state: "sent", acceptedParts: 2, totalParts: 2 }), check: async () => ({ state: "pending", acceptedParts: 0, totalParts: 0 }) }),
+    ...dependencies,
+  });
+}
+
+test("Telegram HTTP live relay forwards opaque bytes through real domain and reports sent only after all persisted parts", async () => {
+  const s = await fixture();
+  try {
+    const began = Date.now(); let closes = 0; let checks = 0;
+    const handler = receiptHandler({ withWorkflow: async (signal, work) => {
+      const sql: SqlExecutor = { query: async (statement, values) => { signal.throwIfAborted(); return await s.sql.query(statement, values); }, exec: async (statement) => { signal.throwIfAborted(); await s.sql.exec(statement); } };
+      const workflow = s.workflowWith(sql);
+      try { return await work({ submit: async (...args) => { s.advance(Date.now() - began); return await workflow.submit(...args); }, check: async (...args) => { checks++; return await workflow.check(...args); } }); }
+      finally { closes++; }
+    } });
+    const response = await handler(receiptRequest(s.order.reference, s.capability)); assert.equal(response.status, 200);
+    const body = await response.json(); assert.deepEqual(body.data, { reference: s.order.reference, delivery: { state: "sent", accepted_parts: 2, total_parts: 2 } });
+    assert.deepEqual(s.counts(), { texts: 1, documents: 1 }); assert.equal(closes, 1);
+    assert.equal((await s.orders.getOrder(s.orderId)).paymentState, "awaiting_manual_check"); assert.equal((await s.reviews.getReviewAttempt(s.attemptId)).hasProof, false);
+    const before = s.counts();
+    assert.equal((await handler(receiptRequest(s.order.reference, s.capability))).status, 200); assert.deepEqual(s.counts(), before);
+    assert.equal((await handler(receiptRequest(s.order.reference, s.capability + "x", true))).status, 422); assert.deepEqual(s.counts(), before);
+    const status = await handler(receiptRequest(s.order.reference, s.capability, true)); assert.equal(status.status, 200); assert.equal(checks, 2); assert.deepEqual(s.counts(), before);
+    for (const [name, expected] of [["Cache-Control", "no-store"], ["Referrer-Policy", "no-referrer"], ["X-Content-Type-Options", "nosniff"]]) assert.equal(response.headers.get(name!), expected);
+    assert.doesNotMatch(JSON.stringify(body), /file_id|message_id|capability|token|payment_state|object_key/u);
+  } finally { await s.database.close(); }
+});
+
+test("Telegram HTTP scoped POST status never sends and uses independent action/admission with no file part", async () => {
+  let statusCalls = 0; let submitCalls = 0; const actions: string[] = []; const verified: string[] = [];
+  const handler = receiptHandler({ rateLimiter: { consume: async (input) => { actions.push(input.action); return true; } },
+    turnstileVerifier: { verify: async (input) => { verified.push(input.expectedAction); return { success: true, action: input.expectedAction, hostname: input.expectedHostname }; } },
+    withWorkflow: async (_signal, work) => await work({ check: async (capability, reference) => { statusCalls++; assert.equal(capability, "synthetic-capability"); assert.equal(reference, "RF-ORDER-SYNTHETIC"); return { state: "pending", acceptedParts: 0, totalParts: 0 }; }, submit: async () => { submitCalls++; throw new Error("must not send"); } }) });
+  const response = await handler(receiptRequest("RF-ORDER-SYNTHETIC", "synthetic-capability", true)); assert.equal(response.status, 202);
+  assert.equal(statusCalls, 1); assert.equal(submitCalls, 0); assert.deepEqual(actions, [TELEGRAM_RECEIPT_STATUS_ACTION]); assert.deepEqual(verified, actions);
+  const request = receiptRequest("RF-ORDER-SYNTHETIC", "synthetic-capability", true);
+  assert.equal((await handler(new Request(request.url, { method: "GET", headers: request.headers }))).status, 404); assert.equal(statusCalls, 1);
+  assert.equal((await handler(receiptRequest("RF-ORDER-SYNTHETIC", "synthetic-capability", true, {}, (form) => form.append("proof", new Blob([bytes]), "forbidden.bin")))).status, 400); assert.equal(statusCalls, 1);
+});
+
+test("Telegram HTTP rejects host/origin/query/fetch-site/encoding/key/framing attacks before domain work", async () => {
+  let work = 0; const handler = receiptHandler({ withWorkflow: async () => { work++; throw new Error("unexpected domain"); } });
+  for (const headers of [{ Origin: "https://attacker.test" }, { Host: "attacker.test" }]) assert.equal((await handler(receiptRequest("RF-ORDER-SYNTHETIC", "synthetic", false, headers))).status, 404);
+  for (const headers of [{ "Sec-Fetch-Site": "cross-site" }, { "Content-Encoding": "gzip" }, { "Idempotency-Key": "bad" }, { "Content-Type": "multipart/form-data; boundary=a; boundary=b" }]) assert.equal((await handler(receiptRequest("RF-ORDER-SYNTHETIC", "synthetic", false, headers))).status, 400);
+  const ambiguous = receiptRequest("RF-ORDER-SYNTHETIC", "synthetic");
+  const ambiguousHeaders = new Headers(ambiguous.headers); ambiguousHeaders.set("Content-Type", ambiguousHeaders.get("Content-Type")! + "; boundary=second");
+  assert.equal((await handler(new Request(ambiguous, { headers: ambiguousHeaders }))).status, 400);
+  const valid = receiptRequest("RF-ORDER-SYNTHETIC", "synthetic"); assert.equal((await handler(new Request(valid.url + "?token=forbidden", valid))).status, 400);
+  for (const extra of [(form: FormData) => form.append("capability", "duplicate"), (form: FormData) => form.append("unknown", "field"), (form: FormData) => form.delete("proof")]) {
+    assert.equal((await handler(receiptRequest("RF-ORDER-SYNTHETIC", "synthetic", false, {}, extra))).status, 400);
+  }
+  assert.equal((await handler(receiptRequest("RF-ORDER-SYNTHETIC", "synthetic", false, { "Content-Length": String(P6_MULTIPART_BODY_LIMIT + 1) }))).status, 413);
+  assert.equal(work, 0);
+});
+
+test("Telegram HTTP admission and Turnstile fail closed, keep errors redacted and prevent all workflow construction", async () => {
+  let work = 0; const withWorkflow: TelegramReceiptHttpDependencies["withWorkflow"] = async () => { work++; throw new Error("unexpected domain"); };
+  for (const consume of [async () => false, async () => { throw new Error("SYNTHETIC_PRIVATE_PROVIDER_DIAGNOSTIC"); }]) {
+    const response = await receiptHandler({ withWorkflow, rateLimiter: { consume } })(receiptRequest("RF-ORDER-SYNTHETIC", "synthetic"));
+    assert.equal(response.status, (await consume().catch(() => null)) === false ? 429 : 503); assert.doesNotMatch(await response.text(), /SYNTHETIC_PRIVATE/u);
+  }
+  for (const result of [{ success: false, action: P6_PROOF_ACTION, hostname: TEST_P5_WORKFLOW_INPUT.expectedTurnstileHostname }, { success: true, action: "wrong", hostname: TEST_P5_WORKFLOW_INPUT.expectedTurnstileHostname }, { success: true, action: P6_PROOF_ACTION, hostname: "wrong.test" }]) {
+    const response = await receiptHandler({ withWorkflow, turnstileVerifier: { verify: async () => result } })(receiptRequest("RF-ORDER-SYNTHETIC", "synthetic")); assert.equal(response.status, 422);
+  }
+  let cancelled = 0;
+  const base = receiptRequest("RF-ORDER-SYNTHETIC", "synthetic");
+  const stream = new Request(base.url, { method: "POST", headers: base.headers,
+    body: new ReadableStream({ cancel() { cancelled++; return new Promise<void>(() => {}); } }), duplex: "half" } as RequestInit);
+  const refused = await receiptHandler({ withWorkflow, rateLimiter: { consume: async () => false } })(stream);
+  assert.equal(refused.status, 429); assert.equal(cancelled, 1);
+  assert.equal(work, 0);
+});
+
+test("Telegram HTTP returns honest rate-limit delay and no automatic retry, with safe domain error translation", async () => {
+  const s = await fixture();
+  try {
+    s.setText({ kind: "rejected", reason: "rate_limit", retryAfterSeconds: 120 });
+    const response = await receiptHandler({ withWorkflow: async (_signal, work) => await work(s.workflow) })(receiptRequest(s.order.reference, s.capability));
+    assert.equal(response.status, 202); assert.equal(response.headers.get("Retry-After"), "120");
+    assert.deepEqual((await response.json()).data.delivery, { state: "retry", accepted_parts: 0, total_parts: 2, retry_after_seconds: 120 }); assert.deepEqual(s.counts(), { texts: 1, documents: 0 });
+  } finally { await s.database.close(); }
+  for (const [code, status] of [["capability_invalid", 422], ["capability_expired", 422], ["idempotency_conflict", 409], ["service_unavailable", 503]] as const) {
+    const response = await receiptHandler({ withWorkflow: async () => { throw new P6DomainError(code); } })(receiptRequest("RF-ORDER-SYNTHETIC", "synthetic")); assert.equal(response.status, status); assert.doesNotMatch(await response.text(), /capability|synthetic/u);
+  }
+});
+
+test("Telegram HTTP lifetime cancels a stalled body and prevents late Turnstile/factory callbacks after deadline", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] }); let cancelled = 0; let work = 0;
+  const handler = receiptHandler({ withWorkflow: async () => { work++; throw new Error("late domain"); } });
+  const base = receiptRequest("RF-ORDER-SYNTHETIC", "synthetic");
+  const slow = new Request(base.url, { method: "POST", headers: base.headers, body: new ReadableStream({ cancel() { cancelled++; } }), duplex: "half" } as RequestInit);
+  const responsePromise = handler(slow); await setImmediate(); t.mock.timers.tick(30000);
+  const response = await responsePromise; assert.equal(response.status, 202); assert.deepEqual((await response.json()).data.delivery, { state: "uncertain" }); assert.equal(cancelled, 1); assert.equal(work, 0);
+  let release!: (value: { success: boolean; action: string; hostname: string }) => void;
+  const late = receiptHandler({ withWorkflow: async () => { work++; throw new Error("late domain"); }, turnstileVerifier: { verify: async () => await new Promise((resolve) => { release = resolve; }) } });
+  const pending = late(receiptRequest("RF-ORDER-SYNTHETIC", "synthetic")); await setImmediate(); t.mock.timers.tick(30000); assert.equal((await pending).status, 202);
+  release({ success: true, action: P6_PROOF_ACTION, hostname: TEST_P5_WORKFLOW_INPUT.expectedTurnstileHostname }); await setImmediate(); assert.equal(work, 0);
+});
+
+
+test("Telegram HTTP rejects a late workflow factory and caller disconnect without starting domain work", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] }); let release!: () => void; let domain = 0;
+  const handler = receiptHandler({ withWorkflow: async (_signal, work) => {
+    await new Promise<void>((resolve) => { release = resolve; });
+    return await work({ submit: async () => { domain++; return { state: "sent", acceptedParts: 2, totalParts: 2 }; }, check: async () => { domain++; return { state: "sent", acceptedParts: 2, totalParts: 2 }; } });
+  } });
+  const pending = handler(receiptRequest("RF-ORDER-SYNTHETIC", "synthetic", true)); await setImmediate(); t.mock.timers.tick(30000);
+  assert.equal((await pending).status, 202); release(); await setImmediate(); assert.equal(domain, 0);
+  const controller = new AbortController(); controller.abort();
+  const request = new Request(receiptRequest("RF-ORDER-SYNTHETIC", "synthetic"), { signal: controller.signal });
+  assert.equal((await handler(request)).status, 202); assert.equal(domain, 0);
 });

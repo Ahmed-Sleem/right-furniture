@@ -2,6 +2,8 @@
 import type { SqlExecutor } from "../database-boundary.js";
 import { TELEGRAM_LIMITS, splitTelegramText, telegramDestination, type TelegramOutcome, type TelegramSender } from "./telegram-transport.js";
 
+export const TELEGRAM_GROUP_SPACING_MS = 3100;
+
 export interface TelegramPart {
   readonly eventId: string; readonly destination: string; readonly part: number;
   readonly kind: "text" | "document"; readonly content: string; readonly leaseId: string;
@@ -68,7 +70,7 @@ export class TelegramDeliveryLedger {
       FROM candidate c, slot s WHERE p.event_id = c.event_id AND p.destination = c.destination AND p.part = c.part
         AND s.destination = p.destination
       RETURNING p.event_id, p.destination, p.part, p.kind, p.content;
-    `, [destination, eventId ?? null, withDocument, timestamp, new Date(now + 3100).toISOString(), leaseId, new Date(now + 60_000).toISOString()]);
+    `, [destination, eventId ?? null, withDocument, timestamp, new Date(now + TELEGRAM_GROUP_SPACING_MS).toISOString(), leaseId, new Date(now + 60_000).toISOString()]);
     const row = result.rows[0];
     return row === undefined ? undefined : { eventId: row.event_id, destination: row.destination, part: row.part, kind: row.kind, content: row.content, leaseId };
   }
@@ -96,6 +98,17 @@ export class TelegramDeliveryLedger {
       outcome.kind === "accepted" && part.kind === "document" ? outcome.fileId : null, part.eventId, part.destination, part.part, part.leaseId,
       new Date(now + (retry ?? 0) * 1000).toISOString(), retry !== undefined]);
     return result.rows.length === 1;
+  }
+
+  /** Relative scheduling metadata only; uses persisted provider cooldown/part due times, not a second retry policy. */
+  public async retryAfterSeconds(eventId: string, destination: string): Promise<number> {
+    uuid(eventId); telegramDestination(destination);
+    const result = await this.database.query<{ due: Date | string | null }>(`SELECT min(GREATEST(p.due_at, d.next_send_at)) AS due
+      FROM telegram_delivery_parts p JOIN telegram_destinations d ON d.destination = p.destination
+      WHERE p.event_id = $1 AND p.destination = $2 AND p.state NOT IN ('accepted', 'dead');`, [eventId, destination]);
+    const due = result.rows[0]?.due;
+    if (due == null) throw new Error("Delivery retry schedule is unavailable.");
+    return Math.max(1, Math.ceil((new Date(due).getTime() - this.now()) / 1000));
   }
 
   /** Internal projection only. A later HTTP status route must enforce scoped upload authority. */
