@@ -102,9 +102,11 @@ export class TelegramDeliveryLedger {
   public async status(eventId: string, destination: string): Promise<TelegramEventStatus | undefined> {
     uuid(eventId); telegramDestination(destination);
     const result = await this.database.query<{ state: TelegramEventStatus["state"] | null; count: string; part_count: number }>(`
-      SELECT p.state, count(p.part)::text AS count, e.part_count FROM telegram_delivery_events e
+      SELECT CASE WHEN p.state = 'sending' AND p.lease_until <= $3
+        THEN CASE WHEN p.attempts = 5 THEN 'dead' ELSE 'unknown' END ELSE p.state END AS state,
+        count(p.part)::text AS count, e.part_count FROM telegram_delivery_events e
       LEFT JOIN telegram_delivery_parts p ON p.event_id = e.event_id AND p.destination = e.destination
-      WHERE e.event_id = $1 AND e.destination = $2 GROUP BY p.state, e.part_count;`, [eventId, destination]);
+      WHERE e.event_id = $1 AND e.destination = $2 GROUP BY 1, e.part_count;`, [eventId, destination, new Date(this.now()).toISOString()]);
     if (!result.rows.length) return undefined;
     const counts = new Map(result.rows.map((row) => [row.state, Number(row.count)]));
     const parts = result.rows[0]!.part_count;

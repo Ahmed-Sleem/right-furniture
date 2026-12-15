@@ -36,6 +36,7 @@ export class P5DomainError extends Error {
 export interface P5RepositoryOptions {
   /** Opt-in transaction-only notification capture; no provider call or runtime activation. */
   readonly telegram?: TelegramOrderTarget;
+  readonly instapayReceiptDelivery?: "telegram";
   readonly now?: () => number;
   readonly idFactory?: () => string;
   readonly publicReferenceFactory?: () => string;
@@ -299,6 +300,7 @@ function asCustomerSummary(row: CustomerRow): P5CustomerSummary {
  */
 export class P5OrderRepository {
   private readonly telegram: TelegramOrderTarget | undefined;
+  private readonly instapayReceiptDelivery: "telegram" | undefined;
   private readonly now: () => number;
   private readonly idFactory: () => string;
   private readonly publicReferenceFactory: () => string;
@@ -311,6 +313,8 @@ export class P5OrderRepository {
     options: P5RepositoryOptions = {},
   ) {
     this.telegram = options.telegram === undefined ? undefined : telegramOrderTarget(options.telegram);
+    this.instapayReceiptDelivery = options.instapayReceiptDelivery;
+    if (this.instapayReceiptDelivery && (!this.telegram || !options.instapayReceipts)) throw new Error("Telegram receipt target and initial continuation are required.");
     this.now = options.now ?? Date.now;
     this.idFactory = options.idFactory ?? safeUuidV7;
     this.publicReferenceFactory = options.publicReferenceFactory ?? safePublicReference;
@@ -456,6 +460,7 @@ export class P5OrderRepository {
         try {
           await insertL4InstapayAttempt(this.database, {
             attemptId: this.idFactory(), orderId, amountPiastres: quote.totalPiastres, timestamp,
+            ...(this.instapayReceiptDelivery ? { receiptDelivery: this.instapayReceiptDelivery } : {}),
           }, this.transferCodeFactory);
         } catch (error) {
           if (error instanceof L4TransferCodeUnavailableError) throw new P5DomainError("service_unavailable");

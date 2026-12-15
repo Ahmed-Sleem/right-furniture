@@ -31,6 +31,7 @@ export interface P6ReviewSummary {
   readonly paymentState: P6ReviewState;
   readonly createdAt: string;
   readonly hasProof: boolean;
+  readonly telegramReceiptForwarded?: boolean;
   readonly canConfirm: boolean;
   readonly canReject: boolean;
 }
@@ -80,9 +81,14 @@ export function decodeP6ReviewCursor(input: P6ReviewInput): ReviewCursor | undef
   } catch { throw new P4ValidationError("P6 review cursor is invalid."); }
 }
 
+/** Evidence sources stay distinct: a forwarded receipt is NOT a private proof object. */
+export function p6ReceiptEvidence(mode: string, hasPrivateProof: boolean, telegramForwarded: boolean): boolean {
+  return mode === "private" ? hasPrivateProof : mode === "telegram" && telegramForwarded && !hasPrivateProof;
+}
+
 /** One eligibility rule shared by protected projections and the existing atomic review mutation. */
-export function p6ReviewEligibility(attemptState: string, orderState: string, hasProof: boolean, code: string | null) {
-  const canReject = attemptState === "awaiting_manual_check" && orderState === "awaiting_manual_check" && hasProof;
+export function p6ReviewEligibility(attemptState: string, orderState: string, hasReviewEvidence: boolean, code: string | null) {
+  const canReject = attemptState === "awaiting_manual_check" && orderState === "awaiting_manual_check" && hasReviewEvidence;
   return { canConfirm: canReject && code !== null && code.length > 0, canReject };
 }
 
@@ -93,6 +99,7 @@ export function projectP6Review(summary: P6ReviewSummary) {
     order_status: summary.orderStatus, revision: summary.revision, transfer_code: summary.transferCode,
     expected_amount_piastres: summary.expectedAmountPiastres, currency: summary.currency,
     payment_state: summary.paymentState, created_at: summary.createdAt, has_proof: summary.hasProof,
+    ...(summary.telegramReceiptForwarded === undefined ? {} : { telegram_receipt_forwarded: summary.telegramReceiptForwarded }),
     can_confirm: summary.canConfirm, can_reject: summary.canReject,
   };
 }
