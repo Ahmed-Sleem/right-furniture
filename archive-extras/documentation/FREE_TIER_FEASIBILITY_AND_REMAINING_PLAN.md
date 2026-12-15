@@ -1,5 +1,7 @@
 # Free-tier feasibility, dashboard analytics, and the complete remaining launch plan
 
+**Chunk37 receipt-option research:** [INSTAPAY_RECEIPT_OPTIONS_RESEARCH.md](INSTAPAY_RECEIPT_OPTIONS_RESEARCH.md) compares no-upload, optional-upload and browser compression/cropping. Recommended simpler launch: NO receipt-image upload, ONLY if reliable staff received-transfer matching/dedup is proved and owner explicitly approves the scope change. “What if” is not consent: existing2MiB proof requirement/source/eligibility unchanged; do not disable guards, claim image blockers solved, or start DO port by inertia before this decision. Staff-triggered analytics is now explicitly preferred by owner; no polling/tracker. COD+InstaPay, two exact separate free hosts/same build, no-card and all remaining tests/audit/late-product/launch gates continue.
+
 **Version:** 1.0 · **Reviewed:** 2026-11-29 · **Chunk36**
 **Authority:** current evidence/remaining-work overlay to [Cloudflare/GitHub-only plan](CLOUDFLARE_GITHUB_ONLY_PLAN.md) and [complete business/application contract](COMPLETE_APPLICATION_LAUNCH_PLAN.md). Preserves the59 feature/code-owner obligations and34 routes; does not mark proposed implementation as done. Later owner instructions supersede historical Paymob-last/provider/account directions.
 

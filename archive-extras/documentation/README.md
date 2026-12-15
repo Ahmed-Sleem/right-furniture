@@ -1,5 +1,7 @@
 # RIGHT FURNITURE documentation
 
+**Chunk37 receipt-option research:** [INSTAPAY_RECEIPT_OPTIONS_RESEARCH.md](INSTAPAY_RECEIPT_OPTIONS_RESEARCH.md) compares no-upload, optional-upload and browser compression/cropping. Recommended simpler launch: NO receipt-image upload, ONLY if reliable staff received-transfer matching/dedup is proved and owner explicitly approves the scope change. “What if” is not consent: existing2MiB proof requirement/source/eligibility unchanged; do not disable guards, claim image blockers solved, or start DO port by inertia before this decision. Staff-triggered analytics is now explicitly preferred by owner; no polling/tracker. COD+InstaPay, two exact separate free hosts/same build, no-card and all remaining tests/audit/late-product/launch gates continue.
+
 ## Current chunk36 override — verified feasibility and complete remaining launch scope
 
 [FREE_TIER_FEASIBILITY_AND_REMAINING_PLAN.md](FREE_TIER_FEASIBILITY_AND_REMAINING_PLAN.md) is the current evidence/remaining-work overlay: actual local workerd D1/SQLiteDO2MiB/atomicity experiments, dashboard analytics trigger/query-budget analysis, ALL inherited gaps/decisions/testing/audit phases and late additional-product intake. **Launch COD and InstaPay ONLY. Paymob is future-only, not a launch prerequisite or final task.** Older Paymob-last/merchant/sandbox instructions below are historical and superseded for this release. Existing dormant safety code remains disabled; no card/provider work required now.
