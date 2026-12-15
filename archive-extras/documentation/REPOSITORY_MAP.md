@@ -1,7 +1,7 @@
 # RIGHT FURNITURE — Repository Map
 
 **Version:** 1.54 — living implementation map
-**Last manually checked:** 2026-11-29, chunk34 zero-cost architecture/deployment planning review (not the postponed formal application audit)
+**Last manually checked:** 2026-11-29, chunk35 Cloudflare/GitHub-only no-card planning/self-review (not the postponed formal application audit)
 **Update rule:** update this map in every implementation phase when a route owner, runtime boundary, source root, generated artifact, test seam, permanent record, or phase status changes. This is a navigation/evidence aid; current source and the [complete launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md) remain authoritative.
 
 ---
@@ -1130,6 +1130,15 @@ Preparation/request comparison: unchanged updated-token retry done; official aut
 
 ### 3.56 Chunk34 — zero-cost plan, requirements trace and blocked decisions
 
-[ZERO_COST_DEPLOYMENT_PLAN.md](ZERO_COST_DEPLOYMENT_PLAN.md) v1.0 is the current deployment/cost overlay to L0–L11, with F01–F18 preservation trace, C0–C6 statuses, Z0–Z10 fully gated phase cards and official research/limits. Strict $0 supersedes metered-R2 activation; Supabase private REST storage is only the first feasibility candidate. Atomic create-once/typed zero-byte fence/private-read/timeout/recovery parity and hosted Free CPU fit remain OPEN, not drop-in or local-test guarantees. External-provider approval, Access payment-method consent and two same-artifact Worker staging deployments are unresolved; exact distinct public/admin hosts and the one application/security/domain model remain. Backup includes independent encrypted DB AND private bytes/manifest/restore; no fake free availability or paid fallback.
+**Historical checkpoint, superseded by§3.57:** [ZERO_COST_DEPLOYMENT_PLAN.md](ZERO_COST_DEPLOYMENT_PLAN.md) v1.0 was the deployment/cost overlay to L0–L11, with F01–F18 preservation trace, C0–C6 statuses, Z0–Z10 fully gated phase cards and official research/limits. Strict $0 supersedes metered-R2 activation; Supabase private REST storage is only the first feasibility candidate. Atomic create-once/typed zero-byte fence/private-read/timeout/recovery parity and hosted Free CPU fit remain OPEN, not drop-in or local-test guarantees. External-provider approval, Access payment-method consent and two same-artifact Worker staging deployments are unresolved; exact distinct public/admin hosts and the one application/security/domain model remain. Backup includes independent encrypted DB AND private bytes/manifest/restore; no fake free availability or paid fallback.
 
 Next Z0 source-only feasibility/decisions; no cloud/token call/provision/deploy/billing/Access change or resumed formal application audit in this chunk. Canonical private-r2/worker-hyperdrive-pg/inactive defaults/source/SQL/dependencies/workflows are unchanged. Existing chronology§3.55 remains evidence, not instruction to enable R2. Current new decision/evidence test lives in `development/tests/backend-plan.test.js`, reused by central verify. Publication/verification receipts are in the four working records; all22 owner checkboxes unchanged, Paymob disabled/last.
+
+
+### 3.57 Chunk35 — Cloudflare/GitHub-only no-card target and detailed feature/code inventory
+
+[CLOUDFLARE_GITHUB_ONLY_PLAN.md](CLOUDFLARE_GITHUB_ONLY_PLAN.md) v1.0 is current target; [previous chunk34 proposal](ZERO_COST_DEPLOYMENT_PLAN.md) is explicitly superseded/historical. Latest owner rejects external providers/payment methods, not just invoices. Target recommendation: Workers Free/static+D1Free private records/receipt chunks+TurnstileFree, proposed real GitHub staff sessions, distinct free origins with identical application artifact. Current source is STILL PG/Hyperdrive/R2/Access; no automatic port or no-card fit claim. D1 batch semantics/PG-role differences,2MiB multi-row proof/fence atomicity/restore, real10msCPU, staff login/recovery and59 actual feature/code owners are explicit gates in A0–A9. One-host/PWA/push/passkey/$5escapehatch claims are not copied.
+
+Source-only SQLite2MiB/chunk/rollback/fence/two-connection feasibility passed, explicitly not actualD1/Worker CPU/hosted acceptance. GitHub OAuth/Hono/maintained-library research informs target, no dependency/auth code copied. User's self-audit request reviews the recommendation/plan; formal application audit remains after deployed owner tests/fixes and explicit authorization. All22 owner lines and existing business DEC01–13 preserved; Paymob disabled-last; no cloud/token/provision/deploy/SQL/runtime/config/workflow change. Next A0 target choices/implementation scope, not card/account activation. Verification/publication receipts in four working records.
+
+Chunk35 validation receipt: focused42/42;311actual-file faults caught/restored; central199project/378backend/TS/build/audit0/public1/native11/packaged3PASS; exact22owner lines unchanged. Two manual reviews completed, README links restored; early local Node serializationCPU warning is negative indicative evidence and reopens A0 before broad port. Publication receipt in permanent records.

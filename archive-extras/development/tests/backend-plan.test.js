@@ -514,7 +514,7 @@ const zeroCostRequiredControls = [
 
 // These are authority/parity requirements, not an assertion that the plan's
 // future tests have passed. Hosted checks and owner decisions stay external.
-test('zero-cost deployment overlay preserves material cost, consent and recovery controls', () => {
+test('historical zero-cost proposal retains its material cost, consent and recovery controls', () => {
   for (const control of zeroCostRequiredControls) assert.ok(zeroCostPlan.includes(control), `Missing zero-cost control: ${control}`);
   for (let index = 1; index <= 18; index++) {
     const id = `F${String(index).padStart(2, '0')}`;
@@ -522,7 +522,7 @@ test('zero-cost deployment overlay preserves material cost, consent and recovery
   }
 });
 
-test('zero-cost phases have executable entry, scope, reread, automated/manual proof and exit gates', () => {
+test('historical zero-cost phases retain executable entry, scope, reread and proof gates', () => {
   const requiredFields = ['Purpose', 'Entry gate', 'Required reread', 'Build only', 'Must not build', 'Automated proof', 'Manual proof', 'Exit gate and permanent record'];
   for (let index = 0; index <= 10; index++) {
     const card = zeroCostPlan.split(/(?=^### Z\d+ —|^## 9\.)/m).find((section) => section.startsWith(`### Z${index} —`));
@@ -532,11 +532,84 @@ test('zero-cost phases have executable entry, scope, reread, automated/manual pr
   assert.ok(zeroCostPlan.includes('deployment smoke/security checks → owner tests and notes → fixes/retests → explicitly authorized formal audit'));
 });
 
-test('current authoritative navigation points to zero-cost overlay without accepting owner tests', () => {
+test('current authoritative navigation points to Cloudflare GitHub only plan without accepting owner tests', () => {
   for (const name of ['COMPLETE_APPLICATION_LAUNCH_PLAN.md', 'CLOUDFLARE_WORKERS_STAGING_RUNBOOK.md', 'README.md', 'REPOSITORY_MAP.md', 'OWNER_REVIEW_CHECKLIST.md', 'backend/RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md']) {
-    assert.ok(fs.readFileSync(path.join(DOCUMENTATION, name), 'utf8').includes('ZERO_COST_DEPLOYMENT_PLAN.md'), `${name} missing current overlay`);
+    assert.ok(fs.readFileSync(path.join(DOCUMENTATION, name), 'utf8').includes('CLOUDFLARE_GITHUB_ONLY_PLAN.md'), `${name} missing current no-card target`);
   }
   const ownerReview = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
   assert.equal((ownerReview.match(/^- \[ \]/gm) || []).length, 22);
   assert.doesNotMatch(ownerReview, /^- \[[xX]\]/m);
+});
+
+
+const cloudflareOnlyPlanPath = path.join(DOCUMENTATION, 'CLOUDFLARE_GITHUB_ONLY_PLAN.md');
+const cloudflareOnlyPlan = fs.readFileSync(cloudflareOnlyPlanPath, 'utf8');
+const cloudflareOnlyControls = [
+  'Cloudflare and GitHub only; no payment and no payment method added',
+  'No Neon, Supabase, Hyperdrive, R2, Access onboarding or paid escape hatch',
+  'Current source still uses PostgreSQL/Hyperdrive/private R2/Access',
+  'NOT proven on Cloudflare Free',
+  'D02 Replace PostgreSQL/Hyperdrive with D1',
+  'D04 GitHub sign-in for owner + two staff',
+  'No feature/security limit is reduced',
+  'Do not lower the accepted image limit',
+  '2,097,152 bytes',
+  '500 MB PER DATABASE',
+  'Eight groups of8 chunks =8 statements',
+  'zero-row guarded UPDATE is not an error',
+  'No fake no-op transaction shim',
+  'D1 has no rf_app/rf_migrator SQL-role parity',
+  'GitHub deauthorization is not instant application-session revocation',
+  'Time Travel7days',
+  'TWO named Worker deployments of the SAME application artifact',
+  'same-origin cookies/CSP/CSRF are useful but do NOT reproduce public/admin origin isolation',
+  'No repo/user:email/admin scopes',
+  'not64 browser files',
+  'NOT D1',
+  'no PWA/push/passkey feature is silently added',
+  'no new auth SaaS',
+  'RETIRED as target',
+  'Preserved original test-before-audit',
+  'Paymob remains disabled',
+  'All22 owner',
+  'HIGH-RISK candidate',
+  'Early CPU warning',
+  'GAP-D1-DOMAIN-PARITY',
+  'GAP-D1-PRIVATE-PROOFS',
+  'GAP-GITHUB-STAFF-AUTH',
+  'GAP-ZERO-COST-RECOVERY',
+];
+
+test('Cloudflare GitHub only target preserves no-card, source truth and explicit security/data tradeoffs', () => {
+  for (const control of cloudflareOnlyControls) assert.ok(cloudflareOnlyPlan.includes(control), `Missing no-card control: ${control}`);
+  assert.ok(zeroCostPlan.includes('SUPERSEDED / HISTORICAL'));
+  assert.ok(zeroCostPlan.includes('CLOUDFLARE_GITHUB_ONLY_PLAN.md'));
+});
+
+test('Cloudflare only feature inventory has all59 detailed owners with existing source paths and actual symbols', () => {
+  for (const [prefix, count] of [['W', 15], ['C', 18], ['S', 16], ['O', 10]]) {
+    assert.equal((cloudflareOnlyPlan.match(new RegExp(`^\\| ${prefix}\\d{2} `, 'gm')) || []).length, count, `${prefix} feature count`);
+    for (let index = 1; index <= count; index++) assert.match(cloudflareOnlyPlan, new RegExp(`^\\| ${prefix}${String(index).padStart(2, '0')} `, 'm'));
+  }
+  const references = [...cloudflareOnlyPlan.matchAll(/`([^`\n]+\.[a-z]+)::([A-Za-z_]\w*)`/g)];
+  assert.ok(references.length >= 59, 'Each feature must name existing code, not just a proposed file');
+  for (const [, relative, symbol] of references) {
+    assert.ok(relative.startsWith('archive-extras/'), `Expected root-relative code owner: ${relative}`);
+    const source = fs.readFileSync(path.join(ROOT, relative), 'utf8');
+    assert.ok(source.includes(symbol), `Missing actual code symbol: ${relative}::${symbol}`);
+  }
+  for (const name of ['P1_ROUTE_MANIFEST', 'P3_ADMIN_ROUTE_MANIFEST', 'P4_PUBLIC_ROUTE_MANIFEST', 'P4_ADMIN_ROUTE_MANIFEST', 'P5_PUBLIC_ROUTE_MANIFEST', 'P5_ADMIN_ROUTE_MANIFEST', 'P6_PUBLIC_ROUTE_MANIFEST', 'P6_ADMIN_ROUTE_MANIFEST']) {
+    const block = routes.split(`export const ${name} = [`)[1].split('] as const;')[0];
+    for (const [, method, route] of block.matchAll(/method: "([A-Z]+)",\s*path: "([^"]+)"/g)) assert.ok(cloudflareOnlyPlan.includes(`\`${method} ${route}\``), `Missing current API path: ${method} ${route}`);
+  }
+});
+
+test('Cloudflare only phase cards preserve executable gates and owner-test-before-formal-audit order', () => {
+  const fields = ['Purpose', 'Entry gate', 'Required reread', 'Build only', 'Must not build', 'Automated proof', 'Manual proof', 'Exit gate and permanent record'];
+  for (let index = 0; index <= 9; index++) {
+    const card = cloudflareOnlyPlan.split(/(?=^### A\d+ —|^## 11\.)/m).find((section) => section.startsWith(`### A${index} —`));
+    assert.ok(card, `Missing A${index}`);
+    for (const field of fields) assert.ok(card.includes(`**${field}:**`), `A${index} missing ${field}`);
+  }
+  assert.ok(cloudflareOnlyPlan.includes('smoke/security → owner tests/notes → fixes/retests → explicitly authorized formal application audit'));
 });

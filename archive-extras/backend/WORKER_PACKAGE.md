@@ -1,6 +1,6 @@
 # One-Worker package — build/local rehearsal only
 
-**Deployment planning:** [zero-cost overlay](../documentation/ZERO_COST_DEPLOYMENT_PLAN.md) pauses R2 activation. The contracts below accurately describe CURRENT SOURCE (private-r2), not an approved Supabase adapter or two-deployment profile. Replacement/topology remain proposed until explicit decisions and parity tests; no binding/config default changes in planning.
+**Deployment planning:** [Cloudflare + GitHub only/no-card target](../documentation/CLOUDFLARE_GITHUB_ONLY_PLAN.md) supersedes the [historical external-storage proposal](../documentation/ZERO_COST_DEPLOYMENT_PLAN.md). Below describes CURRENT SOURCE (PG/Hyperdrive/private-r2/Access), not a D1/GitHub-session implementation. New persistence/private-chunk/auth/topology profile requires explicit implementation decisions and parity tests. No current binding/default changed by planning.
 
 This is a real opt-in Worker artifact over the existing application, **not deployment authorization**. P0b still blocks connected deployment, bindings/accounts/secrets, public writes, real customers and payments. Legacy Pages and `src/adapters/worker.ts` are unchanged. No deployment script, connected binding ID, recipient, staff identity, hostname, or enabled variable is supplied.
 

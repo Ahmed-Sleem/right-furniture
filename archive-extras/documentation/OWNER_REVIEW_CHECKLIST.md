@@ -1,6 +1,6 @@
 # Your final test and review checklist
 
-Current deployment preparation follows [the zero-cost plan](ZERO_COST_DEPLOYMENT_PLAN.md): no R2 activation, no provider/topology/card-onboarding approval inferred. The22 checkboxes below are unchanged; a new plan is not your testing or acceptance.
+Current deployment preparation follows [the Cloudflare + GitHub only / no-card plan](CLOUDFLARE_GITHUB_ONLY_PLAN.md), not the superseded [external-storage proposal](ZERO_COST_DEPLOYMENT_PLAN.md). D1/private-receipt/GitHub-sign-in changes are proposed, not implemented or approved operational writes. No payment-method request. The22 checkboxes below are unchanged; a plan is not your testing or acceptance.
 
 **Status:** Your testing comes before the formal audit, as you requested. Known implementation finishing and ordinary regression verification are separate from that audit. The formal audit is paused until you return and authorize it. Nothing below is approved or tested on your behalf. All your review items remain pending.
 

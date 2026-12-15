@@ -1,5 +1,7 @@
 # RIGHT FURNITURE — Zero-cost deployment and feature-preservation plan
 
+**SUPERSEDED / HISTORICAL chunk34 proposal.** The owner has now rejected external providers and all payment-method onboarding. Use [CLOUDFLARE_GITHUB_ONLY_PLAN.md](CLOUDFLARE_GITHUB_ONLY_PLAN.md) as current target. This retained research does not authorize Neon/Supabase/Access/R2 or an implementation. Old statuses/phase cards below are historical, not current next actions.
+
 **Version:** 1.0 — researched execution revision, 2026-11-29.
 **Status:** PLAN COMPLETE FOR REVIEW; infrastructure, provider replacement, host topology and operational acceptance remain BLOCKED on the explicit gates below. This is a planning/architecture review, NOT the postponed formal application audit and NOT deployment authorization.
 **Read first:** [complete business/application plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md), [owner decisions](backend/RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md), [backend contract](backend/RIGHT_FURNITURE_BACKEND_CONTRACT.md), [staging runbook](CLOUDFLARE_WORKERS_STAGING_RUNBOOK.md), [single owner checklist](OWNER_REVIEW_CHECKLIST.md), [repository map](REPOSITORY_MAP.md).
