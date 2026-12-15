@@ -1,5 +1,12 @@
 # Cloudflare application staging — free hostname, Actions, explicit approval
 
+## Current zero-cost execution overlay — chunk34, 2026-11-29
+
+The owner now requires **fully free / totally free**, not metered products that happen to include an allowance. [ZERO_COST_DEPLOYMENT_PLAN.md](ZERO_COST_DEPLOYMENT_PLAN.md) v1.0 is the current cost/deployment execution overlay: preserved F01–F18 requirements, C0–C6 decision states, Z0–Z10 phase cards, official-source limits, parity/CPU/backup/host gates and release/rollback. It takes precedence over older “activate R2 next” instructions and historical architecture/source checkpoints; detailed L0–L11/business/security contracts remain binding. **R2 activation is PAUSED.** Retaining Workers/Neon/PostgreSQL/Hyperdrive/Access/Turnstile and evaluating Supabase Free PRIVATE Storage is a recommendation, not an approved migration. External storage, Free Access payment-method onboarding, and two same-artifact Worker deployments for durable separate free hosts remain UNAPPROVED choices. Strict host/auth/receipt/payment/recovery rules are not relaxed.
+
+Next safe action: Z0 source-only feasibility/decision record; significant provider/topology changes require recorded approval, and setup/deploy/migration/security/secrets/billing writes require separate explicit confirmation. Safe metadata reads remain authorized, no blind token-permission retry. Preparation → approved protected free-host deployment → smoke/security → owner tests/notes → fixes/retests → explicitly authorized formal audit → separately approved final custom-domain launch. All22 owner checks remain unchecked; Paymob disabled/last. This is a planning review, not resumption of the formal application audit, no provision/deploy/activation.
+
+
 ## Current authority and sequence
 
 This is the **current application staging runbook**, not the older static Pages recipe. The owner has a domain but defers custom-domain/DNS setup to the **final launch**. Use Cloudflare-provided `workers.dev` hostnames for pre-launch testing. Do not deploy only the static catalogue and call that working checkout/staff staging.
@@ -28,7 +35,7 @@ First publish the reviewed branch and confirm ordinary CI succeeded for that exa
 
 Cloudflare documents the normal hostname as `<worker-name>.<account-subdomain>.workers.dev`. No owned domain or zone/DNS change is required for that URL. It is publicly reachable when enabled; `noindex` is not access control. Establish Access protection before exposing any usable application and verify unauthorized visitors are denied. Keep live customers and real transfers out of staging; only agreed synthetic records/images and visibly non-payable transfer instructions are permitted. Do not bypass Siteverify, accept dummy production keys or add fake staff authentication.
 
-Keep **Workers + PostgreSQL/Hyperdrive + private R2**, the existing real package and strict constructor. Pages/D1 permissions do not authorize an architecture/database migration. “Free” here refers to the supplied hostname: database, R2, Workers limits, Access seats, Turnstile and billing/plan requirements must be checked against this account before any billable operation. Do not enable paid plans/overages without approval.
+Existing source still uses **Workers + PostgreSQL/Hyperdrive + private R2**, the existing real package and strict constructor. Under the current zero-cost overlay, do NOT activate R2: validate the proposed replacement before any approved architecture change. Pages/D1 permissions do not authorize an architecture/database migration. “Free” here refers to the supplied hostname: database, R2, Workers limits, Access seats, Turnstile and billing/plan requirements must be checked against this account before any billable operation. Do not enable paid plans/overages without approval.
 
 ## Required host-mapping proof before executable deployment
 

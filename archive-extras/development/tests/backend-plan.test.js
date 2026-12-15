@@ -479,3 +479,64 @@ test('current Cloudflare research distinguishes legacy metadata migration from d
   }
   for (const url of ['/api/workers/methods/list/', '/api/workers/legacy/scripts/methods/list/', '/api/r2/buckets/methods/list/', '/api/zero-trust/organization/methods/get/']) assert.ok(runbook.includes(url), url);
 });
+
+const zeroCostPlanPath = path.join(DOCUMENTATION, 'ZERO_COST_DEPLOYMENT_PLAN.md');
+const zeroCostPlan = fs.readFileSync(zeroCostPlanPath, 'utf8');
+const zeroCostRequiredControls = [
+  'PLAN COMPLETE FOR REVIEW',
+  'NOT deployment authorization',
+  'evaluate Supabase Free PRIVATE Storage',
+  'Existing one-Worker/private-R2/Neon decisions and source remain unchanged',
+  'Paymob disabled and last',
+  'No custom domain/DNS purchase/setup now',
+  '10 ms CPU/invocation',
+  '100,000 database statements/day/account',
+  'no automatic paid upgrades',
+  'Access Free onboarding currently asks for payment details',
+  'same-key zero-byte typed fence must prevent late image replacement',
+  'Conflict is not absence',
+  'image vs fence both orders',
+  'provider database backup is NOT a backup of private proof bytes',
+  'encrypted independent DB + object-byte/hash manifest backup',
+  'No-payment-method is a separate UNRESOLVED requirement',
+  'preserve every feature and its authority when available',
+  'All22 owner checks remain unchecked',
+  'two same-artifact staging deployments',
+  'not R2 activation or another token-permission retry',
+  'No formal application audit or connected write starts in this planning task',
+  'C2 PROPOSED',
+  'C3 OPEN',
+  'C4 PROPOSED',
+  'GAP-PROOF-STORE-PARITY',
+  'GAP-FREE-COMPUTE',
+  'GAP-ZERO-COST-RECOVERY',
+];
+
+// These are authority/parity requirements, not an assertion that the plan's
+// future tests have passed. Hosted checks and owner decisions stay external.
+test('zero-cost deployment overlay preserves material cost, consent and recovery controls', () => {
+  for (const control of zeroCostRequiredControls) assert.ok(zeroCostPlan.includes(control), `Missing zero-cost control: ${control}`);
+  for (let index = 1; index <= 18; index++) {
+    const id = `F${String(index).padStart(2, '0')}`;
+    assert.match(zeroCostPlan, new RegExp(`^\\| ${id} `, 'm'), `Missing feature owner: ${id}`);
+  }
+});
+
+test('zero-cost phases have executable entry, scope, reread, automated/manual proof and exit gates', () => {
+  const requiredFields = ['Purpose', 'Entry gate', 'Required reread', 'Build only', 'Must not build', 'Automated proof', 'Manual proof', 'Exit gate and permanent record'];
+  for (let index = 0; index <= 10; index++) {
+    const card = zeroCostPlan.split(/(?=^### Z\d+ —|^## 9\.)/m).find((section) => section.startsWith(`### Z${index} —`));
+    assert.ok(card, `Missing phase Z${index}`);
+    for (const field of requiredFields) assert.ok(card.includes(`**${field}:**`), `Z${index} missing ${field}`);
+  }
+  assert.ok(zeroCostPlan.includes('deployment smoke/security checks → owner tests and notes → fixes/retests → explicitly authorized formal audit'));
+});
+
+test('current authoritative navigation points to zero-cost overlay without accepting owner tests', () => {
+  for (const name of ['COMPLETE_APPLICATION_LAUNCH_PLAN.md', 'CLOUDFLARE_WORKERS_STAGING_RUNBOOK.md', 'README.md', 'REPOSITORY_MAP.md', 'OWNER_REVIEW_CHECKLIST.md', 'backend/RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md']) {
+    assert.ok(fs.readFileSync(path.join(DOCUMENTATION, name), 'utf8').includes('ZERO_COST_DEPLOYMENT_PLAN.md'), `${name} missing current overlay`);
+  }
+  const ownerReview = fs.readFileSync(path.join(DOCUMENTATION, 'OWNER_REVIEW_CHECKLIST.md'), 'utf8');
+  assert.equal((ownerReview.match(/^- \[ \]/gm) || []).length, 22);
+  assert.doesNotMatch(ownerReview, /^- \[[xX]\]/m);
+});

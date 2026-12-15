@@ -1,5 +1,7 @@
 # Explicit bound Worker application — code contract, not deployment authorization
 
+**Deployment planning:** [zero-cost overlay](../documentation/ZERO_COST_DEPLOYMENT_PLAN.md) pauses R2 activation. The contracts below accurately describe CURRENT SOURCE (private-r2), not an approved Supabase adapter or two-deployment profile. Replacement/topology remain proposed until explicit decisions and parity tests; no binding/config default changes in planning.
+
 `src/adapters/worker-application.ts:createBoundWorkerApplication` is the single explicit enabled binding constructor over the existing Hono composition. `src/adapters/worker.ts` still exports the inactive P1/default adapter; importing the new module alone performs no I/O. No real hosts, staff list, recipient, binding IDs or secrets belong in this file. The opt-in build/entry/environment parsing, CSP/cache/static package and local workerd rehearsal are now implemented separately in [WORKER_PACKAGE.md](WORKER_PACKAGE.md), reusing this constructor; full integrated release acceptance is still pending.
 
 ## Two deliberate configuration paths

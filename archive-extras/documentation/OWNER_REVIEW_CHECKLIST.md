@@ -1,5 +1,7 @@
 # Your final test and review checklist
 
+Current deployment preparation follows [the zero-cost plan](ZERO_COST_DEPLOYMENT_PLAN.md): no R2 activation, no provider/topology/card-onboarding approval inferred. The22 checkboxes below are unchanged; a new plan is not your testing or acceptance.
+
 **Status:** Your testing comes before the formal audit, as you requested. Known implementation finishing and ordinary regression verification are separate from that audit. The formal audit is paused until you return and authorize it. Nothing below is approved or tested on your behalf. All your review items remain pending.
 
 This is the single owner-facing list of22 pending checks. Technical progress lives in the [repository map](REPOSITORY_MAP.md) and [launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md). **You may review the completed catalogue/copy/style changes in the current-branch preview. No account setup is needed; checkout testing must wait for a separately configured review environment, not unfinished checkout source.** The historical Pages URL may show an older merged revision, not this branch.
@@ -12,7 +14,7 @@ Finish preparation → explicitly approved deployment on free `workers.dev` host
 
 ## Start here — what you can test now
 
-1. Use the current-branch catalogue preview, not a claim that the historical Pages publication contains this revision. On desktop and your phone, browse all five products, variants, quantity controls, search, wishlist, gallery/3D, themes and cart review. Check one-year warranty and bed-only assembly copy; shipping is an estimate until an authoritative checkout quote exists.
+1. Use the current-branch catalogue preview, not a claim that the historical Pages publication contains this revision. On desktop and your phone, browse all seven current candidate products and their variants, quantity controls, search, wishlist, gallery/3D, themes and cart review. Check one-year warranty and bed-only assembly copy; shipping is an estimate until an authoritative checkout quote exists.
 2. Check the intro/image loading, scrolling, keyboard focus, narrow layout/zoom and policy/contact wording. Report device/browser, exact steps, expected/actual result and synthetic-data-only screenshots.
 3. Expect checkout to remain disabled and the public dashboard to have no orders. Do not send money or enter real customer details. Do not mark ordering, proof upload or protected staff checks passed from the static preview.
 4. Return your findings. We fix them and retest before you authorize the formal audit. We will not automatically start audit partB or any other audit part while waiting.

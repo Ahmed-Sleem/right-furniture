@@ -1,5 +1,7 @@
 # One-Worker package — build/local rehearsal only
 
+**Deployment planning:** [zero-cost overlay](../documentation/ZERO_COST_DEPLOYMENT_PLAN.md) pauses R2 activation. The contracts below accurately describe CURRENT SOURCE (private-r2), not an approved Supabase adapter or two-deployment profile. Replacement/topology remain proposed until explicit decisions and parity tests; no binding/config default changes in planning.
+
 This is a real opt-in Worker artifact over the existing application, **not deployment authorization**. P0b still blocks connected deployment, bindings/accounts/secrets, public writes, real customers and payments. Legacy Pages and `src/adapters/worker.ts` are unchanged. No deployment script, connected binding ID, recipient, staff identity, hostname, or enabled variable is supplied.
 
 ## Build and artifacts

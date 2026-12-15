@@ -1,5 +1,12 @@
 # RIGHT FURNITURE — Complete Application, Payment, Operations, and Launch Plan
 
+## Current zero-cost execution overlay — chunk34, 2026-11-29
+
+The owner now requires **fully free / totally free**, not metered products that happen to include an allowance. [ZERO_COST_DEPLOYMENT_PLAN.md](ZERO_COST_DEPLOYMENT_PLAN.md) v1.0 is the current cost/deployment execution overlay: preserved F01–F18 requirements, C0–C6 decision states, Z0–Z10 phase cards, official-source limits, parity/CPU/backup/host gates and release/rollback. It takes precedence over older “activate R2 next” instructions and historical architecture/source checkpoints; detailed L0–L11/business/security contracts remain binding. **R2 activation is PAUSED.** Retaining Workers/Neon/PostgreSQL/Hyperdrive/Access/Turnstile and evaluating Supabase Free PRIVATE Storage is a recommendation, not an approved migration. External storage, Free Access payment-method onboarding, and two same-artifact Worker deployments for durable separate free hosts remain UNAPPROVED choices. Strict host/auth/receipt/payment/recovery rules are not relaxed.
+
+Next safe action: Z0 source-only feasibility/decision record; significant provider/topology changes require recorded approval, and setup/deploy/migration/security/secrets/billing writes require separate explicit confirmation. Safe metadata reads remain authorized, no blind token-permission retry. Preparation → approved protected free-host deployment → smoke/security → owner tests/notes → fixes/retests → explicitly authorized formal audit → separately approved final custom-domain launch. All22 owner checks remain unchecked; Paymob disabled/last. This is a planning review, not resumption of the formal application audit, no provision/deploy/activation.
+
+
 **Version:** 1.1 — audit-driven replacement execution plan, red-team audited
 **Created:** 2026-11-29
 **Status:** L0 and L1 are complete as local/test-only repository work. This plan authorizes no account action, secret, connected infrastructure, public write, customer record, payment, or deployment; P0b/L10 remains the hard real-world activation gate.
