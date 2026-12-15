@@ -1,5 +1,7 @@
 # RIGHT FURNITURE — Backend Contract
 
+**Chunk38 scoped target override:** [Telegram plan](../TELEGRAM_NOTIFICATIONS_AND_RECEIPTS_PLAN.md) records the approved replacement of website-private receipt storage/viewing with bounded Telegram group forwarding, frontend-only image-content checking, dashboard metadata/manual payment actions and no durable image bytes. Older receipt validation/store/viewer/accepted-private-proof requirements below remain current SOURCE history, not the selected future target. Implement cohesive states/contracts/UI/tests, never fake accepted proof or bypass paid authority. No runtime or deployment change made; other business/auth/release gates retained.
+
 **Version:** 1.11 — repository-first target contract, L4 models and synthetic exit reconciled
 
 **Status:** This is the target implementation contract, not a statement that the listed routes are mounted or live. [`../COMPLETE_APPLICATION_LAUNCH_PLAN.md`](../COMPLETE_APPLICATION_LAUNCH_PLAN.md) is the current execution roadmap and takes precedence when it records a gap or later L-phase change. [`RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md`](RIGHT_FURNITURE_BACKEND_OWNER_DECISIONS.md) records completed P0a authorization for local/test-only repository code. P0b remains a hard stop for connected infrastructure, public writes, real records, staff access, providers, payment activation, and launch; a static review host cannot mount any of those paths.

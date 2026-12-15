@@ -1,5 +1,11 @@
 # Right Furniture — archive and development material
 
+## Current chunk38 decision — Telegram group notifications and receipt forwarding
+
+[TELEGRAM_NOTIFICATIONS_AND_RECEIPTS_PLAN.md](documentation/TELEGRAM_NOTIFICATIONS_AND_RECEIPTS_PLAN.md) is the latest scoped authority: owner approves Telegram as the notification/receipt exception to Cloudflare+GitHub-only hosting/source; use the existing team GROUP. Full business order details/codes + supplied file go to Telegram, dashboard retains details/manual paid actions but NO image/file/viewer/download. No permanent website image bytes or backend image-content inspection; bounded byte/time/order-authority/abuse controls remain. Customer waits for Telegram file AND required detail-part acknowledgements, not just an HTTP200/text send; failures/unknown results have bounded retry/status UX, with possible duplicates/reselection and no guaranteed file recovery without bytes. Delivery is NEVER paid; staff verify actual received funds.
+
+GitHub Repository secrets BOT_TOKEN/CHAT_ID → separately approved deployment workflow → encrypted Cloudflare Worker secret bindings; not automatic Cloudflare access to GitHub, no GitHub Environment secrets or token in browser/build/logs. This is a PLAN update only, no runtime/workflow/provider/secret/deploy write. Chunk37 no-upload recommendation is NOT selected. Older D1/DO private-image-store, backend image-content checks, website proof viewer and image-backup tasks below describe the previous profile and are superseded for this TARGET only; prove dependency removal during implementation before retiring their source guards. Business DB/auth/backup/analytics/two-free-host/COD+InstaPay/future-Paymob/owner-test→fix→explicit-audit→lateproducts→finaldomain gates remain. Follow T0–T5 in the new plan, not the old selected-image-store experiment as next action.
+
 `runtime/` is the complete static document root for the storefront, checkout bridge, zero-record public staff-workspace shell, and browser assets. GitHub Pages publishes **only** that directory; documentation/planning material below is never runtime code.
 
 Everything in this directory is intentionally excluded from runtime deployment:

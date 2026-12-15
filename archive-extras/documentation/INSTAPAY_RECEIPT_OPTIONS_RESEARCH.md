@@ -1,5 +1,7 @@
 # InstaPay: no upload versus compressed/cropped receipts
 
+**Decision superseded by owner (chunk38):** no-upload was NOT selected. Use [Telegram notifications/receipts plan](TELEGRAM_NOTIFICATIONS_AND_RECEIPTS_PLAN.md): receipt forwarded to existing team group, no website image store/viewer, staff-paid authority retained. This comparison remains historical research, not current implementation direction.
+
 **Reviewed:** 2026-11-29 · **Chunk37** · **Research/recommendation ONLY; no payment-flow change approved or implemented.**
 
 ## Plain-English recommendation
