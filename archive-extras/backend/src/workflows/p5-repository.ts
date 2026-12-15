@@ -1,3 +1,4 @@
+import { isTelegramOrderEvent, recordTelegramOrderEvent, telegramOrderTarget, type TelegramOrderTarget } from "../notifications/telegram-events.js";
 import { P5_CUSTOMER_HISTORY_LIMIT } from "./p5-validation.js";
 import { isP5OrderActionAllowed, p5AllowedOrderActions, P5_ORDER_HISTORY_LIMIT, P5_ORDER_TRANSITIONS, type P5OrderAction, type P5LifecycleAction } from "./p5-order-policy.js";
 import { withinTransaction, type SqlExecutor } from "../database-boundary.js";
@@ -33,6 +34,8 @@ export class P5DomainError extends Error {
 }
 
 export interface P5RepositoryOptions {
+  /** Opt-in transaction-only notification capture; no provider call or runtime activation. */
+  readonly telegram?: TelegramOrderTarget;
   readonly now?: () => number;
   readonly idFactory?: () => string;
   readonly publicReferenceFactory?: () => string;
@@ -295,6 +298,7 @@ function asCustomerSummary(row: CustomerRow): P5CustomerSummary {
  * tests and no production transport/mount is created in this phase.
  */
 export class P5OrderRepository {
+  private readonly telegram: TelegramOrderTarget | undefined;
   private readonly now: () => number;
   private readonly idFactory: () => string;
   private readonly publicReferenceFactory: () => string;
@@ -306,6 +310,7 @@ export class P5OrderRepository {
     private readonly config: P5WorkflowConfig,
     options: P5RepositoryOptions = {},
   ) {
+    this.telegram = options.telegram === undefined ? undefined : telegramOrderTarget(options.telegram);
     this.now = options.now ?? Date.now;
     this.idFactory = options.idFactory ?? safeUuidV7;
     this.publicReferenceFactory = options.publicReferenceFactory ?? safePublicReference;
@@ -832,10 +837,14 @@ export class P5OrderRepository {
     note: string | null,
     timestamp: string,
   ): Promise<void> {
+    const eventId = this.idFactory();
     await this.database.query(`
       INSERT INTO order_events (id, order_id, event_type, actor_id, request_id, safe_note, created_at)
       VALUES ($1, $2, $3, $4, $5, $6, $7);
-    `, [this.idFactory(), orderId, type, actorId, requestId, note, timestamp]);
+    `, [eventId, orderId, type, actorId, requestId, note, timestamp]);
+    if (this.telegram && isTelegramOrderEvent(type)) {
+      await recordTelegramOrderEvent(this.database, this.telegram, { id: eventId, type, at: timestamp }, await this.getOrder(orderId));
+    }
   }
 
   private async appendAudit(

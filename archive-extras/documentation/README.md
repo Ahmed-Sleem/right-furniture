@@ -1,5 +1,7 @@
 # RIGHT FURNITURE documentation
 
+**Chunk39 implementation checkpoint:** [Telegram plan](TELEGRAM_NOTIFICATIONS_AND_RECEIPTS_PLAN.md) now includes actual T1a backend code: shared sender/formatter, metadata-only durable PG ledger and opt-in order-event capture. Full receipt relay, payment-state replacement, customer retry UI, dashboard-without-file, selected D1/auth profile and runtime setup remain OPEN. Existing app is not activated or migrated; do not claim Telegram feature ready to test.
+
 ## Current chunk38 decision — Telegram group notifications and receipt forwarding
 
 [TELEGRAM_NOTIFICATIONS_AND_RECEIPTS_PLAN.md](TELEGRAM_NOTIFICATIONS_AND_RECEIPTS_PLAN.md) is the latest scoped authority: owner approves Telegram as the notification/receipt exception to Cloudflare+GitHub-only hosting/source; use the existing team GROUP. Full business order details/codes + supplied file go to Telegram, dashboard retains details/manual paid actions but NO image/file/viewer/download. No permanent website image bytes or backend image-content inspection; bounded byte/time/order-authority/abuse controls remain. Customer waits for Telegram file AND required detail-part acknowledgements, not just an HTTP200/text send; failures/unknown results have bounded retry/status UX, with possible duplicates/reselection and no guaranteed file recovery without bytes. Delivery is NEVER paid; staff verify actual received funds.
