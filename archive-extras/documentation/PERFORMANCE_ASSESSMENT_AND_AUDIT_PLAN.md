@@ -1,5 +1,11 @@
 # L9 chunk24 — measured performance assessment and full-project audit plan
 
+## Current chunk36 override — verified feasibility and complete remaining launch scope
+
+[FREE_TIER_FEASIBILITY_AND_REMAINING_PLAN.md](FREE_TIER_FEASIBILITY_AND_REMAINING_PLAN.md) is the current evidence/remaining-work overlay: actual local workerd D1/SQLiteDO2MiB/atomicity experiments, dashboard analytics trigger/query-budget analysis, ALL inherited gaps/decisions/testing/audit phases and late additional-product intake. **Launch COD and InstaPay ONLY. Paymob is future-only, not a launch prerequisite or final task.** Older Paymob-last/merchant/sandbox instructions below are historical and superseded for this release. Existing dormant safety code remains disabled; no card/provider work required now.
+
+D1-only private receipt storage is NOT approved by local green checks: measured binding/profiling warnings remain. Evaluate private SQLite Durable Objects as an explicit alternative before broad port; real Free CPU/no-card/recovery/resource acceptance remains unverified. No provisioning/deployment/payment method/security write/formal audit resumed. No analytics runtime change in this investigation. All22 owner checks remain unchecked; former card-setup checkbox is replaced with owner-requested late-product acceptance, other21 unchanged. Core owner tests/fixes precede explicitly authorized formal audit, then product delta/tests/owner review/audit delta before separately approved final-domain launch.
+
 Historical chunk24 baseline sections are followed by chunk25 and **Chunk26 current disposition** below; chunk26 is current and retains all unfinished audit/owner acceptance gates.
 
 Date: 2026-11-29. Baseline source: `3cac9d6020412dd11832672045dfe705d53d2379`. **Assessment and audit planning only; no production optimization or full-audit/launch acceptance claim.** Current application code, assets, headers, dependencies and activation defaults are unchanged. Use [repository map](REPOSITORY_MAP.md) §3.46 and [complete launch plan](COMPLETE_APPLICATION_LAUNCH_PLAN.md) for ownership/release gates.

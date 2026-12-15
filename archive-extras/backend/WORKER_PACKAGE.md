@@ -1,5 +1,7 @@
 # One-Worker package — build/local rehearsal only
 
+**Latest remaining-work/evidence:** [chunk36 free-tier feasibility and remaining plan](../documentation/FREE_TIER_FEASIBILITY_AND_REMAINING_PLAN.md). Launch COD/InstaPay only, Paymob future-only. D1 private bytes remain CPU-risky; SQLiteDO candidate is explicitly unapproved and not integrated here. This package still uses PG/R2/Access, no deployment or new profile inferred from local experiments.
+
 **Deployment planning:** [Cloudflare + GitHub only/no-card target](../documentation/CLOUDFLARE_GITHUB_ONLY_PLAN.md) supersedes the [historical external-storage proposal](../documentation/ZERO_COST_DEPLOYMENT_PLAN.md). Below describes CURRENT SOURCE (PG/Hyperdrive/private-r2/Access), not a D1/GitHub-session implementation. New persistence/private-chunk/auth/topology profile requires explicit implementation decisions and parity tests. No current binding/default changed by planning.
 
 This is a real opt-in Worker artifact over the existing application, **not deployment authorization**. P0b still blocks connected deployment, bindings/accounts/secrets, public writes, real customers and payments. Legacy Pages and `src/adapters/worker.ts` are unchanged. No deployment script, connected binding ID, recipient, staff identity, hostname, or enabled variable is supplied.

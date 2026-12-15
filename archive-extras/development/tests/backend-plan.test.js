@@ -356,7 +356,7 @@ test('L6 code-only continuation keeps one pending owner review queue without wai
   assert.match(repositoryMap, /### 3\.23 L6 chunk1 — customer receipts and deferred owner review/);
   assert.match(p8Runbook, /Only an accepted server proof acknowledgment produces “Proof received—payment awaiting staff verification,”/);
   assert.match(review, /You may review the completed catalogue\/copy\/style changes[\s\S]*checkout testing must wait/);
-  assert.match(review, /Paymob comes last/);
+  assert.match(review, /Paymob is future-only/);
   assert.match(review, /formal audit is paused until you return and authorize it/);
   assert.match(review, /no supplied owner-accessible checkout\/staff test URL/);
   assert.match(review, /not unfinished checkout source/);

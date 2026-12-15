@@ -798,6 +798,7 @@ def main() -> None:
         DEVELOPMENT / "tests/product-details.test.js",
         DEVELOPMENT / "tests/dashboard.test.js",
         DEVELOPMENT / "tests/backend-plan.test.js",
+        DEVELOPMENT / "tests/free-tier-feasibility.test.js",
     ]
     subprocess.run(["node", "--test", *(str(path.relative_to(ROOT)) for path in test_files)], cwd=ROOT, check=True)
     subprocess.run(["npm", "--prefix", str(BACKEND.relative_to(ROOT)), "run", "verify"], cwd=ROOT, check=True)

@@ -1,6 +1,12 @@
 # Your final test and review checklist
 
-Current deployment preparation follows [the Cloudflare + GitHub only / no-card plan](CLOUDFLARE_GITHUB_ONLY_PLAN.md), not the superseded [external-storage proposal](ZERO_COST_DEPLOYMENT_PLAN.md). D1/private-receipt/GitHub-sign-in changes are proposed, not implemented or approved operational writes. No payment-method request. The22 checkboxes below are unchanged; a plan is not your testing or acceptance.
+## Current chunk36 override — verified feasibility and complete remaining launch scope
+
+[FREE_TIER_FEASIBILITY_AND_REMAINING_PLAN.md](FREE_TIER_FEASIBILITY_AND_REMAINING_PLAN.md) is the current evidence/remaining-work overlay: actual local workerd D1/SQLiteDO2MiB/atomicity experiments, dashboard analytics trigger/query-budget analysis, ALL inherited gaps/decisions/testing/audit phases and late additional-product intake. **Launch COD and InstaPay ONLY. Paymob is future-only, not a launch prerequisite or final task.** Older Paymob-last/merchant/sandbox instructions below are historical and superseded for this release. Existing dormant safety code remains disabled; no card/provider work required now.
+
+D1-only private receipt storage is NOT approved by local green checks: measured binding/profiling warnings remain. Evaluate private SQLite Durable Objects as an explicit alternative before broad port; real Free CPU/no-card/recovery/resource acceptance remains unverified. No provisioning/deployment/payment method/security write/formal audit resumed. No analytics runtime change in this investigation. All22 owner checks remain unchecked; former card-setup checkbox is replaced with owner-requested late-product acceptance, other21 unchanged. Core owner tests/fixes precede explicitly authorized formal audit, then product delta/tests/owner review/audit delta before separately approved final-domain launch.
+
+Current deployment preparation follows [the Cloudflare + GitHub only / no-card plan](CLOUDFLARE_GITHUB_ONLY_PLAN.md), not the superseded [external-storage proposal](ZERO_COST_DEPLOYMENT_PLAN.md). D1/private-receipt/GitHub-sign-in changes are proposed, not implemented or approved operational writes. No payment-method request. The22 checkboxes below remain unchecked; the obsolete Paymob setup task is now the requested late-product review task. A plan is not your testing or acceptance.
 
 **Status:** Your testing comes before the formal audit, as you requested. Known implementation finishing and ordinary regression verification are separate from that audit. The formal audit is paused until you return and authorize it. Nothing below is approved or tested on your behalf. All your review items remain pending.
 
@@ -62,11 +68,11 @@ These are not prerequisites for continuing code-only work. Technical deployment 
 - [ ] Before real InstaPay use, approve recipient name/address/QR and rehearse finding the exact transfer code and amount in actual collected-payment records. Agree who reviews, review cadence and handling of unmatched/old payments. No review-time promise is implied now.
 - [ ] Before real staff use, confirm the intended owner and two staff members, protected-access/offboarding policy and operational responsibilities through the approved secure configuration process.
 - [ ] At the final launch stage, approve owner-controlled domains/accounts, database/private-proof retention and recovery, backup/restore and incident/support responsibilities after technical evidence is ready. No provisioning or live activation is authorized by “continue building.”
-- [ ] Paymob comes last: provide onboarding/configuration through secure setup only when the card-integration stage is ready. Card remains hidden/unavailable until its own verified gates pass.
+- [ ] At the end of core preparation/testing/audit, provide and approve the additional products, variants, prices and media. Review their catalogue/checkout changes after regression tests and the required audit delta, before final launch approval.
 - [ ] After your tests and any fixes, authorize resuming the formal audit; review its plan, complete repository map and part-by-part results. Give separate explicit authorization before any operational launch.
 
 ## How to report a finding later
 
 For each unchecked item you test, record **pass/fail**, the page/screen, browser/device and a short description. Screenshots should contain synthetic data only. A failure remains open until fixed and retested. Your final review does not replace security, browser, Cloudflare, database/storage or payment-provider verification.
 
-Current finishing checkpoint (map§3.49): replaces the outdated chunk10–14 “bindings/package unfinished” notices. All22 checks remain unchecked. Known output-root build variance is addressed with official Wrangler minification and exact-dist/temp regression proof; this does not activate anything. Formal audit waits for your return/authorization. Paymob remains disabled and last.
+Current finishing checkpoint (map§3.49): replaces the outdated chunk10–14 “bindings/package unfinished” notices. All22 checks remain unchecked. Known output-root build variance is addressed with official Wrangler minification and exact-dist/temp regression proof; this does not activate anything. Formal audit waits for your return/authorization. Paymob remains disabled and outside launch scope.

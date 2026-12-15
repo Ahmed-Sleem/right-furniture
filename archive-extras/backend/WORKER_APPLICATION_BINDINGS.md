@@ -1,5 +1,7 @@
 # Explicit bound Worker application — code contract, not deployment authorization
 
+**Latest remaining-work/evidence:** [chunk36 free-tier feasibility and remaining plan](../documentation/FREE_TIER_FEASIBILITY_AND_REMAINING_PLAN.md). Launch COD/InstaPay only, Paymob future-only. D1 private bytes remain CPU-risky; SQLiteDO candidate is explicitly unapproved and not integrated here. This package still uses PG/R2/Access, no deployment or new profile inferred from local experiments.
+
 **Deployment planning:** [Cloudflare + GitHub only/no-card target](../documentation/CLOUDFLARE_GITHUB_ONLY_PLAN.md) supersedes the [historical external-storage proposal](../documentation/ZERO_COST_DEPLOYMENT_PLAN.md). Below describes CURRENT SOURCE (PG/Hyperdrive/private-r2/Access), not a D1/GitHub-session implementation. New persistence/private-chunk/auth/topology profile requires explicit implementation decisions and parity tests. No current binding/default changed by planning.
 
 `src/adapters/worker-application.ts:createBoundWorkerApplication` is the single explicit enabled binding constructor over the existing Hono composition. `src/adapters/worker.ts` still exports the inactive P1/default adapter; importing the new module alone performs no I/O. No real hosts, staff list, recipient, binding IDs or secrets belong in this file. The opt-in build/entry/environment parsing, CSP/cache/static package and local workerd rehearsal are now implemented separately in [WORKER_PACKAGE.md](WORKER_PACKAGE.md), reusing this constructor; full integrated release acceptance is still pending.
