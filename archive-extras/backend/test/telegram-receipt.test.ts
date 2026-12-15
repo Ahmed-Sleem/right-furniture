@@ -32,9 +32,9 @@ const bytes = new Uint8Array([0, 9, 123, 255]);
 const key = p5Key("telegram-receipt");
 const context = { actorId: "synthetic-staff", requestId: "synthetic-review" };
 const errorCode = (code: P6DomainError["code"]) => (error: unknown) => error instanceof P6DomainError && error.code === code;
-async function fixture(mode: "telegram" | "private" = "telegram", databaseInput?: PGlite, ttlSeconds = 3600) {
+async function fixture(mode: "telegram" | "private" = "telegram", databaseInput?: PGlite, ttlSeconds = 3600, startTime = P5_NOW) {
   const database = databaseInput ?? await createMigratedSyntheticDatabase();
-  const sql = pgliteExecutor(database); let time = P5_NOW; const now = () => time;
+  const sql = pgliteExecutor(database); let time = startTime; const now = () => time;
   const capabilities = new P6ProofCapabilityService(new Uint8Array(32).fill(71), { now, ttlSeconds });
   const receipts = new L4InstapayReceiptService({ mode: "synthetic", instructions: { version: "synthetic-v1", recipientLabel: "Synthetic Recipient", recipientAddress: "receipt@synthetic.test" } }, capabilities);
   const orders = new P5OrderRepository(sql, validateP5WorkflowConfig(TEST_P5_WORKFLOW_INPUT), { now,
@@ -1020,4 +1020,25 @@ test("Handoff uses one recovery transaction and consistent attempt-before-handof
     assert.ok(attemptLock > 0 && handoffLock > attemptLock);
     assert.equal(calls.filter((c) => c === "BEGIN;").length, 1); assert.equal(calls.filter((c) => c === "COMMIT;").length, 1);
   } finally { await s.database.close(); }
+});
+
+
+test("Expired authorized handoff cleanup preserves exact recovery, audit, event and order history", async () => {
+  // The application clock is deliberately historical for this fixture so real DB time can prune it without a fake production clock seam.
+  const s = await fixture("telegram", undefined, 3600, Date.now() - 660000);
+  try {
+    const challenge = await s.workflow.createRecoveryHandoff(s.order.reference);
+    await s.workflow.authorizeRecoveryHandoff(s.attemptId, challenge.supportCode, recoveryInput(0), staffRecoveryContext);
+    const tables = ["telegram_receipt_recoveries", "audit_events", "order_events", "orders", "payment_attempts", "telegram_delivery_events", "telegram_delivery_parts"];
+    const snapshots = await Promise.all(tables.map((table) => s.sql.query(`SELECT * FROM ${table} t ORDER BY to_jsonb(t)::text;`)));
+    const { TelegramRecoveryHandoff } = await import("../src/notifications/telegram-recovery-handoff.js");
+    await s.sql.exec("SET ROLE rf_app;");
+    assert.equal(await new TelegramRecoveryHandoff(s.sql, s.capabilities, s.now).pruneExpired(), 1);
+    await assert.rejects(() => s.workflow.redeemRecoveryHandoff(s.order.reference, challenge.browserSecret), errorCode("capability_invalid"));
+    await s.sql.exec("RESET ROLE;");
+    assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int n FROM telegram_recovery_handoffs;")).rows[0]!.n, 0);
+    for (const [index, table] of tables.entries()) assert.deepEqual(await s.sql.query(`SELECT * FROM ${table} t ORDER BY to_jsonb(t)::text;`), snapshots[index], table);
+    assert.equal((await s.orders.getOrder(s.orderId)).revision, 1);
+    assert.deepEqual(s.counts(), { texts: 0, documents: 0 });
+  } finally { await s.sql.exec("RESET ROLE;"); await s.database.close(); }
 });

@@ -36,6 +36,7 @@ test("P2 applies checked SQL migrations once and rejects an edited migration his
       "0012_telegram_receipt_workflow.sql",
       "0013_telegram_receipt_recovery.sql",
       "0014_telegram_recovery_handoff.sql",
+      "0015_telegram_handoff_admission.sql",
     ]);
     const tables = await executor.query<{ table_name: string }>(`
       SELECT table_name FROM information_schema.tables
@@ -59,6 +60,7 @@ test("P2 applies checked SQL migrations once and rejects an edited migration his
       "telegram_delivery_events",
       "telegram_delivery_parts",
       "telegram_destinations",
+      "telegram_handoff_admission",
       "telegram_receipt_recoveries",
       "telegram_receipts",
       "telegram_recovery_handoffs",
@@ -195,7 +197,7 @@ test("L4 forward migration preserves historical references and freezes binding w
     await database.exec("UPDATE payment_attempts SET capability_version = 1;");
     await assert.rejects(() => database.exec("UPDATE payment_attempts SET manual_reference = 'RF-CHANGED';"), /transfer reference is immutable/);
     const applied = await database.query<{ count: number | string }>("SELECT count(*) AS count FROM schema_migrations;");
-    assert.equal(Number(applied.rows[0]?.count), 14);
+    assert.equal(Number(applied.rows[0]?.count), 15);
   } finally {
     await database.close();
     await rm(directory, { recursive: true, force: true });

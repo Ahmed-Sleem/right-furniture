@@ -27,7 +27,7 @@ export type TelegramHandoffResult =
 export class TelegramRecoveryHandoff {
   public constructor(private readonly database: SqlExecutor, private readonly capabilities: P6ProofCapabilityService, private readonly now: () => number = Date.now) {}
 
-  /** Creation performs NO order lookup. Unknown syntactically valid references produce the same pending shape. Admission is an HTTP integration gate. */
+  /** Creation performs NO order lookup. Unknown syntactically valid references produce the same pending shape. Global SQL admission is mandatory; edge/per-client admission remains an HTTP integration gate. */
   public async create(reference: string): Promise<{ readonly supportCode: string; readonly browserSecret: string; readonly expiresAt: string; readonly pollAfterSeconds: number }> {
     if (!isP6OrderReference(reference)) throw new P6DomainError("invalid_submission");
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -36,7 +36,7 @@ export class TelegramRecoveryHandoff {
       const raw = [...crypto.getRandomValues(new Uint8Array(12))].map((n) => CODE_ALPHABET[n & 31]!).join("");
       const supportCode = `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8)}`;
       const at = this.now(); const expiresAt = new Date(at + TELEGRAM_HANDOFF_TTL_MS).toISOString();
-      const result = await this.database.query<{ support_code: string }>(`INSERT INTO telegram_recovery_handoffs
+      const result = await this.admittedInsert(`INSERT INTO telegram_recovery_handoffs
         (support_code,secret_sha256,order_reference,created_at,expires_at,next_poll_at)
         VALUES ($1,$2,$3,$4,$5,$4) ON CONFLICT DO NOTHING RETURNING support_code;`, [supportCode, digest, reference, new Date(at).toISOString(), expiresAt]);
       if (result.rows[0]) return { supportCode, browserSecret, expiresAt, pollAfterSeconds: TELEGRAM_HANDOFF_POLL_MS / 1000 };
@@ -91,6 +91,18 @@ export class TelegramRecoveryHandoff {
       if (timestamp(row.expires_at) <= this.now() || timestamp(binding.expires_at) <= this.now()) throw new P6DomainError("capability_expired");
       return { state: "ready", reference, proofUpload };
     });
+  }
+  /** Bounded, database-timed cleanup; caller binds the executor to the request/scheduled lifetime. No background task. */
+  public async pruneExpired(): Promise<number> {
+    const result = await this.database.query<{ removed: number }>("SELECT rf_prune_telegram_handoffs() AS removed;");
+    return Number(result.rows[0]!.removed);
+  }
+  private async admittedInsert(statement: string, values: readonly unknown[]) {
+    try { return await this.database.query<{ support_code: string }>(statement, values); }
+    catch (error) {
+      if (error !== null && typeof error === "object" && "code" in error && error.code === "RFH01") throw new P6DomainError("service_unavailable");
+      throw error;
+    }
   }
   private async digest(secret: string): Promise<string> {
     return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret)))].map((n) => n.toString(16).padStart(2, "0")).join("");

@@ -270,3 +270,19 @@ test("Telegram recovery handoff keeps phone codes distinct from browser authorit
   const active = (await Promise.all(["composition.ts", "routes.ts", "adapters/worker-production.ts", "workflows/telegram-receipt-admin.ts", "workflows/telegram-receipt-http.ts", "workflows/p5-public.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
   assert.doesNotMatch(active, /createRecoveryHandoff|redeemRecoveryHandoff|authorizeRecoveryHandoff|telegram-recovery-handoff/u);
 });
+
+
+test("Telegram handoff admission and retention have one SQL policy owner and no runtime activation", async () => {
+  const sql = await readFile(path.join(sourceRoot, "../migrations/0015_telegram_handoff_admission.sql"), "utf8");
+  const handoff = await readFile(path.join(sourceRoot, "notifications/telegram-recovery-handoff.ts"), "utf8");
+  assert.match(sql, /BEFORE INSERT ON telegram_recovery_handoffs/u);
+  assert.match(sql, /PERFORM 1 FROM public\.telegram_handoff_admission WHERE singleton FOR UPDATE/u);
+  assert.match(sql, /ORDER BY expires_at, support_code LIMIT 100 FOR UPDATE SKIP LOCKED/u);
+  assert.match(sql, /SELECT 1 FROM public\.telegram_recovery_handoffs LIMIT 1000/u);
+  assert.equal((sql.match(/SET search_path = pg_catalog, public, pg_temp/gu) ?? []).length, 3);
+  assert.doesNotMatch(sql, /DELETE FROM (?:public\.)?(?:telegram_receipt_recoveries|order_events|audit_events|orders|telegram_delivery_)/u);
+  assert.match(handoff, /SELECT rf_prune_telegram_handoffs\(\) AS removed/u);
+  assert.doesNotMatch(handoff, /setInterval|setTimeout|\b120\b|DELETE FROM|fetch\(/u);
+  const active = (await Promise.all(["composition.ts", "app.ts", "routes.ts", "adapters/worker-production.ts", "adapters/worker-application.ts", "adapters/worker.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
+  assert.doesNotMatch(active, /telegram.handoff|pruneExpired|createRecoveryHandoff|redeemRecoveryHandoff/u);
+});
