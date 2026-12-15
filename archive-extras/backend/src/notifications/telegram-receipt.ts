@@ -1,4 +1,5 @@
 /** Telegram receipt domain commands. No HTTP mount, image inspection, binary storage or payment approval. */
+import { TelegramRecoveryHandoff, requireTelegramHandoffCode } from "./telegram-recovery-handoff.js";
 import { withinTransaction, type SqlExecutor } from "../database-boundary.js";
 import { claimIdempotency, IdempotencyFingerprintConflictError, IdempotencyReplayExpiredError } from "../persistence/idempotency.js";
 import { P6ProofCapabilityService, type P6ProofCapabilityClaims } from "../workflows/p6-capability.js";
@@ -168,6 +169,24 @@ export class TelegramReceiptWorkflow {
     readonly paymentState: "awaiting_proof"; readonly revision: number;
     readonly proofUpload: { readonly capability: string; readonly expiresAt: string };
   }> {
+    return await this.recover(attemptId, input, context);
+  }
+
+  /** Customer library challenge creation only; no order existence lookup or authority rotation. */
+  public async createRecoveryHandoff(reference: string) { return await new TelegramRecoveryHandoff(this.database, this.capabilities, this.now).create(reference); }
+  public async redeemRecoveryHandoff(reference: string, browserSecret: string) { return await new TelegramRecoveryHandoff(this.database, this.capabilities, this.now).redeem(reference, browserSecret); }
+
+  /** Staff path returns NO customer credential. Authenticate staff and verify established customer phone contact before calling. */
+  public async authorizeRecoveryHandoff(attemptId: string, code: string, input: unknown, context: P6MutationContext): Promise<{ readonly paymentState: "awaiting_proof"; readonly revision: number }> {
+    requireTelegramHandoffCode(code);
+    const result = await this.recover(attemptId, input, context, code);
+    return { paymentState: result.paymentState, revision: result.revision };
+  }
+
+  private async recover(attemptId: string, input: unknown, context: P6MutationContext, handoffCode?: string): Promise<{
+    readonly paymentState: "awaiting_proof"; readonly revision: number;
+    readonly proofUpload: { readonly capability: string; readonly expiresAt: string };
+  }> {
     requireUuid(attemptId, "payment attempt ID");
     const { expectedRevision, reason } = parseTelegramReceiptRecovery(input);
     if (!isAdminActorId(context.actorId) || !isRequestId(context.requestId)) throw new P6DomainError("invalid_submission");
@@ -188,6 +207,8 @@ export class TelegramReceiptWorkflow {
         const inFlight = (await this.database.query<{ active: boolean }>("SELECT rf_telegram_event_inflight($1, $2) AS active;", [receipt.event_id, new Date(this.now()).toISOString()])).rows[0]?.active;
         if (!progress || inFlight !== false || (attempt.state === "proof_reserved" && progress.state === "accepted")) throw new P6DomainError("invalid_transition");
       }
+      const handoff = new TelegramRecoveryHandoff(this.database, this.capabilities, this.now);
+      if (handoffCode !== undefined) await handoff.lockPending(handoffCode, attempt.public_reference);
       const id = crypto.randomUUID();
       const version = Number(attempt.capability_version) + 1;
       const proofUpload = await this.capabilities.issue({ attemptId, orderReference: attempt.public_reference, capabilityVersion: version });
@@ -202,6 +223,7 @@ export class TelegramReceiptWorkflow {
       await this.database.query("UPDATE orders SET payment_state = 'awaiting_proof', revision = revision + 1, updated_at = $2 WHERE id = $1;", [attempt.order_id, timestamp]);
       await this.event(attempt.order_id, id, "instapay_receipt_recovery_authorized", timestamp, context, reason);
       await recordTelegramOrderEvent(this.database, this.target, { id, type: "instapay_receipt_recovery_authorized", at: timestamp }, await this.orders.getOrder(attempt.order_id));
+      if (handoffCode !== undefined) await handoff.bind(handoffCode, id);
       return { paymentState: "awaiting_proof", revision: expectedRevision + 1, proofUpload };
     });
   }

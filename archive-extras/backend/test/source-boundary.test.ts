@@ -253,3 +253,20 @@ test("Telegram recovery remains an explicit hidden staff library command with ge
   const ledger = await readFile(path.join(sourceRoot, "notifications/telegram-ledger.ts"), "utf8");
   assert.equal((ledger.match(/rf_telegram_event_sendable\(event_id\)/gu) ?? []).length, 2, "both old-event candidate admission and terminal housekeeping must skip superseded generations");
 });
+
+test("Telegram recovery handoff keeps phone codes distinct from browser authority and shares staff recovery transaction without activation", async () => {
+  const handoff = await readFile(path.join(sourceRoot, "notifications/telegram-recovery-handoff.ts"), "utf8");
+  const receipt = await readFile(path.join(sourceRoot, "notifications/telegram-receipt.ts"), "utf8");
+  const create = handoff.slice(handoff.indexOf("public async create"), handoff.indexOf("public async lockPending"));
+  const redeem = handoff.slice(handoff.indexOf("public async redeem"), handoff.indexOf("private async digest"));
+  assert.doesNotMatch(create, /FROM orders|FROM payment_attempts|recoverForStaff|\.issue\(/u);
+  assert.match(handoff, /crypto\.getRandomValues\(new Uint8Array\(32\)\)/u);
+  assert.match(handoff, /crypto\.subtle\.digest\("SHA-256"/u);
+  assert.match(redeem, /WHERE secret_sha256 = \$1 AND order_reference = \$2/u);
+  assert.doesNotMatch(redeem, /recoverForStaff|\.recover\(|support_code = \$1 AND order_reference|UPDATE payment_attempts/u);
+  assert.match(receipt, /if \(handoffCode !== undefined\) await handoff\.lockPending\(handoffCode, attempt\.public_reference\)/u);
+  assert.match(receipt, /if \(handoffCode !== undefined\) await handoff\.bind\(handoffCode, id\)/u);
+  assert.doesNotMatch(handoff, /fetch\(|console\.|process\.env|localStorage|sessionStorage|indexedDB|sendBeacon|api\.telegram|objects\./u);
+  const active = (await Promise.all(["composition.ts", "routes.ts", "adapters/worker-production.ts", "workflows/telegram-receipt-admin.ts", "workflows/telegram-receipt-http.ts", "workflows/p5-public.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
+  assert.doesNotMatch(active, /createRecoveryHandoff|redeemRecoveryHandoff|authorizeRecoveryHandoff|telegram-recovery-handoff/u);
+});

@@ -776,7 +776,7 @@ test("Recovery is atomic with authorization event audit and notification and exi
 
 test("Recovery forward migration preserves a populated accepted legacy Telegram generation and permits deliberate correction", async () => {
   const database = new PGlite(); const migrations = await readMigrations();
-  for (const migration of migrations.filter((m) => !m.name.startsWith("0013_"))) await database.exec(migration.sql);
+  for (const migration of migrations.filter((m) => m.name < "0013_")) await database.exec(migration.sql);
   const s = await fixture("telegram", database);
   try {
     const eventId = crypto.randomUUID(); const timestamp = new Date(s.now()).toISOString();
@@ -847,5 +847,177 @@ test("Recovery maximum capability lifetime tolerates clock advancement during as
     assert.equal(new Date(record.expires_at).getTime() - new Date(record.created_at).getTime(), 86400000);
     assert.equal(result.proofUpload.expiresAt, new Date(record.expires_at).toISOString());
     assert.equal((await s.capabilities.verify(result.proofUpload.capability)).kind, "valid");
+  } finally { await s.database.close(); }
+});
+
+test("Handoff creation is non-enumerating and stores only a browser-secret digest with finite phone code lifetime", async () => {
+  const s = await fixture();
+  try {
+    const queryLog: string[] = [];
+    const executor: SqlExecutor = { ...s.sql, query: async (statement, values) => { queryLog.push(statement); return await s.sql.query(statement, values); } };
+    const workflow = s.workflowWith(executor);
+    const real = await workflow.createRecoveryHandoff(s.order.reference);
+    const unknown = await workflow.createRecoveryHandoff("RF-ORDER-NONEXISTENT");
+    assert.deepEqual(Object.keys(real).sort(), Object.keys(unknown).sort());
+    assert.match(real.browserSecret, /^[a-f0-9]{64}$/u); assert.match(real.supportCode, /^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/u);
+    assert.notEqual(real.browserSecret, unknown.browserSecret); assert.notEqual(real.supportCode, unknown.supportCode);
+    assert.equal(new Date(real.expiresAt).getTime() - s.now(), 600000); assert.equal(real.pollAfterSeconds, 5);
+    assert.ok(queryLog.every((statement) => statement.includes("INSERT INTO telegram_recovery_handoffs") && !statement.includes("FROM orders")));
+    const row = (await s.sql.query<{ secret_sha256: string; recovery_id: string | null }>("SELECT * FROM telegram_recovery_handoffs WHERE support_code = $1;", [real.supportCode])).rows[0]!;
+    const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(real.browserSecret)))].map((n) => n.toString(16).padStart(2, "0")).join("");
+    assert.equal(row.secret_sha256, digest); assert.equal(row.recovery_id, null); assert.ok(!JSON.stringify(row).includes(real.browserSecret));
+    assert.deepEqual(await workflow.redeemRecoveryHandoff(s.order.reference, real.browserSecret), { state: "pending", retryAfterSeconds: 5 });
+    await assert.rejects(() => workflow.redeemRecoveryHandoff(s.order.reference, real.supportCode), errorCode("capability_invalid"));
+    assert.equal((await s.orders.getOrder(s.orderId)).revision, 0); assert.deepEqual(s.counts(), { texts: 0, documents: 0 });
+    let inserts = 0;
+    const collisions: SqlExecutor = { ...s.sql, query: async () => { inserts++; return { rows: [] }; } };
+    await assert.rejects(() => s.workflowWith(collisions).createRecoveryHandoff(s.order.reference), errorCode("service_unavailable")); assert.equal(inserts, 5);
+  } finally { await s.database.close(); }
+});
+
+test("Handoff staff approval atomically binds one recovery but returns no credential; browser secret redeems exact replay without renewal", async () => {
+  const s = await fixture();
+  try {
+    const request = await s.workflow.createRecoveryHandoff(s.order.reference);
+    assert.deepEqual(await s.workflow.authorizeRecoveryHandoff(s.attemptId, request.supportCode, recoveryInput(0), staffRecoveryContext), { paymentState: "awaiting_proof", revision: 1 });
+    const ready = await s.workflow.redeemRecoveryHandoff(s.order.reference, request.browserSecret); assert.equal(ready.state, "ready");
+    if (ready.state !== "ready") throw new Error("Expected ready handoff");
+    assert.deepEqual(Object.keys(ready).sort(), ["proofUpload", "reference", "state"]);
+    assert.equal(ready.reference, s.order.reference);
+    const claims = await s.capabilities.verify(ready.proofUpload.capability); assert.equal(claims.kind, "valid");
+    if (claims.kind === "valid") { assert.equal(claims.claims.attemptId, s.attemptId); assert.equal(claims.claims.capabilityVersion, 2); }
+    assert.deepEqual(await s.workflow.redeemRecoveryHandoff(s.order.reference, request.browserSecret), { state: "pending", retryAfterSeconds: 5 });
+    s.advance(5000); assert.deepEqual(await s.workflow.redeemRecoveryHandoff(s.order.reference, request.browserSecret), ready);
+    assert.equal((await s.orders.getOrder(s.orderId)).revision, 1);
+    assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int AS n FROM telegram_receipt_recoveries;")).rows[0]!.n, 1);
+    await assert.rejects(() => s.workflow.authorizeRecoveryHandoff(s.attemptId, request.supportCode, recoveryInput(1), staffRecoveryContext), errorCode("invalid_transition"));
+    const stored = JSON.stringify((await s.sql.query("SELECT * FROM telegram_recovery_handoffs;")).rows);
+    assert.ok(!stored.includes(ready.proofUpload.capability)); assert.ok(!stored.includes(request.browserSecret));
+    await completeRecovered(s, ready.proofUpload.capability); s.advance(5000);
+    assert.deepEqual(await s.workflow.redeemRecoveryHandoff(s.order.reference, request.browserSecret), ready, "same consumed generation can still status-check original receipt after response loss");
+    assert.equal((await s.orders.getOrder(s.orderId)).paymentState, "awaiting_manual_check");
+  } finally { await s.database.close(); }
+});
+
+test("Handoff rejects wrong reference secret expired code and stale staff revision without rotation or existence disclosure", async () => {
+  const s = await fixture();
+  try {
+    const challenge = await s.workflow.createRecoveryHandoff(s.order.reference);
+    const foreign = await s.workflow.createRecoveryHandoff("RF-ORDER-NONEXISTENT");
+    for (const [reference, secret] of [[s.order.reference, "a".repeat(64)], ["RF-ORDER-NONEXISTENT", challenge.browserSecret], [s.order.reference, "short"], ["invalid", challenge.browserSecret]]) await assert.rejects(() => s.workflow.redeemRecoveryHandoff(reference!, secret!), errorCode("capability_invalid"));
+    await assert.rejects(() => s.workflow.authorizeRecoveryHandoff(s.attemptId, foreign.supportCode, recoveryInput(0), staffRecoveryContext), errorCode("invalid_transition"));
+    await assert.rejects(() => s.workflow.authorizeRecoveryHandoff(s.attemptId, challenge.supportCode, recoveryInput(1), staffRecoveryContext), errorCode("revision_conflict"));
+    await assert.rejects(() => s.workflow.authorizeRecoveryHandoff(s.attemptId, "bad", recoveryInput(0), staffRecoveryContext), errorCode("invalid_submission"));
+    s.advance(600000);
+    await assert.rejects(() => s.workflow.authorizeRecoveryHandoff(s.attemptId, challenge.supportCode, recoveryInput(0), staffRecoveryContext), errorCode("capability_expired"));
+    await assert.rejects(() => s.workflow.redeemRecoveryHandoff(s.order.reference, challenge.browserSecret), errorCode("capability_expired"));
+    assert.equal((await s.orders.getOrder(s.orderId)).revision, 0);
+    assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int AS n FROM telegram_receipt_recoveries;")).rows[0]!.n, 0);
+  } finally { await s.database.close(); }
+});
+
+test("Handoff approval rolls back if binding fails or expires while signing; no dangling authorized recovery or raw credential", async () => {
+  const s = await fixture();
+  try {
+    const challenge = await s.workflow.createRecoveryHandoff(s.order.reference);
+    await s.sql.exec("CREATE FUNCTION synthetic_handoff_fault() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.recovery_id IS NOT NULL THEN RAISE EXCEPTION 'synthetic handoff failure'; END IF; RETURN NEW; END; $$; CREATE TRIGGER synthetic_handoff_fault BEFORE UPDATE ON telegram_recovery_handoffs FOR EACH ROW EXECUTE FUNCTION synthetic_handoff_fault();");
+    await assert.rejects(() => s.workflow.authorizeRecoveryHandoff(s.attemptId, challenge.supportCode, recoveryInput(0), staffRecoveryContext), /synthetic handoff failure/u);
+    assert.equal((await s.orders.getOrder(s.orderId)).revision, 0);
+    assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int AS n FROM telegram_receipt_recoveries;")).rows[0]!.n, 0);
+    assert.equal((await s.sql.query<{ recovery_id: string | null }>("SELECT recovery_id FROM telegram_recovery_handoffs;")).rows[0]!.recovery_id, null);
+    await s.sql.exec("DROP TRIGGER synthetic_handoff_fault ON telegram_recovery_handoffs;");
+    const issue = s.capabilities.issue.bind(s.capabilities);
+    s.capabilities.issue = async (input) => { const result = await issue(input); s.advance(600001); return result; };
+    await assert.rejects(() => s.workflow.authorizeRecoveryHandoff(s.attemptId, challenge.supportCode, recoveryInput(0), staffRecoveryContext), errorCode("invalid_transition"));
+    assert.equal((await s.orders.getOrder(s.orderId)).revision, 0);
+    assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int AS n FROM telegram_receipt_recoveries;")).rows[0]!.n, 0);
+  } finally { await s.database.close(); }
+});
+
+test("Handoff cannot redeem superseded or closed authority or return a credential after asynchronous expiry", async () => {
+  for (const scenario of ["superseded", "closed", "late"] as const) {
+    const s = await fixture();
+    try {
+      const challenge = await s.workflow.createRecoveryHandoff(s.order.reference);
+      await s.workflow.authorizeRecoveryHandoff(s.attemptId, challenge.supportCode, recoveryInput(0), staffRecoveryContext);
+      if (scenario === "superseded") await s.workflow.recoverForStaff(s.attemptId, recoveryInput(1), staffRecoveryContext);
+      if (scenario === "closed") await s.sql.query("UPDATE orders SET status = 'cancelled' WHERE id = $1;", [s.orderId]);
+      if (scenario === "late") {
+        const issue = s.capabilities.issue.bind(s.capabilities);
+        s.capabilities.issue = async (input) => { const result = await issue(input); s.advance(600001); return result; };
+      }
+      await assert.rejects(() => s.workflow.redeemRecoveryHandoff(s.order.reference, challenge.browserSecret), errorCode(scenario === "late" ? "capability_expired" : "capability_invalid"));
+      assert.equal((await s.sql.query<{ next_poll_at: Date; created_at: Date }>("SELECT next_poll_at, created_at FROM telegram_recovery_handoffs;")).rows[0]!.next_poll_at.getTime(), (await s.sql.query<{ created_at: Date }>("SELECT created_at FROM telegram_recovery_handoffs;")).rows[0]!.created_at.getTime(), "denied redemption rolls polling write back");
+    } finally { await s.database.close(); }
+  }
+});
+
+test("Handoff SQL binding and immutable history enforce existing least-privilege app grants", async () => {
+  const s = await fixture();
+  try {
+    const challenge = await s.workflow.createRecoveryHandoff(s.order.reference);
+    const foreign = await s.workflow.createRecoveryHandoff("RF-ORDER-NONEXISTENT");
+    await s.sql.exec("SET ROLE rf_app;");
+    try {
+      await s.workflow.authorizeRecoveryHandoff(s.attemptId, challenge.supportCode, recoveryInput(0), staffRecoveryContext);
+      assert.equal((await s.workflow.redeemRecoveryHandoff(s.order.reference, challenge.browserSecret)).state, "ready");
+      await assert.rejects(() => s.sql.query("DELETE FROM telegram_recovery_handoffs;"), /permission denied/u);
+      await assert.rejects(() => s.sql.query("UPDATE telegram_recovery_handoffs SET expires_at = expires_at + interval '1 minute';"), /permission denied/u);
+      await s.workflow.recoverForStaff(s.attemptId, recoveryInput(1), staffRecoveryContext);
+      const recovery = (await s.sql.query<{ id: string }>("SELECT id FROM telegram_receipt_recoveries ORDER BY next_version DESC LIMIT 1;")).rows[0]!.id;
+      await assert.rejects(() => s.sql.query("UPDATE telegram_recovery_handoffs SET recovery_id = $2 WHERE support_code = $1;", [foreign.supportCode, recovery]), /invalid handoff recovery binding/u);
+      await assert.rejects(() => s.sql.query(`INSERT INTO telegram_recovery_handoffs (support_code,secret_sha256,order_reference,created_at,expires_at,next_poll_at,recovery_id)
+        VALUES ('ZZZZ-ZZZZ-ZZZZ',$1,$2,$3,$4,$3,$5);`, ["c".repeat(64), s.order.reference, new Date(s.now()).toISOString(), challenge.expiresAt, recovery]), /must start pending/u);
+      await assert.rejects(() => s.sql.query("UPDATE telegram_recovery_handoffs SET recovery_id = NULL WHERE support_code = $1;", [challenge.supportCode]), /history is immutable/u);
+    } finally { await s.sql.exec("RESET ROLE;"); }
+    await assert.rejects(() => s.sql.query("UPDATE telegram_recovery_handoffs SET secret_sha256 = repeat('b',64) WHERE support_code = $1;", [challenge.supportCode]), /history is immutable/u);
+    await assert.rejects(() => s.sql.query("DELETE FROM telegram_recovery_handoffs;"), /history is immutable/u);
+    await assert.rejects(() => s.sql.query("UPDATE telegram_recovery_handoffs SET next_poll_at = created_at - interval '1 second';"), /history is immutable/u);
+  } finally { await s.database.close(); }
+});
+
+test("Handoff never extends a short original capability lifetime and pending polling honors durable pacing", async () => {
+  const s = await fixture("telegram", undefined, 1);
+  try {
+    const challenge = await s.workflow.createRecoveryHandoff(s.order.reference);
+    assert.deepEqual(await s.workflow.redeemRecoveryHandoff(s.order.reference, challenge.browserSecret), { state: "pending", retryAfterSeconds: 5 });
+    s.advance(1000);
+    assert.deepEqual(await s.workflow.redeemRecoveryHandoff(s.order.reference, challenge.browserSecret), { state: "pending", retryAfterSeconds: 4 });
+    const poll = (await s.sql.query<{ next_poll_at: Date }>("SELECT next_poll_at FROM telegram_recovery_handoffs;")).rows[0]!.next_poll_at;
+    await s.workflow.authorizeRecoveryHandoff(s.attemptId, challenge.supportCode, recoveryInput(0), staffRecoveryContext);
+    assert.deepEqual((await s.sql.query<{ next_poll_at: Date }>("SELECT next_poll_at FROM telegram_recovery_handoffs;")).rows[0]!.next_poll_at, poll);
+    s.advance(4000);
+    await assert.rejects(() => s.workflow.redeemRecoveryHandoff(s.order.reference, challenge.browserSecret), errorCode("capability_expired"));
+    assert.equal((await s.orders.getOrder(s.orderId)).revision, 1);
+  } finally { await s.database.close(); }
+});
+
+test("Handoff uses one recovery transaction and consistent attempt-before-handoff locks; stale pending read only defers redemption", async () => {
+  const s = await fixture();
+  try {
+    const challenge = await s.workflow.createRecoveryHandoff(s.order.reference);
+    const calls: string[] = [];
+    let staleRead = false;
+    const executor: SqlExecutor = {
+      exec: async (statement) => { calls.push(statement); await s.sql.exec(statement); },
+      query: async <Row extends Record<string, unknown>>(statement: string, values?: readonly unknown[]) => {
+        calls.push(statement); const result = await s.sql.query<Row>(statement, values);
+        if (staleRead && statement.includes("WHERE secret_sha256") && !statement.includes("FOR UPDATE")) return { rows: result.rows.map((r) => ({ ...r, recovery_id: null })) };
+        return result;
+      },
+    };
+    const workflow = s.workflowWith(executor);
+    await workflow.authorizeRecoveryHandoff(s.attemptId, challenge.supportCode, recoveryInput(0), staffRecoveryContext);
+    assert.equal(calls.filter((c) => c === "BEGIN;").length, 1); assert.equal(calls.filter((c) => c === "COMMIT;").length, 1);
+    assert.ok(calls.findIndex((c) => c.includes("FOR UPDATE OF a, o")) < calls.findIndex((c) => c.includes("support_code = $1") && c.includes("FOR UPDATE")));
+    calls.length = 0; staleRead = true;
+    assert.deepEqual(await workflow.redeemRecoveryHandoff(s.order.reference, challenge.browserSecret), { state: "pending", retryAfterSeconds: 5 });
+    assert.ok(calls.every((c) => !c.includes("FOR UPDATE OF a, o")), "pending-snapshot path must not acquire attempt locks after handoff");
+    calls.length = 0; staleRead = false; s.advance(5000);
+    assert.equal((await workflow.redeemRecoveryHandoff(s.order.reference, challenge.browserSecret)).state, "ready");
+    const attemptLock = calls.findIndex((c) => c.includes("FOR UPDATE OF a, o"));
+    const handoffLock = calls.findIndex((c) => c.includes("WHERE secret_sha256") && c.includes("FOR UPDATE"));
+    assert.ok(attemptLock > 0 && handoffLock > attemptLock);
+    assert.equal(calls.filter((c) => c === "BEGIN;").length, 1); assert.equal(calls.filter((c) => c === "COMMIT;").length, 1);
   } finally { await s.database.close(); }
 });
