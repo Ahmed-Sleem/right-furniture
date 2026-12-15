@@ -219,3 +219,21 @@ test("scheduled recovery remains one opt-in module handler with no configured cr
   assert.doesNotMatch(runner, /reconcileReservations\(|\.fetch\(|\/api\/|\.delete\(|process\.env/u);
   assert.doesNotMatch(worker, /scheduled|reconcil/iu);
 });
+
+test("Telegram staff reconciliation stays opt-in, locked, metadata-only and shares the whole-manifest finalizer", async () => {
+  const domain = await readFile(path.join(sourceRoot, "notifications/telegram-receipt.ts"), "utf8");
+  const http = await readFile(path.join(sourceRoot, "workflows/telegram-receipt-admin.ts"), "utf8");
+  const command = domain.slice(domain.indexOf("public async reconcileForStaff"), domain.indexOf("private async finalize"));
+  assert.match(domain, /FOR UPDATE OF a, o/u);
+  assert.match(command, /withinTransaction\(this\.database/u);
+  assert.match(command, /this\.lockedAttempt\(attemptId\)/u);
+  assert.match(command, /this\.finalize\(attempt, receipt, context\)/u);
+  assert.match(domain, /await this\.finalize\(attempt, receipt\)/u);
+  assert.match(domain, /SELECT rf_telegram_receipt_complete\(\$1, \$2\) AS complete/u);
+  assert.doesNotMatch(command, /\.submit\(|deliverTelegramPart\(|\.claim\(|\.finish\(|\.prepareCapability\(|\.issue\(|capability_version\s*=|DELETE FROM|UPDATE telegram_delivery_parts/u);
+  assert.doesNotMatch(http, /objects\.|validateSingleP6ProofImage|Uint8Array|proof_path|file_id|api\.telegram|process\.env|console\./u);
+  assert.match(http, /createProtectedAdminRequestHandler\(configInput/u);
+  assert.match(http, /mapP6OperationError\(error\)/u);
+  const active = (await Promise.all(["composition.ts", "app.ts", "routes.ts", "adapters/worker.ts", "adapters/worker-production.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
+  assert.doesNotMatch(active, /telegram-receipt-admin|reconcile-receipt|createTelegramReceiptAdminRequestHandler/u);
+});

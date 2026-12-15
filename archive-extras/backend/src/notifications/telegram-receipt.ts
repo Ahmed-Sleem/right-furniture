@@ -2,7 +2,10 @@
 import { withinTransaction, type SqlExecutor } from "../database-boundary.js";
 import { claimIdempotency, IdempotencyFingerprintConflictError, IdempotencyReplayExpiredError } from "../persistence/idempotency.js";
 import { P6ProofCapabilityService, type P6ProofCapabilityClaims } from "../workflows/p6-capability.js";
-import { P6DomainError } from "../workflows/p6-repository.js";
+import { isAdminActorId } from "../security/admin-contract.js";
+import { isRequestId } from "../request-id.js";
+import { requireUuid } from "../workflows/p5-validation.js";
+import { P6DomainError, type P6MutationContext } from "../workflows/p6-repository.js";
 import { requireIdempotencyKey } from "../workflows/p4-validation.js";
 import type { P5OrderRepository } from "../workflows/p5-repository.js";
 import { telegramOrderTarget, type TelegramOrderTarget } from "./telegram-events.js";
@@ -17,7 +20,7 @@ export interface TelegramReceiptProgress {
   readonly totalParts: number;
 }
 interface Attempt extends Record<string, unknown> {
-  id: string; order_id: string; state: string; payment_state: string; method: string; payment_method: string;
+  revision: number | string; id: string; order_id: string; state: string; payment_state: string; method: string; payment_method: string;
   public_reference: string; receipt_delivery_mode: string; capability_version: number;
   capability_expires_at: Date | string | null; capability_consumed_at: Date | string | null;
   amount_piastres: number | string; total_piastres: number | string; currency: string; manual_reference: string | null;
@@ -47,25 +50,33 @@ export class TelegramReceiptWorkflow {
     if (result.kind !== "valid") throw bad();
     return result.claims;
   }
+  private async lockedAttempt(id: string): Promise<Attempt | undefined> {
+    return (await this.database.query<Attempt>(`SELECT a.*, o.public_reference, o.payment_method, o.payment_state, o.total_piastres, o.revision
+      FROM payment_attempts a JOIN orders o ON o.id = a.order_id WHERE a.id = $1 FOR UPDATE OF a, o;`, [id])).rows[0];
+  }
+  private businessMatches(row: Attempt): boolean {
+    return row.method === "instapay" && row.payment_method === "instapay" && row.receipt_delivery_mode === "telegram"
+      && !!row.manual_reference && row.currency === "EGP" && Number.isSafeInteger(Number(row.amount_piastres))
+      && Number(row.amount_piastres) > 0 && Number(row.amount_piastres) === Number(row.total_piastres);
+  }
   private async attempt(claims: P6ProofCapabilityClaims): Promise<Attempt> {
-    const result = await this.database.query<Attempt>(`SELECT a.*, o.public_reference, o.payment_method, o.payment_state, o.total_piastres
-      FROM payment_attempts a JOIN orders o ON o.id = a.order_id WHERE a.id = $1 FOR UPDATE OF a, o;`, [claims.attemptId]);
-    const row = result.rows[0];
-    if (!row || row.method !== "instapay" || row.payment_method !== "instapay" || row.receipt_delivery_mode !== "telegram"
-      || row.public_reference !== claims.orderReference || !row.manual_reference || row.currency !== "EGP"
-      || !Number.isSafeInteger(Number(row.amount_piastres)) || Number(row.amount_piastres) <= 0 || Number(row.amount_piastres) !== Number(row.total_piastres)
+    const row = await this.lockedAttempt(claims.attemptId);
+    if (!row || !this.businessMatches(row) || row.public_reference !== claims.orderReference
       || row.capability_expires_at === null || iso(row.capability_expires_at) !== claims.expiresAt
       || new Date(claims.expiresAt).getTime() <= this.now()) throw bad();
     return row;
   }
+  private receiptMatches(row: Receipt, attempt: Attempt): boolean {
+    return row.destination === this.target.destination && Number(attempt.capability_version) === Number(row.capability_version) + 1
+      && attempt.capability_expires_at !== null && iso(attempt.capability_expires_at) === iso(row.capability_expires_at)
+      && attempt.capability_consumed_at !== null && attempt.state === attempt.payment_state
+      && (row.state === "pending" ? attempt.state === "proof_reserved" : ["awaiting_manual_check", "paid", "rejected"].includes(attempt.state));
+  }
   private async receipt(claims: P6ProofCapabilityClaims, attempt: Attempt): Promise<Receipt | undefined> {
     const row = (await this.database.query<Receipt>("SELECT * FROM telegram_receipts WHERE payment_attempt_id = $1;", [claims.attemptId])).rows[0];
     if (row) {
-      if (row.destination !== this.target.destination || Number(row.capability_version) !== claims.capabilityVersion
-        || iso(row.capability_expires_at) !== claims.expiresAt || Number(attempt.capability_version) !== claims.capabilityVersion + 1
-        || attempt.capability_consumed_at === null
-        || attempt.state !== attempt.payment_state
-        || (row.state === "pending" ? attempt.state !== "proof_reserved" : !["awaiting_manual_check", "paid", "rejected"].includes(attempt.state))) throw bad();
+      if (!this.receiptMatches(row, attempt) || Number(row.capability_version) !== claims.capabilityVersion
+        || iso(row.capability_expires_at) !== claims.expiresAt) throw bad();
     } else if (Number(attempt.capability_version) !== claims.capabilityVersion || attempt.capability_consumed_at !== null
       || attempt.state !== "awaiting_proof" || attempt.payment_state !== "awaiting_proof") throw bad();
     return row;
@@ -123,12 +134,7 @@ export class TelegramReceiptWorkflow {
       if (!progress) throw new P6DomainError("service_unavailable");
       if (receipt.state === "accepted") return { state: "sent", acceptedParts: progress.accepted, totalParts: progress.parts };
       if (progress.state === "accepted") {
-        if (attempt.state !== "proof_reserved" || attempt.payment_state !== "proof_reserved") throw new P6DomainError("invalid_transition");
-        const timestamp = new Date(this.now()).toISOString();
-        await this.database.query("UPDATE telegram_receipts SET state = 'accepted', accepted_at = $2 WHERE payment_attempt_id = $1;", [claims.attemptId, timestamp]);
-        await this.database.query("UPDATE payment_attempts SET state = 'awaiting_manual_check', updated_at = $2 WHERE id = $1;", [claims.attemptId, timestamp]);
-        await this.database.query("UPDATE orders SET payment_state = 'awaiting_manual_check', revision = revision + 1, updated_at = $2 WHERE id = $1;", [attempt.order_id, timestamp]);
-        await this.event(attempt.order_id, crypto.randomUUID(), "instapay_receipt_forwarded", timestamp);
+        await this.finalize(attempt, receipt);
         return { state: "sent", acceptedParts: progress.accepted, totalParts: progress.parts };
       }
       const state = progress.state === "dead" ? "failed" : progress.state === "unknown" ? "uncertain" : progress.state;
@@ -136,10 +142,43 @@ export class TelegramReceiptWorkflow {
         ...(state === "retry" ? { retryAfterSeconds: await this.ledger.retryAfterSeconds(receipt.event_id, receipt.destination) } : {}) };
     });
   }
-  private async event(orderId: string, id: string, type: string, timestamp: string): Promise<void> {
-    await this.database.query(`INSERT INTO order_events (id,order_id,event_type,request_id,created_at)
-      VALUES ($1,$2,$3,'system-telegram-receipt',$4);`, [id, orderId, type, timestamp]);
-    await this.database.query(`INSERT INTO audit_events (id,action,entity_type,entity_id,request_id,safe_metadata,created_at)
-      VALUES ($1,$2,'order',$3,'system-telegram-receipt','{}'::jsonb,$4);`, [crypto.randomUUID(), type, orderId, timestamp]);
+  /** Staff-only reconciliation of SAVED acknowledgements, not authority to send/renew or attest missing delivery. */
+  public async reconcileForStaff(attemptId: string, expectedRevision: number, context: P6MutationContext): Promise<{ readonly paymentState: "awaiting_manual_check"; readonly revision: number }> {
+    requireUuid(attemptId, "payment attempt ID");
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0
+      || !isAdminActorId(context.actorId) || !isRequestId(context.requestId)) throw new P6DomainError("invalid_submission");
+    return await withinTransaction(this.database, async () => {
+      const attempt = await this.lockedAttempt(attemptId);
+      if (!attempt || !this.businessMatches(attempt)) throw new P6DomainError("not_found");
+      if (Number(attempt.revision) !== expectedRevision) throw new P6DomainError("revision_conflict");
+      const receipt = (await this.database.query<Receipt>("SELECT * FROM telegram_receipts WHERE payment_attempt_id = $1;", [attemptId])).rows[0];
+      if (!receipt || !this.receiptMatches(receipt, attempt)
+        || !["proof_reserved", "awaiting_manual_check"].includes(attempt.state)) throw new P6DomainError("invalid_transition");
+      // Same finalization and SQL evidence guard as customer status. Never manufacture a lost acknowledgement.
+      const changed = await this.finalize(attempt, receipt, context);
+      return { paymentState: "awaiting_manual_check", revision: Number(attempt.revision) + (changed ? 1 : 0) };
+    });
+  }
+
+  /** Called only under the attempt+order locks and transaction; the database owns the whole-manifest evidence predicate. */
+  private async finalize(attempt: Attempt, receipt: Receipt, context?: P6MutationContext): Promise<boolean> {
+    const complete = (await this.database.query<{ complete: boolean }>("SELECT rf_telegram_receipt_complete($1, $2) AS complete;", [receipt.event_id, receipt.destination])).rows[0]?.complete;
+    if (complete !== true) throw new P6DomainError("invalid_transition");
+    if (receipt.state === "accepted") return false;
+    if (attempt.state !== "proof_reserved" || attempt.payment_state !== "proof_reserved") throw new P6DomainError("invalid_transition");
+    const timestamp = new Date(this.now()).toISOString();
+    await this.database.query("UPDATE telegram_receipts SET state = 'accepted', accepted_at = $2 WHERE payment_attempt_id = $1;", [attempt.id, timestamp]);
+    await this.database.query("UPDATE payment_attempts SET state = 'awaiting_manual_check', updated_at = $2 WHERE id = $1;", [attempt.id, timestamp]);
+    await this.database.query("UPDATE orders SET payment_state = 'awaiting_manual_check', revision = revision + 1, updated_at = $2 WHERE id = $1;", [attempt.order_id, timestamp]);
+    await this.event(attempt.order_id, crypto.randomUUID(), "instapay_receipt_forwarded", timestamp, context);
+    return true;
+  }
+  private async event(orderId: string, id: string, type: string, timestamp: string, context?: P6MutationContext): Promise<void> {
+    const requestId = context?.requestId ?? "system-telegram-receipt";
+    const actorId = context?.actorId ?? null;
+    await this.database.query(`INSERT INTO order_events (id,order_id,event_type,request_id,created_at,actor_id)
+      VALUES ($1,$2,$3,$4,$5,$6);`, [id, orderId, type, requestId, timestamp, actorId]);
+    await this.database.query(`INSERT INTO audit_events (id,action,entity_type,entity_id,request_id,safe_metadata,created_at,actor_id)
+      VALUES ($1,$2,'order',$3,$4,'{}'::jsonb,$5,$6);`, [crypto.randomUUID(), type, orderId, requestId, timestamp, actorId]);
   }
 }

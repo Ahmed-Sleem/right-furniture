@@ -1,3 +1,7 @@
+import { createTelegramReceiptAdminRequestHandler } from "../src/workflows/telegram-receipt-admin.js";
+import { TEST_ADMIN_SECURITY_INPUT, createSyntheticAccessFixture } from "./support/access-fixtures.js";
+import { ADMIN_CSRF_COOKIE, ADMIN_CSRF_HEADER } from "../src/security/admin-security.js";
+import { P6_CSRF_TOKEN } from "./support/p6-fixtures.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { setImmediate } from "node:timers/promises";
@@ -434,4 +438,168 @@ test("Telegram HTTP rejects a late workflow factory and caller disconnect withou
   const controller = new AbortController(); controller.abort();
   const request = new Request(receiptRequest("RF-ORDER-SYNTHETIC", "synthetic"), { signal: controller.signal });
   assert.equal((await handler(request)).status, 202); assert.equal(domain, 0);
+});
+
+const staffRecoveryContext = { actorId: "synthetic-staff", requestId: "rf_synthetic_reconcile_0001" };
+async function savedAcknowledgements(s: Awaited<ReturnType<typeof fixture>>) {
+  await s.submit(); s.advance();
+  const ledger = new TelegramDeliveryLedger(s.sql, s.now);
+  const part = await ledger.claim(target.destination, await s.event(), true); assert.ok(part);
+  await ledger.finish(part, { kind: "accepted", messageId: 42, fileId: "synthetic_saved_ack" });
+}
+
+test("Staff reconciles saved complete Telegram acknowledgements after customer expiry with identity, one revision and no resend or renewal", async () => {
+  const s = await fixture();
+  try {
+    await savedAcknowledgements(s); s.advance(3600001);
+    await assert.rejects(() => s.workflow.check(s.capability, s.order.reference), errorCode("capability_expired"));
+    const authority = await s.sql.query("SELECT capability_version, capability_expires_at, capability_consumed_at FROM payment_attempts;");
+    const counts = s.counts();
+    assert.deepEqual(await s.workflow.reconcileForStaff(s.attemptId, 1, staffRecoveryContext), { paymentState: "awaiting_manual_check", revision: 2 });
+    assert.deepEqual(s.counts(), counts);
+    assert.deepEqual(await s.sql.query("SELECT capability_version, capability_expires_at, capability_consumed_at FROM payment_attempts;"), authority);
+    await assert.rejects(() => s.workflow.check(s.capability, s.order.reference), errorCode("capability_expired"));
+    const order = await s.orders.getOrder(s.orderId); assert.equal(order.status, "new"); assert.equal(order.paymentState, "awaiting_manual_check");
+    for (const table of ["order_events", "audit_events"]) {
+      const rows = await s.sql.query<{ actor_id: string; request_id: string }>(`SELECT actor_id, request_id FROM ${table} WHERE ${table === "order_events" ? "event_type" : "action"} = 'instapay_receipt_forwarded';`);
+      assert.deepEqual(rows.rows, [{ actor_id: staffRecoveryContext.actorId, request_id: staffRecoveryContext.requestId }]);
+    }
+    await assert.rejects(() => s.workflow.reconcileForStaff(s.attemptId, 1, staffRecoveryContext), errorCode("revision_conflict"));
+    assert.deepEqual(await s.workflow.reconcileForStaff(s.attemptId, 2, staffRecoveryContext), { paymentState: "awaiting_manual_check", revision: 2 });
+    assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int AS n FROM order_events WHERE event_type = 'instapay_receipt_forwarded';")).rows[0]!.n, 1);
+    const review = await s.reviews.getReviewAttempt(s.attemptId); assert.equal(review.hasProof, false); assert.equal(review.canConfirm, true);
+    assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int AS n FROM proof_objects;")).rows[0]!.n, 0);
+  } finally { await s.database.close(); }
+});
+
+test("Staff reconciliation refuses missing, partial, unknown, terminal and wrong-profile evidence without writes or sends", async () => {
+  for (const scenario of ["missing", "partial", "unknown", "failed", "private"] as const) {
+    const s = await fixture(scenario === "private" ? "private" : "telegram");
+    try {
+      if (!["missing", "private"].includes(scenario)) await s.submit();
+      if (scenario === "unknown" || scenario === "failed") {
+        s.advance(); s.setDocument(scenario === "unknown" ? { kind: "unknown" } : { kind: "rejected", reason: "permission" }); await s.submit();
+      }
+      const before = await s.orders.getOrder(s.orderId); const counts = s.counts();
+      s.advance(3600001);
+      await assert.rejects(() => s.workflow.reconcileForStaff(s.attemptId, before.revision, staffRecoveryContext), errorCode(scenario === "private" ? "not_found" : "invalid_transition"));
+      assert.deepEqual(await s.orders.getOrder(s.orderId), before); assert.deepEqual(s.counts(), counts);
+      assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int AS n FROM audit_events WHERE action = 'instapay_receipt_forwarded';")).rows[0]!.n, 0);
+    } finally { await s.database.close(); }
+  }
+  for (const terminal of ["paid", "rejected"] as const) {
+    const s = await fixture();
+    try {
+      await s.complete();
+      if (terminal === "paid") await s.reviews.confirmInstapay(s.attemptId, 2, context);
+      else await s.reviews.rejectInstapay(s.attemptId, 2, "synthetic mismatch", context);
+      await assert.rejects(() => s.workflow.reconcileForStaff(s.attemptId, 3, staffRecoveryContext), errorCode("invalid_transition"));
+      assert.equal((await s.orders.getOrder(s.orderId)).paymentState, terminal);
+    } finally { await s.database.close(); }
+  }
+});
+
+test("Staff reconciliation validates authority metadata, amount, target and revision before trusting complete acknowledgements", async () => {
+  const s = await fixture();
+  try {
+    await savedAcknowledgements(s);
+    for (const revision of [-1, 0.5, Number.MAX_SAFE_INTEGER + 1, NaN]) await assert.rejects(() => s.workflow.reconcileForStaff(s.attemptId, revision, staffRecoveryContext), errorCode("invalid_submission"));
+    for (const invalidContext of [{ ...staffRecoveryContext, actorId: "bad actor" }, { ...staffRecoveryContext, requestId: "raw secret?" }]) await assert.rejects(() => s.workflow.reconcileForStaff(s.attemptId, 1, invalidContext), errorCode("invalid_submission"));
+    const noDatabase: SqlExecutor = { query: async () => { assert.fail("Invalid UUID must be rejected before SQL"); }, exec: async () => { assert.fail("Invalid UUID must be rejected before transaction"); } };
+    await assert.rejects(() => s.workflowWith(noDatabase).reconcileForStaff("invalid", 1, staffRecoveryContext), /payment attempt ID/u);
+    await assert.rejects(() => s.workflow.reconcileForStaff("10000000-0000-4000-8000-000000000099", 1, staffRecoveryContext), errorCode("not_found"));
+    const wrongTarget = s.workflowWith(s.sql, { ...target, destination: "-10099" }, { ...s.sender, destination: "-10099" });
+    await assert.rejects(() => wrongTarget.reconcileForStaff(s.attemptId, 1, staffRecoveryContext), errorCode("invalid_transition"));
+    for (const patch of [{ amount_piastres: 0, total_piastres: 0 }, { amount_piastres: 1 }, { currency: "USD" }, { method: "cod" }, { payment_method: "cod" }, { manual_reference: null }, { receipt_delivery_mode: "private" }, { capability_version: 99 }, { capability_expires_at: null }, { capability_expires_at: "2027-01-01T00:00:00Z" }, { capability_consumed_at: null }, { payment_state: "paid" }]) {
+      const modified: SqlExecutor = { ...s.sql, query: async <Row extends Record<string, unknown>>(statement: string, values?: readonly unknown[]) => {
+        const result = await s.sql.query<Row>(statement, values);
+        return statement.includes("FOR UPDATE OF a, o") ? { rows: result.rows.map((r) => ({ ...r, ...patch })) } : result;
+      } };
+      await assert.rejects(() => s.workflowWith(modified).reconcileForStaff(s.attemptId, 1, staffRecoveryContext), errorCode(["method", "payment_method", "currency", "manual_reference", "receipt_delivery_mode", "amount_piastres"].some((k) => k in patch) ? "not_found" : "invalid_transition"));
+    }
+    assert.equal((await s.orders.getOrder(s.orderId)).revision, 1);
+    await s.workflow.reconcileForStaff(s.attemptId, 1, staffRecoveryContext);
+    const inconsistentAccepted: SqlExecutor = { ...s.sql, query: async <Row extends Record<string, unknown>>(statement: string, values?: readonly unknown[]) => {
+      const result = await s.sql.query<Row>(statement, values);
+      return statement.includes("FOR UPDATE OF a, o") ? { rows: result.rows.map((r) => ({ ...r, payment_state: "paid" })) } : result;
+    } };
+    await assert.rejects(() => s.workflowWith(inconsistentAccepted).reconcileForStaff(s.attemptId, 2, staffRecoveryContext), errorCode("invalid_transition"));
+  } finally { await s.database.close(); }
+});
+
+test("Staff reconciliation is atomic with event and audit and works under existing app privileges", async () => {
+  const s = await fixture();
+  try {
+    await savedAcknowledgements(s);
+    for (const table of ["order_events", "audit_events"]) {
+      await s.sql.exec(`CREATE FUNCTION synthetic_staff_fault() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic staff rollback'; END; $$; CREATE TRIGGER synthetic_staff_fault BEFORE INSERT ON ${table} FOR EACH ROW EXECUTE FUNCTION synthetic_staff_fault();`);
+      await assert.rejects(() => s.workflow.reconcileForStaff(s.attemptId, 1, staffRecoveryContext), /synthetic staff rollback/);
+      assert.equal((await s.orders.getOrder(s.orderId)).revision, 1);
+      assert.equal((await s.sql.query<{ state: string }>("SELECT state FROM telegram_receipts;")).rows[0]!.state, "pending");
+      assert.equal((await s.sql.query<{ state: string }>("SELECT state FROM payment_attempts;")).rows[0]!.state, "proof_reserved");
+      assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int AS n FROM order_events WHERE event_type = 'instapay_receipt_forwarded';")).rows[0]!.n, 0);
+      await s.sql.exec(`DROP TRIGGER synthetic_staff_fault ON ${table}; DROP FUNCTION synthetic_staff_fault();`);
+    }
+    await s.sql.exec("SET ROLE rf_app;");
+    try { assert.equal((await s.workflow.reconcileForStaff(s.attemptId, 1, staffRecoveryContext)).revision, 2); }
+    finally { await s.sql.exec("RESET ROLE;"); }
+  } finally { await s.database.close(); }
+});
+
+function staffReconcileRequest(attemptId: string, token?: string, body: unknown = { expected_revision: 1 }, headers: Record<string, string> = {}, suffix = ""): Request {
+  return new Request(`https://${TEST_ADMIN_SECURITY_INPUT.expectedAdminHost}/api/v1/admin/instapay/attempts/${attemptId}/reconcile-receipt${suffix}`, {
+    method: "POST", headers: { Host: TEST_ADMIN_SECURITY_INPUT.expectedAdminHost, Origin: `https://${TEST_ADMIN_SECURITY_INPUT.expectedAdminHost}`,
+      "Content-Type": "application/json", "Sec-Fetch-Site": "same-origin", Cookie: `${ADMIN_CSRF_COOKIE}=${P6_CSRF_TOKEN}`, [ADMIN_CSRF_HEADER]: P6_CSRF_TOKEN,
+      ...(token ? { "Cf-Access-Jwt-Assertion": token } : {}), ...headers }, body: JSON.stringify(body),
+  });
+}
+
+test("Protected staff reconciliation HTTP requires verified approved identity, exact host, CSRF, origin and strict bounded command before domain", async () => {
+  const access = await createSyntheticAccessFixture(); const token = await access.issueAssertion(); let calls = 0;
+  const handler = createTelegramReceiptAdminRequestHandler(TEST_ADMIN_SECURITY_INPUT, { workflow: {
+    async reconcileForStaff(id, revision, actor) { calls++; assert.equal(id, "10000000-0000-4000-8000-000000000099"); assert.equal(revision, 1); assert.ok(actor.actorId); assert.match(actor.requestId, /^rf_/u); return { paymentState: "awaiting_manual_check", revision: 2 }; },
+  } }, { assertionVerifier: access.verifier });
+  const id = "10000000-0000-4000-8000-000000000099";
+  const invalid: [Request, number][] = [
+    [staffReconcileRequest(id), 401], [staffReconcileRequest(id, await access.issueAssertion({ email: "outsider@example.test" })), 401],
+    [staffReconcileRequest(id, await access.issueAssertion({ useUntrustedKey: true })), 401],
+    [staffReconcileRequest(id, token, undefined, { Host: "public.synthetic.test" }), 404],
+    [staffReconcileRequest(id, token, undefined, { Origin: "https://evil.synthetic.test" }), 403],
+    [staffReconcileRequest(id, token, undefined, { "Sec-Fetch-Site": "cross-site" }), 403],
+    [staffReconcileRequest(id, token, undefined, { [ADMIN_CSRF_HEADER]: "bad" }), 403],
+    [staffReconcileRequest(id, token, undefined, { Cookie: "" }), 403],
+    [staffReconcileRequest(id, token, undefined, { "Content-Type": "text/plain" }), 403],
+    [staffReconcileRequest(id, token, undefined, {}, "?capability=not-allowed"), 400],
+    [staffReconcileRequest("bad", token), 400],
+    ...[{}, { expected_revision: -1 }, { expected_revision: 1.1 }, { expected_revision: Number.MAX_SAFE_INTEGER + 1 }, { expected_revision: "1" }, { expected_revision: 1, external_match_confirmed: true }, { expected_revision: 1, secret: "x".repeat(1100) }].map((body): [Request, number] => [staffReconcileRequest(id, token, body), 400]),
+  ];
+  const get = new Request(staffReconcileRequest(id, token).url, { headers: { Host: TEST_ADMIN_SECURITY_INPUT.expectedAdminHost, "Cf-Access-Jwt-Assertion": token } });
+  invalid.push([get, 404]);
+  const oversized = staffReconcileRequest(id, token);
+  invalid.push([new Request(oversized.url, { method: "POST", headers: oversized.headers, body: " ".repeat(1100) + '{"expected_revision":1}' }), 400]);
+  invalid.push([staffReconcileRequest(id, token, undefined, { "Content-Length": "1025" }), 400]);
+  for (const [request, status] of invalid) { const response = await handler(request); assert.equal(response.status, status); assert.match(response.headers.get("Cache-Control") ?? "", /no-store/u); }
+  assert.equal(calls, 0);
+  const response = await handler(staffReconcileRequest(id, token)); assert.equal(response.status, 200); assert.equal(calls, 1);
+  const result = await response.json() as { data: unknown; request_id: string }; assert.deepEqual(result.data, { payment_state: "awaiting_manual_check", revision: 2 }); assert.match(result.request_id, /^rf_/u);
+});
+
+test("Protected reconciliation HTTP projects saved-ack success and safe conflict, transition, notfound and internal errors", async () => {
+  const [s, access] = await Promise.all([fixture(), createSyntheticAccessFixture()]);
+  try {
+    const token = await access.issueAssertion(); const handler = createTelegramReceiptAdminRequestHandler(TEST_ADMIN_SECURITY_INPUT, { workflow: s.workflow }, { assertionVerifier: access.verifier });
+    assert.equal((await handler(staffReconcileRequest(s.attemptId, token, { expected_revision: 0 }))).status, 422);
+    await savedAcknowledgements(s); s.advance(3600001);
+    const response = await handler(staffReconcileRequest(s.attemptId, token)); assert.equal(response.status, 200);
+    const result = await response.json() as { data: unknown }; assert.deepEqual(result.data, { payment_state: "awaiting_manual_check", revision: 2 });
+    const stale = await handler(staffReconcileRequest(s.attemptId, token)); assert.equal(stale.status, 409);
+    assert.equal((await handler(staffReconcileRequest("10000000-0000-4000-8000-000000000099", token))).status, 404);
+    for (const [error, status] of [[new P6DomainError("service_unavailable"), 503], [new Error("synthetic SQL secret capability file_id"), 500]] as const) {
+      const broken = createTelegramReceiptAdminRequestHandler(TEST_ADMIN_SECURITY_INPUT, { workflow: { async reconcileForStaff() { throw error; } } }, { assertionVerifier: access.verifier });
+      const failed = await broken(staffReconcileRequest(s.attemptId, token)); assert.equal(failed.status, status);
+      assert.doesNotMatch(await failed.text(), /synthetic|SQL|capability|file_id/u);
+    }
+    assert.deepEqual(s.counts(), { texts: 1, documents: 0 });
+    assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int AS n FROM audit_events WHERE actor_id IS NOT NULL AND action = 'instapay_receipt_forwarded';")).rows[0]!.n, 1);
+  } finally { await s.database.close(); }
 });
