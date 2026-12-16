@@ -1,3 +1,4 @@
+import { withinReceiptLifetime } from "../notifications/telegram-receipt-session.js";
 import { boundedBytes, cancelHttpResponse } from "../browser/http.js";
 import { isAdminSitePath } from "../admin-site/contract.js";
 import { normalizeExpectedDnsHost } from "../http-host.js";
@@ -119,11 +120,13 @@ export function createHyperdrivePgRequestSession(
     const executor: SqlExecutor = {
       async query<Row extends Record<string, unknown>>(statement: string, values?: readonly unknown[]): Promise<SqlQueryResult<Row>> {
         const connected = await active(); assertActive();
-        return await connected.query<Row>(statement, values);
+        // A late native result (including COMMIT) is uncertain, never authority to continue work after abort.
+        const result = await connected.query<Row>(statement, values);
+        assertActive(); return result;
       },
-      async exec(script: string): Promise<void> { const connected = await active(); assertActive(); await connected.query(script); },
+      async exec(script: string): Promise<void> { const connected = await active(); assertActive(); await connected.query(script); assertActive(); },
     };
-    try { return await work(executor); }
+    try { const result = await work(executor); assertActive(); return result; }
     finally {
       closed = true;
       // A cleanup failure cannot replace a known committed receipt or mask the
@@ -192,14 +195,8 @@ export function createHyperdrivePgDatabaseAdapter(
 /** One total upstream deadline, including body reads; an ignored AbortSignal cannot hold the caller. */
 export const WORKER_UPSTREAM_TIMEOUT_MS = 10_000;
 export const SITEVERIFY_RESPONSE_LIMIT = 16 * 1024;
-async function withUpstreamDeadline<Result>(work: (signal: AbortSignal) => Promise<Result>): Promise<Result> {
-  const controller = new AbortController();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadline = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => { controller.abort("timeout"); reject(new Error("The upstream service is unavailable.")); }, WORKER_UPSTREAM_TIMEOUT_MS);
-  });
-  try { return await Promise.race([work(controller.signal), deadline]); }
-  finally { clearTimeout(timer); }
+async function withUpstreamDeadline<Result>(work: (signal: AbortSignal) => Promise<Result>, parent?: AbortSignal): Promise<Result> {
+  return await withinReceiptLifetime(parent ?? new AbortController().signal, work, WORKER_UPSTREAM_TIMEOUT_MS);
 }
 
 /**
@@ -291,7 +288,7 @@ export function createTurnstileSiteverifyAdapter(
 
   return {
     async verify(input): Promise<P4TurnstileVerification> {
-      if (input.token.length === 0 || input.token.length > 2048) return failedTurnstileVerification();
+      if (input.signal?.aborted || input.token.length === 0 || input.token.length > 2048) return failedTurnstileVerification();
       const body = new FormData();
       body.set("secret", secret);
       body.set("response", input.token);
@@ -304,7 +301,7 @@ export function createTurnstileSiteverifyAdapter(
           }
           const bytes = await boundedBytes(response, signal, SITEVERIFY_RESPONSE_LIMIT);
           return turnstileVerification(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) as unknown);
-        });
+        }, input.signal);
       } catch {
         return failedTurnstileVerification();
       }

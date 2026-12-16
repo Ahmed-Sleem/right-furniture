@@ -89,7 +89,7 @@ export function createTelegramHandoffPublicRequestHandler(config: P5WorkflowConf
       await admitted(async () => await dependencies.admission.client({ action, request, signal }), signal);
       const body = await readBoundedJsonBody(request, BODY_LIMIT, { signal, strict: true });
       const form = validateInput(redeem ? redeemSchema : createSchema, body);
-      const verified = await dependencies.turnstileVerifier.verify({ token: form.turnstile_token, expectedAction: action, expectedHostname: config.expectedTurnstileHostname });
+      const verified = await dependencies.turnstileVerifier.verify({ token: form.turnstile_token, expectedAction: action, expectedHostname: config.expectedTurnstileHostname, signal });
       signal.throwIfAborted();
       if (verified.success !== true || verified.action !== action || verified.hostname !== config.expectedTurnstileHostname) throw new HandoffHttpError(422, "unprocessable_entity");
       return await dependencies.withWorkflow(signal, async (workflow) => {

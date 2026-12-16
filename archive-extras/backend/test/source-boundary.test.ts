@@ -310,3 +310,13 @@ test("Worker handoff admission has one bounded identity key owner and remains ou
   const active = (await Promise.all(["composition.ts", "routes.ts", "adapters/worker.ts", "adapters/worker-application.ts", "adapters/worker-production.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
   assert.doesNotMatch(active, /worker-handoff-admission|createWorkerHandoffAdmission/u);
 });
+
+test("Strict handoff D1 budget owns atomic admission without identities business schema or active binding", async () => {
+  const budget = await readFile(path.join(sourceRoot, "adapters/worker-handoff-budget.ts"), "utf8");
+  const schema = await readFile(path.join(sourceRoot, "../d1-admission/0001_handoff_request_budgets.sql"), "utf8");
+  assert.match(budget, /UPDATE handoff_request_budgets SET/u); assert.match(budget, /RETURNING admitted/u);
+  assert.doesNotMatch(budget, /SELECT |Date\.now|new Map|requestId|CF-Connecting|orders|payment_attempts|console\.|fetch\(/u);
+  assert.match(schema, /STRICT, WITHOUT ROWID/u);
+  const active = (await Promise.all(["composition.ts", "routes.ts", "adapters/worker.ts", "adapters/worker-application.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
+  assert.doesNotMatch(active, /worker-handoff-budget|createStrictHandoffAdmission|handoff_request_budgets/u);
+});

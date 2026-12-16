@@ -47,6 +47,7 @@ test("private put/fence and fence-recognition get have bounded waits; late recog
     const store = createR2PrivateObjectStore({ async put() { return await new Promise<object | null>((resolve) => { finish = resolve; }); }, async get() { reads++; return null; }, async delete() {} });
     const pending = operation === "put" ? store.put(upload) : store.fenceMissing(upload.objectKey);
     const rejected = assert.rejects(pending, { message: "The private object is unavailable." });
+    await new Promise<void>((resolve) => setImmediate(resolve));
     t.mock.timers.tick(WORKER_UPSTREAM_TIMEOUT_MS); await settles(rejected);
     finish(operation === "fenceMissing" ? null : {}); await new Promise<void>((resolve) => setImmediate(resolve));
     assert.equal(reads, 0, "timed-out fence must not start recognition I/O");
