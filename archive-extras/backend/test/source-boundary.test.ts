@@ -286,3 +286,17 @@ test("Telegram handoff admission and retention have one SQL policy owner and no 
   const active = (await Promise.all(["composition.ts", "app.ts", "routes.ts", "adapters/worker-production.ts", "adapters/worker-application.ts", "adapters/worker.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
   assert.doesNotMatch(active, /telegram.handoff|pruneExpired|createRecoveryHandoff|redeemRecoveryHandoff/u);
 });
+
+
+test("Telegram handoff HTTP reuses shared security and lifetime owners without mounting raw recovery or file surfaces", async () => {
+  const http = await readFile(path.join(sourceRoot, "workflows/telegram-handoff-http.ts"), "utf8");
+  assert.match(http, /createProtectedAdminRequestHandler\(configInput, options/u);
+  assert.match(http, /validateAdminMutationRequest\(request, config\)/u);
+  assert.match(http, /parseTelegramReceiptRecovery\(recovery\)/u);
+  assert.match(http, /mapP6OperationError\(error\)/u);
+  assert.equal((http.match(/withinReceiptLifetime\(request.signal/gu) ?? []).length, 2);
+  assert.equal((http.match(/readBoundedJsonBody\(request, BODY_LIMIT, \{ signal, strict: true \}\)/gu) ?? []).length, 2);
+  assert.doesNotMatch(http, /recoverForStaff|objects\.|validateSingleP6ProofImage|api\.telegram|console\.|process\.env|localStorage|sessionStorage/u);
+  const active = (await Promise.all(["composition.ts", "app.ts", "routes.ts", "adapters/worker.ts", "adapters/worker-application.ts", "adapters/worker-production.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
+  assert.doesNotMatch(active, /telegram-handoff-http|createTelegramHandoff|instapay-recovery-handoff|authorize-recovery-handoff/u);
+});

@@ -1,3 +1,4 @@
+import { createTelegramHandoffPublicRequestHandler, createTelegramHandoffStaffRequestHandler } from "../src/workflows/telegram-handoff-http.js";
 import { createTelegramReceiptAdminRequestHandler } from "../src/workflows/telegram-receipt-admin.js";
 import { TEST_ADMIN_SECURITY_INPUT, createSyntheticAccessFixture } from "./support/access-fixtures.js";
 import { ADMIN_CSRF_COOKIE, ADMIN_CSRF_HEADER } from "../src/security/admin-security.js";
@@ -1041,4 +1042,50 @@ test("Expired authorized handoff cleanup preserves exact recovery, audit, event 
     assert.equal((await s.orders.getOrder(s.orderId)).revision, 1);
     assert.deepEqual(s.counts(), { texts: 0, documents: 0 });
   } finally { await s.sql.exec("RESET ROLE;"); await s.database.close(); }
+});
+
+
+test("Handoff HTTP real workflow binds staff approval and browser replay with one recovery and atomic failed reapproval", async () => {
+  const [s, access] = await Promise.all([fixture(), createSyntheticAccessFixture()]);
+  try {
+    const config = validateP5WorkflowConfig(TEST_P5_WORKFLOW_INPUT); const assertion = await access.issueAssertion();
+    const publicHandler = createTelegramHandoffPublicRequestHandler(config, {
+      admission: { global: async () => true, client: async () => true },
+      turnstileVerifier: { verify: async ({ expectedAction, expectedHostname }) => ({ success: true, action: expectedAction, hostname: expectedHostname }) },
+      withWorkflow: async (_signal, work) => await work(s.workflow),
+    });
+    const publicRequest = (reference: string, browserSecret?: string) => new Request(`${config.expectedPublicOrigin}/api/v1/public/orders/${reference}/instapay-recovery-handoff${browserSecret ? "/redeem" : ""}`, {
+      method: "POST", headers: { Host: config.expectedPublicHost, Origin: config.expectedPublicOrigin, "Content-Type": "application/json" },
+      body: JSON.stringify({ turnstile_token: "synthetic-handoff-turnstile", ...(browserSecret ? { browser_secret: browserSecret } : {}) }),
+    });
+    const created = await publicHandler(publicRequest(s.order.reference)); assert.equal(created.status, 201);
+    const challenge = (await created.json()).data as { support_code: string; browser_secret: string };
+    const unknown = await publicHandler(publicRequest("RF-ORDER-NONEXISTENT")); assert.equal(unknown.status, 201);
+    assert.deepEqual(Object.keys((await unknown.json()).data).sort(), Object.keys(challenge).sort());
+    assert.equal((await publicHandler(publicRequest(s.order.reference, challenge.browser_secret))).status, 202);
+    const staffHandler = createTelegramHandoffStaffRequestHandler(TEST_ADMIN_SECURITY_INPUT, {
+      admission: { consume: async () => true }, withWorkflow: async (_signal, work) => await work(s.workflow),
+    }, { assertionVerifier: access.verifier });
+    const staffRequest = (supportCode = challenge.support_code, revision = 0) => new Request(`https://${TEST_ADMIN_SECURITY_INPUT.expectedAdminHost}/api/v1/admin/instapay/attempts/${s.attemptId}/authorize-recovery-handoff`, {
+      method: "POST", headers: { Host: TEST_ADMIN_SECURITY_INPUT.expectedAdminHost, Origin: `https://${TEST_ADMIN_SECURITY_INPUT.expectedAdminHost}`, "Content-Type": "application/json",
+        Cookie: `${ADMIN_CSRF_COOKIE}=${P6_CSRF_TOKEN}`, [ADMIN_CSRF_HEADER]: P6_CSRF_TOKEN, "Cf-Access-Jwt-Assertion": assertion },
+      body: JSON.stringify({ support_code: supportCode, ...recoveryInput(revision) }),
+    });
+    const approved = await staffHandler(staffRequest()); assert.equal(approved.status, 200);
+    assert.deepEqual((await approved.json()).data, { payment_state: "awaiting_proof", revision: 1 });
+    assert.equal((await staffHandler(staffRequest())).status, 409);
+    s.advance(5000);
+    const redeemed = await publicHandler(publicRequest(s.order.reference, challenge.browser_secret)); assert.equal(redeemed.status, 200);
+    const ready = (await redeemed.json()).data; assert.equal(ready.state, "ready");
+    s.advance(5000);
+    assert.deepEqual((await (await publicHandler(publicRequest(s.order.reference, challenge.browser_secret))).json()).data, ready);
+    const claims = await s.capabilities.verify(ready.proof_upload.capability); assert.equal(claims.kind, "valid");
+    assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int n FROM telegram_receipt_recoveries;")).rows[0]!.n, 1);
+    const second = (await (await publicHandler(publicRequest(s.order.reference))).json()).data;
+    await s.sql.exec("CREATE FUNCTION synthetic_http_bind_fault() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic HTTP bind rollback'; END; $$; CREATE TRIGGER synthetic_http_bind_fault BEFORE UPDATE OF recovery_id ON telegram_recovery_handoffs FOR EACH ROW EXECUTE FUNCTION synthetic_http_bind_fault();");
+    const failed = await staffHandler(staffRequest(second.support_code, 1)); assert.equal(failed.status, 500); assert.doesNotMatch(await failed.text(), /synthetic|rollback|capability/u);
+    assert.equal((await s.orders.getOrder(s.orderId)).revision, 1);
+    assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int n FROM telegram_receipt_recoveries;")).rows[0]!.n, 1);
+    assert.equal((await s.sql.query<{ n: number }>("SELECT count(*)::int n FROM orders;")).rows[0]!.n, 1); assert.deepEqual(s.counts(), { texts: 0, documents: 0 });
+  } finally { await s.database.close(); }
 });

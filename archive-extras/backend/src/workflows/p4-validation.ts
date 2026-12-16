@@ -227,46 +227,52 @@ export function parseBoundedLimit(value: string | undefined, fallback: number, m
   return parsed;
 }
 
-export async function readBoundedJsonBody(request: Request, maximumBytes: number): Promise<unknown> {
+/** Shared byte-bounded reader. Strict framing is opt-in for new credential-bearing JSON seams. */
+export async function readBoundedJsonBody(request: Request, maximumBytes: number,
+  options: { readonly signal?: AbortSignal; readonly strict?: boolean } = {}): Promise<unknown> {
+  const { signal, strict = false } = options;
+  signal?.throwIfAborted();
+  if (strict && (!/^application\/json(?:\s*;\s*charset=utf-8)?$/iu.test(request.headers.get("Content-Type") ?? "")
+    || (request.headers.has("Content-Encoding") && request.headers.get("Content-Encoding") !== "identity"))) {
+    throw new P4ValidationError("Unsupported JSON framing.");
+  }
   const lengthHeader = request.headers.get("Content-Length");
   if (lengthHeader !== null) {
     const length = Number(lengthHeader);
-    if (!Number.isSafeInteger(length) || length < 0 || length > maximumBytes) {
+    if ((strict && !/^\d{1,10}$/u.test(lengthHeader)) || !Number.isSafeInteger(length) || length < 0 || length > maximumBytes) {
       throw new P4ValidationError("P4 JSON body exceeds its configured limit.");
     }
   }
   const body = request.body;
-  if (body === null) {
-    throw new P4ValidationError("P4 request body is required.");
-  }
+  if (body === null) throw new P4ValidationError("P4 request body is required.");
   const reader = body.getReader();
   const chunks: Uint8Array[] = [];
-  let size = 0;
+  let size = 0; let finished = false;
+  const cancel = () => { void reader.cancel().catch(() => {}); };
+  signal?.addEventListener("abort", cancel, { once: true });
   try {
     while (true) {
+      signal?.throwIfAborted();
       const { value, done } = await reader.read();
-      if (done) {
-        break;
-      }
+      signal?.throwIfAborted();
+      if (done) break;
       size += value.byteLength;
-      if (size > maximumBytes) {
-        throw new P4ValidationError("P4 JSON body exceeds its configured limit.");
-      }
+      if (size > maximumBytes) throw new P4ValidationError("P4 JSON body exceeds its configured limit.");
       chunks.push(value);
     }
+    if (strict && lengthHeader !== null && Number(lengthHeader) !== size) throw new P4ValidationError("JSON length mismatch.");
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    let parsed: unknown;
+    try { parsed = JSON.parse(new TextDecoder("utf-8", { fatal: strict }).decode(bytes)); }
+    catch { throw new P4ValidationError("P4 request body must contain JSON."); }
+    finished = true;
+    return parsed;
   } finally {
+    signal?.removeEventListener("abort", cancel);
+    if (!finished) cancel();
     reader.releaseLock();
-  }
-  const bytes = new Uint8Array(size);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  try {
-    return JSON.parse(new TextDecoder().decode(bytes));
-  } catch {
-    throw new P4ValidationError("P4 request body must contain JSON.");
   }
 }
 
