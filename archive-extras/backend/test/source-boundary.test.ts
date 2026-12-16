@@ -300,3 +300,13 @@ test("Telegram handoff HTTP reuses shared security and lifetime owners without m
   const active = (await Promise.all(["composition.ts", "app.ts", "routes.ts", "adapters/worker.ts", "adapters/worker-application.ts", "adapters/worker-production.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
   assert.doesNotMatch(active, /telegram-handoff-http|createTelegramHandoff|instapay-recovery-handoff|authorize-recovery-handoff/u);
 });
+
+
+test("Worker handoff admission has one bounded identity key owner and remains outside active composition", async () => {
+  const adapter = await readFile(path.join(sourceRoot, "adapters/worker-handoff-admission.ts"), "utf8");
+  assert.match(adapter, /withinReceiptLifetime\(signal/u);
+  assert.match(adapter, /crypto\.subtle\.deriveKey/u); assert.match(adapter, /crypto\.subtle\.sign\("HMAC"/u);
+  assert.doesNotMatch(adapter, /X-Forwarded-For|True-Client-IP|requestId|Date\.now|new Map|console\.|fetch\(|process\.env|localStorage/u);
+  const active = (await Promise.all(["composition.ts", "routes.ts", "adapters/worker.ts", "adapters/worker-application.ts", "adapters/worker-production.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
+  assert.doesNotMatch(active, /worker-handoff-admission|createWorkerHandoffAdmission/u);
+});
