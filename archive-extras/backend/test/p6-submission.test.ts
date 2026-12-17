@@ -30,6 +30,7 @@ function trackedObjects(store: Awaited<ReturnType<typeof createP6SyntheticStore>
   const calls = { put: 0, get: 0, delete: 0 };
   const objects: P6PrivateObjectStore = {
     async put(input) { calls.put++; await store.objects.put(input); },
+    async fenceMissing(key) { return await store.objects.fenceMissing(key); },
     async get(key) { calls.get++; return await store.objects.get(key); },
     async delete(key) { calls.delete++; await store.objects.delete(key); },
   };
@@ -141,7 +142,7 @@ test("L4 proof submission: overlapping retry while original put is in flight nev
   } finally { release(); await first?.catch(() => {}); await store.database.close(); }
 });
 
-test("L4 proof submission: corrupt reserved retry defers cleanup to the bounded reconciler; abandoned key never replaces or renews", async () => {
+test("L4 proof submission: corrupt reserved retry defers abandonment to the bounded reconciler; abandoned key never replaces or renews", async () => {
   const store = await createP6SyntheticStore();
   try {
     const token = await capability(store);
@@ -157,13 +158,14 @@ test("L4 proof submission: corrupt reserved retry defers cleanup to the bounded 
     assert.deepEqual(await snapshot(store), reserved);
     assert.ok(store.objects.has(key));
     assert.equal(calls.delete, 0);
+    store.advance(86_400_000 + 15 * 60_000);
     assert.deepEqual(await workflow.reconcileReservations(1), { finalized: 0, abandoned: 1, deferred: 0 });
-    assert.ok(!store.objects.has(key));
+    assert.ok(store.objects.has(key), "corrupt private bytes are retained, never purged from a stale snapshot");
     const abandoned = await snapshot(store);
-    await assert.rejects(() => workflow.submitProof(token, [p6Png()], context), domain("capability_invalid"));
+    await assert.rejects(() => workflow.submitProof(token, [p6Png()], context), domain("capability_expired"));
     assert.deepEqual(await snapshot(store), abandoned);
     assert.equal(calls.put, 1);
-    assert.equal(calls.delete, 1);
+    assert.equal(calls.delete, 0);
   } finally { await store.database.close(); }
 });
 
@@ -249,8 +251,9 @@ test("Bound R2 oversized original defers reconciliation without abandoning, dele
     const workflow = new P6ProofWorkflow(store.repository, store.capabilities, objects);
     await assert.rejects(workflow.submitProof(token, [p6Png()], context));
     const reserved = await snapshot(store);
-    assert.deepEqual(await workflow.reconcileReservations(1), { finalized: 0, abandoned: 0, deferred: 1 });
     await assert.rejects(workflow.submitProof(token, [p6Png()], context), { message: "The private object is unavailable." });
+    store.advance(86_400_000 + 15 * 60_000);
+    assert.deepEqual(await workflow.reconcileReservations(1), { finalized: 0, abandoned: 0, deferred: 1 });
     assert.deepEqual(await snapshot(store), reserved);
     assert.equal(puts, 1); assert.equal(deletes, 0); assert.equal(cancelled, 2);
   } finally { await store.database.close(); }

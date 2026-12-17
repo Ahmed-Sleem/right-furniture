@@ -1,5 +1,7 @@
 # RIGHT FURNITURE — Self-Contained Backend Delivery Plan
 
+**Chunk38 scoped target override:** [Telegram plan](../TELEGRAM_NOTIFICATIONS_AND_RECEIPTS_PLAN.md) records the approved replacement of website-private receipt storage/viewing with bounded Telegram group forwarding, frontend-only image-content checking, dashboard metadata/manual payment actions and no durable image bytes. Older receipt validation/store/viewer/accepted-private-proof requirements below remain current SOURCE history, not the selected future target. Implement cohesive states/contracts/UI/tests, never fake accepted proof or bypass paid authority. No runtime or deployment change made; other business/auth/release gates retained.
+
 **Version:** 3.3 — repository-first, final-launch-account execution plan
 
 **Status:** P0a authorizes repository-local/test-only implementation. At the owner's direction, all P1–P8 code-only phases were completed and merged before beginning any P0b account, credential, Cloudflare, payment-provider, database, DNS, storage, or deployment task. A narrow P9 path permits a temporary noindex Cloudflare Pages **static** review host only after separate owner authorization; P0b remains the hard stop for operational activation, public writes, customer/staff data, payment, database/storage, provider wiring, and production launch.

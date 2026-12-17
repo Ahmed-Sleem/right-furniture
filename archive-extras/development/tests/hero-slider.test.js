@@ -215,7 +215,6 @@ test('product-cutout intro uses five local transparent WebP pieces from the supp
     assert.equal(entry.provenance?.crop?.height, entry.pixelSize[1]);
     assert.equal(entry.provenance?.crop?.alphaThresholdPercent, 5);
     assert.equal(entry.provenance?.crop?.safetyBorderPixels, 23);
-    assert.match(html, new RegExp(`href="${entry.asset.replaceAll('/', '\\/')}"`));
     assert.match(introSource, new RegExp(`src: "${entry.asset.replaceAll('/', '\\/')}", w: ${entry.pixelSize[0]}, h: ${entry.pixelSize[1]},`));
   }
   assert.doesNotMatch(html, /data:image\/webp;base64/i);

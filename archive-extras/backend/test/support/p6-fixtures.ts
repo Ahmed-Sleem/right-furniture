@@ -20,10 +20,18 @@ export function createP6SequenceFactory(): () => string {
 }
 
 export class SyntheticPrivateObjectStore implements P6PrivateObjectStore {
+  private readonly fences = new Set<string>();
   private readonly values = new Map<string, { readonly bytes: Uint8Array; readonly mediaType: "image/jpeg" | "image/png" | "image/webp" }>();
 
   public async put(input: { readonly objectKey: string; readonly bytes: Uint8Array; readonly mediaType: "image/jpeg" | "image/png" | "image/webp" }): Promise<void> {
+    if (this.values.has(input.objectKey) || this.fences.has(input.objectKey)) throw new Error("Synthetic create-once conflict.");
     this.values.set(input.objectKey, { bytes: new Uint8Array(input.bytes), mediaType: input.mediaType });
+  }
+
+  public async fenceMissing(objectKey: string): Promise<boolean> {
+    if (this.values.has(objectKey)) return false;
+    this.fences.add(objectKey);
+    return true;
   }
 
   public async get(objectKey: string): Promise<{ readonly bytes: Uint8Array; readonly mediaType: "image/jpeg" | "image/png" | "image/webp" } | undefined> {
@@ -67,24 +75,26 @@ export function p6Png(width = 2, height = 2): Uint8Array {
   return bytes;
 }
 
-export async function createP6SyntheticStore(): Promise<{
+export async function createP6SyntheticStore(input?: { readonly database: Awaited<ReturnType<typeof createMigratedSyntheticDatabase>>; readonly now: number }): Promise<{
   readonly database: Awaited<ReturnType<typeof createMigratedSyntheticDatabase>>;
   readonly repository: P6ProofRepository;
   readonly capabilities: P6ProofCapabilityService;
   readonly objects: SyntheticPrivateObjectStore;
   readonly workflow: P6ProofWorkflow;
+  readonly advance: (milliseconds: number) => void;
 }> {
-  const database = await createMigratedSyntheticDatabase();
+  const database = input?.database ?? await createMigratedSyntheticDatabase();
   const ids = createP6SequenceFactory();
+  let now = input?.now ?? P6_NOW;
   const repository = new P6ProofRepository(pgliteExecutor(database), {
-    now: () => P6_NOW,
+    now: () => now,
     idFactory: ids,
     objectKeyFactory: (() => {
       let number = 1;
       return () => `proof/synthetic-${String(number++).padStart(32, "0")}`;
     })(),
   });
-  const capabilities = new P6ProofCapabilityService(new TextEncoder().encode("synthetic-p6-capability-key-material-0001"), { now: () => P6_NOW });
+  const capabilities = new P6ProofCapabilityService(new TextEncoder().encode("synthetic-p6-capability-key-material-0001"), { now: () => now });
   const objects = new SyntheticPrivateObjectStore();
   const workflow = new P6ProofWorkflow(repository, capabilities, objects);
   await database.exec(`
@@ -100,7 +110,7 @@ export async function createP6SyntheticStore(): Promise<{
     INSERT INTO payment_attempts (id, order_id, method, amount_piastres, state, manual_reference)
     VALUES ('${P6_ATTEMPT_ID}', '${P6_ORDER_ID}', 'instapay', 350000, 'awaiting_proof', 'RF-SYNTHETIC-TRANSFER-0001');
   `);
-  return { database, repository, capabilities, objects, workflow };
+  return { database, repository, capabilities, objects, workflow, advance: (milliseconds: number) => { now += milliseconds; } };
 }
 
 export function p6Jpeg(width = 3, height = 2): Uint8Array {

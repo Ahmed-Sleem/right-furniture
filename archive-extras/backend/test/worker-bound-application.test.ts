@@ -33,7 +33,7 @@ async function fixture() {
     RF_WRITE_RATE_LIMIT: { async limit({ key }) { calls.rate.push(key); if (controls.rate === "throw") throw new Error("private-rate-failure"); if (controls.rate === "malformed") return {} as { success: boolean }; return { success: controls.rate !== "deny" }; } },
     ASSETS: { async fetch() { calls.assets++; return new Response("synthetic public asset"); } },
     RF_PRIVATE_PROOFS: {
-      async put(key, bytes, options) { calls.put++; if (controls.storage === "throw") throw new Error("private-r2-failure"); objects.set(key, { bytes: new Uint8Array(bytes), ...(options?.httpMetadata?.contentType === undefined ? {} : { contentType: options.httpMetadata.contentType }) }); },
+      async put(key, bytes, options) { calls.put++; if (controls.storage === "throw") throw new Error("private-r2-failure"); if (options?.onlyIf?.etagDoesNotMatch === "*" && objects.has(key)) return null; objects.set(key, { bytes: new Uint8Array(bytes), ...(options?.httpMetadata?.contentType === undefined ? {} : { contentType: options.httpMetadata.contentType }) }); return {}; },
       async get(key) { calls.get++; const value = objects.get(key); return value === undefined ? null : { httpMetadata: { ...(value.contentType === undefined ? {} : { contentType: value.contentType }) }, size: value.bytes.byteLength, body: new Response(new Uint8Array(value.bytes)).body! }; },
       async delete(key) { calls.delete++; objects.delete(key); },
     },
@@ -262,4 +262,16 @@ test("bound Worker proof mode completeness admits only explicit manual/synthetic
   for (const malformed of [{ mode: "manual" }, { mode: "manual", workflow: {} }, { ...value, mode: "manual", workflow: {} }, { ...value, mode: "manual", rateLimiter: {} }]) assert.equal(isP6PublicProofComplete(malformed), false);
   assert.throws(() => createP6PublicRequestHandler(config, { ...value, mode: "synthetic" } as unknown as P6PublicProofDependencies, verifier));
   assert.doesNotThrow(() => createP6PublicRequestHandler(config, { ...value, mode: "manual" } as unknown as P6PublicProofDependencies, verifier));
+});
+
+test("bound scheduled repair validates policy and refuses arbitrary pg startup options before dependency I/O", async () => {
+  const valid = await input(); let io = 0;
+  const noIo = { pgClients: { create() { io++; throw new Error("IO forbidden"); } }, fetch: async () => { io++; throw new Error("IO forbidden"); } };
+  const options = { version: 1 as const, enabled: true as const, batchLimit: 1, budgetMs: 1000 };
+  const app = createBoundWorkerApplication(valid, noIo);
+  await assert.rejects(app.reconcileProofs({ ...options, batchLimit: 21 }));
+  const connectionString = valid.bindings.HYPERDRIVE!.connectionString + "?options=-c%20statement_timeout%3D0";
+  const unsafe = createBoundWorkerApplication({ ...valid, bindings: { ...valid.bindings, HYPERDRIVE: { connectionString } } }, noIo);
+  await assert.rejects(unsafe.reconcileProofs(options), /complete Worker application configuration is unavailable/);
+  assert.equal(io, 0);
 });

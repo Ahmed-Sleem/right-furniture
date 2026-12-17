@@ -1,4 +1,5 @@
 /** Explicit launch composition. Not imported/activated by the default Worker. No ambient configuration. */
+import { runProofReconciliation, type ProofReconciliationOptions, type ProofReconciliationReport } from "./worker-proof-reconciliation.js";
 import { base64url, type JWTVerifyGetKey } from "jose";
 import { createApplicationRequestHandler } from "../composition.js";
 import { publicCheckoutConfig, type PublicCheckoutConfig } from "../checkout/configuration.js";
@@ -61,6 +62,7 @@ const TEST_SECRETS = new Set(["1x0000000000000000000000000000000AA", "2x00000000
 export function createBoundWorkerApplication(input: BoundWorkerApplicationInput, infrastructure: BoundWorkerInfrastructure = {}): {
   readonly fetch: (request: Request) => Promise<Response>;
   readonly publicCheckout: PublicCheckoutConfig;
+  readonly reconcileProofs: (options: ProofReconciliationOptions) => Promise<ProofReconciliationReport>;
 } {
   try {
     const config = validateEnabledWorkerApplicationConfig(input.source);
@@ -134,7 +136,15 @@ export function createBoundWorkerApplication(input: BoundWorkerApplicationInput,
       });
     };
     const dispatch = createWorkerStaticAssetRequestHandler(application, { fetch: assetFetch }, { expectedAdminHost: admin.expectedAdminHost });
-    return Object.freeze({ publicCheckout, fetch: async (request: Request): Promise<Response> => {
+    return Object.freeze({ publicCheckout,
+      reconcileProofs: async (options: ProofReconciliationOptions): Promise<ProofReconciliationReport> => {
+        if (databaseUrl.searchParams.has("options")) throw unavailable();
+        return await runProofReconciliation(options, async (signal, work) => {
+          const repairObjects = createR2PrivateObjectStore({ put: bucket.put.bind(bucket), get: bucket.get.bind(bucket), delete: bucket.delete.bind(bucket) }, signal);
+          const repairSession = createHyperdrivePgRequestSession({ connectionString }, infrastructure.pgClients, signal);
+          await repairSession(async (database) => work(new P6ProofWorkflow(new P6ProofRepository(database), capabilities, repairObjects)));
+        });
+      }, fetch: async (request: Request): Promise<Response> => {
       try {
         if (!isExactHttpsHostRequest(request, config.publicHost) && !isExactHttpsHostRequest(request, admin.expectedAdminHost)) return errorResponse(request, 404);
         return await dispatch(request);

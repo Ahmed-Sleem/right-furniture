@@ -8,6 +8,7 @@ import {
   assertWorkerApplicationBindingsAreDisabled,
   createDisabledWorkerApplicationConfiguration,
   validateWorkerApplicationConfig,
+  validateEnabledWorkerApplicationConfig,
   type WorkerApplicationConfigSource,
 } from "../src/worker-configuration.js";
 
@@ -172,4 +173,20 @@ test("L2 Worker application configuration rejects every enabled feature mode and
       "a privileged binding must not be accepted by disabled configuration",
     );
   }
+});
+
+
+test("staging metadata accepts exact distinct workers.dev hosts without synthetic-environment or same-host bypasses", () => {
+  // Host syntax/metadata only: no account is owned/contacted, no resource, JWT or provider success is supplied.
+  const publicHost = "rf-staging.synthetic-account.workers.dev";
+  const adminHost = "staff-rf-staging.synthetic-account.workers.dev";
+  const source = sourceWith({ RUNTIME_ENV: "production", RF_PUBLIC_HOST: publicHost, RF_ADMIN_HOST: adminHost,
+    RF_TURNSTILE_HOST: publicHost, RF_ACCESS_ISSUER: "https://synthetic-team.cloudflareaccess.com",
+    RF_ACCESS_JWKS_URL: "https://synthetic-team.cloudflareaccess.com/cdn-cgi/access/certs",
+    RF_ENABLE_PUBLIC_WRITES: "true", RF_INSTAPAY_MODE: "manual", RF_PROOF_STORAGE_MODE: "private-r2",
+    RF_DATABASE_TRANSPORT: "worker-hyperdrive-pg", RF_STATIC_ASSETS_MODE: "worker-assets" });
+  const result = validateEnabledWorkerApplicationConfig(source);
+  assert.equal(result.publicHost, publicHost); assert.equal(result.adminSecurity.expectedAdminHost, adminHost);
+  assert.throws(() => validateEnabledWorkerApplicationConfig({ ...source, RF_ADMIN_HOST: publicHost }), /must be distinct exact hosts/);
+  assert.throws(() => validateEnabledWorkerApplicationConfig({ ...source, RF_PUBLIC_HOST: "catalogue.synthetic.test", RF_TURNSTILE_HOST: "catalogue.synthetic.test" }), /rejects synthetic \.test public and admin hosts/);
 });

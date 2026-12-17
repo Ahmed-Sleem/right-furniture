@@ -1,10 +1,13 @@
+/** Private-proof and opt-in Telegram review evidence share the same revision-protected payment mutation. */
+import { isTelegramOrderEvent, recordTelegramOrderEvent, telegramOrderTarget, type TelegramOrderTarget } from "../notifications/telegram-events.js";
+import type { P5OrderRepository } from "./p5-repository.js";
 import { withinTransaction, type SqlExecutor } from "../database-boundary.js";
 import { claimIdempotency, IdempotencyFingerprintConflictError, IdempotencyReplayExpiredError } from "../persistence/idempotency.js";
 import { requireIdempotencyKey } from "./p4-validation.js";
 import type { P6ProofCapabilityClaims } from "./p6-capability.js";
 import { isP6ProofMediaType, type P6ProofMediaType, type P6ProofMetadata } from "./p6-image.js";
 import { requireUuid } from "./p5-validation.js";
-import { decodeP6ReviewCursor, encodeP6ReviewCursor, isP6ReviewCode, parseP6ReviewInput, p6ReviewEligibility, P6_REVIEW_STATES, type P6ReviewInput, type P6ReviewState, type P6ReviewSummary } from "./p6-review.js";
+import { decodeP6ReviewCursor, encodeP6ReviewCursor, isP6ReviewCode, parseP6ReviewInput, p6ReceiptEvidence, p6ReviewEligibility, P6_REVIEW_STATES, type P6ReviewInput, type P6ReviewState, type P6ReviewSummary } from "./p6-review.js";
 
 export class P6DomainError extends Error {
   public constructor(
@@ -27,6 +30,7 @@ export class P6DomainError extends Error {
 }
 
 export interface P6RepositoryOptions {
+  readonly telegram?: { readonly target: TelegramOrderTarget; readonly orders: Pick<P5OrderRepository, "getOrder"> };
   readonly now?: () => number;
   readonly idFactory?: () => string;
   readonly objectKeyFactory?: () => string;
@@ -95,7 +99,7 @@ interface ReviewRow extends Record<string, unknown> {
   readonly manual_reference: string | null; readonly amount_piastres: number | string;
   readonly total_piastres: number | string; readonly currency: string; readonly state: string;
   readonly payment_state: string; readonly attempt_method: string; readonly payment_method: string;
-  readonly created_at: string; readonly has_proof: boolean;
+  readonly created_at: string; readonly has_proof: boolean; readonly receipt_delivery_mode: string; readonly telegram_forwarded: boolean;
 }
 
 // A single narrow SELECT shared by list/detail. Preserve PostgreSQL microseconds for keyset cursors.
@@ -104,7 +108,12 @@ const REVIEW_SELECT = `
     a.manual_reference, a.amount_piastres, o.total_piastres, a.currency, a.state, o.payment_state,
     a.method AS attempt_method, o.payment_method,
     to_char(a.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS created_at,
-    EXISTS (SELECT 1 FROM proof_objects p WHERE p.payment_attempt_id = a.id AND p.state = 'accepted') AS has_proof
+    EXISTS (SELECT 1 FROM proof_objects p WHERE p.payment_attempt_id = a.id AND p.state = 'accepted') AS has_proof,
+    a.receipt_delivery_mode,
+    EXISTS (SELECT 1 FROM telegram_receipts r WHERE r.payment_attempt_id = a.id AND r.state = 'accepted'
+      AND r.capability_version + 1 = a.capability_version AND a.capability_consumed_at IS NOT NULL
+      AND r.capability_expires_at = a.capability_expires_at
+      AND rf_telegram_receipt_complete(r.event_id, r.destination)) AS telegram_forwarded
   FROM payment_attempts a JOIN orders o ON o.id = a.order_id
 `;
 
@@ -114,13 +123,15 @@ function reviewSummary(row: ReviewRow): P6ReviewSummary {
   if (row.attempt_method !== "instapay" || row.payment_method !== "instapay"
     || !P6_REVIEW_STATES.includes(row.state as P6ReviewState) || row.state !== row.payment_state
     || row.currency !== "EGP" || !Number.isSafeInteger(amount) || amount <= 0 || amount !== Number(row.total_piastres)
-    || !Number.isSafeInteger(revision) || revision < 0 || typeof row.has_proof !== "boolean"
+    || !Number.isSafeInteger(revision) || revision < 0 || typeof row.has_proof !== "boolean" || typeof row.telegram_forwarded !== "boolean"
+    || !["private", "telegram"].includes(row.receipt_delivery_mode)
     || (row.manual_reference !== null && !isP6ReviewCode(row.manual_reference))) throw new P6DomainError("service_unavailable");
   return {
     attemptId: row.id, orderId: row.order_id, reference: row.public_reference, orderStatus: row.order_status,
     revision, transferCode: row.manual_reference, expectedAmountPiastres: amount, currency: "EGP",
     paymentState: row.state as P6ReviewState, createdAt: row.created_at, hasProof: row.has_proof,
-    ...p6ReviewEligibility(row.state, row.payment_state, row.has_proof, row.manual_reference),
+    ...(row.receipt_delivery_mode === "telegram" ? { telegramReceiptForwarded: row.telegram_forwarded } : {}),
+    ...p6ReviewEligibility(row.state, row.payment_state, p6ReceiptEvidence(row.receipt_delivery_mode, row.has_proof, row.telegram_forwarded), row.manual_reference),
   };
 }
 
@@ -177,13 +188,28 @@ function assertProofMetadata(metadata: P6ProofMetadata): void {
   ) throw new P6DomainError("invalid_proof");
 }
 
+/** Minimum quiet window is eligibility only; object fencing still arbitrates any unresolved put. */
+export const P6_RECONCILIATION_GRACE_MS = 15 * 60 * 1000;
+export const P6_RECONCILIATION_RETRY_MS = 15 * 60 * 1000;
+const RESERVED_PROOF_SELECT = `SELECT p.id, p.payment_attempt_id, p.object_key, p.media_type, p.byte_size,
+  p.width, p.height, p.checksum_sha256, p.state, a.order_id, o.payment_state
+  FROM proof_objects p JOIN payment_attempts a ON a.id = p.payment_attempt_id JOIN orders o ON o.id = a.order_id`;
+const RESERVED_PROOF_ELIGIBILITY = `WHERE p.state = 'reserved' AND a.state = 'proof_reserved' AND o.payment_state = 'proof_reserved'
+  AND a.method = 'instapay' AND o.payment_method = 'instapay'
+  AND p.created_at <= $2 AND a.capability_expires_at <= $2`;
+function reservedProofFrom(row: ProofRow): P6ReservedProof {
+  return { proofId: row.id, attemptId: row.payment_attempt_id, orderId: row.order_id, objectKey: row.object_key, ...metadataFrom(row) };
+}
+
 /** SQL-only P6 state machine. It never creates a storage client, URL, or route. */
 export class P6ProofRepository {
   private readonly now: () => number;
   private readonly idFactory: () => string;
   private readonly objectKeyFactory: () => string;
+  private readonly telegram: P6RepositoryOptions["telegram"];
 
   public constructor(private readonly database: SqlExecutor, options: P6RepositoryOptions = {}) {
+    this.telegram = options.telegram ? { target: telegramOrderTarget(options.telegram.target), orders: options.telegram.orders } : undefined;
     this.now = options.now ?? Date.now;
     this.idFactory = options.idFactory ?? safeUuidV7;
     this.objectKeyFactory = options.objectKeyFactory ?? safeObjectKey;
@@ -277,7 +303,7 @@ export class P6ProofRepository {
         UPDATE payment_attempts
         SET state = 'proof_reserved', capability_consumed_at = $1,
           capability_version = capability_version + 1, updated_at = $1
-        WHERE id = $2 AND method = 'instapay' AND state = 'awaiting_proof'
+        WHERE id = $2 AND method = 'instapay' AND receipt_delivery_mode = 'private' AND state = 'awaiting_proof'
           AND capability_version = $3 AND capability_expires_at = $4
           AND capability_expires_at > $1 AND capability_consumed_at IS NULL
         RETURNING id, order_id, state, capability_version, capability_expires_at, capability_consumed_at, manual_reference,
@@ -368,16 +394,35 @@ export class P6ProofRepository {
     });
   }
 
+  /** One persisted retry lease, committed before object I/O; no business-state/evidence mutation. */
+  public async claimReservedProof(): Promise<P6ReservedProof | undefined> {
+    const now = this.now();
+    const result = await this.database.query<ProofRow>(`
+      WITH candidate AS (
+        ${RESERVED_PROOF_SELECT}
+        ${RESERVED_PROOF_ELIGIBILITY}
+          AND (p.reconciliation_after IS NULL OR p.reconciliation_after <= $1)
+        ORDER BY COALESCE(p.reconciliation_after, p.created_at), p.id
+        LIMIT 1 FOR UPDATE OF p SKIP LOCKED
+      )
+      UPDATE proof_objects p SET reconciliation_after = $3
+      FROM candidate c WHERE p.id = c.id AND p.state = 'reserved'
+      RETURNING p.id, p.payment_attempt_id, p.object_key, p.media_type, p.byte_size, p.width, p.height,
+        p.checksum_sha256, p.state, c.order_id, c.payment_state;
+    `, [new Date(now).toISOString(), new Date(now - P6_RECONCILIATION_GRACE_MS).toISOString(),
+      new Date(now + P6_RECONCILIATION_RETRY_MS).toISOString()]);
+    const row = result.rows[0];
+    return row === undefined ? undefined : reservedProofFrom(row);
+  }
+
   public async listReservedProofs(limit: number): Promise<readonly P6ReservedProof[]> {
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new P6DomainError("service_unavailable");
     const result = await this.database.query<ProofRow>(`
-      SELECT p.id, p.payment_attempt_id, p.object_key, p.media_type, p.byte_size, p.width, p.height, p.checksum_sha256, p.state,
-        a.order_id, o.payment_state
-      FROM proof_objects p JOIN payment_attempts a ON a.id = p.payment_attempt_id JOIN orders o ON o.id = a.order_id
-      WHERE p.state = 'reserved' AND a.state = 'proof_reserved'
-      ORDER BY p.created_at ASC LIMIT $1;
-    `, [limit]);
-    return result.rows.map((row) => ({ proofId: row.id, attemptId: row.payment_attempt_id, orderId: row.order_id, objectKey: row.object_key, ...metadataFrom(row) }));
+      ${RESERVED_PROOF_SELECT}
+      ${RESERVED_PROOF_ELIGIBILITY}
+      ORDER BY p.created_at ASC, p.id ASC LIMIT $1;
+    `, [limit, new Date(this.now() - P6_RECONCILIATION_GRACE_MS).toISOString()]);
+    return result.rows.map(reservedProofFrom);
   }
 
   /** Protected-only keyset queue. No customer join, broad snapshots, COUNT or object-store access. */
@@ -444,12 +489,9 @@ export class P6ProofRepository {
   ): Promise<{ readonly paymentState: State; readonly revision: number }> {
     const timestamp = new Date(this.now()).toISOString();
     return await withinTransaction(this.database, async () => {
-      const attempt = await this.requireAttempt(attemptId);
-      if (attempt.payment_method !== "instapay") throw new P6DomainError("invalid_transition");
-      const proof = await this.database.query<{ id: string }>(`
-        SELECT id FROM proof_objects WHERE payment_attempt_id = $1 AND state = 'accepted' LIMIT 1;
-      `, [attemptId]);
-      const eligibility = p6ReviewEligibility(attempt.state, attempt.payment_state, proof.rows[0] !== undefined, attempt.manual_reference);
+      const attempt = (await this.database.query<ReviewRow>(`${REVIEW_SELECT} WHERE a.id = $1 FOR UPDATE OF a, o;`, [attemptId])).rows[0];
+      if (!attempt) throw new P6DomainError("not_found");
+      const eligibility = reviewSummary(attempt);
       if (nextState === "paid" ? !eligibility.canConfirm : !eligibility.canReject) throw new P6DomainError("invalid_transition");
       if (Number(attempt.revision) !== expectedRevision) throw new P6DomainError("revision_conflict");
       const payment = await this.database.query<{ id: string }>(`
@@ -497,10 +539,14 @@ export class P6ProofRepository {
   }
 
   private async appendEvent(orderId: string, type: string, actorId: string | null, requestId: string, note: string | null, timestamp: string): Promise<void> {
+    const eventId = this.idFactory();
     await this.database.query(`
       INSERT INTO order_events (id, order_id, event_type, actor_id, request_id, safe_note, created_at)
       VALUES ($1, $2, $3, $4, $5, $6, $7);
-    `, [this.idFactory(), orderId, type, actorId, requestId, note, timestamp]);
+    `, [eventId, orderId, type, actorId, requestId, note, timestamp]);
+    if (this.telegram && isTelegramOrderEvent(type)) {
+      await recordTelegramOrderEvent(this.database, this.telegram.target, { id: eventId, type, at: timestamp }, await this.telegram.orders.getOrder(orderId));
+    }
   }
 
   private async appendAudit(actorId: string | null, action: string, entityType: string, entityId: string, requestId: string, metadata: Record<string, string>, timestamp: string): Promise<void> {

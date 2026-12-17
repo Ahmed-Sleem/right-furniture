@@ -790,6 +790,7 @@ def main() -> None:
         DEVELOPMENT / "tests/public-presentation.test.js",
         DEVELOPMENT / "tests/public-warranty.test.js",
         DEVELOPMENT / "tests/repository-layout.test.js",
+        DEVELOPMENT / "tests/cloudflare-read-only.test.js",
         DEVELOPMENT / "tests/search.test.js",
         DEVELOPMENT / "tests/navigation.test.js",
         DEVELOPMENT / "tests/hero-slider.test.js",
@@ -797,11 +798,13 @@ def main() -> None:
         DEVELOPMENT / "tests/product-details.test.js",
         DEVELOPMENT / "tests/dashboard.test.js",
         DEVELOPMENT / "tests/backend-plan.test.js",
+        DEVELOPMENT / "tests/free-tier-feasibility.test.js",
     ]
     subprocess.run(["node", "--test", *(str(path.relative_to(ROOT)) for path in test_files)], cwd=ROOT, check=True)
     subprocess.run(["npm", "--prefix", str(BACKEND.relative_to(ROOT)), "run", "verify"], cwd=ROOT, check=True)
     subprocess.run(["npm", "--prefix", str(BACKEND.relative_to(ROOT)), "run", "test:public-browser"], cwd=ROOT, check=True)
     subprocess.run(["npm", "--prefix", str(BACKEND.relative_to(ROOT)), "run", "test:checkout-browser"], cwd=ROOT, check=True)
+    subprocess.run(["npm", "--prefix", str(BACKEND.relative_to(ROOT)), "run", "test:package-browser"], cwd=ROOT, check=True)
     print("PASS: runtime, archive, storefront, and local backend-contract project checks complete")
 
 

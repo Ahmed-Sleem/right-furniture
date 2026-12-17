@@ -1,6 +1,6 @@
 import { P6ProofCapabilityService } from "./p6-capability.js";
 import { P6DomainError, P6ProofRepository, type P6MutationContext, type P6PrivateProofRecord, type P6ProofReservation, type P6ProofSubmissionContext } from "./p6-repository.js";
-import { validateSingleP6ProofImage, type P6ProofMetadata, type P6ProofMediaType } from "./p6-image.js";
+import { P6ProofValidationError, validateSingleP6ProofImage, type P6ProofMetadata, type P6ProofMediaType } from "./p6-image.js";
 import type { P6ReviewInput, P6ReviewSummary } from "./p6-review.js";
 import type { P6PrivateObjectStore } from "./p6-store.js";
 
@@ -44,12 +44,12 @@ export class P6ProofWorkflow {
     }
     if (reservation.submission !== "accepted") {
       // A retry must not overwrite, purge, or abandon an in-flight original upload.
-      await this.finalizeFromPrivateStore(reservation, reservation.submission === "fresh");
+      await this.finalizeFromPrivateStore(reservation);
     }
     return { paymentState: "awaiting_manual_check" };
   }
 
-  /** Bounded reconciliation repairs an interrupted object/database handoff without object listing. */
+  /** Count-bounded library repair, not a scheduled runner: invocation deadline/fair admission remain separate gates. */
   public async reconcileReservations(limit: number): Promise<{ readonly finalized: number; readonly abandoned: number; readonly deferred: number }> {
     const reservations = await this.repository.listReservedProofs(limit);
     let finalized = 0;
@@ -59,13 +59,22 @@ export class P6ProofWorkflow {
       try {
         const outcome = await this.reconcileReservation(reservation);
         if (outcome === "finalized") finalized += 1;
-        else abandoned += 1;
+        else if (outcome === "abandoned") abandoned += 1;
+        else deferred += 1;
       } catch {
         // An unavailable private store is retried later; no unsafe database guess is made.
         deferred += 1;
       }
     }
     return { finalized, abandoned, deferred };
+  }
+
+  /** Scheduled admission reuses the same object/SQL repair authority as library reconciliation. */
+  public async reconcileNextReservation(): Promise<"finalized" | "abandoned" | "deferred" | undefined> {
+    const reservation = await this.repository.claimReservedProof();
+    if (reservation === undefined) return undefined;
+    try { return await this.reconcileReservation(reservation); }
+    catch { return "deferred"; }
   }
 
   public async listReviewAttempts(input: P6ReviewInput): Promise<{ readonly items: readonly P6ReviewSummary[]; readonly nextCursor?: string }> {
@@ -93,57 +102,43 @@ export class P6ProofWorkflow {
     return await this.repository.rejectInstapay(attemptId, expectedRevision, reason, context);
   }
 
-  private async finalizeFromPrivateStore(reservation: P6ProofReservation, abandonMismatch = true): Promise<void> {
+  /** One metadata-validation owner for original uploads, retries, and internal repair. */
+  private async observePrivateProof(reservation: P6ProofReservation): Promise<P6ProofMetadata | undefined> {
     const stored = await this.objects.get(reservation.objectKey);
-    if (stored === undefined || stored.mediaType !== reservation.mediaType) {
-      if (abandonMismatch) {
-        await this.objects.delete(reservation.objectKey);
-        await this.repository.abandonProof(reservation.proofId);
-      }
-      throw new P6DomainError("object_mismatch");
-    }
+    if (stored === undefined) return undefined;
+    if (stored.mediaType !== reservation.mediaType) throw new P6DomainError("object_mismatch");
     let image;
-    try {
-      image = await validateSingleP6ProofImage([stored.bytes]);
-    } catch {
-      if (abandonMismatch) {
-        await this.objects.delete(reservation.objectKey);
-        await this.repository.abandonProof(reservation.proofId);
-      }
-      throw new P6DomainError("object_mismatch");
+    try { image = await validateSingleP6ProofImage([stored.bytes]); }
+    catch (error) {
+      if (error instanceof P6ProofValidationError) throw new P6DomainError("object_mismatch");
+      throw error;
     }
-    if (!sameMetadata(reservation, image)) {
-      if (abandonMismatch) {
-        await this.objects.delete(reservation.objectKey);
-        await this.repository.abandonProof(reservation.proofId);
-      }
-      throw new P6DomainError("object_mismatch");
-    }
-    // A database finalization conflict must not delete a potentially accepted object.
+    if (!sameMetadata(reservation, image)) throw new P6DomainError("object_mismatch");
+    return image;
+  }
+
+  private async finalizeFromPrivateStore(reservation: P6ProofReservation): Promise<void> {
+    const image = await this.observePrivateProof(reservation);
+    if (image === undefined) throw new P6DomainError("object_mismatch");
+    // Never delete on mismatch or a SQL conflict, including a fresh original upload.
     await this.repository.finalizeProof(reservation.proofId, image);
   }
 
-  private async reconcileReservation(reservation: P6ProofReservation): Promise<"finalized" | "abandoned"> {
-    const stored = await this.objects.get(reservation.objectKey);
-    if (stored === undefined || stored.mediaType !== reservation.mediaType) {
-      await this.objects.delete(reservation.objectKey);
-      await this.repository.abandonProof(reservation.proofId);
-      return "abandoned";
-    }
+  private async reconcileReservation(reservation: P6ProofReservation): Promise<"finalized" | "abandoned" | "deferred"> {
     let image;
-    try {
-      image = await validateSingleP6ProofImage([stored.bytes]);
-    } catch {
-      await this.objects.delete(reservation.objectKey);
+    try { image = await this.observePrivateProof(reservation); }
+    catch (error) {
+      if (!(error instanceof P6DomainError) || error.code !== "object_mismatch") throw error;
+      // Committed objects are create-once: retain corrupt bytes privately, never purge a stale snapshot.
       await this.repository.abandonProof(reservation.proofId);
       return "abandoned";
     }
-    if (!sameMetadata(reservation, image)) {
-      await this.objects.delete(reservation.objectKey);
+    if (image === undefined) {
+      // A negative read alone is NOT final: an earlier put may still commit.
+      if (!await this.objects.fenceMissing(reservation.objectKey)) return "deferred";
       await this.repository.abandonProof(reservation.proofId);
       return "abandoned";
     }
-    // Leave a database conflict for a later bounded reconciliation; do not purge an accepted object.
     await this.repository.finalizeProof(reservation.proofId, image);
     return "finalized";
   }

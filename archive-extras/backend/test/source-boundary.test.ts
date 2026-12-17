@@ -30,6 +30,9 @@ test("P1–P8 source remains secret-free while L1 stays capability-gated and L2 
   const l3Source = await readFile(path.join(sourceRoot, "workflows/l3-catalog.ts"), "utf8");
   const p5Source = (await Promise.all(files.filter((file) => file.includes(`${path.sep}p5-`)).map(async (file) => await readFile(file, "utf8")))).join("\n");
   const p6PrivateSource = (await Promise.all(files.filter((file) => file.includes(`${path.sep}p6-`) && !file.endsWith("p6-public.ts")).map(async (file) => await readFile(file, "utf8")))).join("\n");
+  const receiptMultipartSource = await readFile(path.join(sourceRoot, "workflows/receipt-multipart.ts"), "utf8");
+  const telegramReceiptHttpSource = await readFile(path.join(sourceRoot, "workflows/telegram-receipt-http.ts"), "utf8");
+  const telegramReceiptSource = await readFile(path.join(sourceRoot, "notifications/telegram-receipt.ts"), "utf8");
   const p6ReviewSource = await readFile(path.join(sourceRoot, "workflows/p6-review.ts"), "utf8");
   const p6RepositorySource = await readFile(path.join(sourceRoot, "workflows/p6-repository.ts"), "utf8");
   const p6AdminSource = await readFile(path.join(sourceRoot, "workflows/p6-admin.ts"), "utf8");
@@ -108,17 +111,27 @@ test("P1–P8 source remains secret-free while L1 stays capability-gated and L2 
   assert.doesNotMatch(p6PrivateSource, /(?:api\/v1\/public|presign|listObjects|publicUrl|R2Bucket|S3Client|PAYMOB|fetch\()/iu, "P6 domain/protected code stays private-store/provider-free, with HTTP upload isolated");
   assert.doesNotMatch(p6PublicSource, /(?:presign|listObjects|publicUrl|R2Bucket|S3Client|PAYMOB|process\.env|console\.|(?<!\.)\bfetch\s*\(|objects\.(?:put|get|delete)|prepareCapability\(|issueUploadCapability\()/iu, "P6 HTTP must not access providers/storage directly, log sensitive material or renew claims");
   assert.match(p6RepositorySource, /p6ReviewEligibility\(row\.state/u, "review projection must use shared domain eligibility");
-  assert.match(p6RepositorySource, /p6ReviewEligibility\(attempt\.state/u, "review mutation must use the same eligibility rule");
+  assert.match(p6RepositorySource, /const eligibility = reviewSummary\(attempt\)/u, "review mutation must reuse the same evidence and eligibility projection as list/detail");
+  assert.doesNotMatch(telegramReceiptSource, /p6-image|p6-store|process\.env|Deno\.env|console\.|objects\.(?:put|get|delete)/u, "Telegram receipt domain must not own image inspection, binary storage, ambient secrets or logging");
+  assert.match(telegramReceiptSource, /await claimIdempotency\(this\.database/u, "Telegram receipt must reuse shared idempotency authority");
+  assert.match(telegramReceiptSource, /deliverTelegramPart\(this\.ledger/u, "Telegram receipt must reuse the fenced shared sender, not fork it");
+  assert.doesNotMatch(workerSource + compositionSource, /telegram-receipt|instapayReceiptDelivery|createTelegramReceiptRequestHandler/u, "Telegram receipt source must not silently activate the default composition");
+  assert.match(telegramReceiptHttpSource, /readProofForm\(request, boundary, signal/u, "Telegram HTTP must reuse bounded receipt framing");
+  assert.match(telegramReceiptHttpSource, /withinReceiptLifetime\(request.signal/u, "Telegram HTTP must bound the entire operation");
+  assert.match(telegramReceiptHttpSource, /relayTelegramReceipt\(workflow/u, "Telegram HTTP must reuse the finite shared relay");
+  assert.doesNotMatch(telegramReceiptHttpSource, /prepareCapability|issueUploadCapability|validateSingleP6ProofImage|objects\.(?:put|get|delete)|api\.telegram|process\.env|console\./u);
   assert.match(p6AdminSource, /page\.items\.map\(projectP6Review\)/u, "queue must use shared explicit payment projection");
   assert.match(p6AdminSource, /\.\.\.projectP6Review\(detail\)/u, "detail must use the same payment projection");
   assert.doesNotMatch(p6AdminSource + p6ReviewSource, /(?:objects\.(?:get|put|delete)|object_key|checksum_sha256|contact_snapshot|delivery_snapshot|console\.|process\.env|Deno\.env)/u, "protected review HTTP/query code must not own storage, contact snapshots or logging");
-  assert.match(p6PublicSource, /@remix-run\/multipart-parser/u);
-  assert.match(p6PublicSource, /parser\.finish\(\)/u);
-  assert.match(p6PublicSource, /maxParts: 3/u);
-  assert.match(p6PublicSource, /maxHeaderSize: 1024/u);
-  assert.match(p6PublicSource, /reader\.cancel\(\)/u);
-  assert.match(p6PublicSource, /let block = new Uint8Array\(16 \* 1024\)/u, "transport fragments must be coalesced into bounded parser blocks");
-  assert.doesNotMatch(p6PublicSource, /parser\.write\(next\.value\)/u, "do not let one-byte transport fragments multiply retained parser objects");
+  assert.match(p6PublicSource, /readProofForm\(request, boundary\)/u, "legacy P6 must also reuse the single receipt framing owner");
+  assert.doesNotMatch(p6PublicSource, /new MultipartParser/u, "legacy P6 must not retain a fork of the shared framing parser");
+  assert.match(receiptMultipartSource, /@remix-run\/multipart-parser/u);
+  assert.match(receiptMultipartSource, /parser\.finish\(\)/u);
+  assert.match(receiptMultipartSource, /maxParts: withFile \? 3 : 2/u);
+  assert.match(receiptMultipartSource, /maxHeaderSize: 1024/u);
+  assert.match(receiptMultipartSource, /reader\.cancel\(\)/u);
+  assert.match(receiptMultipartSource, /let block = new Uint8Array\(16 \* 1024\)/u, "transport fragments must be coalesced into bounded parser blocks");
+  assert.doesNotMatch(receiptMultipartSource, /parser\.write\(next\.value\)/u, "do not let one-byte transport fragments multiply retained parser objects");
   assert.doesNotMatch(p7Source, /(?:fetch\(|PAYMOB_(?:API|HMAC|SECRET|KEY)|process\.env|Deno\.env|S3Client|R2Bucket|card_number|cvv|cvc)/iu, "P7 must have injected provider fixtures only, no secret source, network client, storage, or card-field handling");
   assert.match(p7Source, /crypto\.subtle/iu, "P7 callback fixture verifier must use Web Crypto rather than a raw-body shortcut");
   assert.doesNotMatch(p8Source, /(?:fetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|localStorage|sessionStorage|indexedDB|process\.env|Deno\.env|PAYMOB_|EASYKASH|card_number|\bcvv\b|\bcvc\b)/iu, "P8 must use injected same-origin contracts only, with no runtime wiring, browser persistence, provider/client secret, or card-field handling");
@@ -167,4 +180,151 @@ test("packaged Worker preserves one real root, inactive default and dry-run-only
   assert.match(builder, /"deploy", "--dry-run"/u);
   assert.match(builder, /inspectWorkerAssets\(publicRoot\)/u);
   assert.match(builder, /workerAssetSha256\(/u);
+});
+
+test("packaged browser rehearsal executes unchanged artifact/native boundaries in central verification only", async () => {
+  const read = (name: string) => readFile(path.join(sourceRoot, "..", name), "utf8");
+  const pkg = JSON.parse(await read("package.json"));
+  assert.equal(pkg.devDependencies["@electric-sql/pglite-socket"], "0.3.1");
+  assert.equal(pkg.dependencies["@electric-sql/pglite-socket"], undefined);
+  assert.equal(pkg.scripts["test:package-browser"], "tsx --test test/worker-package.browser.ts");
+  assert.match(await read("../development/scripts/verify_project.py"), /"run", "test:package-browser"/u);
+  const fixture = await read("test/support/worker-package-fixture.ts");
+  for (const owner of ["createMigratedSyntheticDatabase", "PGLiteSocketServer", "createSyntheticAccessFixture", "convertV4MiniflareOptions", "readFile(built.scriptPath", "hyperdrives:", "r2Buckets:"]) assert.ok(fixture.includes(owner), owner);
+  assert.doesNotMatch(fixture, /createBoundWorkerApplication|createApplicationRequestHandler|pgClients:|accessKeyResolver:|\.replace\(|writeFile\(/u);
+  const native = await read("test/support/native-https-browser.ts");
+  const old = await read("test/support/l5-browser-fixture.ts");
+  assert.match(old, /createNativeHttpsBrowserFixture\(/u);
+  assert.doesNotMatch(old, /playwright\.launch|createServer\(|Browser\.getBrowserCommandLine/u);
+  assert.match(native, /headers\.delete\("Cf-Access-Jwt-Assertion"\)/u);
+  assert.match(native, /headers\.get\("Host"\) === options\.adminHost && controls\.assertion/u);
+  const journey = await read("test/worker-package.browser.ts");
+  assert.equal((journey.match(/\.route\(/gu) ?? []).length, 1);
+  assert.match(journey, /\.route\("https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js\?render=explicit"/u);
+  assert.doesNotMatch(journey, /createPackagedWorker|createBoundWorkerApplication|createApplicationRequestHandler|\.setContent\(|syntheticCheckout\s*=|syntheticCatalogue\s*=|test\.skip|bypassCSP/u);
+});
+
+test("scheduled recovery remains one opt-in module handler with no configured cron, public route or default Worker activation", async () => {
+  const packaged = await readFile(path.join(sourceRoot, "adapters/worker-package.ts"), "utf8");
+  const bound = await readFile(path.join(sourceRoot, "adapters/worker-application.ts"), "utf8");
+  const runner = await readFile(path.join(sourceRoot, "adapters/worker-proof-reconciliation.ts"), "utf8");
+  const worker = await readFile(path.join(sourceRoot, "adapters/worker.ts"), "utf8");
+  const config = JSON.parse(await readFile(path.join(sourceRoot, "../wrangler.jsonc"), "utf8"));
+  assert.equal(config.triggers, undefined); assert.equal(config.vars?.RF_PROOF_RECONCILIATION, undefined);
+  assert.equal((packaged.match(/async scheduled\(/gu) ?? []).length, 1);
+  assert.match(packaged, /parseProofReconciliationOptions\(env\.RF_PROOF_RECONCILIATION\)/u);
+  assert.match(bound, /runProofReconciliation\(options/u);
+  assert.match(bound, /createHyperdrivePgRequestSession\(\{ connectionString \}, infrastructure\.pgClients, signal\)/u);
+  assert.match(runner, /reconcileNextReservation\(/u);
+  assert.doesNotMatch(runner, /reconcileReservations\(|\.fetch\(|\/api\/|\.delete\(|process\.env/u);
+  assert.doesNotMatch(worker, /scheduled|reconcil/iu);
+});
+
+test("Telegram staff reconciliation stays opt-in, locked, metadata-only and shares the whole-manifest finalizer", async () => {
+  const domain = await readFile(path.join(sourceRoot, "notifications/telegram-receipt.ts"), "utf8");
+  const http = await readFile(path.join(sourceRoot, "workflows/telegram-receipt-admin.ts"), "utf8");
+  const command = domain.slice(domain.indexOf("public async reconcileForStaff"), domain.indexOf("  /** Library-only staff recovery"));
+  assert.match(domain, /FOR UPDATE OF a, o/u);
+  assert.match(command, /withinTransaction\(this\.database/u);
+  assert.match(command, /this\.lockedAttempt\(attemptId\)/u);
+  assert.match(command, /this\.finalize\(attempt, receipt, context\)/u);
+  assert.match(domain, /await this\.finalize\(attempt, receipt\)/u);
+  assert.match(domain, /SELECT rf_telegram_receipt_complete\(\$1, \$2\) AS complete/u);
+  assert.doesNotMatch(command, /\.submit\(|deliverTelegramPart\(|\.claim\(|\.finish\(|\.prepareCapability\(|\.issue\(|UPDATE payment_attempts|DELETE FROM|UPDATE telegram_delivery_parts/u);
+  assert.doesNotMatch(http, /objects\.|validateSingleP6ProofImage|Uint8Array|proof_path|file_id|api\.telegram|process\.env|console\./u);
+  assert.match(http, /createProtectedAdminRequestHandler\(configInput/u);
+  assert.match(http, /mapP6OperationError\(error\)/u);
+  const active = (await Promise.all(["composition.ts", "app.ts", "routes.ts", "adapters/worker.ts", "adapters/worker-production.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
+  assert.doesNotMatch(active, /telegram-receipt-admin|reconcile-receipt|createTelegramReceiptAdminRequestHandler/u);
+});
+
+test("Telegram recovery remains an explicit hidden staff library command with generation-scoped evidence and no public renewal", async () => {
+  const domain = await readFile(path.join(sourceRoot, "notifications/telegram-receipt.ts"), "utf8");
+  const command = domain.slice(domain.indexOf("public async recoverForStaff"), domain.indexOf("private async finalize"));
+  assert.match(command, /parseTelegramReceiptRecovery\(input\)/u);
+  assert.match(command, /withinTransaction\(this\.database/u);
+  assert.match(command, /this\.lockedAttempt\(attemptId\)/u);
+  assert.match(command, /INSERT INTO telegram_receipt_recoveries/u);
+  assert.match(command, /recordTelegramOrderEvent\(this\.database/u);
+  assert.doesNotMatch(command, /deliverTelegramPart\(|\.submit\(|\.finish\(|DELETE FROM|UPDATE telegram_receipts|UPDATE telegram_delivery_parts|state = 'paid'|status =/u);
+  assert.match(domain, /WHERE event_id = \$1;", \[receipt.event_id, timestamp\]/u);
+  const active = (await Promise.all(["composition.ts", "app.ts", "routes.ts", "adapters/worker.ts", "adapters/worker-production.ts", "workflows/telegram-receipt-admin.ts", "workflows/telegram-receipt-http.ts", "workflows/p5-public.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
+  assert.doesNotMatch(active, /recoverForStaff|parseTelegramReceiptRecovery/u);
+  const ledger = await readFile(path.join(sourceRoot, "notifications/telegram-ledger.ts"), "utf8");
+  assert.equal((ledger.match(/rf_telegram_event_sendable\(event_id\)/gu) ?? []).length, 2, "both old-event candidate admission and terminal housekeeping must skip superseded generations");
+});
+
+test("Telegram recovery handoff keeps phone codes distinct from browser authority and shares staff recovery transaction without activation", async () => {
+  const handoff = await readFile(path.join(sourceRoot, "notifications/telegram-recovery-handoff.ts"), "utf8");
+  const receipt = await readFile(path.join(sourceRoot, "notifications/telegram-receipt.ts"), "utf8");
+  const create = handoff.slice(handoff.indexOf("public async create"), handoff.indexOf("public async lockPending"));
+  const redeem = handoff.slice(handoff.indexOf("public async redeem"), handoff.indexOf("private async digest"));
+  assert.doesNotMatch(create, /FROM orders|FROM payment_attempts|recoverForStaff|\.issue\(/u);
+  assert.match(handoff, /crypto\.getRandomValues\(new Uint8Array\(32\)\)/u);
+  assert.match(handoff, /crypto\.subtle\.digest\("SHA-256"/u);
+  assert.match(redeem, /WHERE secret_sha256 = \$1 AND order_reference = \$2/u);
+  assert.doesNotMatch(redeem, /recoverForStaff|\.recover\(|support_code = \$1 AND order_reference|UPDATE payment_attempts/u);
+  assert.match(receipt, /if \(handoffCode !== undefined\) await handoff\.lockPending\(handoffCode, attempt\.public_reference\)/u);
+  assert.match(receipt, /if \(handoffCode !== undefined\) await handoff\.bind\(handoffCode, id\)/u);
+  assert.doesNotMatch(handoff, /fetch\(|console\.|process\.env|localStorage|sessionStorage|indexedDB|sendBeacon|api\.telegram|objects\./u);
+  const active = (await Promise.all(["composition.ts", "routes.ts", "adapters/worker-production.ts", "workflows/telegram-receipt-admin.ts", "workflows/telegram-receipt-http.ts", "workflows/p5-public.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
+  assert.doesNotMatch(active, /createRecoveryHandoff|redeemRecoveryHandoff|authorizeRecoveryHandoff|telegram-recovery-handoff/u);
+});
+
+
+test("Telegram handoff admission and retention have one SQL policy owner and no runtime activation", async () => {
+  const sql = await readFile(path.join(sourceRoot, "../migrations/0015_telegram_handoff_admission.sql"), "utf8");
+  const handoff = await readFile(path.join(sourceRoot, "notifications/telegram-recovery-handoff.ts"), "utf8");
+  assert.match(sql, /BEFORE INSERT ON telegram_recovery_handoffs/u);
+  assert.match(sql, /PERFORM 1 FROM public\.telegram_handoff_admission WHERE singleton FOR UPDATE/u);
+  assert.match(sql, /ORDER BY expires_at, support_code LIMIT 100 FOR UPDATE SKIP LOCKED/u);
+  assert.match(sql, /SELECT 1 FROM public\.telegram_recovery_handoffs LIMIT 1000/u);
+  assert.equal((sql.match(/SET search_path = pg_catalog, public, pg_temp/gu) ?? []).length, 3);
+  assert.doesNotMatch(sql, /DELETE FROM (?:public\.)?(?:telegram_receipt_recoveries|order_events|audit_events|orders|telegram_delivery_)/u);
+  assert.match(handoff, /SELECT rf_prune_telegram_handoffs\(\) AS removed/u);
+  assert.doesNotMatch(handoff, /setInterval|setTimeout|\b120\b|DELETE FROM|fetch\(/u);
+  const active = (await Promise.all(["composition.ts", "app.ts", "routes.ts", "adapters/worker-production.ts", "adapters/worker-application.ts", "adapters/worker.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
+  assert.doesNotMatch(active, /telegram.handoff|pruneExpired|createRecoveryHandoff|redeemRecoveryHandoff/u);
+});
+
+
+test("Telegram handoff HTTP reuses shared security and lifetime owners without mounting raw recovery or file surfaces", async () => {
+  const http = await readFile(path.join(sourceRoot, "workflows/telegram-handoff-http.ts"), "utf8");
+  assert.match(http, /createProtectedAdminRequestHandler\(configInput, options/u);
+  assert.match(http, /validateAdminMutationRequest\(request, config\)/u);
+  assert.match(http, /parseTelegramReceiptRecovery\(recovery\)/u);
+  assert.match(http, /mapP6OperationError\(error\)/u);
+  assert.equal((http.match(/withinReceiptLifetime\(request.signal/gu) ?? []).length, 2);
+  assert.equal((http.match(/readBoundedJsonBody\(request, BODY_LIMIT, \{ signal, strict: true \}\)/gu) ?? []).length, 2);
+  assert.doesNotMatch(http, /recoverForStaff|objects\.|validateSingleP6ProofImage|api\.telegram|console\.|process\.env|localStorage|sessionStorage/u);
+  const active = (await Promise.all(["composition.ts", "app.ts", "routes.ts", "adapters/worker.ts", "adapters/worker-application.ts", "adapters/worker-production.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
+  assert.doesNotMatch(active, /telegram-handoff-http|createTelegramHandoff|instapay-recovery-handoff|authorize-recovery-handoff/u);
+});
+
+
+test("Worker handoff admission has one bounded identity key owner and remains outside active composition", async () => {
+  const adapter = await readFile(path.join(sourceRoot, "adapters/worker-handoff-admission.ts"), "utf8");
+  assert.match(adapter, /withinReceiptLifetime\(signal/u);
+  assert.match(adapter, /crypto\.subtle\.deriveKey/u); assert.match(adapter, /crypto\.subtle\.sign\("HMAC"/u);
+  assert.doesNotMatch(adapter, /X-Forwarded-For|True-Client-IP|requestId|Date\.now|new Map|console\.|fetch\(|process\.env|localStorage/u);
+  const active = (await Promise.all(["composition.ts", "routes.ts", "adapters/worker.ts", "adapters/worker-application.ts", "adapters/worker-production.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
+  assert.doesNotMatch(active, /worker-handoff-admission|createWorkerHandoffAdmission/u);
+});
+
+test("Strict handoff D1 budget owns atomic admission without identities business schema or active binding", async () => {
+  const budget = await readFile(path.join(sourceRoot, "adapters/worker-handoff-budget.ts"), "utf8");
+  const schema = await readFile(path.join(sourceRoot, "../d1-admission/0001_handoff_request_budgets.sql"), "utf8");
+  assert.match(budget, /UPDATE handoff_request_budgets SET/u); assert.match(budget, /RETURNING admitted/u);
+  assert.doesNotMatch(budget, /SELECT |Date\.now|new Map|requestId|CF-Connecting|orders|payment_attempts|console\.|fetch\(/u);
+  assert.match(schema, /STRICT, WITHOUT ROWID/u);
+  const active = (await Promise.all(["composition.ts", "routes.ts", "adapters/worker.ts", "adapters/worker-application.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
+  assert.doesNotMatch(active, /worker-handoff-budget|createStrictHandoffAdmission|handoff_request_budgets/u);
+});
+
+test("Telegram workflow session composes only shared domain owners without active imports or private storage", async () => {
+  const session = await readFile(path.join(sourceRoot, "adapters/telegram-workflow-session.ts"), "utf8");
+  for (const owner of ["new P5OrderRepository(sql, config)", "new TelegramReceiptWorkflow(sql, capabilities, orders, target, sender)", "withinReceiptLifetime(parent"]) assert.ok(session.includes(owner), owner);
+  assert.doesNotMatch(session, /recoverForStaff|createR2|PrivateObject|process\.env|console\.|fetch\(|D1Database|BEGIN|COMMIT|ROLLBACK/u);
+  const active = (await Promise.all(["composition.ts", "routes.ts", "adapters/worker.ts", "adapters/worker-application.ts", "adapters/worker-package.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
+  assert.doesNotMatch(active, /telegram-workflow-session|createTelegramWorkflowSession/u);
 });

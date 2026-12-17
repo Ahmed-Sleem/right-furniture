@@ -82,6 +82,7 @@ test("Total adapter deadline bounds stalled fetch/get/read and cancels late bodi
   let signal: AbortSignal | undefined;
   let resolveFetch!: (value: Response) => void;
   const fetching = verify(async (_url, init) => { signal = init?.signal ?? undefined; return await new Promise<Response>((resolve) => { resolveFetch = resolve; }); });
+  await new Promise<void>((resolve) => setImmediate(resolve));
   t.mock.timers.tick(WORKER_UPSTREAM_TIMEOUT_MS); assert.deepEqual(await watchdog(fetching), failed); assert.equal(signal?.aborted, true);
   let cancelled = false;
   resolveFetch(new Response(body([], () => { cancelled = true; }, true)));
@@ -89,6 +90,7 @@ test("Total adapter deadline bounds stalled fetch/get/read and cancels late bodi
   let resolveGet!: (value: ReturnType<typeof object>) => void;
   const getting = store(async () => await new Promise<ReturnType<typeof object>>((resolve) => { resolveGet = resolve; })).get("key");
   const rejected = assert.rejects(getting, /unavailable/u);
+  await new Promise<void>((resolve) => setImmediate(resolve));
   t.mock.timers.tick(WORKER_UPSTREAM_TIMEOUT_MS); await watchdog(rejected);
   cancelled = false; resolveGet(object(body([], () => { cancelled = true; }, true), 1));
   await new Promise<void>((resolve) => setImmediate(resolve)); assert.equal(cancelled, true);

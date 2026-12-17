@@ -13,6 +13,8 @@ const block = source.slice(source.indexOf('let cart=[];'), source.indexOf('/* pr
 const tick = () => new Promise<void>((yes) => setImmediate(yes));
 function harness(seed: unknown = [{ i: 6, vi: 0, productId: "right-bed", variantId: "queen", q: 2 }], held?: Promise<void>) {
   const dom = new JSDOM('<!doctype html><div id=coView hidden><div class=co-main></div><aside class=co-summary><h2>Order summary</h2></aside></div><div id=items></div><b id=coItemCount></b><b id=subtotalVal></b><b id=total></b><b id=st></b><div id=ci></div><div id=sc></div><div id=dr></div><div id=ov></div><div id=shop></div><b class=cc></b>', { url: "https://www.synthetic-shop.test/", pretendToBeVisual: true, runScripts: "outside-only" });
+  const rows = read("../../../runtime/index.html").match(/<div class="(?:co-row|dt cart-shipping)" data-rf-cart-shipping hidden>.*?<\/div>/gu);
+  assert.equal(rows?.length, 2); dom.window.document.body.insertAdjacentHTML("beforeend", rows!.join(""));
   const window = dom.window; window.scrollTo = () => {}; window.localStorage.setItem("rf-cart", JSON.stringify(seed));
   Object.defineProperty(window, "isSecureContext", { value: true }); const calls = { locks: 0, mounts: 0, preparations: 0 };
   Object.defineProperty(window.navigator, "locks", { value: { async request(_key: string, _options: unknown, callback: () => unknown) { calls.locks++; if (held) await held; return callback(); } } });
@@ -112,4 +114,33 @@ test("L6 catalogue storage notifications re-read only the shared cart, fail clos
     h.window.dispatchEvent(new h.window.StorageEvent("storage", { key: null, storageArea: area }));
     assert.equal(h.window.document.body.innerHTML, html);
   } finally { h.close(); }
+});
+
+
+test("current-cart charge rows share one empty/add/remove/readd renderer in static and persistent modes", async () => {
+  for (const persistent of [false, true]) {
+    const h = harness([]);
+    try {
+      const rows = [...h.window.document.querySelectorAll<HTMLElement>("[data-rf-cart-shipping]")];
+      assert.equal(rows.length, 2); assert.ok(rows.every((row) => row.hidden), "Safe initial markup before JS");
+      const app = persistent ? h.mount() : undefined; if (app) await app.ready; else h.window.eval("rc()");
+      const assertEstimate = (empty: boolean) => {
+        assert.deepEqual(rows.map((row) => row.hidden), [empty, empty]);
+        const amount = (id: string) => Number(h.window.document.getElementById(id)!.textContent!.replace(/[^0-9]/gu, ""));
+        assert.equal(amount("total") - amount("subtotalVal"), empty ? 0 : 1000);
+        if (empty) assert.equal(amount("total"), 0);
+        for (const row of rows) assert.match(row.textContent!, /Fixed shippingEGP 1,000/u);
+      };
+      assertEstimate(true); h.appWindow.add(0, 0); await tick(); await tick(); assertEstimate(false);
+      h.appWindow.chg(0, -1); await tick(); await tick(); assertEstimate(true);
+      h.appWindow.add(0, 0); await tick(); await tick(); assertEstimate(false);
+      if (persistent) {
+        const state = JSON.parse(h.window.localStorage.getItem(CHECKOUT_CART_KEY)!); state.lines = []; state.revision++;
+        h.window.localStorage.setItem(CHECKOUT_CART_KEY, JSON.stringify(state));
+        h.window.dispatchEvent(new h.window.StorageEvent("storage", { key: CHECKOUT_CART_KEY, storageArea: h.window.localStorage }));
+        assertEstimate(true);
+      }
+      app?.destroy();
+    } finally { h.close(); }
+  }
 });

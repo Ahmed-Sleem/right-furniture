@@ -57,11 +57,13 @@ test("L2 Hyperdrive pg adapter creates a request-scoped client and closes it aft
   assert.equal(database.transport, "worker-hyperdrive-pg");
 });
 
-test("L2 R2 adapter exposes only P6 private put/get/delete behavior and fails closed for malformed stored metadata", async () => {
+test("L2 R2 adapter exposes P6 private create-once/fence/read behavior and fails closed for malformed stored metadata", async () => {
   const stored = new Map<string, { readonly bytes: Uint8Array; readonly contentType?: string | undefined }>();
   const bucket = {
-    async put(key: string, value: Uint8Array, options?: { readonly httpMetadata?: { readonly contentType?: string } }): Promise<void> {
+    async put(key: string, value: Uint8Array, options?: { readonly httpMetadata?: { readonly contentType?: string }; readonly onlyIf?: { readonly etagDoesNotMatch: string } }): Promise<object | null> {
+      if (options?.onlyIf?.etagDoesNotMatch === "*" && stored.has(key)) return null;
       stored.set(key, { bytes: new Uint8Array(value), contentType: options?.httpMetadata?.contentType });
+      return {};
     },
     async get(key: string): Promise<{ readonly httpMetadata?: { readonly contentType?: string }; readonly size: number; readonly body: ReadableStream<Uint8Array> } | undefined> {
       const value = stored.get(key);
