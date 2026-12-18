@@ -13,7 +13,7 @@ const read = (path: string) => path === "../../runtime/index.html" ? publicDocum
 
 test("L6 checkout graph excludes staff/server/provider/storage and has no mounted public surface or new dependency", async () => {
   const result = await build({ absWorkingDir: root, entryPoints: ["src/checkout/view.ts", "src/checkout/verification.ts", "src/checkout/bootstrap.ts", "src/checkout/session.ts", "src/checkout/persistent-cart.ts", "src/checkout/storefront.ts", "src/checkout/entry.ts"], outdir: "dist/boundary-only", bundle: true, write: false, platform: "browser", format: "esm", target: "es2022", metafile: true });
-  const allowedWorkflows = new Set(["p4-validation.ts", "p5-validation.ts", "p5-quote-token.ts", "p6-image.ts", "p6-reference.ts", "p6-proof-contract.ts", "p6-review.ts", "p6-validation.ts", "instapay-instructions.ts"]);
+  const allowedWorkflows = new Set(["p4-validation.ts", "p5-validation.ts", "p5-quote-token.ts", "p6-image.ts", "p6-reference.ts", "p6-proof-contract.ts", "telegram-handoff-contract.ts", "p6-review.ts", "p6-validation.ts", "instapay-instructions.ts"]);
   for (const input of Object.keys(result.metafile!.inputs)) {
     if (input.startsWith("node_modules/")) { assert.ok(input.startsWith("node_modules/zod/"), input); continue; }
     assert.ok(input.startsWith("src/")); assert.doesNotMatch(input, /(?:admin\/|security\/|adapters\/|persistence\/|repository|composition)/u);
@@ -24,6 +24,8 @@ test("L6 checkout graph excludes staff/server/provider/storage and has no mounte
     if (input !== "src/checkout/persistent-cart.ts") assert.doesNotMatch(source, /localStorage(?:\.|\[)/u, input);
     if (input !== "src/browser/http.ts") assert.doesNotMatch(source, /globalThis\.fetch|\bfetch\s*\(/u, input);
   }
+  assert.ok(result.metafile!.inputs["src/workflows/telegram-handoff-contract.ts"]);
+  assert.doesNotMatch(read("src/workflows/telegram-handoff-contract.ts"), /\bimport\b/u, "handoff protocol must not pull server code into public widget graph");
   assert.ok(result.metafile!.inputs["src/browser/http.ts"]);
   assert.ok(result.metafile!.inputs["src/workspace/p8-instapay.ts"]);
   assert.ok(result.metafile!.inputs["src/checkout/controller.ts"]);

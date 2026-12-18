@@ -1,6 +1,7 @@
 /** Explicit provider API binding only. Bootstrap owns script loading/config; CSP/mount remain the public-shell owner's job. */
 import { P8_PROOF_VERIFICATION_MAX_BYTES } from "../workspace/p8-instapay.js";
 import type { CheckoutVerification } from "./view.js";
+import { TELEGRAM_HANDOFF_CREATE_ACTION, TELEGRAM_HANDOFF_REDEEM_ACTION, isTelegramHandoffToken } from "../workflows/telegram-handoff-contract.js";
 import { P6_PROOF_ACTION } from "../workflows/p6-proof-contract.js";
 
 export interface CheckoutTurnstileParameters {
@@ -34,7 +35,7 @@ export interface CheckoutVerificationConfig { readonly sitekey: string; readonly
 /** One validator shared by bootstrap (before network) and direct injected API binding. */
 export function validateCheckoutVerificationConfig(config: CheckoutVerificationConfig): CheckoutVerificationConfig {
   if (!config || typeof config.sitekey !== "string" || !/^[A-Za-z0-9_-]{3,100}$/u.test(config.sitekey)
-    || typeof config.orderAction !== "string" || !/^[A-Za-z0-9_-]{1,32}$/u.test(config.orderAction) || config.orderAction === P6_PROOF_ACTION) throw unavailable();
+    || typeof config.orderAction !== "string" || !/^[A-Za-z0-9_-]{1,32}$/u.test(config.orderAction) || [P6_PROOF_ACTION, TELEGRAM_HANDOFF_CREATE_ACTION, TELEGRAM_HANDOFF_REDEEM_ACTION].includes(config.orderAction)) throw unavailable();
   return Object.freeze({ sitekey: config.sitekey, orderAction: config.orderAction });
 }
 
@@ -48,7 +49,16 @@ export class TurnstileCheckoutVerification implements CheckoutVerification {
     this.sitekey = config.sitekey; this.orderAction = config.orderAction; this.now = config.now ?? (() => performance.now());
   }
   public mount(container: HTMLElement, operation: "order" | "proof"): ReturnType<CheckoutVerification["mount"]> {
-    if ((operation !== "order" && operation !== "proof") || !container.isConnected || container.ownerDocument.hidden || owned.has(container) || poisoned.has(container)) throw unavailable();
+    if (operation !== "order" && operation !== "proof") throw unavailable();
+    return this.mountAction(container, operation === "order" ? this.orderAction : P6_PROOF_ACTION);
+  }
+  /** Hidden recovery purposes reuse exactly the same ownership/epoch/expiry lifecycle; no new loader or automatic API request. */
+  public mountHandoff(container: HTMLElement, operation: "create" | "redeem"): ReturnType<CheckoutVerification["mount"]> {
+    if (operation !== "create" && operation !== "redeem") throw unavailable();
+    return this.mountAction(container, operation === "create" ? TELEGRAM_HANDOFF_CREATE_ACTION : TELEGRAM_HANDOFF_REDEEM_ACTION, isTelegramHandoffToken);
+  }
+  private mountAction(container: HTMLElement, action: string, accept?: (token: unknown) => boolean): ReturnType<CheckoutVerification["mount"]> {
+    if (!container.isConnected || container.ownerDocument.hidden || owned.has(container) || poisoned.has(container)) throw unavailable();
     owned.add(container);
     const api = this.api; const now = this.now;
     let widgetId: string | undefined; let generation = 0; let retired = false;
@@ -67,7 +77,7 @@ export class TurnstileCheckoutVerification implements CheckoutVerification {
       const active = () => !retired && generation === epoch && !failed && container.isConnected && !container.ownerDocument.hidden;
       const fail = () => { if (!retired && generation === epoch) invalidate(); };
       try {
-        widgetId = api.render(container, { sitekey: this.sitekey, action: operation === "order" ? this.orderAction : P6_PROOF_ACTION,
+        widgetId = api.render(container, { sitekey: this.sitekey, action,
           theme: "light", size: "compact", "response-field": false, retry: "never", "refresh-expired": "manual", "refresh-timeout": "manual",
           callback: () => { if (active() && !consumed && issuedAt === undefined) { const time = now(); if (Number.isFinite(time)) issuedAt = time; else invalidate(); } },
           "error-callback": fail, "expired-callback": fail, "timeout-callback": fail, "unsupported-callback": fail });
@@ -89,7 +99,7 @@ export class TurnstileCheckoutVerification implements CheckoutVerification {
         consumed = true;
         try {
           const token = api.getResponse(widgetId);
-          return typeof token === "string" && token.length > 0 && token.length <= P8_PROOF_VERIFICATION_MAX_BYTES && new TextEncoder().encode(token).byteLength <= P8_PROOF_VERIFICATION_MAX_BYTES ? token : undefined;
+          return typeof token === "string" && token.length > 0 && token.length <= P8_PROOF_VERIFICATION_MAX_BYTES && new TextEncoder().encode(token).byteLength <= P8_PROOF_VERIFICATION_MAX_BYTES && (accept === undefined || accept(token)) ? token : undefined;
         } catch { invalidate(); return undefined; }
       },
       reset(): void {
