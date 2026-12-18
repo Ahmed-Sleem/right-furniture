@@ -54,7 +54,7 @@ test("L4 proof submission: exact accepted retry is write/object-free and acknowl
     assert.deepEqual(await snapshot(store), before);
     assert.deepEqual(calls, { put: 1, get: 1, delete: 0 });
     const revision = (await store.database.query<{ revision: number }>("SELECT revision FROM orders;")).rows[0]!.revision;
-    await workflow.confirmInstapay(P6_ATTEMPT_ID, revision, { actorId: "synthetic-reviewer", requestId: "synthetic-reconcile" });
+    await workflow.confirmInstapay(P6_ATTEMPT_ID, revision, { actorId: "synthetic-reviewer", requestId: "synthetic-reconcile" },{externalMatchConfirmed:true,transferCode:"RF-SYNTHETIC-TRANSFER-0001",amountPiastres:350000});
     const paid = await snapshot(store);
     assert.deepEqual(await workflow.submitProof(token, [p6Png()], context), ack);
     assert.deepEqual(await snapshot(store), paid);

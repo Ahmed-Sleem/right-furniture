@@ -47,8 +47,8 @@ export function adminInstapayCommand(attempt: AdminInstapayDetail, kind: AdminIn
   if (!confirmed || !attempt.allowedActions.includes(kind)) throw new Error("Review and acknowledge an available decision first.");
   assertP8ExpectedRevision(attempt.revision);
   if (kind === "instapay_confirm") {
-    const parsed = parseP6Confirmation({ expected_revision: attempt.revision, external_match_confirmed: confirmed });
-    return { kind, attemptId: attempt.attempt_id, expectedRevision: parsed.expectedRevision, externalMatchConfirmed: true };
+    const parsed = parseP6Confirmation({ expected_revision: attempt.revision, external_match_confirmed: confirmed,transfer_code:attempt.transfer_code,amount_piastres:attempt.expected_amount_piastres });
+    return { kind, attemptId: attempt.attempt_id, expectedRevision: parsed.expectedRevision, ...parsed.match };
   }
   const parsed = parseP6Rejection({ expected_revision: attempt.revision, rejection_reason: value });
   return { kind, attemptId: attempt.attempt_id, expectedRevision: parsed.expectedRevision, reason: parsed.reason };

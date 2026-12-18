@@ -99,8 +99,8 @@ test("L4 models expose bounded exact-code review reads and never manufacture ext
   assert.equal(p8AdminReadRequest({ kind: "instapay_attempt", attemptId: id }).path, `/api/v1/admin/instapay/attempts/${id}`);
   assert.equal(new URL(p8AdminReadRequest({ kind: "instapay_attempts" }).path, url).searchParams.get("state"), "awaiting_manual_check");
   for (const command of [{ kind: "instapay_attempts", limit: 51 }, { kind: "instapay_attempts", code: " trailing " }, { kind: "instapay_attempts", state: "paid", code, cursor }, { kind: "instapay_attempt", attemptId: "not-a-uuid" }]) assert.throws(() => p8AdminReadRequest(command as Parameters<typeof p8AdminReadRequest>[0]));
-  const confirmed = { kind: "instapay_confirm", attemptId: id, expectedRevision: 2, externalMatchConfirmed: true } as const;
-  assert.deepEqual(p8AdminCommandRequest(confirmed, { csrfToken: csrf }).body, { expected_revision: 2, external_match_confirmed: true });
+  const confirmed = { kind: "instapay_confirm", attemptId: id, expectedRevision: 2, externalMatchConfirmed: true,transferCode:code,amountPiastres:350000 } as const;
+  assert.deepEqual(p8AdminCommandRequest(confirmed, { csrfToken: csrf }).body, { expected_revision: 2, external_match_confirmed: true,transfer_code:code,amount_piastres:350000 });
   for (const explicit of [undefined, false, "true"]) assert.throws(() => p8AdminCommandRequest({ ...confirmed, externalMatchConfirmed: explicit } as unknown as P8AdminCommand, { csrfToken: csrf }));
   assert.throws(() => assertP8RelativeApiPath(`/api/v1/admin/orders?x=${"x".repeat(1536)}`));
   for (const path of ["https://evil.test/api/v1/admin/orders", "//evil.test/path", "/api/v1/admin/../orders"]) assert.throws(() => assertP8RelativeApiPath(path));
@@ -183,7 +183,7 @@ test("L4 storyboard: P8 original code and upload reach protected external-match 
     assert.equal((detail.data as { proof_path: string }).proof_path, `/api/v1/admin/instapay/attempts/${row.attempt_id}/proof`);
     assert.equal((await staff.requestPrivateProof(row.attempt_id)).status, 200);
     assert.equal((await staff.command({ kind: "order_confirm", orderId: row.order_id, expectedRevision: row.revision })).status, 422);
-    const confirm = { kind: "instapay_confirm" as const, attemptId: row.attempt_id, expectedRevision: row.revision, externalMatchConfirmed: true as const };
+    const confirm = { kind: "instapay_confirm" as const, attemptId: row.attempt_id, expectedRevision: row.revision, externalMatchConfirmed: true as const,transferCode:row.transfer_code,amountPiastres:row.expected_amount_piastres };
     assert.equal((await staff.command({ ...confirm, expectedRevision: row.revision - 1 })).status, 409);
     // Explicitly simulated external business record, not a bank API or screenshot assertion.
     const externalReceivedTransfer = { code: copiedCode, amount: receipt.expectedTotalPiastres, currency: "EGP" };

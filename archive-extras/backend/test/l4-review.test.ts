@@ -210,8 +210,8 @@ test("L4 review projection and mutation agree: explicit match/revision required 
     const detail = await store.workflow.getReviewAttempt(P6_ATTEMPT_ID);
     assert.equal(detail.canConfirm, true); assert.equal(detail.canReject, true);
     for (const body of [{ expected_revision: 2 }, { expected_revision: 2, external_match_confirmed: false }]) assert.equal((await node(request(`${base}/${P6_ATTEMPT_ID}/confirm`, token, body))).status, 400);
-    assert.equal((await node(request(`${base}/${P6_ATTEMPT_ID}/confirm`, token, { expected_revision: 1, external_match_confirmed: true }))).status, 409);
-    assert.equal((await node(request(`${base}/${P6_ATTEMPT_ID}/confirm`, token, { expected_revision: detail.revision, external_match_confirmed: true }))).status, 200);
+    assert.equal((await node(request(`${base}/${P6_ATTEMPT_ID}/confirm`, token, { expected_revision: 1, external_match_confirmed: true,transfer_code:"RF-SYNTHETIC-TRANSFER-0001",amount_piastres:350000 }))).status, 409);
+    assert.equal((await node(request(`${base}/${P6_ATTEMPT_ID}/confirm`, token, { expected_revision: detail.revision, external_match_confirmed: true,transfer_code:"RF-SYNTHETIC-TRANSFER-0001",amount_piastres:350000 }))).status, 200);
     const paid = await store.workflow.getReviewAttempt(P6_ATTEMPT_ID);
     assert.equal(paid.paymentState, "paid"); assert.equal(paid.revision, 3); assert.equal(paid.orderStatus, "new"); assert.equal(paid.hasProof, true); assert.equal(paid.canConfirm, false); assert.equal(paid.canReject, false);
     assert.equal((await store.workflow.listReviewAttempts(parseP6ReviewInput({}))).items.length, 0);
@@ -231,7 +231,7 @@ test("L4 unmatched legacy NULL codes cannot confirm, but accepted evidence can b
     assert.equal(detail.transferCode, null); assert.equal(detail.canConfirm, false); assert.equal(detail.canReject, true); assert.equal(detail.hasProof, true);
     const before = await snapshot(store);
     const actor = { actorId: "staff-synthetic", requestId: "rf_reviewlegacy00001" };
-    await assert.rejects(() => store.workflow.confirmInstapay(attemptId(2), detail.revision, actor), /invalid_transition/u);
+    await assert.rejects(() => store.workflow.confirmInstapay(attemptId(2), detail.revision, actor,{externalMatchConfirmed:true,transferCode:"RF-SYNTHETIC-TRANSFER-0001",amountPiastres:350000}), /invalid_transition/u);
     assert.equal(await snapshot(store), before);
     await store.workflow.rejectInstapay(attemptId(2), detail.revision, "Unmatched synthetic legacy proof", actor);
     const rejected = await store.workflow.getReviewAttempt(attemptId(2));
@@ -242,7 +242,7 @@ test("L4 unmatched legacy NULL codes cannot confirm, but accepted evidence can b
       VALUES ('90000000-0000-7000-8000-888888888888', $1, 'proof/synthetic-reserved-not-accepted', 'image/png', 58, 2, 2, $2, 'reserved')`, [attemptId(3), "a".repeat(64)]);
     const missing = await store.workflow.getReviewAttempt(attemptId(3));
     assert.equal(missing.canConfirm, false); assert.equal(missing.canReject, false); assert.equal(missing.hasProof, false);
-    await assert.rejects(() => store.workflow.confirmInstapay(attemptId(3), 0, actor), /invalid_transition/u);
+    await assert.rejects(() => store.workflow.confirmInstapay(attemptId(3), 0, actor,{externalMatchConfirmed:true,transferCode:"RF-SYNTHETIC-TRANSFER-0001",amountPiastres:350000}), /invalid_transition/u);
     await assert.rejects(() => store.workflow.rejectInstapay(attemptId(3), 0, "No proof", actor), /invalid_transition/u);
   } finally { await store.database.close(); }
 });

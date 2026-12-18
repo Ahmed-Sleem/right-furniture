@@ -207,9 +207,9 @@ test("bound Worker manual mode: original real-recipient snapshot/proof retry, pr
     const bootstrap = await store.app.fetch(request("/api/v1/admin/bootstrap", undefined, headers, adminHost)); assert.equal(bootstrap.status, 200);
     const csrf = readAdminCsrfCookie(bootstrap.headers.get("Set-Cookie")!); assert.ok(csrf);
     const commands = { ...headers, Cookie: `${ADMIN_CSRF_COOKIE}=${csrf}`, [ADMIN_CSRF_HEADER]: csrf, "Sec-Fetch-Site": "same-origin" };
-    const detail = await store.app.fetch(request(path, undefined, headers, adminHost)); assert.equal(detail.status, 200); const protectedRow = (await detail.json() as { data: { revision: number; can_confirm: boolean } }).data; assert.equal(protectedRow.can_confirm, true);
+    const detail = await store.app.fetch(request(path, undefined, headers, adminHost)); assert.equal(detail.status, 200); const protectedRow = (await detail.json() as { data: { revision: number; can_confirm: boolean;transfer_code:string;expected_amount_piastres:number } }).data; assert.equal(protectedRow.can_confirm, true);
     const image = await store.app.fetch(request(`${path}/proof`, undefined, headers, adminHost)); assert.equal(image.status, 200); assert.equal(image.headers.get("Cache-Control"), "no-store"); assert.equal(image.headers.get("Content-Type"), "image/png");
-    const decision = { expected_revision: protectedRow.revision, external_match_confirmed: true };
+    const decision = { expected_revision: protectedRow.revision, external_match_confirmed: true,transfer_code:protectedRow.transfer_code,amount_piastres:protectedRow.expected_amount_piastres };
     assert.equal((await store.app.fetch(request(`${path}/confirm`, decision, headers, adminHost))).status, 403);
     assert.equal((await store.app.fetch(request(`${path}/confirm`, { ...decision, external_match_confirmed: false }, commands, adminHost))).status, 400);
     assert.deepEqual(await store.state(), persisted);

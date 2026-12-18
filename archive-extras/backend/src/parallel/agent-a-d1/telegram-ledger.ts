@@ -17,7 +17,7 @@ function invalid(): never { throw new D1DomainError("invalid_submission"); }
 /** Caller appends these statements to the SAME native event/order batch. Never execute piecemeal.
  * JSON is a bound manifest, not SQL text. One multirow statement keeps maximum manifests below 50 queries. */
 export function telegramEnqueueStatements(database: D1DatabaseLike, eventIdValue: string, destinationValue: string,
-  texts: readonly string[], nowValue: number, documentCaption?: string): readonly D1PreparedStatementLike[] {
+  texts: readonly string[], nowValue: number, documentCaption?: string, newClaimId?: string): readonly D1PreparedStatementLike[] {
   const eventId = requireUuid(eventIdValue), target = destination(destinationValue), now = safeNow(nowValue);
   if (!Array.isArray(texts) || texts.length < 1 || texts.length > POLICY.maxTextParts) invalid();
   const parts = Array.from(texts, (content) => ({ kind: "text", content }));
@@ -28,20 +28,22 @@ export function telegramEnqueueStatements(database: D1DatabaseLike, eventIdValue
     catch { invalid(); }
   }
   const manifest = JSON.stringify(parts);
+  const condition=newClaimId===undefined?"1=1":"EXISTS(SELECT 1 FROM idempotency_keys WHERE id=?)";
+  const conditional=newClaimId===undefined?[]:[requireUuid(newClaimId)];
   return Object.freeze([
-    statement(database, `INSERT INTO telegram_destinations(destination, next_send_at) VALUES (?, ?) ON CONFLICT(destination) DO NOTHING;`, [target, now]),
-    statement(database, `INSERT INTO telegram_delivery_events(event_id, destination, part_count) VALUES (?, ?, ?)
-      ON CONFLICT(event_id, destination) DO NOTHING;`, [eventId, target, parts.length]),
+    statement(database, `INSERT INTO telegram_destinations(destination, next_send_at) SELECT ?, ? WHERE ${condition} ON CONFLICT(destination) DO NOTHING;`, [target, now,...conditional]),
+    statement(database, `INSERT INTO telegram_delivery_events(event_id, destination, part_count) SELECT ?, ?, ? WHERE ${condition}
+      ON CONFLICT(event_id, destination) DO NOTHING;`, [eventId, target, parts.length,...conditional]),
     statement(database, `INSERT INTO telegram_delivery_parts(event_id, destination, part, kind, content, due_at)
       SELECT ?, ?, CAST(j.key AS INTEGER), json_extract(j.value, '$.kind'), json_extract(j.value, '$.content'), ?
-      FROM json_each(?) j WHERE true ON CONFLICT(event_id, destination, part) DO NOTHING;`, [eventId, target, now, manifest]),
+      FROM json_each(?) j WHERE ${condition} ON CONFLICT(event_id, destination, part) DO NOTHING;`, [eventId, target, now, manifest,...conditional]),
     guard(database, "service_unavailable", `
-      NOT EXISTS (SELECT 1 FROM telegram_delivery_events WHERE event_id = ? AND destination = ? AND part_count = ?)
+      (${condition}) AND (NOT EXISTS (SELECT 1 FROM telegram_delivery_events WHERE event_id = ? AND destination = ? AND part_count = ?)
       OR (SELECT count(*) FROM telegram_delivery_parts WHERE event_id = ? AND destination = ?) <> ?
       OR EXISTS (SELECT 1 FROM json_each(?) j WHERE NOT EXISTS (
         SELECT 1 FROM telegram_delivery_parts p WHERE p.event_id = ? AND p.destination = ? AND p.part = CAST(j.key AS INTEGER)
           AND p.kind = json_extract(j.value, '$.kind') AND p.content = json_extract(j.value, '$.content')
-      ))`, [eventId, target, parts.length, eventId, target, parts.length, manifest, eventId, target]),
+      )))`, [...conditional,eventId, target, parts.length, eventId, target, parts.length, manifest, eventId, target]),
   ]);
 }
 

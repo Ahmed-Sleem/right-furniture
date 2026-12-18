@@ -1,6 +1,12 @@
 # Remaining work and session estimate
 
-## Current update — Chunk60
+## Current update — Chunk61
+
+Local hidden native fresh-order continuation and automatic business-event capture are now integrated atomically. Cohesive P6/P8/admin/locked-PG/native exact-code/amount/explicit-funds confirmation contract is implemented with protected negative/rollback tests. Canonical details: [native integration](NATIVE_TELEGRAM_RECEIPT_RECOVERY.md#chunk61--native-order-integration-and-exact-manual-match-contract); final observed gates in working records.
+
+Next: selected no-file customer/staff DTO/UI and receipt submission/status/retry/phone support, actual native A+B combined installed schema/runtime/error mapping, then gated C/P4. Whole-request native/hosted resource/primary/cleanup/retention/Free/independent encrypted business restore and approved hosted+phone evidence still precede owner testing. All22owner checks pending; no new owner task. Historical estimates below are not a countdown. No remote/deploy/formal-audit/launch authorization inferred.
+
+## Historical update — Chunk60
 
 The requested local **native receipt/recovery/handoff/admission and history-preserving schema runner** milestone is now implemented/tested. See [feature owners, safety contract and limitations](NATIVE_TELEGRAM_RECEIPT_RECOVERY.md).21new real-native/contract tests and31meaningful assertion faults/exact restoration/two ordinary reviews; final full verification/publication recorded in working records. No selected runtime or remote migration/deployment.
 

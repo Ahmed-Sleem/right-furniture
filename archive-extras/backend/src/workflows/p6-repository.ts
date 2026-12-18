@@ -1,3 +1,4 @@
+import { parseP6ExternalMatch,type P6ExternalMatch } from "./p6-validation.js";
 /** Private-proof and opt-in Telegram review evidence share the same revision-protected payment mutation. */
 import { isTelegramOrderEvent, recordTelegramOrderEvent, telegramOrderTarget, type TelegramOrderTarget } from "../notifications/telegram-events.js";
 import type { P5OrderRepository } from "./p5-repository.js";
@@ -472,8 +473,9 @@ export class P6ProofRepository {
     return { attemptId: row.payment_attempt_id, objectKey: row.object_key, ...metadataFrom(row) };
   }
 
-  public async confirmInstapay(attemptId: string, expectedRevision: number, context: P6MutationContext): Promise<{ readonly paymentState: "paid"; readonly revision: number }> {
-    return await this.reviewInstapay(attemptId, expectedRevision, "paid", context, undefined);
+  public async confirmInstapay(attemptId: string, expectedRevision: number, context: P6MutationContext, match:P6ExternalMatch): Promise<{ readonly paymentState: "paid"; readonly revision: number }> {
+    let parsed:P6ExternalMatch;try{parsed=parseP6ExternalMatch(match);}catch{throw new P6DomainError("invalid_submission");}
+    return await this.reviewInstapay(attemptId, expectedRevision, "paid", context, undefined,parsed);
   }
 
   public async rejectInstapay(attemptId: string, expectedRevision: number, reason: string, context: P6MutationContext): Promise<{ readonly paymentState: "rejected"; readonly revision: number }> {
@@ -486,6 +488,7 @@ export class P6ProofRepository {
     nextState: State,
     context: P6MutationContext,
     reason: string | undefined,
+    match?:P6ExternalMatch,
   ): Promise<{ readonly paymentState: State; readonly revision: number }> {
     const timestamp = new Date(this.now()).toISOString();
     return await withinTransaction(this.database, async () => {
@@ -493,11 +496,13 @@ export class P6ProofRepository {
       if (!attempt) throw new P6DomainError("not_found");
       const eligibility = reviewSummary(attempt);
       if (nextState === "paid" ? !eligibility.canConfirm : !eligibility.canReject) throw new P6DomainError("invalid_transition");
+      if(nextState==="paid" && (!match || eligibility.transferCode!==match.transferCode || eligibility.expectedAmountPiastres!==match.amountPiastres))throw new P6DomainError("invalid_transition");
       if (Number(attempt.revision) !== expectedRevision) throw new P6DomainError("revision_conflict");
       const payment = await this.database.query<{ id: string }>(`
         UPDATE payment_attempts SET state = $1, updated_at = $2
-        WHERE id = $3 AND method = 'instapay' AND state = 'awaiting_manual_check' RETURNING id;
-      `, [nextState, timestamp, attemptId]);
+        WHERE id = $3 AND method = 'instapay' AND state = 'awaiting_manual_check'
+          AND ($4::text IS NULL OR (manual_reference=$4 AND amount_piastres=$5)) RETURNING id;
+      `, [nextState, timestamp, attemptId,match?.transferCode??null,match?.amountPiastres??null]);
       if (payment.rows[0] === undefined) throw new P6DomainError("revision_conflict");
       const order = await this.database.query<{ revision: number | string }>(`
         UPDATE orders SET payment_state = $1, revision = revision + 1, updated_at = $2

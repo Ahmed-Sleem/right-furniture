@@ -1,3 +1,6 @@
+import { parseP6ExternalMatch,type P6ExternalMatch } from "../../workflows/p6-validation.js";
+import { telegramOrderTarget } from "../../notifications/telegram-events.js";
+import { telegramOrderStatements,type NativeTelegramEvents } from "./telegram-events.js";
 /** Native D1 P6 InstaPay capability, metadata, review, and reconciliation commands. */
 import {
   batch, guard, guardOneChange, query, resultRows, statement,
@@ -40,6 +43,7 @@ export interface D1InstaPayRepositoryOptions extends D1RepositoryOptions {
   readonly objectKeyFactory?: () => string;
   /** Explicit installed-schema profile, never a fallback or an active UI selector. */
   readonly telegramReceipts?: true;
+  readonly telegram?: NativeTelegramEvents;
 }
 
 export interface D1ProofReservation extends P6ProofMetadata {
@@ -56,11 +60,7 @@ export interface D1ProofSubmissionReservation extends D1ProofReservation {
 export interface D1ReservedProof extends D1ProofReservation {}
 
 /** Canonical explicit external evidence supplied by the protected staff adapter. */
-export interface D1ExternalMatch {
-  readonly externalMatchConfirmed: true;
-  readonly transferCode: string;
-  readonly amountPiastres: number;
-}
+export type D1ExternalMatch = P6ExternalMatch;
 
 export interface D1PrivateProofMetadata extends P6ProofMetadata {
   readonly attemptId: string;
@@ -283,22 +283,8 @@ function confirmationArguments(third: unknown, fourth: unknown): { readonly cont
     contextValue = fourth;
   }
   assertMutationContext(contextValue);
-  if (matchValue === null || typeof matchValue !== "object" || Array.isArray(matchValue)) {
-    throw new D1DomainError("invalid_submission");
-  }
-  const input = matchValue as Record<string, unknown>;
-  const confirmed = [input.externalMatchConfirmed, input.external_match_confirmed].filter((value) => value !== undefined);
-  const codes = [input.transferCode, input.transfer_code].filter((value) => value !== undefined);
-  const amounts = [input.amountPiastres, input.amount_piastres].filter((value) => value !== undefined);
-  if (confirmed.length === 0 || confirmed.some((value) => value !== true)
-    || codes.length === 0 || codes.some((value) => typeof value !== "string" || !isP6ReviewCode(value))
-    || !codes.every((value) => value === codes[0])
-    || amounts.length === 0 || amounts.some((value) => typeof value !== "number" || !Number.isSafeInteger(value) || (value as number) <= 0)
-    || !amounts.every((value) => value === amounts[0])) throw new D1DomainError("invalid_submission");
-  return {
-    context: contextValue as P6MutationContext,
-    match: { externalMatchConfirmed: true, transferCode: codes[0] as string, amountPiastres: amounts[0] as number },
-  };
+  try {return {context:contextValue as P6MutationContext,match:parseP6ExternalMatch(matchValue)};}
+  catch {throw new D1DomainError("invalid_submission");}
 }
 
 /** SQL-only native P6 authority. It never verifies HMACs or accesses proof bytes. */
@@ -307,10 +293,13 @@ export class D1InstaPayRepository {
   private readonly idFactory: ((now: number) => string) | undefined;
   private readonly objectKeyFactory: (() => string) | undefined;
   private readonly telegramReceipts: boolean;
+  private readonly telegram:NativeTelegramEvents|undefined;
 
   public constructor(private readonly database: D1DatabaseLike, options: D1InstaPayRepositoryOptions = {}) {
     if (options.telegramReceipts !== undefined && options.telegramReceipts !== true) throw new D1DomainError("service_unavailable");
     this.telegramReceipts = options.telegramReceipts === true;
+    this.telegram=options.telegram===undefined?undefined:{target:telegramOrderTarget(options.telegram.target),orders:options.telegram.orders};
+    if(this.telegram && typeof this.telegram.orders?.getOrder!=="function")throw new D1ServiceUnavailableError();
     this.now = options.now ?? Date.now;
     this.idFactory = options.idFactory;
     this.objectKeyFactory = options.objectKeyFactory;
@@ -602,6 +591,9 @@ export class D1InstaPayRepository {
     if (proof.state !== "reserved" || proof.attemptState !== "proof_reserved" || proof.paymentState !== "proof_reserved"
       || !sameMetadata(proof, observed)) throw new D1DomainError("object_mismatch");
     assertIncrementable(proof.orderRevision, "revision_conflict");
+    const eventId=this.id(now);
+    const current=await this.readAttempt(proof.attemptId);
+    const notification=await this.notification(proof.orderId,eventId,"instapay_proof_awaiting_manual_check",now,proof.orderRevision,"awaiting_manual_check",current.manual_reference);
     await batch(this.database, [
       statement(this.database, `
         UPDATE proof_objects SET state = 'accepted', accepted_at = ?
@@ -620,7 +612,7 @@ export class D1InstaPayRepository {
       `, [now, proof.orderId, proof.orderRevision]),
       guardOneChange(this.database, "revision_conflict"),
       eventInsert(this.database, {
-        id: this.id(now), orderId: proof.orderId, type: "instapay_proof_awaiting_manual_check", actorId: null,
+        id: eventId, orderId: proof.orderId, type: "instapay_proof_awaiting_manual_check", actorId: null,
         requestId: "system-proof-finalization", note: null, createdAt: now,
       }),
       auditInsert(this.database, {
@@ -636,6 +628,7 @@ export class D1InstaPayRepository {
             AND o.id = ? AND o.payment_state = 'awaiting_manual_check'
         )
       `, [proofId, now, proof.attemptId, proof.orderId]),
+      ...notification,
     ]);
   }
 
@@ -803,6 +796,14 @@ export class D1InstaPayRepository {
     return await this.reviewInstapay(attemptId, expectedRevision, "rejected", context, undefined, normalized);
   }
 
+  private async notification(orderId:string,eventId:string,event:import("../../notifications/telegram-order.js").TelegramOrderEvent,now:number,
+    revision:number,state:string,code:string|null) {
+    if(!this.telegram)return [];
+    const order=await this.telegram.orders.getOrder(orderId);
+    if(order.id!==orderId||order.revision!==revision)throw new D1DomainError("revision_conflict");
+    return telegramOrderStatements(this.database,this.telegram.target,eventId,event,now,{...order,paymentState:state,revision:revision+1},code);
+  }
+
   private reviewEvidence(alias: "a" | "payment_attempts"): string {
     const proof = `EXISTS(SELECT 1 FROM proof_objects p WHERE p.payment_attempt_id=${alias}.id AND p.state='accepted')`;
     const privateEvidence = `(${alias}.receipt_delivery_mode='private' AND ${proof})`;
@@ -835,6 +836,8 @@ export class D1InstaPayRepository {
     }
     if (review.revision !== expectedRevision) throw new D1DomainError("revision_conflict");
     const event = nextState === "paid" ? "instapay_manually_confirmed" : "instapay_manually_rejected";
+    const eventId=this.id(now);
+    const notification=await this.notification(review.orderId,eventId,event,now,expectedRevision,nextState,review.transferCode);
     const paymentValues: SqlValue[] = [nextState, now, attemptId];
     let matchPredicate = "";
     if (match !== undefined) {
@@ -862,7 +865,7 @@ export class D1InstaPayRepository {
       `, [nextState, now, review.orderId, expectedRevision]),
       guardOneChange(this.database, "revision_conflict"),
       eventInsert(this.database, {
-        id: this.id(now), orderId: review.orderId, type: event, actorId: context.actorId,
+        id: eventId, orderId: review.orderId, type: event, actorId: context.actorId,
         requestId: context.requestId, note: reason ?? null, createdAt: now,
       }),
       auditInsert(this.database, {
@@ -878,6 +881,7 @@ export class D1InstaPayRepository {
             AND ${this.reviewEvidence("a")}
         )
       `, [attemptId, nextState, review.orderId, nextState, nextRevision]),
+      ...notification,
       statement(this.database, "SELECT revision FROM orders WHERE id = ?;", [review.orderId]),
     ]);
     const revision = numberField(requiredRow(resultRows(results.at(-1))).revision);

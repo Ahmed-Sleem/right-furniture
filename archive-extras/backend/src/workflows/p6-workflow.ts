@@ -1,3 +1,4 @@
+import type { P6ExternalMatch } from "./p6-validation.js";
 import { P6ProofCapabilityService } from "./p6-capability.js";
 import { P6DomainError, P6ProofRepository, type P6MutationContext, type P6PrivateProofRecord, type P6ProofReservation, type P6ProofSubmissionContext } from "./p6-repository.js";
 import { P6ProofValidationError, validateSingleP6ProofImage, type P6ProofMetadata, type P6ProofMediaType } from "./p6-image.js";
@@ -94,8 +95,8 @@ export class P6ProofWorkflow {
     return { bytes: image.bytes, mediaType: image.mediaType };
   }
 
-  public async confirmInstapay(attemptId: string, expectedRevision: number, context: P6MutationContext): Promise<{ readonly paymentState: "paid"; readonly revision: number }> {
-    return await this.repository.confirmInstapay(attemptId, expectedRevision, context);
+  public async confirmInstapay(attemptId: string, expectedRevision: number, context: P6MutationContext, match:P6ExternalMatch): Promise<{ readonly paymentState: "paid"; readonly revision: number }> {
+    return await this.repository.confirmInstapay(attemptId, expectedRevision, context,match);
   }
 
   public async rejectInstapay(attemptId: string, expectedRevision: number, reason: string, context: P6MutationContext): Promise<{ readonly paymentState: "rejected"; readonly revision: number }> {

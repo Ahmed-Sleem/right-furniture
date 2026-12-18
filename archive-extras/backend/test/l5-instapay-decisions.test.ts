@@ -54,7 +54,7 @@ test("L5 decisions validate server flags and explicit bounded intents using P6/P
     assert.throws(() => adminInstapayCommand({ ...detail, allowedActions: [] }, kind, "Reason", true));
     assert.throws(() => adminInstapayCommand({ ...detail, revision: Number.MAX_SAFE_INTEGER + 1 }, kind, "Reason", true));
   }
-  assert.deepEqual(adminInstapayCommand(detail, "instapay_confirm", "ignored", true), { kind: "instapay_confirm", attemptId: id, expectedRevision: 7, externalMatchConfirmed: true });
+  assert.deepEqual(adminInstapayCommand(detail, "instapay_confirm", "ignored", true), { kind: "instapay_confirm", attemptId: id, expectedRevision: 7, externalMatchConfirmed: true,transferCode:row().transfer_code,amountPiastres:row().expected_amount_piastres });
   const command = adminInstapayCommand(detail, "instapay_reject", "  Cafe\u0301 unmatched  ", true);
   assert.deepEqual(command, { kind: "instapay_reject", attemptId: id, expectedRevision: 7, reason: "Café unmatched" });
   const request = p8AdminCommandRequest(command, { csrfToken: "a".repeat(43) });
@@ -114,7 +114,7 @@ test("L5 decisions share one busy write and authoritative selected-attempt reloa
       resolve({ status: 200, data: { payment_state: "FAKE-REPLY", revision: 900 } }); await pending;
       assert.equal(state(root), "attempt_detail"); assert.equal(session.reads.length, before + 1); assert.deepEqual(session.reads.at(-1), { kind: "instapay_attempt", attemptId: id });
       assert.ok(!root.textContent!.includes("FAKE-REPLY")); assert.equal(root.querySelector("form"), null); assert.deepEqual(Reflect.get(controller, "detailAttempt").allowedActions, []);
-      assert.deepEqual(session.commands[0], kind === "instapay_confirm" ? { kind, attemptId: id, expectedRevision: 7, externalMatchConfirmed: true } : { kind, attemptId: id, expectedRevision: 7, reason: "Unmatched" });
+      assert.deepEqual(session.commands[0], kind === "instapay_confirm" ? { kind, attemptId: id, expectedRevision: 7, externalMatchConfirmed: true,transferCode:row().transfer_code,amountPiastres:row().expected_amount_piastres } : { kind, attemptId: id, expectedRevision: 7, reason: "Unmatched" });
     } finally { controller.destroy(); window.close(); }
   }
 });
@@ -173,7 +173,7 @@ test("L5 decisions signed Access+CSRF+P6 transactions preserve payment/order sep
     const created = await fixture.order("instapay", key); assert.equal(created.response.status, 201); await fixture.workflow.submitProof(created.receipt.instapay!.proof_upload!.capability, [p6Png()]);
     return (await fixture.database.query<{ id: string; order_id: string }>("SELECT id,order_id FROM payment_attempts WHERE manual_reference=$1", [created.receipt.instapay!.transfer_code])).rows[0]!;
   }
-  async function databaseRecord(attemptId: string) { return (await fixture.database.query<{ payment_state: string; status: string; revision: number; state: string }>("SELECT o.payment_state,o.status,o.revision,p.state FROM orders o JOIN payment_attempts p ON p.order_id=o.id WHERE p.id=$1", [attemptId])).rows[0]!; }
+  async function databaseRecord(attemptId: string) { return (await fixture.database.query<{ payment_state: string; status: string; revision: number; state: string;manual_reference:string;amount_piastres:number }>("SELECT o.payment_state,o.status,o.revision,p.state,p.manual_reference,p.amount_piastres FROM orders o JOIN payment_attempts p ON p.order_id=o.id WHERE p.id=$1", [attemptId])).rows[0]!; }
   try {
     const first = await accepted("synthetic-l5-decision-confirm-00001"); const gets = fixture.calls.get; const initialRevision = (await databaseRecord(first.id)).revision;
     await controller.selectSection("instapay"); await controller.connect(); await controller.openAttempt(first.id);
@@ -186,9 +186,9 @@ test("L5 decisions signed Access+CSRF+P6 transactions preserve payment/order sep
     controller.review("instapay_confirm"); await controller.submit("", false); assert.equal(posts.length, 0);
     await controller.submit("", true); assert.equal(state(root), "attempt_detail");
     const paid = await databaseRecord(first.id); assert.equal(paid.payment_state, "paid"); assert.equal(paid.state, "paid"); assert.equal(paid.status, "new"); assert.equal(paid.revision, initialRevision + 1);
-    assert.deepEqual(posts[0], { path: `/api/v1/admin/instapay/attempts/${first.id}/confirm`, body: { expected_revision: initialRevision, external_match_confirmed: true } });
+    assert.deepEqual(posts[0], { path: `/api/v1/admin/instapay/attempts/${first.id}/confirm`, body: { expected_revision: initialRevision, external_match_confirmed: true,transfer_code:(await databaseRecord(first.id)).manual_reference,amount_piastres:(await databaseRecord(first.id)).amount_piastres } });
     assert.deepEqual(Reflect.get(controller, "detailAttempt").allowedActions, []); assert.equal(fixture.calls.get, gets);
-    const paidSnapshot = await fixture.state(); assert.equal((await direct(first.id, { expected_revision: paid.revision, external_match_confirmed: true })).status, 422); assert.deepEqual(await fixture.state(), paidSnapshot);
+    const paidSnapshot = await fixture.state(); assert.equal((await direct(first.id, { expected_revision: paid.revision, external_match_confirmed: true,transfer_code:paid.manual_reference,amount_piastres:paid.amount_piastres })).status, 422); assert.deepEqual(await fixture.state(), paidSnapshot);
     for (const action of ["instapay_manually_confirmed", "instapay_manually_rejected"]) {
       if (action.endsWith("rejected")) {
         // Seed a historical code-less attempt on INSERT; immutable reference trigger stays enabled.
@@ -208,7 +208,7 @@ test("L5 decisions signed Access+CSRF+P6 transactions preserve payment/order sep
     }
     const noProof = await fixture.order("instapay", "synthetic-l5-decision-no-proof-001"); const unproven = (await fixture.database.query<{ id: string }>("SELECT id FROM payment_attempts WHERE manual_reference=$1", [noProof.receipt.instapay!.transfer_code])).rows[0]!.id;
     await controller.openAttempt(unproven); assert.deepEqual(Reflect.get(controller, "detailAttempt").allowedActions, []); const unprovenSnapshot = await fixture.state();
-    assert.equal((await direct(unproven, { expected_revision: (await databaseRecord(unproven)).revision, external_match_confirmed: true })).status, 422); assert.deepEqual(await fixture.state(), unprovenSnapshot);
+    assert.equal((await direct(unproven, { expected_revision: (await databaseRecord(unproven)).revision, external_match_confirmed: true,transfer_code:noProof.receipt.instapay!.transfer_code,amount_piastres:noProof.receipt.instapay!.expected_total_piastres })).status, 422); assert.deepEqual(await fixture.state(), unprovenSnapshot);
     const stale = await accepted("synthetic-l5-decision-stale-000001"); await controller.openAttempt(stale.id); controller.review("instapay_confirm");
     await fixture.database.query("UPDATE orders SET revision=revision+1 WHERE id=$1", [stale.order_id]); const snapshot = await fixture.state();
     await controller.submit("", true); assert.equal(state(root), "conflict"); assert.deepEqual(await fixture.state(), snapshot);

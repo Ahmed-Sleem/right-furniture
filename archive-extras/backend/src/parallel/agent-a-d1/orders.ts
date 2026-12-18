@@ -1,3 +1,7 @@
+import type { L4InstapayReceiptService } from "../../workflows/l4-instapay-receipt.js";
+import { telegramOrderTarget,type TelegramOrderTarget } from "../../notifications/telegram-events.js";
+import { initializeInstapayStatements,replayInstapayContinuation } from "./instapay-continuation.js";
+import { telegramOrderStatements } from "./telegram-events.js";
 /** Native D1 P5 catalogue, order, customer, lifecycle, and aggregate commands. */
 import {
   batch, guard, guardOneChange, query, queryResult, resultRows, statement,
@@ -38,6 +42,8 @@ export interface D1OrderRepositoryOptions extends D1RepositoryOptions {
   readonly transferCodeFactory?: () => string;
   /** Explicit new-attempt opt-in only; requires the separately installed native Telegram schema. */
   readonly receiptDelivery?: "telegram";
+  readonly instapayReceipts?: L4InstapayReceiptService;
+  readonly telegram?: TelegramOrderTarget;
 }
 
 interface OrderRow extends Record<string, unknown> {
@@ -126,6 +132,8 @@ export class D1OrderRepository {
   private readonly publicReferenceFactory: () => string;
   private readonly transferCodeFactory: () => string;
   private readonly receiptDelivery: "private" | "telegram";
+  private readonly instapayReceipts:L4InstapayReceiptService|undefined;
+  private readonly telegram:TelegramOrderTarget|undefined;
 
   public constructor(
     private readonly database: D1DatabaseLike,
@@ -134,11 +142,16 @@ export class D1OrderRepository {
   ) {
     if (options.receiptDelivery !== undefined && options.receiptDelivery !== "telegram") throw new D1DomainError("service_unavailable");
     this.receiptDelivery = options.receiptDelivery ?? "private";
+    this.instapayReceipts=options.instapayReceipts;
+    this.telegram=options.telegram===undefined?undefined:telegramOrderTarget(options.telegram);
+    if(this.instapayReceipts && (this.receiptDelivery!=="telegram" || !this.telegram)) throw new D1ServiceUnavailableError();
     this.now = options.now ?? Date.now;
     this.idFactory = options.idFactory;
     this.publicReferenceFactory = options.publicReferenceFactory ?? (() => newPublicReference("order"));
     this.transferCodeFactory = options.transferCodeFactory ?? newTransferCode;
   }
+
+  public hasInstapayReceiptService():boolean { return this.instapayReceipts!==undefined; }
 
   private timestamp(): number {
     return safeNow(this.now());
@@ -358,6 +371,8 @@ export class D1OrderRepository {
         throw new D1DomainError("service_unavailable");
       }
     }
+    const initial=submission.paymentMethod==="instapay" && this.instapayReceipts
+      ? await this.instapayReceipts.prepareInitial(attemptId,orderId,reference,transferCode!,quote.totalPiastres,now).catch(()=>{throw new D1ServiceUnavailableError();}):undefined;
     statements.push(statement(this.database, `
       INSERT INTO payment_attempts(
         id, order_id, method, amount_piastres, currency, state, manual_reference, created_at, updated_at, receipt_delivery_mode
@@ -372,6 +387,7 @@ export class D1OrderRepository {
         WHERE id = ? AND order_id = ? AND method = ? AND amount_piastres = ? AND state = ?
       )
     `, [claim.id, attemptId, orderId, submission.paymentMethod, quote.totalPiastres, paymentState]));
+    if(initial) statements.push(...initializeInstapayStatements(this.database,initial,claim.id,now));
     statements.push(eventInsert(this.database, {
       id: eventId, orderId, type: "order_requested", actorId: null, requestId, note: null, createdAt: now, claimId: claim.id,
     }));
@@ -380,6 +396,14 @@ export class D1OrderRepository {
       requestId, metadata: { status: "new", payment_method: submission.paymentMethod, payment_state: paymentState },
       createdAt: now, claimId: claim.id,
     }));
+    if(this.telegram) {
+      const snapshot:P5OrderDetail={id:orderId,reference,status:"new",paymentMethod:submission.paymentMethod,paymentState,
+        totalPiastres:quote.totalPiastres,revision:0,createdAt:iso(now),catalogVersion:quote.catalogVersion,
+        subtotalPiastres:quote.subtotalPiastres,deliveryFeePiastres:100000,contact:submission.contact,
+        delivery:{...submission.delivery,notes:submission.delivery.notes??null},lines:quote.lines,
+        allowedActions:[],eventHistoryTruncated:false,events:[]};
+      statements.push(...telegramOrderStatements(this.database,this.telegram,eventId,"order_requested",now,snapshot,transferCode,claim.id));
+    }
     // This guard covers both fresh creation and exact replay. It also makes a
     // missing business result roll back a newly inserted idempotency claim.
     statements.push(guard(this.database, "service_unavailable", `
@@ -411,7 +435,14 @@ export class D1OrderRepository {
     if (method !== "cod" && method !== "instapay") throw new D1ServiceUnavailableError();
     const replayed = storedClaimId !== claim.id;
     if (!replayed && storedReference !== reference) throw new D1ServiceUnavailableError();
-    return { reference: storedReference, status: "new", paymentState: method === "cod" ? "pay_on_delivery" : "awaiting_proof", replayed };
+    let instapay: import("../../workflows/l4-instapay-receipt.js").L4InstapayContinuation|undefined;
+    if(method==="instapay" && this.instapayReceipts) {
+      if(!replayed && initial) {
+        instapay={kind:"awaiting_proof",transferCode:transferCode!,expectedTotalPiastres:quote.totalPiastres,currency:"EGP",instructions:initial.instructions,proofUpload:initial.proofUpload};
+        if(Date.parse(initial.expiresAt)<=this.timestamp()) instapay={kind:"support_required"};
+      } else instapay=await replayInstapayContinuation(this.database,this.instapayReceipts,storedReference,this.now);
+    }
+    return { reference: storedReference, status: "new", paymentState: method === "cod" ? "pay_on_delivery" : "awaiting_proof", replayed,...(instapay===undefined?{}:{instapay}) };
   }
 
   public async listOrders(
@@ -522,7 +553,7 @@ export class D1OrderRepository {
     assertMutationContext(context);
     const id = requireUuid(idValue);
     assertIncrementable(expectedRevision, "invalid_submission");
-    const current = await this.requireOrder(id);
+    const current = this.telegram ? await this.getOrder(id) : await this.requireOrder(id);
     if (current.revision !== expectedRevision) throw new D1DomainError("revision_conflict");
     if (!isP5OrderActionAllowed(current, action)) throw new D1DomainError("invalid_transition");
     const transition = P5_ORDER_TRANSITIONS[action];
@@ -530,6 +561,7 @@ export class D1OrderRepository {
     const safeNote = staffText(noteValue, reasonRequired ? P5_CANCELLATION_REASON_MAX : P5_STAFF_NOTE_MAX, reasonRequired);
     const eventId = newId(this.idFactory, now);
     const auditId = newId(this.idFactory, now);
+    const notification=this.telegram ? await this.notification(current as P5OrderDetail,eventId,transition.event,now,{status:transition.next,revision:expectedRevision+1}):[];
     const results = await batch(this.database, [
       statement(this.database, `
         UPDATE orders SET status = ?, revision = revision + 1, updated_at = ?
@@ -543,6 +575,7 @@ export class D1OrderRepository {
         id: auditId, actorId: context.actorId, action: transition.event, entityType: "order", entityId: id,
         requestId: context.requestId, metadata: { status: transition.next }, createdAt: now,
       }),
+      ...notification,
       statement(this.database, `SELECT ${ORDER_COLUMNS} FROM orders WHERE id = ?;`, [id]),
     ]);
     return orderSummary(requiredRow(resultRows(results.at(-1))) as OrderRow);
@@ -552,7 +585,7 @@ export class D1OrderRepository {
     assertMutationContext(context);
     const id = requireUuid(idValue);
     assertIncrementable(expectedRevision, "invalid_submission");
-    const current = await this.requireOrder(id);
+    const current = this.telegram ? await this.getOrder(id) : await this.requireOrder(id);
     if (current.revision !== expectedRevision) throw new D1DomainError("revision_conflict");
     if (!isP5OrderActionAllowed(current, "cod_confirm_collected")) throw new D1DomainError("invalid_transition");
     const attempts = await query<Record<string, unknown>>(this.database, `
@@ -566,6 +599,7 @@ export class D1OrderRepository {
     const safeNote = staffText(note, P5_STAFF_NOTE_MAX);
     const eventId = newId(this.idFactory, now);
     const auditId = newId(this.idFactory, now);
+    const notification=this.telegram ? await this.notification(current as P5OrderDetail,eventId,"cod_collected",now,{paymentState:"paid",revision:expectedRevision+1}):[];
     const results = await batch(this.database, [
       statement(this.database, `
         UPDATE payment_attempts SET state = 'paid', updated_at = ?
@@ -584,9 +618,19 @@ export class D1OrderRepository {
         id: auditId, actorId: context.actorId, action: "order_cod_collected", entityType: "order", entityId: id,
         requestId: context.requestId, metadata: { payment_state: "paid" }, createdAt: now,
       }),
+      ...notification,
       statement(this.database, `SELECT ${ORDER_COLUMNS} FROM orders WHERE id = ?;`, [id]),
     ]);
     return orderSummary(requiredRow(resultRows(results.at(-1))) as OrderRow);
+  }
+
+  private async notification(order:P5OrderDetail,eventId:string,type:import("../../notifications/telegram-order.js").TelegramOrderEvent,at:number,patch:Partial<P5OrderSummary>) {
+    let transferCode:string|null=null;
+    if(order.paymentMethod==="instapay") {
+      const attempts=await query(this.database,"SELECT manual_reference FROM payment_attempts WHERE order_id=? AND method='instapay'",[order.id]);
+      if(attempts.length!==1)throw new D1ServiceUnavailableError();transferCode=stringField(attempts[0]!,"manual_reference");
+    }
+    return telegramOrderStatements(this.database,this.telegram!,eventId,type,at,{...order,...patch},transferCode);
   }
 
   private async requireOrder(id: string): Promise<P5OrderSummary> {

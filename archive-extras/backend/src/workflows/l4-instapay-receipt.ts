@@ -36,7 +36,7 @@ export class L4InstapayReceiptUnavailableError extends Error {
   }
 }
 
-interface ReceiptRow extends Record<string, unknown> {
+export interface L4InstapayReceiptRow extends Record<string, unknown> {
   readonly id: string;
   readonly public_reference: string;
   readonly manual_reference: string | null;
@@ -62,6 +62,17 @@ export class L4InstapayReceiptService {
     this.initialInstructions = this.parseInstructions(parsed.instructions);
   }
 
+  /** Pre-sign before a native batch: signer failure must not commit an unusable fresh order.
+   * A native participant persists only the snapshot/expiry/version, never the returned capability. */
+  public async prepareInitial(attemptId: string, orderId: string, reference: string, transferCode:string, amount: number, now: number) {
+    const expiresAt=this.capabilities.expiresAt(), instructions={...this.initialInstructions};
+    const continuation=await this.fromSnapshot({id:attemptId,public_reference:reference,manual_reference:transferCode,
+      amount_piastres:amount,total_piastres:amount,currency:"EGP",state:"awaiting_proof",payment_state:"awaiting_proof",
+      capability_version:1,capability_expires_at:expiresAt,capability_consumed_at:null,manual_instructions_snapshot:instructions},now);
+    if(continuation.kind!=="awaiting_proof") throw new L4InstapayReceiptUnavailableError();
+    return {attemptId,orderId,reference,expiresAt,instructions,proofUpload:continuation.proofUpload};
+  }
+
   /** Caller must be inside the fresh order transaction; any failure aborts it. */
   public async initialize(database: SqlExecutor, orderId: string, reference: string, now: number): Promise<L4InstapayContinuation> {
     const expiresAt = this.capabilities.expiresAt();
@@ -83,14 +94,18 @@ export class L4InstapayReceiptService {
 
   /** Only P5's successful fingerprint/TTL claim may select this read-only path. */
   public async replay(database: SqlExecutor, reference: string, now: number): Promise<L4InstapayContinuation> {
-    const result = await database.query<ReceiptRow>(`
+    const result = await database.query<L4InstapayReceiptRow>(`
       SELECT a.id, o.public_reference, a.manual_reference, a.amount_piastres, o.total_piastres,
         a.currency, a.state, o.payment_state, a.capability_version, a.capability_expires_at,
         a.capability_consumed_at, a.manual_instructions_snapshot
       FROM payment_attempts a JOIN orders o ON o.id = a.order_id
       WHERE o.public_reference = $1 AND o.payment_method = 'instapay' AND a.method = 'instapay';
     `, [reference]);
-    const row = result.rows[0];
+    return this.fromSnapshot(result.rows[0], now);
+  }
+
+  /** Shared native/PG projection; the caller must have proved a successful original order idempotency claim. */
+  public async fromSnapshot(row: L4InstapayReceiptRow | undefined, now: number): Promise<L4InstapayContinuation> {
     if (
       row === undefined || row.manual_instructions_snapshot === null
       || row.state !== "awaiting_proof" || row.payment_state !== "awaiting_proof"

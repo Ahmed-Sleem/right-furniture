@@ -14,17 +14,19 @@ import { TEST_ADMIN_SECURITY_INPUT, createSyntheticAccessFixture } from "./suppo
 const config = validateP5WorkflowConfig(TEST_P5_WORKFLOW_INPUT);
 const reference = "RF-ORDER-SYNTHETIC"; const secret = "b".repeat(64); const support = "0123-4567-89AB";
 const token = "synthetic-turnstile-token"; const expires = "2027-04-15T09:10:00.000Z";
+// Keep the independently generated correlation value out of secret-substring assertions: a random hex ID may legitimately contain bbbb.
+const correlation = `rf_${"c".repeat(32)}`;
 const id = "10000000-0000-4000-8000-000000000099"; const csrf = "s".repeat(32);
 const recovery = { expected_revision: 0, reason: "Synthetic independent phone verification", customer_contact_confirmed: true, duplicate_delivery_acknowledged: true };
 function request(redeem = false, body: unknown = redeem ? { turnstile_token: token, browser_secret: secret } : { turnstile_token: token }, headers: Record<string, string> = {}, suffix = "") {
   return new Request(`${config.expectedPublicOrigin}/api/v1/public/orders/${reference}/instapay-recovery-handoff${redeem ? "/redeem" : ""}${suffix}`, {
-    method: "POST", headers: { Host: config.expectedPublicHost, Origin: config.expectedPublicOrigin, "Sec-Fetch-Site": "same-origin", "Content-Type": "application/json", ...headers }, body: JSON.stringify(body),
+    method: "POST", headers: { Host: config.expectedPublicHost, Origin: config.expectedPublicOrigin, "Sec-Fetch-Site": "same-origin", "Content-Type": "application/json", "X-Request-ID":correlation, ...headers }, body: JSON.stringify(body),
   });
 }
 function staffRequest(assertion?: string, body: unknown = { support_code: support, ...recovery }, headers: Record<string, string> = {}, suffix = "") {
   return new Request(`https://${TEST_ADMIN_SECURITY_INPUT.expectedAdminHost}/api/v1/admin/instapay/attempts/${id}/authorize-recovery-handoff${suffix}`, {
     method: "POST", headers: { Host: TEST_ADMIN_SECURITY_INPUT.expectedAdminHost, Origin: `https://${TEST_ADMIN_SECURITY_INPUT.expectedAdminHost}`, "Sec-Fetch-Site": "same-origin",
-      "Content-Type": "application/json", Cookie: `${ADMIN_CSRF_COOKIE}=${csrf}`, [ADMIN_CSRF_HEADER]: csrf, ...(assertion ? { "Cf-Access-Jwt-Assertion": assertion } : {}), ...headers }, body: JSON.stringify(body),
+      "Content-Type": "application/json", "X-Request-ID":correlation, Cookie: `${ADMIN_CSRF_COOKIE}=${csrf}`, [ADMIN_CSRF_HEADER]: csrf, ...(assertion ? { "Cf-Access-Jwt-Assertion": assertion } : {}), ...headers }, body: JSON.stringify(body),
   });
 }
 function dependencies(overrides: Partial<TelegramHandoffPublicDependencies> = {}, calls: string[] = []): TelegramHandoffPublicDependencies {
@@ -39,7 +41,7 @@ function dependencies(overrides: Partial<TelegramHandoffPublicDependencies> = {}
 }
 function assertHeaders(response: Response) {
   assert.equal(response.headers.get("Cache-Control"), "no-store"); assert.equal(response.headers.get("Referrer-Policy"), "no-referrer");
-  assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff"); assert.match(response.headers.get("X-Request-ID") ?? "", /^rf_/u);
+  assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff"); assert.equal(response.headers.get("X-Request-ID"),correlation);
 }
 function rawBody(base: Request, body: BodyInit | null) { return new Request(base.url, { method: "POST", headers: base.headers, body, duplex: "half" } as RequestInit); }
 

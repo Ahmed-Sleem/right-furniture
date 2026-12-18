@@ -62,7 +62,7 @@ async function fixture(mode: "telegram" | "private" = "telegram", databaseInput?
   const advance = (ms = 3101) => { time += ms; };
   const complete = async () => { let progress = await submit(); for (let n = 0; n < 64 && progress.state !== "sent"; n++) { advance(); progress = await submit(); } assert.equal(progress.state, "sent"); return progress; };
   const event = async () => (await sql.query<{ event_id: string }>("SELECT event_id FROM telegram_receipts WHERE payment_attempt_id = $1;", [attemptId])).rows[0]!.event_id;
-  return { database, sql, now, advance, capabilities, claims: claimsResult.claims, capability, order, orderId, attemptId, orders, reviews, workflow, workflowWith, sender, submit, complete, event,
+  return {match:{externalMatchConfirmed:true as const,transferCode:order.instapay.transferCode,amountPiastres:order.instapay.expectedTotalPiastres}, database, sql, now, advance, capabilities, claims: claimsResult.claims, capability, order, orderId, attemptId, orders, reviews, workflow, workflowWith, sender, submit, complete, event,
     counts: () => ({ texts, documents }), setExpectedBytes: (input: Uint8Array) => { expectedDocumentBytes = input; }, setDocument: (outcome: TelegramOutcome) => { documentOutcome = outcome; }, setText: (outcome: TelegramOutcome) => { textOutcome = outcome; } };
 }
 
@@ -158,7 +158,7 @@ test("Telegram receipt unknown document outcome retries only missing part and re
     await s.submit(); s.advance(); s.setDocument({ kind: "unknown" });
     assert.equal((await s.submit()).state, "uncertain");
     assert.equal((await s.submit()).state, "uncertain"); assert.deepEqual(s.counts(), { texts: 1, documents: 1 });
-    await assert.rejects(() => s.reviews.confirmInstapay(s.attemptId, 1, context), errorCode("invalid_transition"));
+    await assert.rejects(() => s.reviews.confirmInstapay(s.attemptId, 1, context,s.match), errorCode("invalid_transition"));
     await assert.rejects(() => s.reviews.rejectInstapay(s.attemptId, 1, "synthetic", context), errorCode("invalid_transition"));
     s.advance(10001); s.setDocument({ kind: "accepted", messageId: 23, fileId: "synthetic_retry_file" }); await s.complete();
     assert.deepEqual(s.counts(), { texts: 1, documents: 2 });
@@ -201,12 +201,12 @@ test("Telegram receipt accepted metadata and staff revision changes are atomic w
   const s = await fixture();
   try {
     await s.complete(); const review = await s.reviews.getReviewAttempt(s.attemptId);
-    await assert.rejects(() => s.reviews.confirmInstapay(s.attemptId, review.revision - 1, context), errorCode("revision_conflict"));
+    await assert.rejects(() => s.reviews.confirmInstapay(s.attemptId, review.revision - 1, context,s.match), errorCode("revision_conflict"));
     await s.sql.exec("CREATE FUNCTION synthetic_review_fault() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic review notice failure'; END; $$; CREATE TRIGGER synthetic_review_fault BEFORE INSERT ON telegram_delivery_events FOR EACH ROW EXECUTE FUNCTION synthetic_review_fault();");
-    await assert.rejects(() => s.reviews.confirmInstapay(s.attemptId, review.revision, context), /synthetic review notice failure/);
+    await assert.rejects(() => s.reviews.confirmInstapay(s.attemptId, review.revision, context,s.match), /synthetic review notice failure/);
     assert.equal((await s.reviews.getReviewAttempt(s.attemptId)).paymentState, "awaiting_manual_check");
     await s.sql.exec("DROP TRIGGER synthetic_review_fault ON telegram_delivery_events;");
-    const confirmed = await s.reviews.confirmInstapay(s.attemptId, review.revision, context);
+    const confirmed = await s.reviews.confirmInstapay(s.attemptId, review.revision, context,s.match);
     assert.equal(confirmed.paymentState, "paid"); assert.equal(confirmed.revision, review.revision + 1);
     const notice = await s.sql.query<{ content: string }>("SELECT p.content FROM telegram_delivery_parts p JOIN order_events e ON e.id = p.event_id WHERE e.event_type = 'instapay_manually_confirmed';");
     assert.equal(notice.rows.length, 1); assert.match(notice.rows[0]!.content, /instapay_manually_confirmed/);
@@ -496,7 +496,7 @@ test("Staff reconciliation refuses missing, partial, unknown, terminal and wrong
     const s = await fixture();
     try {
       await s.complete();
-      if (terminal === "paid") await s.reviews.confirmInstapay(s.attemptId, 2, context);
+      if (terminal === "paid") await s.reviews.confirmInstapay(s.attemptId, 2, context,s.match);
       else await s.reviews.rejectInstapay(s.attemptId, 2, "synthetic mismatch", context);
       await assert.rejects(() => s.workflow.reconcileForStaff(s.attemptId, 3, staffRecoveryContext), errorCode("invalid_transition"));
       assert.equal((await s.orders.getOrder(s.orderId)).paymentState, terminal);
@@ -687,7 +687,7 @@ test("Recovery of rejected receipt preserves accepted history without reusing it
     assert.equal(result.revision, 4);
     assert.deepEqual(await s.sql.query("SELECT * FROM telegram_receipts WHERE event_id = $1;", [eventId]), evidence);
     const review = await s.reviews.getReviewAttempt(s.attemptId); assert.equal(review.telegramReceiptForwarded, false); assert.equal(review.hasProof, false); assert.equal(review.canConfirm, false);
-    await assert.rejects(() => s.reviews.confirmInstapay(s.attemptId, 4, context), errorCode("invalid_transition"));
+    await assert.rejects(() => s.reviews.confirmInstapay(s.attemptId, 4, context,s.match), errorCode("invalid_transition"));
     await assert.rejects(() => s.sql.query("UPDATE payment_attempts SET state = 'awaiting_manual_check' WHERE id = $1;", [s.attemptId]), /delivery is not complete|illegal payment transition/u);
     await assert.rejects(() => s.workflow.check(s.capability, s.order.reference), errorCode("capability_invalid"));
     await completeRecovered(s, result.proofUpload.capability);
@@ -731,7 +731,7 @@ test("Recovery validates explicit consent reason revision and authority and refu
     await assert.rejects(() => s.workflow.recoverForStaff("10000000-0000-4000-8000-000000000099", recoveryInput(0), staffRecoveryContext), errorCode("not_found"));
     await s.complete();
     await assert.rejects(() => s.workflow.recoverForStaff(s.attemptId, recoveryInput(2), staffRecoveryContext), errorCode("invalid_transition"));
-    await s.reviews.confirmInstapay(s.attemptId, 2, context);
+    await s.reviews.confirmInstapay(s.attemptId, 2, context,s.match);
     await assert.rejects(() => s.workflow.recoverForStaff(s.attemptId, recoveryInput(3), staffRecoveryContext), errorCode("invalid_transition"));
   } finally { await s.database.close(); }
   const privateStore = await fixture("private");
