@@ -328,3 +328,14 @@ test("Telegram workflow session composes only shared domain owners without activ
   const active = (await Promise.all(["composition.ts", "routes.ts", "adapters/worker.ts", "adapters/worker-application.ts", "adapters/worker-package.ts"].map((file) => readFile(path.join(sourceRoot, file), "utf8")))).join("\n");
   assert.doesNotMatch(active, /telegram-workflow-session|createTelegramWorkflowSession/u);
 });
+
+test("Hidden browser handoff owns only transient protocol state and reuses byte lifecycle without active wiring", async () => {
+  const client = await readFile(path.join(sourceRoot, "checkout/telegram-handoff.ts"), "utf8");
+  const contract = await readFile(path.join(sourceRoot, "workflows/telegram-handoff-contract.ts"), "utf8");
+  assert.match(client, /new NativeHttpTransport\(options, 1\)/u); assert.match(client, /jsonResponseValue\(response, signal, HANDOFF_RESPONSE_LIMIT\)/u);
+  assert.match(client, /#challenge/u); assert.match(client, /#continuation/u);
+  assert.doesNotMatch(client, /localStorage|sessionStorage|indexedDB|sendBeacon|console\.|setInterval|setTimeout|document\.|window\.|\.innerHTML|new TelegramRecoveryHandoff/u);
+  assert.doesNotMatch(contract, /\bimport\b|database|fetch\(|crypto\.|Hono/u);
+  const active = (await Promise.all(["composition.ts", "routes.ts", "adapters/worker-application.ts", "checkout/entry.ts", "checkout/view.ts"].map((f) => readFile(path.join(sourceRoot, f), "utf8")))).join("\n");
+  assert.doesNotMatch(active, /checkout\/telegram-handoff|TelegramHandoffClient/u);
+});

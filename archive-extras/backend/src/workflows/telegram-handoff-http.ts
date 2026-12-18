@@ -21,14 +21,13 @@ import { P6DomainError } from "./p6-repository.js";
 import { parseTelegramReceiptRecovery } from "./p6-validation.js";
 import { applyPublicResponseHeaders } from "./public-http.js";
 
-export const TELEGRAM_HANDOFF_CREATE_ACTION = "instapay_handoff_create";
-export const TELEGRAM_HANDOFF_REDEEM_ACTION = "instapay_handoff_redeem";
-export const TELEGRAM_HANDOFF_PATH = "/api/v1/public/orders/:publicReference/instapay-recovery-handoff";
-export const TELEGRAM_HANDOFF_REDEEM_PATH = `${TELEGRAM_HANDOFF_PATH}/redeem`;
-export const TELEGRAM_HANDOFF_APPROVAL_PATH = "/api/v1/admin/instapay/attempts/:attemptId/authorize-recovery-handoff";
+import { TELEGRAM_HANDOFF_CREATE_ACTION, TELEGRAM_HANDOFF_REDEEM_ACTION, TELEGRAM_HANDOFF_PATH, TELEGRAM_HANDOFF_REDEEM_PATH,
+  TELEGRAM_HANDOFF_APPROVAL_PATH, isTelegramHandoffToken, isTelegramHandoffSecret } from "./telegram-handoff-contract.js";
+export { TELEGRAM_HANDOFF_CREATE_ACTION, TELEGRAM_HANDOFF_REDEEM_ACTION, TELEGRAM_HANDOFF_PATH, TELEGRAM_HANDOFF_REDEEM_PATH,
+  TELEGRAM_HANDOFF_APPROVAL_PATH } from "./telegram-handoff-contract.js";
 const BODY_LIMIT = 4096;
-const createSchema = z.object({ turnstile_token: z.string().min(20).max(2048).regex(/^[!-~]+$/u) }).strict();
-const redeemSchema = createSchema.extend({ browser_secret: z.string().regex(/^[a-f0-9]{64}$/u) }).strict();
+const createSchema = z.object({ turnstile_token: z.string().refine(isTelegramHandoffToken) }).strict();
+const redeemSchema = createSchema.extend({ browser_secret: z.string().refine(isTelegramHandoffSecret) }).strict();
 type PublicAction = typeof TELEGRAM_HANDOFF_CREATE_ACTION | typeof TELEGRAM_HANDOFF_REDEEM_ACTION;
 export interface TelegramHandoffPublicDependencies {
   /** Must enforce real global AND trusted-client budgets before body/SQL. Never key by caller request ID/code/reference.

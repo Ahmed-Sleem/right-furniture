@@ -65,7 +65,7 @@ export async function boundedBytes(response: Response, signal: AbortSignal, maxi
   }
 }
 
-export async function jsonResponseValue(response: Response, signal: AbortSignal): Promise<P8HttpResponse> {
+export async function jsonResponseValue(response: Response, signal: AbortSignal, maximum = HTTP_JSON_RESPONSE_LIMIT): Promise<P8HttpResponse> {
   if (signal.aborted) { await cancelHttpResponse(response); throw httpAbortError(signal); }
   if (response.redirected || response.status >= 300 && response.status < 400 || response.type === "opaque" || response.type === "opaqueredirect") {
     await cancelHttpResponse(response); throw new HttpConnectionError("invalid_response");
@@ -79,7 +79,10 @@ export async function jsonResponseValue(response: Response, signal: AbortSignal)
     || !response.headers.get("Cache-Control")?.split(",").some((part) => part.trim().toLowerCase() === "no-store")) {
     await cancelHttpResponse(response); throw new HttpConnectionError("invalid_response");
   }
-  const bytes = await boundedBytes(response, signal, HTTP_JSON_RESPONSE_LIMIT);
+  if (!Number.isSafeInteger(maximum) || maximum < 1 || maximum > HTTP_JSON_RESPONSE_LIMIT) {
+    await cancelHttpResponse(response); throw new HttpConnectionError("invalid_response");
+  }
+  const bytes = await boundedBytes(response, signal, maximum);
   let value: unknown;
   try { value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) as unknown; }
   catch { throw new HttpConnectionError("invalid_response"); }

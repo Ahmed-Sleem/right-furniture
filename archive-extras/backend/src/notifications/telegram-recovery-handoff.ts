@@ -4,13 +4,13 @@ import { P6ProofCapabilityService } from "../workflows/p6-capability.js";
 import { isP6OrderReference } from "../workflows/p6-reference.js";
 import { P6DomainError } from "../workflows/p6-repository.js";
 
-export const TELEGRAM_HANDOFF_TTL_MS = 600_000;
-export const TELEGRAM_HANDOFF_POLL_MS = 5000;
+import { TELEGRAM_HANDOFF_TTL_MS, TELEGRAM_HANDOFF_POLL_MS, isTelegramHandoffCode, isTelegramHandoffSecret } from "../workflows/telegram-handoff-contract.js";
+export { TELEGRAM_HANDOFF_TTL_MS, TELEGRAM_HANDOFF_POLL_MS } from "../workflows/telegram-handoff-contract.js";
 const CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const invalid = () => new P6DomainError("capability_invalid");
 const timestamp = (value: Date | string) => new Date(value).getTime();
 export function requireTelegramHandoffCode(value: unknown): asserts value is string {
-  if (typeof value !== "string" || !/^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/u.test(value)) throw new P6DomainError("invalid_submission");
+  if (!isTelegramHandoffCode(value)) throw new P6DomainError("invalid_submission");
 }
 interface Handoff extends Record<string, unknown> {
   support_code: string; recovery_id: string | null; expires_at: Date | string; next_poll_at: Date | string;
@@ -60,7 +60,7 @@ export class TelegramRecoveryHandoff {
 
   /** High-entropy browser secret ONLY; replay returns the SAME original capability, never renews expiry or rotates an attempt. */
   public async redeem(reference: string, browserSecret: string): Promise<TelegramHandoffResult> {
-    if (!isP6OrderReference(reference) || typeof browserSecret !== "string" || !/^[a-f0-9]{64}$/u.test(browserSecret)) throw invalid();
+    if (!isP6OrderReference(reference) || !isTelegramHandoffSecret(browserSecret)) throw invalid();
     const digest = await this.digest(browserSecret);
     return await withinTransaction(this.database, async () => {
       const first = (await this.database.query<Handoff>("SELECT * FROM telegram_recovery_handoffs WHERE secret_sha256 = $1 AND order_reference = $2;", [digest, reference])).rows[0];

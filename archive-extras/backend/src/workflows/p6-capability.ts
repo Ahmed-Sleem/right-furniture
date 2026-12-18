@@ -23,7 +23,7 @@ export interface P6ProofCapabilityOptions {
 }
 
 const VERSION = "rfp1";
-const MAX_TTL_SECONDS = 86_400;
+import { P6_CAPABILITY_MAX_TTL_SECONDS as MAX_TTL_SECONDS } from "./p6-capability-contract.js";
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
 function asArrayBuffer(bytes: Uint8Array): ArrayBuffer {
