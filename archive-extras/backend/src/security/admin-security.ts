@@ -1,4 +1,4 @@
-import { isExactHttpsHostRequest } from "../http-host.js";
+import { isExactHttpsHostRequest, normalizeExpectedDnsHost } from "../http-host.js";
 import { ADMIN_CSRF_COOKIE, ADMIN_CSRF_HEADER, isAdminActorId, isAdminCsrfToken, readAdminCsrfCookie } from "./admin-contract.js";
 export { ADMIN_CSRF_COOKIE, ADMIN_CSRF_HEADER } from "./admin-contract.js";
 import {
@@ -10,7 +10,6 @@ import {
 export const ACCESS_ASSERTION_HEADER = "Cf-Access-Jwt-Assertion";
 export const MAX_ACCESS_SESSION_SECONDS = 2_592_000;
 
-const EXPECTED_HOST_PATTERN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
@@ -54,12 +53,17 @@ export type AdminMutationValidation =
   | { readonly ok: true }
   | { readonly ok: false; readonly reason: AdminMutationFailure };
 
-function normalizeHost(value: string): string {
-  const host = value.trim().toLowerCase();
-  if (!EXPECTED_HOST_PATTERN.test(host)) {
-    throw new Error("P3 expectedAdminHost must be one lower-case DNS hostname without a port.");
+/** Host-only policy shared by request identity and mutation checks; no synthetic Access fields. */
+export interface AdminHostSecurityConfigInput { readonly expectedAdminHost: string }
+export interface AdminHostSecurityConfig extends AdminHostSecurityConfigInput { readonly expectedAdminOrigin: string }
+
+export function validateAdminHostSecurityConfig(input: AdminHostSecurityConfigInput): AdminHostSecurityConfig {
+  if (input === null || typeof input !== "object" || Array.isArray(input)
+    || Reflect.ownKeys(input).length !== 1 || !Object.hasOwn(input, "expectedAdminHost") || typeof input.expectedAdminHost !== "string") {
+    throw new Error("Explicit admin host configuration is required.");
   }
-  return host;
+  const expectedAdminHost = normalizeExpectedDnsHost(input.expectedAdminHost, "P3 expectedAdminHost");
+  return Object.freeze({ expectedAdminHost, expectedAdminOrigin: `https://${expectedAdminHost}` });
 }
 
 function normalizeApprovedEmail(value: string): string | undefined {
@@ -90,7 +94,7 @@ function requireHttpsUrl(value: string, label: string, allowPath: boolean): URL 
 
 /** Validates an explicit, non-secret Access configuration before an admin handler exists. */
 export function validateAdminSecurityConfig(input: AdminSecurityConfigInput): AdminSecurityConfig {
-  const expectedAdminHost = normalizeHost(input.expectedAdminHost);
+  const { expectedAdminHost, expectedAdminOrigin } = validateAdminHostSecurityConfig({ expectedAdminHost: input.expectedAdminHost });
   const accessIssuer = requireHttpsUrl(input.accessIssuer, "accessIssuer", false).toString().replace(/\/$/u, "");
   const accessJwksUrl = requireHttpsUrl(input.accessJwksUrl, "accessJwksUrl", true);
   const accessAudience = input.accessAudience.trim();
@@ -119,7 +123,7 @@ export function validateAdminSecurityConfig(input: AdminSecurityConfigInput): Ad
 
   return {
     expectedAdminHost,
-    expectedAdminOrigin: `https://${expectedAdminHost}`,
+    expectedAdminOrigin,
     accessIssuer,
     accessAudience,
     accessJwksUrl,
@@ -129,7 +133,7 @@ export function validateAdminSecurityConfig(input: AdminSecurityConfigInput): Ad
 }
 
 /** Returns true only for the configured HTTPS host and an exact Host header. */
-export function isExpectedAdminRequest(request: Request, config: AdminSecurityConfig): boolean {
+export function isExpectedAdminRequest(request: Request, config: AdminHostSecurityConfig): boolean {
   return isExactHttpsHostRequest(request, config.expectedAdminHost);
 }
 
@@ -194,7 +198,7 @@ function equalCsrfTokens(left: string, right: string): boolean {
 /** Validates the reusable CSRF/origin boundary for future protected mutations. */
 export function validateAdminMutationRequest(
   request: Request,
-  config: AdminSecurityConfig,
+  config: AdminHostSecurityConfig,
 ): AdminMutationValidation {
   if (!isExpectedAdminRequest(request, config)) {
     return { ok: false, reason: "unexpected_host" };

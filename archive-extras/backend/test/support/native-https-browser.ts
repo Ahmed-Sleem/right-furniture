@@ -61,7 +61,11 @@ export async function createNativeHttpsBrowserFixture(options: {
         outgoing.writeHead(response.status, { ...Object.fromEntries(response.headers), "Content-Length": String(body.byteLength) });
         outgoing.write(body.subarray(0, 1)); outgoing.flushHeaders(); setImmediate(() => outgoing.destroy()); return;
       }
-      outgoing.writeHead(response.status, Object.fromEntries(response.headers)); outgoing.end(Buffer.from(await response.arrayBuffer()));
+      // Fetch Headers iteration folds Set-Cookie; Node must receive separate fields (OAuth emits session + binding clear).
+      const responseHeaders: Record<string, string | string[]> = Object.fromEntries(response.headers);
+      const responseCookies = response.headers.getSetCookie();
+      if (responseCookies.length > 0) responseHeaders["set-cookie"] = responseCookies;
+      outgoing.writeHead(response.status, responseHeaders); outgoing.end(Buffer.from(await response.arrayBuffer()));
     })().catch((error: unknown) => { errors.push(error instanceof Error ? error.message : "Test bridge failed."); outgoing.destroy(); }); });
     server.listen(0, "0.0.0.0"); await once(server, "listening"); const address = server.address(); assert.ok(address && typeof address !== "string");
     // Deliberately do NOT use chromium.args: that bundle disables web security/site isolation.

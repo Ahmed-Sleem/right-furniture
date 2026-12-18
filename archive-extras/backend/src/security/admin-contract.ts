@@ -1,4 +1,6 @@
 /** Browser-safe staff/CSRF wire primitives shared with P3; no authentication client or secret. */
+/** One identity-resolution ceiling for request-aware admin shells and staff sessions. */
+export const ADMIN_IDENTITY_RESOLVE_DEADLINE_MS = 2_000;
 export const ADMIN_CSRF_COOKIE = "__Host-rf-csrf";
 export const ADMIN_CSRF_HEADER = "X-RF-CSRF";
 

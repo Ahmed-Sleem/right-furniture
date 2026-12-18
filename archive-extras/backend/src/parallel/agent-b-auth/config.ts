@@ -1,7 +1,7 @@
 /** Explicit, closed staff-auth configuration. No ambient environment, secret file or GitHub account is discovered here.
  * Not imported by the active Worker/composition; the future Worker adapter supplies explicit bindings. */
 import { normalizeExpectedDnsHost } from "../../http-host.js";
-import type { AdminSecurityConfig } from "../../security/admin-security.js";
+import type { AdminHostSecurityConfig } from "../../security/admin-security.js";
 import {
   MAX_SESSION_LIFETIME_SECONDS,
   MIN_SESSION_LIFETIME_SECONDS,
@@ -92,19 +92,7 @@ export function validateStaffAuthConfig(input: StaffAuthConfigInput): StaffAuthC
   };
 }
 
-/**
- * The shared mutation validator reads only expectedAdminHost/expectedAdminOrigin. This adapter reuses that single
- * host/Origin/Fetch-Metadata/CSRF/content-type authority for logout instead of forking a second CSRF rule; the
- * remaining AdminSecurityConfig members are inert placeholders never consulted by the shared function.
- */
-export function adminMutationConfigFor(config: StaffAuthConfig): AdminSecurityConfig {
-  return {
-    expectedAdminHost: config.expectedAdminHost,
-    expectedAdminOrigin: config.expectedAdminOrigin,
-    accessIssuer: "",
-    accessAudience: "",
-    accessJwksUrl: new URL("https://placeholder.invalid/"),
-    approvedEmails: new Set<string>(),
-    maxAccessSessionSeconds: MIN_SESSION_LIFETIME_SECONDS,
-  };
+/** Shared host-only mutation policy; no credentials or placeholder Access configuration. */
+export function adminMutationConfigFor(config: StaffAuthConfig): AdminHostSecurityConfig {
+  return { expectedAdminHost: config.expectedAdminHost, expectedAdminOrigin: config.expectedAdminOrigin };
 }

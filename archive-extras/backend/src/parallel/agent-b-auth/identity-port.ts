@@ -11,7 +11,7 @@ import type { StaffAuthStore } from "./store.js";
 import { staffAuthStep, StaffAuthStoreError } from "./store.js";
 
 export interface StaffRequestIdentityPort {
-  resolve(request: Request): Promise<AdminIdentity | undefined>;
+  resolve(request: Request, parent?: AbortSignal): Promise<AdminIdentity | undefined>;
   /** True when the request carried identity-like headers this port must never honor. */
   hasSpoofedIdentityHeaders(request: Request): boolean;
 }
@@ -73,9 +73,9 @@ export function createStaffSessionIdentityPort(store: StaffAuthStore, config: St
     || typeof store.consumeBudget !== "function" || typeof store.touchSession !== "function") throw new StaffAuthStoreError();
   return {
     hasSpoofedIdentityHeaders,
-    resolve: async (request) => {
+    resolve: async (request, parent = request.signal) => {
       try {
-        const resolved = await resolveStaffSession(store, config, request);
+        const resolved = await resolveStaffSession(store, config, request, parent);
         return resolved === undefined ? undefined : { actorId: resolved.actorId, capability: "staff" };
       } catch {
         return undefined;

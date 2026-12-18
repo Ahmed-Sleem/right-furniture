@@ -1,6 +1,7 @@
 /** Hidden GitHub staff-auth wire protocol: fixed endpoints, bounded shapes, random/PKCE encoders and cookie builders.
  * No network, storage, logging, ambient configuration or secret values belong here. Not mounted by active composition. */
 import { base64url } from "jose";
+import { ADMIN_IDENTITY_RESOLVE_DEADLINE_MS } from "../../security/admin-contract.js";
 import { ADMIN_SITE_ROOT } from "../../admin-site/contract.js";
 
 export const GITHUB_AUTHORIZE_URL = "https://github.com/login/oauth/authorize";
@@ -24,7 +25,7 @@ export const GITHUB_USER_AGENT = "right-furniture-staff-auth";
 
 export const LOGIN_ATTEMPT_TTL_SECONDS = 600;
 export const STAFF_AUTH_DEADLINE_MS = 10_000;
-export const STAFF_SESSION_RESOLVE_DEADLINE_MS = 2_000;
+export const STAFF_SESSION_RESOLVE_DEADLINE_MS = ADMIN_IDENTITY_RESOLVE_DEADLINE_MS;
 export const STAFF_SESSION_TOUCH_INTERVAL_SECONDS = 60;
 export const MIN_SESSION_LIFETIME_SECONDS = 60;
 export const MAX_SESSION_LIFETIME_SECONDS = 2_592_000;
