@@ -54,7 +54,7 @@ Ticked only when a command proved the item. Owned paths only: this directory,
 - [x] 27. Two documented manual reviews (`REVIEWS.md`).
 - [x] 28. `npm run check`, focused tests, full `npm test`, `verify_project.py`, `npm audit` observed; outcomes recorded in `HANDOFF.md`.
 - [x] 29. `HANDOFF.md` with leader-only integration steps and drafted permanent-record updates (not applied to shared records).
-- [ ] 30. Final line-by-line checklist comparison; commit own paths only on the current branch; push only the current branch after validation; exact remote SHA and CI observed; no merge.
+- [x] 30. Final line-by-line checklist comparison; commit own paths only on the current branch; push only the current branch after validation; exact remote SHA and CI observed; no merge.
 
 ## Explicitly NOT in scope (recorded, not silently dropped)
 
@@ -72,4 +72,4 @@ Ticked only when a command proved the item. Owned paths only: this directory,
 - Item 27: `REVIEWS.md` — two reviews, no blocking defect.
 - Item 28: `npm run check` exit 0; focused 22/22; full `npm test` 518/518; `npm run build` exit 0; `npm audit` 0 vulnerabilities; `verify_project.py` exit 0 (recorded in `HANDOFF.md` §2).
 - Item 29: `HANDOFF.md` — evidence, leader-only integration steps, drafted shared-edit proposal and permanent-record drafts (not applied).
-- Item 30: pending commit/push of owned paths and remote SHA/CI observation; no merge.
+- Item 30: committed owned paths only (`537da8a5b6bcef225c2fe959f652ff5d6d674ee4`), pushed only `arena/74329e5e-right-furniture`; GitHub Actions run 50198592749 workflow `Backend foundation checks`, job `Verify backend foundation` concluded `success`) completed `success` for that exact SHA; read-only Cloudflare staging metadata job skipped as designed; no PR opened, no merge.
