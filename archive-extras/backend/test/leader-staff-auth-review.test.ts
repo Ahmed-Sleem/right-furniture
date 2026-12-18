@@ -1,6 +1,9 @@
 /** Leader acceptance regressions: real exported hidden B code, controlled pending stores, no network or cloud writes. */
 import assert from "node:assert/strict";
 import test from "node:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { setImmediate, setTimeout as delay } from "node:timers/promises";
 import { validateStaffAuthConfig } from "../src/parallel/agent-b-auth/config.js";
 import { createStaffAuthRequestHandler } from "../src/parallel/agent-b-auth/handlers.js";
@@ -8,7 +11,7 @@ import { createStaffSessionIdentityPort } from "../src/parallel/agent-b-auth/ide
 import { staffSessionIsLive, type StaffSessionRow } from "../src/parallel/agent-b-auth/policy.js";
 import { sha256Hex, STAFF_SESSION_COOKIE, STAFF_OAUTH_BINDING_COOKIE } from "../src/parallel/agent-b-auth/protocol.js";
 import { staffAuthStep, type StaffAuthStore } from "../src/parallel/agent-b-auth/store.js";
-import { ALLOWED_A, TEST_STAFF_AUTH_INPUT, adminRequest, createSyntheticGithub } from "./parallel-agent-b/support.js";
+import { ALLOWED_A, TEST_STAFF_AUTH_INPUT, adminRequest, createSyntheticGithub, createLocalStaffD1 } from "./parallel-agent-b/support.js";
 
 const token = "s".repeat(43);
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>((r) => { resolve = r; }); return { promise, resolve }; }
@@ -140,4 +143,43 @@ test("leader touch-race reread remains bound to the same presented session hash"
   f.store.readSession = async () => (++reads === 1 ? f.row : { ...f.row, sessionHash: "a".repeat(64) });
   assert.equal(await createStaffSessionIdentityPort(f.store, f.config).resolve(privateRequest()), undefined);
   assert.equal(reads, 2);
+});
+
+
+test("leader real local D1 persists sessions one-time claims budgets and revocation across workerd restarts", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "rf-auth-restart-"));
+  let local: Awaited<ReturnType<typeof createLocalStaffD1>> | undefined;
+  try {
+    const hash = await sha256Hex(token); const config = validateStaffAuthConfig(TEST_STAFF_AUTH_INPUT);
+    local = await createLocalStaffD1({ persistencePath: directory });
+    await local.store.createLoginAttempt({ stateHash: "b".repeat(64), bindingHash: "c".repeat(64), codeVerifier: "v".repeat(43), ttlSeconds: 600 });
+    assert.equal(await local.store.claimLoginAttempt("b".repeat(64), "c".repeat(64)), "v".repeat(43));
+    await local.store.createSession({ sessionHash: hash, githubAccountId: ALLOWED_A, sessionVersion: 1, lifetimeSeconds: 3600 });
+    assert.equal(await local.store.consumeBudget("login_start"), true);
+    await local.dispose(); local = undefined;
+    // No migration/reseeding/replacement: this is a newly started workerd reading the same native D1 disk state.
+    local = await createLocalStaffD1({ persistencePath: directory, initialize: false });
+    assert.deepEqual(await createStaffSessionIdentityPort(local.store, config).resolve(privateRequest()), { actorId: `github:${ALLOWED_A}`, capability: "staff" });
+    assert.equal(await local.store.claimLoginAttempt("b".repeat(64), "c".repeat(64)).catch((error: unknown) => error), undefined);
+    const budget = await local.raw.prepare("SELECT used FROM rf_staff_auth_budgets WHERE kind = 'login_start'").all();
+    assert.equal(budget.results?.[0]?.used, 1, "restart must not reset the budget");
+    assert.equal(await local.store.revokeSessionsForAccount(ALLOWED_A), 1);
+    await local.dispose(); local = undefined;
+    local = await createLocalStaffD1({ persistencePath: directory, initialize: false });
+    const restored = await local.store.readSession(hash);
+    assert.ok(restored !== undefined && restored.revokedAt !== null, "revocation persists on disk");
+    assert.equal(await createStaffSessionIdentityPort(local.store, config).resolve(privateRequest()), undefined);
+    const otherToken = "t".repeat(43); const otherHash = await sha256Hex(otherToken);
+    await local.store.createSession({ sessionHash: otherHash, githubAccountId: ALLOWED_A, sessionVersion: 1, lifetimeSeconds: 3600 });
+    const otherRequest = adminRequest("/staff/", {}, { Cookie: `${STAFF_SESSION_COOKIE}=${otherToken}` });
+    assert.equal(await createStaffSessionIdentityPort(local.store, { ...config, sessionVersion: 2 }).resolve(otherRequest), undefined, "external version denies older persisted sessions");
+    assert.equal(await local.store.revokeAllSessions(), 1);
+    await local.dispose(); local = undefined;
+    local = await createLocalStaffD1({ persistencePath: directory, initialize: false });
+    assert.equal(await createStaffSessionIdentityPort(local.store, config).resolve(otherRequest), undefined);
+    const remaining = await local.raw.prepare("SELECT count(*) AS n FROM rf_staff_sessions WHERE revoked_at IS NULL").all();
+    assert.equal(remaining.results?.[0]?.n, 0, "global revocation survives another process restart");
+  } finally {
+    await local?.dispose(); await rm(directory, { recursive: true, force: true });
+  }
 });

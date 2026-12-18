@@ -45,18 +45,21 @@ export interface LocalStaffD1 {
 }
 
 /** Applies the single owned schema file statement list to a fresh local D1 database. */
-export async function createLocalStaffD1(): Promise<LocalStaffD1> {
+export async function createLocalStaffD1(options: { readonly persistencePath?: string; readonly initialize?: boolean } = {}): Promise<LocalStaffD1> {
   const miniflare = new Miniflare(convertV4MiniflareOptions({
     modules: true,
     script: "export default { fetch() { return new Response('synthetic'); } }",
     compatibilityDate: "2026-11-29",
     d1Databases: ["STAFF_AUTH"],
+    ...(options.persistencePath === undefined ? {} : { resourcePersistencePath: options.persistencePath }),
   }));
   try {
     const raw = await miniflare.getD1Database("STAFF_AUTH");
     const db = raw as unknown as StaffD1Database;
-    for (const statement of await readStaffAuthSchemaStatements()) {
-      await db.prepare(statement).run();
+    if (options.initialize !== false) {
+      for (const statement of await readStaffAuthSchemaStatements()) {
+        await db.prepare(statement).run();
+      }
     }
     return {
       miniflare,
