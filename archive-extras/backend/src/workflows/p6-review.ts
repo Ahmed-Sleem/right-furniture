@@ -103,3 +103,36 @@ export function projectP6Review(summary: P6ReviewSummary) {
     can_confirm: summary.canConfirm, can_reject: summary.canReject,
   };
 }
+
+
+/** Explicit display/transport profile, never selected from browser input or inferred from a single record. */
+export type P6ReceiptProfile = "private" | "telegram";
+export function parseP6ReceiptProfile(value:unknown):P6ReceiptProfile { return z.enum(["private","telegram"]).parse(value); }
+export const P6_RECEIPT_EVIDENCE = ["telegram_forwarded", "telegram_unconfirmed", "legacy_private", "none"] as const;
+export type P6ReceiptEvidence = typeof P6_RECEIPT_EVIDENCE[number];
+const RECEIPT_LABELS: Readonly<Record<P6ReceiptEvidence, string>> = Object.freeze({
+  telegram_forwarded: "Receipt forwarded to staff Telegram — not payment confirmation",
+  telegram_unconfirmed: "Telegram receipt delivery not confirmed",
+  legacy_private: "Historical private receipt recorded — unavailable in this no-file workspace",
+  none: "No receipt evidence recorded",
+});
+export function p6ReceiptEvidenceLabel(evidence: P6ReceiptEvidence): string { return RECEIPT_LABELS[evidence]; }
+
+/** Projection/parser consistency only; database eligibility and mutation remain the actual authority. */
+export function p6NoFileReviewFlagsValid(evidence:P6ReceiptEvidence, state:P6ReviewState, code:string|null, amount:number, confirm:boolean, reject:boolean):boolean {
+  const recorded = evidence === "telegram_forwarded" || evidence === "legacy_private";
+  return !(reject && (!recorded || state !== "awaiting_manual_check"))
+    && !(confirm && (!reject || code === null || amount <= 0));
+}
+
+/** Explicit no-file allowlist: not even a private-proof flag/path, file identifier or provider URL. */
+export function projectP6NoFileReview(summary: P6ReviewSummary) {
+  if (typeof summary.hasProof !== "boolean" || (summary.telegramReceiptForwarded !== undefined
+    && (typeof summary.telegramReceiptForwarded !== "boolean" || summary.hasProof))) throw new Error("Invalid review evidence.");
+  const evidence: P6ReceiptEvidence = summary.telegramReceiptForwarded === undefined
+    ? summary.hasProof ? "legacy_private" : "none"
+    : summary.telegramReceiptForwarded ? "telegram_forwarded" : "telegram_unconfirmed";
+  if (!p6NoFileReviewFlagsValid(evidence,summary.paymentState,summary.transferCode,summary.expectedAmountPiastres,summary.canConfirm,summary.canReject)) throw new Error("Invalid review authority.");
+  const {has_proof: _private, telegram_receipt_forwarded: _forwarded, ...safe} = projectP6Review(summary);
+  return {...safe, receipt_profile: "telegram" as const, receipt_evidence: evidence};
+}

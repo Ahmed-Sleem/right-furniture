@@ -1,5 +1,6 @@
+import { parseP6ReceiptProfile, type P6ReceiptProfile } from "../workflows/p6-review.js";
 import type { AdminProofResponse } from "./json-transport.js";
-import { adminInstapayCommand, isAdminInstapayAction, adminInstapayAttempt, adminInstapayFilter, adminInstapayPage, type AdminInstapayAction, type AdminInstapayFilter, type AdminInstapayDetail } from "./instapay-model.js";
+import { adminInstapayCanViewProof, adminInstapayCommand, isAdminInstapayAction, adminInstapayAttempt, adminInstapayFilter, adminInstapayPage, type AdminInstapayAction, type AdminInstapayFilter, type AdminInstapayDetail } from "./instapay-model.js";
 import { adminOrderAnalytics, adminAnalyticsRange, type AdminAnalyticsRange } from "./analytics-model.js";
 import { adminCustomerDetail, adminCustomersPage } from "./customers-model.js";
 import type { P5OrderAction } from "../workflows/p5-order-policy.js";
@@ -15,7 +16,7 @@ export interface AdminOrdersSession {
   connect(): Promise<boolean>;
   read(command: P8AdminRead): Promise<P8HttpResponse>;
   command(command: P8AdminCommand): Promise<P8HttpResponse>;
-  proof(attemptId: string): Promise<AdminProofResponse>;
+  proof?(attemptId: string): Promise<AdminProofResponse>;
   snapshot(): AdminSessionState;
   close(): void;
 }
@@ -39,7 +40,9 @@ export class AdminOrdersController {
   private readonly onPageHide = () => this.clear(false);
   private readonly onVisibility = () => { if (this.document.hidden) this.clear(false); };
 
-  public constructor(root: HTMLElement, private readonly session: AdminOrdersSession = new AdminSession()) {
+  public constructor(root: HTMLElement, private readonly session: AdminOrdersSession = new AdminSession(), private readonly receiptProfile:P6ReceiptProfile = "private") {
+    parseP6ReceiptProfile(receiptProfile);
+    if (receiptProfile === "private" && typeof session.proof !== "function") throw new Error("Private workspace requires its file session.");
     this.document = root.ownerDocument;
     this.view = new AdminOrdersView(root, {
       showProof: () => { void this.showProof(); }, hideProof: () => this.hideProof(), proofError: () => this.hideProof(true),
@@ -50,7 +53,7 @@ export class AdminOrdersController {
       search: (query) => { void this.search(query); }, next: () => { void this.next(); }, close: () => this.clear(),
       open: (id) => { void this.open(id); }, review: (kind) => this.review(kind),
       submit: (value, confirmed) => { void this.submit(value, confirmed); }, cancelReview: () => this.cancelReview(), reload: () => { void this.reload(); },
-    });
+    }, receiptProfile);
     this.document.defaultView?.addEventListener("pagehide", this.onPageHide);
     this.document.addEventListener("visibilitychange", this.onVisibility);
     this.view.render("idle", undefined, "", false);
@@ -85,7 +88,7 @@ export class AdminOrdersController {
     }
     if (result.status !== 200) throw new Error("The record read did not complete.");
     if (this.view.section === "analytics") { this.view.analytics(adminOrderAnalytics(result.data), this.range!); return; }
-    const page = this.view.section === "instapay" ? adminInstapayPage(result.data, result.nextCursor, this.instapayFilter ?? adminInstapayFilter())
+    const page = this.view.section === "instapay" ? adminInstapayPage(result.data, result.nextCursor, this.instapayFilter ?? adminInstapayFilter(), this.receiptProfile)
       : this.view.section === "orders" ? adminOrdersPage(result.data) : adminCustomersPage(result.data);
     if (cursor !== undefined && page.nextCursor === cursor) throw new Error("The record continuation did not advance.");
     this.nextCursor = page.nextCursor;
@@ -142,10 +145,10 @@ export class AdminOrdersController {
   }
   public async showProof(): Promise<void> {
     const attempt = this.detailAttempt;
-    if (this.disposed || this.busy || this.selectedAction !== undefined || this.document.hidden || this.view.section !== "instapay" || this.session.snapshot().kind !== "ready" || attempt === undefined || !attempt.has_proof || this.proofUrl !== undefined) return;
+    if (this.disposed || this.busy || this.selectedAction !== undefined || this.document.hidden || this.view.section !== "instapay" || this.session.snapshot().kind !== "ready" || attempt === undefined || this.receiptProfile === "telegram" || !adminInstapayCanViewProof(attempt) || this.proofUrl !== undefined) return;
     const generation = ++this.generation; this.busy = true; this.releaseProof(); this.view.render("loading");
     try {
-      const result = await this.session.proof(attempt.attempt_id);
+      const result = await this.session.proof!(attempt.attempt_id);
       if (generation !== this.generation || this.disposed) return;
       if (result.status === 401 || result.status === 403) { this.denied(); return; }
       if (result.status !== 200 || result.image === undefined) throw new Error("The private proof did not load.");
@@ -180,7 +183,7 @@ export class AdminOrdersController {
     if (result.status === 401 || result.status === 403) { this.denied(); return; }
     if (result.status !== 200) throw new Error("The record detail did not load.");
     if (this.view.section === "instapay") {
-      const attempt = adminInstapayAttempt(result.data, id);
+      const attempt = adminInstapayAttempt(result.data, id, this.receiptProfile);
       this.detailAttempt = attempt; this.selectedId = id; this.view.attemptDetail(attempt);
     } else if (this.view.section === "customers") {
       const customer = adminCustomerDetail(result.data, id);

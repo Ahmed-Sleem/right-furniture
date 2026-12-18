@@ -1,6 +1,12 @@
 # Remaining work and session estimate
 
-## Current update — Chunk61
+## Current update — Chunk62
+
+Explicit hidden no-file **staff review** DTO/UI/HTTP slice implemented/tested: metadata evidence only, absent file endpoint/viewer, historical private evidence retained, unchanged exact actual-funds/manual authority. See [contract/owners/limitations](NO_FILE_STAFF_REVIEW.md); final observed gates/publication in four records. Default entry and profile selection unchanged.
+
+Next is customer receipt send/status/unknown/retry/reselection/transient-secret phone support and history-aware staff recovery/reconcile actions/procedure, plus actual native A+B combined schema/runtime/GitHub identity/admission/lifetime. Whole-profile resource/primary/retention/cleanup/Free/independent encrypted business restore and approved hosted+phone proof still precede owner readiness; C/P4 remains gated. All22owner checks pending, no new setup. Historical estimates below are not a countdown or launch guarantee.
+
+## Historical update — Chunk61
 
 Local hidden native fresh-order continuation and automatic business-event capture are now integrated atomically. Cohesive P6/P8/admin/locked-PG/native exact-code/amount/explicit-funds confirmation contract is implemented with protected negative/rollback tests. Canonical details: [native integration](NATIVE_TELEGRAM_RECEIPT_RECOVERY.md#chunk61--native-order-integration-and-exact-manual-match-contract); final observed gates in working records.
 

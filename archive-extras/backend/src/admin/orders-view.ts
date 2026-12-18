@@ -1,6 +1,6 @@
-import { adminInstapayFilter, type AdminInstapayFilter, type AdminInstapayDetail, type AdminInstapayAction, type AdminInstapayPage } from "./instapay-model.js";
+import { adminInstapayEvidenceLabel, adminInstapayCanViewProof, adminInstapayFilter, type AdminInstapayFilter, type AdminInstapayDetail, type AdminInstapayAction, type AdminInstapayPage } from "./instapay-model.js";
 import { P6_REJECTION_REASON_MAX } from "../workflows/p6-validation.js";
-import { P6_REVIEW_CODE_MAX, P6_REVIEW_STATES } from "../workflows/p6-review.js";
+import { parseP6ReceiptProfile, P6_REVIEW_CODE_MAX, P6_REVIEW_STATES, type P6ReceiptProfile } from "../workflows/p6-review.js";
 import { P8_CURRENT_DATE_RANGE_MAX_DAYS } from "../workspace/p8-admin-client.js";
 import type { AdminAnalyticsRange, AdminOrderAnalytics } from "./analytics-model.js";
 import type { AdminCustomersPage, AdminCustomerDetail } from "./customers-model.js";
@@ -43,7 +43,8 @@ export class AdminOrdersView {
   private readonly controls: HTMLElement;
   private readonly heading: HTMLHeadingElement;
   public section: AdminSection = "orders";
-  public constructor(private readonly root: HTMLElement, private readonly actions: AdminOrdersViewActions) {
+  public constructor(private readonly root: HTMLElement, private readonly actions: AdminOrdersViewActions, private readonly receiptProfile:P6ReceiptProfile = "private") {
+    parseP6ReceiptProfile(receiptProfile);
     this.document = root.ownerDocument;
     const document = this.document;
     this.main = document.createElement("main");
@@ -100,8 +101,8 @@ export class AdminOrdersView {
     }
     if ((state === "ready" || state === "empty") && page !== undefined && "attempts" in page) {
       this.content.append(textElement(document, "p", `Applied review state: ${filter.state}; exact transfer code: ${filter.code ?? "not filtered"}. Payment status is read-only; proof does not establish payment.`));
-      this.content.append(tableElement(document, "InstaPay attempts — payment status is read-only", ["Order reference", "Order status", "Payment status", "Expected amount", "Transfer code", "Proof recorded", "Created at", "Details"],
-        page.attempts.map((attempt) => [attempt.reference, attempt.order_status, p8PaymentStatusLabel(attempt.payment_state), adminEgp(attempt.expected_amount_piastres), attempt.transfer_code ?? "Not recorded", attempt.has_proof ? "Yes" : "No", attempt.created_at,
+      this.content.append(tableElement(document, "InstaPay attempts — payment status is read-only", ["Order reference", "Order status", "Payment status", "Expected amount", "Transfer code", this.receiptProfile === "telegram" ? "Receipt evidence" : "Proof recorded", "Created at", "Details"],
+        page.attempts.map((attempt) => [attempt.reference, attempt.order_status, p8PaymentStatusLabel(attempt.payment_state), adminEgp(attempt.expected_amount_piastres), attempt.transfer_code ?? "Not recorded", adminInstapayEvidenceLabel(attempt), attempt.created_at,
           actionButton(document, `View attempt ${attempt.attempt_id}`, () => this.actions.openAttempt(attempt.attempt_id))])));
     }
     if (focus) focusContent(this.content);
@@ -125,17 +126,19 @@ export class AdminOrdersView {
   }
   public removeProof(): void { for (const image of this.content.querySelectorAll("img")) { image.removeAttribute("src"); image.remove(); } }
   public attemptDetail(attempt: AdminInstapayDetail, proofUrl?: string, failed = false, review?: AdminInstapayAction, invalid = false): void {
+    if ((attempt.receipt_profile === "telegram") !== (this.receiptProfile === "telegram")) throw new Error("Receipt profile mismatch.");
     this.render("loading", undefined, "", false); this.finishDetail(review === undefined ? "attempt_detail" : "review");
-    this.status.textContent = failed ? "The private image could not be displayed. It was cleared; reload the attempt or explicitly retry viewing." : `InstaPay attempt for ${attempt.reference}. Payment status is read-only; a recorded proof does not establish payment.`;
+    this.status.textContent = failed && this.receiptProfile === "private" ? "The private image could not be displayed. It was cleared; reload the attempt or explicitly retry viewing." : `InstaPay attempt for ${attempt.reference}. Payment status is read-only; a recorded proof does not establish payment.`;
     const document = this.document;
     this.controls.prepend(actionButton(document, "Back to InstaPay queue", this.actions.refresh), actionButton(document, "Reload attempt", this.actions.reload));
     this.content.append(tableElement(document, "InstaPay attempt record", ["Field", "Server record"], [
       ["Attempt ID", attempt.attempt_id], ["Order reference", attempt.reference], ["Order status", attempt.order_status], ["Revision", String(attempt.revision)],
       ["Transfer code", attempt.transfer_code ?? "Not recorded"], ["Expected amount", adminEgp(attempt.expected_amount_piastres)],
-      ["Payment status", p8PaymentStatusLabel(attempt.payment_state)], ["Proof recorded", attempt.has_proof ? "Yes" : "No"], ["Created at", attempt.created_at],
+      ["Payment status", p8PaymentStatusLabel(attempt.payment_state)], [this.receiptProfile === "telegram" ? "Receipt evidence" : "Proof recorded", adminInstapayEvidenceLabel(attempt)], ["Created at", attempt.created_at],
     ]), actionButton(document, `View ${attempt.reference}`, () => this.actions.open(attempt.order_id)));
-    if (review === undefined && attempt.has_proof) this.controls.append(actionButton(document, proofUrl === undefined ? "View private proof" : "Hide private proof", proofUrl === undefined ? this.actions.showProof : this.actions.hideProof));
-    if (proofUrl !== undefined) this.content.append(privateProofImage(document, proofUrl, `Private receipt image for ${attempt.reference}; not confirmation of payment.`, this.actions.proofError));
+    if (this.receiptProfile === "private" && review === undefined && adminInstapayCanViewProof(attempt)) this.controls.append(actionButton(document, proofUrl === undefined ? "View private proof" : "Hide private proof", proofUrl === undefined ? this.actions.showProof : this.actions.hideProof));
+    if (this.receiptProfile === "private" && proofUrl !== undefined) this.content.append(privateProofImage(document, proofUrl, `Private receipt image for ${attempt.reference}; not confirmation of payment.`, this.actions.proofError));
+    if (this.receiptProfile === "telegram") this.content.append(textElement(document, "p", "This workspace never displays or downloads receipt files. Inspect a forwarded receipt in the staff Telegram group and verify actual received funds by exact transfer code and amount. Delivery is not payment confirmation. Historical private files are not available here. If delivery is unconfirmed, use the established phone-support procedure; do not request another transfer or assume it failed."));
     if (review === undefined) {
       for (const kind of attempt.allowedActions) this.controls.append(actionButton(document, P8_INSTAPAY_ACTION_LABELS[kind], () => this.actions.review(kind)));
       focusContent(this.content);

@@ -118,7 +118,8 @@ test("L5 InstaPay native reads share P6 exact filters/cursors/time/limits and om
   assert.match(read("admin/theme.css"), /input, select, textarea, button/u);
   const controller = read("admin/orders-controller.ts");
   assert.match(controller, /adminInstapayPage\(result\.data, result\.nextCursor/u);
-  assert.match(controller, /adminInstapayAttempt\(result\.data, id\)/u);
+  assert.match(controller, /adminInstapayAttempt\(result\.data, id, this\.receiptProfile\)/u);
+  assert.match(controller, /adminInstapayPage\([^\n]*this\.receiptProfile\)/u);
   assert.equal((controller.match(/new AdminSession\(/gu) ?? []).length, 1);
   assert.ok(!readdirSync(join(sourceRoot, "admin")).includes("instapay-controller.ts"));
 });

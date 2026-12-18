@@ -15,16 +15,19 @@ import { P4ValidationError, readBoundedJsonBody } from "./p4-validation.js";
 import { requireUuid } from "./p5-validation.js";
 import { P6DomainError } from "./p6-repository.js";
 import { parseP6Confirmation, parseP6Rejection } from "./p6-validation.js";
-import { parseP6ReviewQuery, projectP6Review } from "./p6-review.js";
+import { parseP6ReviewQuery, projectP6Review, projectP6NoFileReview, type P6ReceiptProfile, parseP6ReceiptProfile } from "./p6-review.js";
 import type { P6ProofWorkflow } from "./p6-workflow.js";
 
+/** Review does not require an object-store/file reader in the explicit no-file profile. */
+export type P6AdminReviewWorkflow = Pick<P6ProofWorkflow, "listReviewAttempts" | "getReviewAttempt" | "confirmInstapay" | "rejectInstapay">;
 export interface P6AdminHandlerDependencies {
-  readonly workflow: P6ProofWorkflow;
+  readonly workflow: P6AdminReviewWorkflow & Partial<Pick<P6ProofWorkflow, "readPrivateProof">>;
 }
 
 export interface P6AdminHandlerOptions {
   readonly admin?: AdminShellOptions;
   readonly bodyLimitBytes?: number;
+  readonly receiptProfile?: P6ReceiptProfile;
 }
 
 interface MappedError {
@@ -59,6 +62,9 @@ export function createP6AdminRequestHandler(
   const adminConfig = validateAdminSecurityConfig(adminConfigInput);
   const bodyLimitBytes = options.bodyLimitBytes ?? 8192;
   if (!Number.isSafeInteger(bodyLimitBytes) || bodyLimitBytes < 128 || bodyLimitBytes > 16384) throw new Error("P6 admin body limit is invalid.");
+  const profile = parseP6ReceiptProfile(options.receiptProfile === undefined ? "private" : options.receiptProfile);
+  if (profile === "private" && typeof dependencies.workflow.readPrivateProof !== "function") throw new Error("Private review requires its complete file bundle.");
+  const project = profile === "telegram" ? projectP6NoFileReview : projectP6Review;
   assertP6RouteManifestIsScoped();
   return createProtectedAdminRequestHandler(adminConfigInput, options.admin ?? {}, (app) => {
     const denyMutation = (context: { json: (object: unknown, status: number) => Response; get: (key: "requestId") => string }): Response => context.json(
@@ -72,7 +78,7 @@ export function createP6AdminRequestHandler(
     app.get("/api/v1/admin/instapay/attempts", async (context) => {
       try {
         const page = await dependencies.workflow.listReviewAttempts(parseP6ReviewQuery(new URL(context.req.raw.url).searchParams));
-        return context.json({ data: page.items.map(projectP6Review), ...(page.nextCursor === undefined ? {} : { next_cursor: page.nextCursor }), request_id: context.get("requestId") });
+        return context.json({ data: page.items.map(item => project(item)), ...(page.nextCursor === undefined ? {} : { next_cursor: page.nextCursor }), request_id: context.get("requestId") });
       } catch (error) { return operationError(context, error); }
     });
 
@@ -80,15 +86,15 @@ export function createP6AdminRequestHandler(
       try {
         if (new URL(context.req.raw.url).search !== "") throw new P4ValidationError("P6 detail query is invalid.");
         const detail = await dependencies.workflow.getReviewAttempt(requireUuid(context.req.param("attemptId"), "payment attempt ID"));
-        return context.json({ data: { ...projectP6Review(detail),
-          proof_path: detail.hasProof ? `/api/v1/admin/instapay/attempts/${detail.attemptId}/proof` : null,
+        return context.json({ data: { ...project(detail),
+          ...(profile === "private" ? {proof_path: detail.hasProof ? `/api/v1/admin/instapay/attempts/${detail.attemptId}/proof` : null} : {}),
         }, request_id: context.get("requestId") });
       } catch (error) { return operationError(context, error); }
     });
 
-    app.get("/api/v1/admin/instapay/attempts/:attemptId/proof", async (context) => {
+    if (profile === "private") app.get("/api/v1/admin/instapay/attempts/:attemptId/proof", async (context) => {
       try {
-        const proof = await dependencies.workflow.readPrivateProof(requireUuid(context.req.param("attemptId"), "payment attempt ID"));
+        const proof = await dependencies.workflow.readPrivateProof!(requireUuid(context.req.param("attemptId"), "payment attempt ID"));
         return new Response(new Blob([proof.bytes.slice().buffer], { type: proof.mediaType }), {
           status: 200,
           headers: {

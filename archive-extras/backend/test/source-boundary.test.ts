@@ -120,8 +120,9 @@ test("P1–P8 source remains secret-free while L1 stays capability-gated and L2 
   assert.match(telegramReceiptHttpSource, /withinReceiptLifetime\(request.signal/u, "Telegram HTTP must bound the entire operation");
   assert.match(telegramReceiptHttpSource, /relayTelegramReceipt\(workflow/u, "Telegram HTTP must reuse the finite shared relay");
   assert.doesNotMatch(telegramReceiptHttpSource, /prepareCapability|issueUploadCapability|validateSingleP6ProofImage|objects\.(?:put|get|delete)|api\.telegram|process\.env|console\./u);
-  assert.match(p6AdminSource, /page\.items\.map\(projectP6Review\)/u, "queue must use shared explicit payment projection");
-  assert.match(p6AdminSource, /\.\.\.projectP6Review\(detail\)/u, "detail must use the same payment projection");
+  assert.match(p6AdminSource, /const project = profile === "telegram" \? projectP6NoFileReview : projectP6Review/u, "profile selection must use only the two shared explicit projections");
+  assert.match(p6AdminSource, /page\.items\.map\(item => project\(item\)\)/u, "queue must use the selected shared explicit payment projection");
+  assert.match(p6AdminSource, /\.\.\.project\(detail\)/u, "detail must use the same selected payment projection");
   assert.doesNotMatch(p6AdminSource + p6ReviewSource, /(?:objects\.(?:get|put|delete)|object_key|checksum_sha256|contact_snapshot|delivery_snapshot|console\.|process\.env|Deno\.env)/u, "protected review HTTP/query code must not own storage, contact snapshots or logging");
   assert.match(p6PublicSource, /readProofForm\(request, boundary\)/u, "legacy P6 must also reuse the single receipt framing owner");
   assert.doesNotMatch(p6PublicSource, /new MultipartParser/u, "legacy P6 must not retain a fork of the shared framing parser");
