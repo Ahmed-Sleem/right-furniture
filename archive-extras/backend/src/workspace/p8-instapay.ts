@@ -91,3 +91,6 @@ export function copyP8ProofUploadBody(input: FormData): FormData {
   if (seen.size !== expected.length) throw new Error("P8 proof requires exactly three fields.");
   return proofForm(input.get("capability"), input.get("proof"), input.get("turnstile_token"));
 }
+
+/** The same canonical multipart builder is reused by the hidden Telegram receipt client. */
+export { proofForm as createP8ProofUploadBody };

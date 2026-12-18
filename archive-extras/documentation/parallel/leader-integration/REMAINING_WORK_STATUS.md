@@ -1,6 +1,12 @@
 # Remaining work and session estimate
 
-## Current update — Chunk62
+## Current update — Chunk63
+
+The hidden bounded **customer receipt client** is implemented/tested locally; [contract/owners/reviews/limitations](CUSTOMER_TELEGRAM_RECEIPT_CLIENT.md). Explicit submit/status-first retry/reselection, whole-manifest acknowledgment, memory-only authority/file and finite budgets/expiry reuse existing primitives. No customer UI/phone screen is mounted; default profile/entry remains unchanged. Final observed gates/publication are in the four working records.
+
+Next is customer UI/fresh verification/pagehide+transient-secret phone support and history-aware staff recovery/reconcile actions/procedure, followed by actual native A+B combined schema/runtime/GitHub identity/admission/lifetime. Whole-profile resource/primary/retention/cleanup/Free/independent encrypted business restore and approved hosted+phone proof remain before readiness; C/P4 stays gated. All22owner checks pending; no new setup or countdown.
+
+## Historical update — Chunk62
 
 Explicit hidden no-file **staff review** DTO/UI/HTTP slice implemented/tested: metadata evidence only, absent file endpoint/viewer, historical private evidence retained, unchanged exact actual-funds/manual authority. See [contract/owners/limitations](NO_FILE_STAFF_REVIEW.md); final observed gates/publication in four records. Default entry and profile selection unchanged.
 
@@ -53,4 +59,11 @@ After that, allow roughly **4–8 or more additional focused sessions** for owne
 
 All22 owner acceptance checks remain pending; engineering does not tick them. Owner tests → notes/fixes → explicit formal audit → late approved products and delta/full regression → separate final launch. COD+InstaPay only; Paymob future-only. Phone-only customer support. No PWA/push/accounts/custom-domain launch inferred. No new setup or secret values requested now. Cloud/security/secrets/provisioning/migrations/deployment/real provider changes still require their separate approvals.
 
-Next practical work is native receipt-mode migration/current-generation evidence and recovery—not another availability report, an old image-store implementation, or premature C controls.
+Historical Chunk59 next-work wording (superseded by current updates above): native receipt-mode migration/current-generation evidence and recovery—not another availability report, an old image-store implementation, or premature C controls.
+
+
+### Chunk63 — hidden bounded customer receipt client
+
+Continued canonical Telegram T3 using `backend/src/checkout/telegram-receipt.ts`; [contract/reuse/limits/reviews](CUSTOMER_TELEGRAM_RECEIPT_CLIENT.md). Shared native HTTP, existing canonical P8 multipart builder (now exported), unchanged extracted browser-safe receipt path/action constants and existing validation/delivery bounds are reused. Explicit send/status-first retry/duplicate consent/reselection, strict whole-manifest acknowledgment, memory-only secret/file/key, finite sends/checks/cooldown, expiry/close/late-result retirement. No sender/UI mount, active profile/entry/schema/dependency/config/remote selection changed. Delivery never means payment.
+
+Local12new client tests include actual existing HTTP/multipart round trip with injected workflow, not selected native SQL/provider/browser acceptance.20isolated intended assertion faults with byte-exact restoration after correcting an initially masked send-budget assertion; two ordinary reviews, not formal audit. Final observed combined verification/publication is in four working records. **Full selected application gate stays OPEN:** accessible customer UI/fresh verification/lifecycle+phone, history-aware staff recovery/reconcile/independent established-phone procedure; native A+B installed-schema/runtime/GitHub identity/admission/error/lifetime composition; resources/primary/retention/cleanup/Free/independent encrypted business restore/approved hosted+phone proof; C/P4 later. All22owner checks unchanged/pending; no new owner setup or readiness. No cloud/security/secrets/provision/remote migration/real provider/deploy/main merge/formal audit/launch. Testing→fixes→explicit audit→late products/recommendations/Collections→regression→separate launch unchanged.

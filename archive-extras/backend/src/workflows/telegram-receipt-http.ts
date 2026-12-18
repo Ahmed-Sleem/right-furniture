@@ -14,10 +14,8 @@ import { P6DomainError } from "./p6-repository.js";
 import { ProofHttpError, multipartBoundary, readProofForm } from "./receipt-multipart.js";
 import { applyPublicResponseHeaders } from "./public-http.js";
 
-export const TELEGRAM_RECEIPT_STATUS_ACTION = "instapay_receipt_status" as const;
-// Deliberately library-only, not entries in the active application route manifest.
-export const TELEGRAM_RECEIPT_PATH = "/api/v1/public/orders/:publicReference/instapay-receipt";
-export const TELEGRAM_RECEIPT_STATUS_PATH = `${TELEGRAM_RECEIPT_PATH}/status`;
+import { TELEGRAM_RECEIPT_STATUS_ACTION, TELEGRAM_RECEIPT_PATH, TELEGRAM_RECEIPT_STATUS_PATH } from "./telegram-receipt-contract.js";
+export { TELEGRAM_RECEIPT_STATUS_ACTION, TELEGRAM_RECEIPT_PATH, TELEGRAM_RECEIPT_STATUS_PATH } from "./telegram-receipt-contract.js";
 type Action = typeof P6_PROOF_ACTION | typeof TELEGRAM_RECEIPT_STATUS_ACTION;
 export interface TelegramReceiptHttpDependencies {
   /** Must construct request-local workflow/SQL and retire SQL on signal; never share an executor across requests. */
