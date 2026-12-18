@@ -1283,3 +1283,13 @@ Existing checkout/verification.ts exports mountHandoff(create|redeem), reusing o
 - `archive-extras/backend/test/parallel-agent-b/support.ts`: fresh native fixtures use full registered source; persisted reopen does not reseed.
 - `archive-extras/backend/test/staff-auth-row-caps.test.ts`: eleven native/structural tests for boundaries/concurrency/rollback/raw modes/upgrade/cleanup/restart/HTTP refusal. Existing central glob includes them.
 - `archive-extras/documentation/parallel/leader-integration/STAFF_AUTH_ROW_CAPS.md`: current contract, provisional policy, fault index, two ordinary reviews and verification/gates. Not approval/installation, byte quota, Free/retention/restore or full selected-runtime acceptance.
+
+## Chunk58 — independently accepted native A1 source and hidden scope bridge
+
+- `backend/src/parallel/agent-a-d1/{binding,errors,common,identity,orders,consultations,instapay,card}.ts`: native business commands/reused validation/batch guards, bounded errors, analytics and dormant card state; not mounted.
+- `backend/parallel/agent-a-d1/migrations/0001_core.sql`–`0010_p6_reconciliation_admission.sql`: source-only native A1 historical parity, no applied migration or Telegram A2 ledger.
+- `backend/src/adapters/d1-business-request.ts`: leader hidden native request lifetime/scoped statements; reuses `notifications/telegram-receipt-session.ts`, not PG SQL shim. Already-entered SQL may still commit on interruption.
+- `backend/test/parallel-agent-a/`, `test/support/{d1,agent-a-resource-worker}.ts`: independently reproduced67native suites/fixtures; `test/parallel-agent-a.test.ts` central registrar. `test/leader-d1-business-review.test.ts`:11leader malformed/error/lifetime/isolation/real A+B actor+CSRF/atomic native command tests.
+- `documentation/parallel/agent-a-d1/`: annotated historical worker contracts/evidence, not current acceptance. `documentation/parallel/leader-integration/AGENT_A_ACCEPTANCE.md`: immutable provenance, reviewed fixes,14faults+registrar sentinel, two ordinary reviews, bounded integration and explicit A2/P6/runtime/operations/Free/restore/owner gaps.
+
+Only37absent worker-owned files adopted; shared worker PG/P6/P8/UI/global changes not copied, no merge/active application/config/dependency/cloud/security/secret/schema/provider/deploy change. Native corrected78/78PASS; central/focused/publication evidence in four records. Owner22 unchanged/pending; no full readiness/formal audit/launch claim.
