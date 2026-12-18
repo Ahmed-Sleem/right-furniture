@@ -1,0 +1,148 @@
+/* Scoped Agent C presentation; consumes the storefront's existing tokens only. */
+.agent-c-mount {
+  color: var(--ink);
+  background: var(--bg);
+}
+.agent-c-discovery {
+  color: var(--ink);
+  background: var(--bg);
+  font: inherit;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+}
+.agent-c-discovery [hidden] {
+  display: none;
+}
+.agent-c-discovery h2,
+.agent-c-discovery h3,
+.agent-c-discovery p {
+  margin-block: 0;
+}
+.agent-c-discovery h2 {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+}
+.agent-c-discovery h3 {
+  font-size: 1.05rem;
+}
+.agent-c-status,
+.agent-c-meta,
+.agent-c-description,
+.agent-c-rationale,
+.agent-c-reasons {
+  color: var(--ink2);
+}
+.agent-c-status {
+  margin-block: 0.75rem;
+}
+.agent-c-issues {
+  color: var(--ink);
+}
+.agent-c-menu-trigger,
+.agent-c-action,
+.agent-c-back {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  color: var(--ink);
+  background: var(--g1);
+  font: inherit;
+  cursor: pointer;
+}
+.agent-c-menu-trigger:hover,
+.agent-c-action:hover,
+.agent-c-back:hover {
+  background: var(--tint);
+}
+.agent-c-menu-trigger:focus-visible,
+.agent-c-action:focus-visible,
+.agent-c-back:focus-visible,
+.agent-c-collection-link:focus-visible,
+.agent-c-discovery h2:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 3px;
+}
+.agent-c-collections-disclosure {
+  position: relative;
+  display: inline-block;
+}
+.agent-c-menu-panel {
+  margin-block-start: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--g1);
+}
+.agent-c-collection-list,
+.agent-c-recommendation-list,
+.agent-c-collection-members {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.agent-c-collection-link {
+  display: inline-block;
+  min-height: 44px;
+  padding: 0.65rem;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--acc);
+  text-underline-offset: 0.2em;
+}
+.agent-c-product-card {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--g1);
+}
+.agent-c-product-card[data-availability="unavailable"] {
+  color: var(--ink2);
+  background: var(--g2);
+}
+.agent-c-action {
+  justify-self: start;
+}
+.agent-c-collection-detail,
+.agent-c-collection-list-view,
+.agent-c-recommendations {
+  display: grid;
+  gap: 0.75rem;
+  padding: var(--pad);
+}
+.agent-c-back {
+  justify-self: start;
+}
+.agent-c-rationale {
+  border-inline-start: 3px solid var(--acc);
+  padding-inline-start: 0.75rem;
+}
+.agent-c-browser-menu,
+.agent-c-browser-view {
+  display: grid;
+  gap: 1rem;
+}
+@media (max-width: 640px) {
+  .agent-c-collection-detail,
+  .agent-c-collection-list-view,
+  .agent-c-recommendations {
+    padding: 1rem;
+  }
+  .agent-c-product-card {
+    padding: 0.85rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-c-discovery *,
+  .agent-c-discovery *::before,
+  .agent-c-discovery *::after {
+    scroll-behavior: auto;
+    transition: none;
+    animation: none;
+  }
+}

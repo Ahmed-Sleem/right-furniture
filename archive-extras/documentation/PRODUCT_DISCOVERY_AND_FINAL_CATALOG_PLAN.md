@@ -1,6 +1,6 @@
 # Product discovery and final catalogue — owner-requested scope
 
-Status: PLANNED, not implemented or exposed. This document adds scope; it does not replace the Telegram/no-card completion plan or authorize cloud/deployment/security writes.
+Status: hidden C source independently reviewed/corrected on the leader; integration and exposure remain OPEN. This document adds scope; it does not replace the Telegram/no-card completion plan or authorize cloud/deployment/security writes.
 
 ## Approved outcomes and sequence
 
@@ -30,3 +30,8 @@ Acceptance: no dangling/duplicate member IDs, no accidental unpublished items, n
 GAP-FINAL-PRODUCT-POPULATION — OPEN. Owner supplies/approves real product identities, names, descriptions, prices, variants, dimensions, materials, photos and any 3D/AR assets before publication. Do not invent business facts, availability or compatibility, and do not ask for this content during unfinished runtime work. Populate the same catalogue source consumed by storefront, checkout and server validation; preserve historical order snapshots.
 
 At the end: validate asset provenance/paths/size/performance, bilingual text, price/variant/cart/server parity, search/category/collections/recommendations and mobile/desktop/keyboard purchase journeys. Re-run the full regression suite and review changes since the authorized audit; material changes may require additional explicitly scoped audit work. COD + manual InstaPay only at launch, Paymob remains FUTURE ONLY. No universal tool-free/self-assembly claims, retain bed-specific approved copy and 1-year warranty. Phone-only customer support, two separate free public/staff origins, Cloudflare + GitHub/$0/NO payment method, Telegram narrow notification exception, 22 pending owner checks and separate domain launch approval remain unchanged.
+
+
+## Chunk54 hidden-source checkpoint — not exposure
+
+Actual C head `029fd02cadf34ea680100690deb643e898dc3d38` retrieved (29 additions only) and original 25 tests/TypeScript independently reproduced on leader `3ac0cc5`. Leader corrected origin/base handling, stale-control/root ownership, failed-update/composite atomicity, ranking projection integrity, focus/disposal and array preflight; consolidated card/availability/language helpers and fixed long-name viewport overflow discovered in a real Chromium component fixture. Final focused 39 tests (25 original + 13 leader regressions + 1 native browser) pass; 35 deliberate assertion faults/exact restoration. [Leader acceptance](parallel/leader-integration/AGENT_C_ACCEPTANCE.md) owns detailed provenance, two ordinary reviews, final combined proof and remaining limits. No active catalogue/route/menu/entry/registry changes or real products. Both discovery gaps remain OPEN until actual integrated browser/physical-device/deep-link/catalogue acceptance after selected runtime gates. Owner tests/fixes/explicit audit/late final products/delta and full regression/separate launch order remains unchanged.
