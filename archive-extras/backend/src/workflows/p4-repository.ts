@@ -41,6 +41,8 @@ export interface P4TurnstileVerifier {
     readonly token: string;
     readonly expectedAction: string;
     readonly expectedHostname: string;
+    /** Optional request lifetime; older P4/P5 callers keep the provider total deadline. */
+    readonly signal?: AbortSignal;
   }): Promise<P4TurnstileVerification>;
 }
 

@@ -15,7 +15,8 @@
     "verify": "npm run check && npm run test && npm run build && npm run audit",
     "test:browser": "tsx --test test/l5-browser.test.ts",
     "test:public-browser": "tsx --test test/public-assets.browser.ts",
-    "test:checkout-browser": "tsx --test test/l6-customer.browser.ts"
+    "test:checkout-browser": "tsx --test test/l6-customer.browser.ts",
+    "test:package-browser": "tsx --test test/worker-package.browser.ts"
   },
   "dependencies": {
     "@remix-run/multipart-parser": "1.1.3",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.1",
+    "@electric-sql/pglite-socket": "0.3.1",
     "@sparticuz/chromium": "158.0.1",
     "@types/jsdom": "21.1.7",
     "@types/node": "22.15.3",

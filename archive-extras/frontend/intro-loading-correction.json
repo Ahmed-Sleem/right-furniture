@@ -1,0 +1,16 @@
+{
+  "commit": "805f4901003a9d8e1056e024de4c25b28a6522a6",
+  "purpose": "Remove only redundant five-cutout preload hints; preserve all-five decoded reveal and cache policy. Provenance reversal only, never semantic source.",
+  "files": {
+    "runtime/index.html": {
+      "sha256": "1f42539ca2036befb78e5d2802df7b2c8cab4391109bb3f1e4a93976276e2b13",
+      "edits": [
+        {
+          "start": 845,
+          "before": "<link rel=\"preload\" as=\"image\" type=\"image/webp\" href=\"assets/intro/product-cutouts/right-sofa.webp\" fetchpriority=\"high\">\n<link rel=\"preload\" as=\"image\" type=\"image/webp\" href=\"assets/intro/product-cutouts/flick.webp\">\n<link rel=\"preload\" as=\"image\" type=\"image/webp\" href=\"assets/intro/product-cutouts/couchy.webp\">\n<link rel=\"preload\" as=\"image\" type=\"image/webp\" href=\"assets/intro/product-cutouts/ety.webp\">\n<link rel=\"preload\" as=\"image\" type=\"image/webp\" href=\"assets/intro/product-cutouts/tri.webp\">\n",
+          "after": ""
+        }
+      ]
+    }
+  }
+}

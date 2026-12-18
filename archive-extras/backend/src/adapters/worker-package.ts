@@ -1,4 +1,5 @@
 /** Opt-in packaged Worker: existing application authority plus build-owned documents/public assets. */
+import { parseProofReconciliationOptions, logProofReconciliationReport, emptyProofReconciliationReport } from "./worker-proof-reconciliation.js";
 import { createBoundWorkerApplication, type BoundWorkerApplicationInput } from "./worker-application.js";
 import { publicCheckoutMetadata, type PublicCheckoutConfig } from "../checkout/configuration.js";
 import { WORKER_APPLICATION_CONFIG_KEYS, type WorkerApplicationBindings, type WorkerApplicationConfigSource } from "../worker-configuration.js";
@@ -15,6 +16,7 @@ export interface WorkerPackageArtifacts {
 }
 export type WorkerPackageEnvironment = WorkerApplicationBindings & WorkerApplicationConfigSource & {
   readonly RF_APPLICATION_INPUT?: string;
+  readonly RF_PROOF_RECONCILIATION?: string;
 };
 export const WORKER_APPLICATION_INPUT_LIMIT = 5 * 1024;
 const genericText = "The requested resource is unavailable.";
@@ -56,8 +58,20 @@ function applicationInput(env: WorkerPackageEnvironment, artifacts: WorkerPackag
 /** No runtime/config default, ambient process environment, global SQL client, deployment or testing bypass. */
 export function createPackagedWorker(artifacts: WorkerPackageArtifacts): {
   fetch(request: Request, env: WorkerPackageEnvironment): Promise<Response>;
+  scheduled(controller: unknown, env: WorkerPackageEnvironment): Promise<void>;
 } {
   return {
+    async scheduled(_controller, env): Promise<void> {
+      try {
+        const options = parseProofReconciliationOptions(env.RF_PROOF_RECONCILIATION);
+        if (options === undefined) { logProofReconciliationReport(emptyProofReconciliationReport("disabled")); return; }
+        const app = createBoundWorkerApplication(applicationInput(env, artifacts));
+        logProofReconciliationReport(await app.reconcileProofs(options));
+      } catch {
+        logProofReconciliationReport(emptyProofReconciliationReport("configuration_error"));
+        throw new Error("Proof reconciliation is unavailable.");
+      }
+    },
     async fetch(request, env): Promise<Response> {
       try {
         const input = applicationInput(env, artifacts);

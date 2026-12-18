@@ -1,5 +1,8 @@
 # RIGHT FURNITURE — Cloudflare Pages Staging Runbook
 
+> **Historical static-only recipe.** Current application staging uses the [Workers staging runbook](CLOUDFLARE_WORKERS_STAGING_RUNBOOK.md), Actions with Repository secrets, one token and routine safe reads authorized and confirmation before big/risky changes. Free workers.dev testing comes before owner notes/fixes/formal audit; custom domain only at final launch. Do not follow this Pages Git-integration recipe as the complete checkout/staff deployment.
+
+
 **Status:** Guided owner action. No Cloudflare resource has been created by this repository.
 **Checked:** 2026-11-29.
 **Purpose:** Publish the current static storefront to a temporary `*.pages.dev` hostname for private staging review, without treating it as the production identity or activating any backend/payment/data flow.
@@ -203,3 +206,6 @@ Owner tasks at the end, as requested; no account setup, payment or unfinished-ch
 Launch preparation, not a demo: the real deferred checkout entry now reads strictly validated public metadata and uses the existing cart/session/form and official verification loader. No test mounting script, token, clock, transport or provider bypass is configurable in the product entry. One shared validator owns enabled methods/exact-origin bootstrap config; the build emits one hashed/licensed/budgeted public script into ignored backend/dist. Bounded real-recipient display is separated from the synthetic backend's test-domain restriction; no default recipient or payment-success shortcut is supplied. Native COD/InstaPay tests use this actual artifact and intercept only the provider script response, not application fetch/storage/HTML/locks. See repository map§3.36 for design, source and verification evidence.
 
 No public activation: legacy Pages/default Worker are unchanged. GAP-LAUNCH-BINDINGS remains open for real server feature/recipient/widget/Access/database/storage configuration; GAP-LAUNCH-PACKAGE remains open for the one-Worker static/API/header/CSP/budget/emulation package. Full integrated customer/staff acceptance, obsolete/demo-copy cleanup, measured optimization and final audit also remain unfinished. These must be completed for launch, not left as demo substitutes. Owner tasks at the end; All22 owner checks remain pending. Keep the simple agreed scope and approved1-year warranty/bed-only assembly/EGP1000/14day/phone-only policies. Paymob last and disabled.
+
+
+L8 chunk20 adds actual packaged native browser/SQL/authenticated staff rehearsal, still local/test-only. Pages continues publishing only runtime/ and stays catalogue/cart-review, not transactional. See backend/WORKER_PACKAGE.md/map§3.42 for the exact unchanged workerd/TCP PGlite/synthetic-provider boundary and required next safe same-Worker reconciliation implementation. No account/configuration/deployment/operational acceptance is authorized by these tests; all22 owner checks remain end-only and Paymob disabled.

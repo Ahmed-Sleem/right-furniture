@@ -27,6 +27,7 @@ export function generateL4TransferCode(): string {
 }
 
 export interface L4InstapayAttemptInput {
+  readonly receiptDelivery?: "telegram";
   readonly attemptId: string;
   readonly orderId: string;
   readonly amountPiastres: number;
@@ -54,11 +55,11 @@ export async function insertL4InstapayAttempt(
     if (typeof code !== "string" || !CODE_PATTERN.test(code)) throw new L4TransferCodeUnavailableError();
     const inserted = await database.query<{ id: string }>(`
       INSERT INTO payment_attempts (
-        id, order_id, method, amount_piastres, currency, state, manual_reference, created_at, updated_at
-      ) VALUES ($1, $2, 'instapay', $3, 'EGP', 'awaiting_proof', $4, $5, $5)
+        id, order_id, method, amount_piastres, currency, state, manual_reference, created_at, updated_at, receipt_delivery_mode
+      ) VALUES ($1, $2, 'instapay', $3, 'EGP', 'awaiting_proof', $4, $5, $5, $6)
       ON CONFLICT (manual_reference) DO NOTHING
       RETURNING id;
-    `, [input.attemptId, input.orderId, input.amountPiastres, code, input.timestamp]);
+    `, [input.attemptId, input.orderId, input.amountPiastres, code, input.timestamp, input.receiptDelivery ?? "private"]);
     if (inserted.rows[0] !== undefined) return;
   }
   throw new L4TransferCodeUnavailableError();

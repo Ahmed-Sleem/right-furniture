@@ -72,3 +72,33 @@ for(const [name,file,inject,expected] of [
 ])test(`offline raw presentation guard rejects ${name}`,()=>fixture(root=>{
   assert.equal(run(root).status,0);modify(root,file,inject);const result=run(root);assert.notEqual(result.status,0);assert.match(result.stderr,expected);
 }));
+
+
+test('cart estimate correction preserves its pre-edit source record without changing semantic projection', () => {
+  const { cartEstimateBaseline, cartEstimate } = require('./support/presentation-baseline');
+  assert.equal(cartEstimate.commit, '43c56ed234ef37cce4a4c4b9c4321d4410811062');
+  assert.deepEqual(Object.keys(cartEstimate.files).sort(), ['archive-extras/frontend/scripts/storefront.js', 'archive-extras/frontend/styles/product-checkout.css', 'runtime/index.html']);
+  for (const [file, info] of Object.entries(cartEstimate.files)) assert.equal(createHash('sha256').update(cartEstimateBaseline(file, read(file))).digest('hex'), info.sha256, file);
+  const current = publicDocument();
+  assert.match(current, /data-rf-cart-shipping hidden/u);
+  assert.match(current, /<h2>Cart estimate<\/h2>/u);
+  assert.match(current, /<span>Estimated total<\/span>/u);
+});
+
+test('intro readiness correction reverses only declared latest source/digest edits without replacing current semantic styles', () => {
+  const { introReadiness, introReadinessBaseline } = require('./support/presentation-baseline');
+  assert.equal(introReadiness.commit, '449e605bb5785ab537f4ed5e630786c62f3016f0');
+  assert.deepEqual(Object.keys(introReadiness.files).sort(), ['archive-extras/frontend/scripts/storefront.js', 'archive-extras/frontend/styles/intro.css', 'runtime/index.html']);
+  for (const [file, info] of Object.entries(introReadiness.files)) assert.equal(createHash('sha256').update(introReadinessBaseline(file, read(file))).digest('hex'), info.sha256, file);
+  assert.match(publicDocument(), /#intro:not\(\.is-ready\) \.rf-cutout-words\{visibility:hidden\}/u);
+});
+
+test('intro loading correction removes only redundant cutout hints while preserving brands and immutable pre-edit provenance', () => {
+  const { introLoading, introLoadingBaseline } = require('./support/presentation-baseline');
+  assert.equal(introLoading.commit, '805f4901003a9d8e1056e024de4c25b28a6522a6');
+  assert.deepEqual(Object.keys(introLoading.files), ['runtime/index.html']);
+  for (const [file, info] of Object.entries(introLoading.files)) assert.equal(createHash('sha256').update(introLoadingBaseline(file, read(file))).digest('hex'), info.sha256, file);
+  const head = read('runtime/index.html').split('</head>')[0];
+  assert.doesNotMatch(head, /<link[^>]*rel="preload"[^>]*product-cutouts/u);
+  for (const name of ['logo-dark', 'logo']) assert.match(head, new RegExp(`<link rel="preload" as="image" type="image/svg\\+xml" href="assets/brand/${name}\\.svg">`, 'u'));
+});

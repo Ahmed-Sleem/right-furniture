@@ -1,0 +1,46 @@
+{
+  "commit": "449e605bb5785ab537f4ed5e630786c62f3016f0",
+  "purpose": "Decorative word measured readiness and one modal-aware intro arrow owner; provenance reversal only, never semantic source.",
+  "files": {
+    "archive-extras/frontend/styles/intro.css": {
+      "sha256": "72d3f429ca8b335171ddfa019f78c5effe39addf4e94f4c193e6be9de84da1bd",
+      "edits": [
+        {
+          "start": 9421,
+          "before": "",
+          "after": "\n/* Decorative words must not paint unmeasured geometry before the existing decoded reveal. */\n#intro:not(.is-ready) .rf-cutout-words{visibility:hidden}\n"
+        }
+      ]
+    },
+    "archive-extras/frontend/scripts/storefront.js": {
+      "sha256": "05bdf68c58168517a691be036db4c5d549116ed5d1797b579d49d5dfab6f500e",
+      "edits": [
+        {
+          "start": 27749,
+          "before": "",
+          "after": "\n    if (!root.classList.contains(\"is-ready\") || document.body.classList.contains(\"cop\") || document.getElementById(\"ov\")?.classList.contains(\"full\")) return;"
+        },
+        {
+          "start": 89870,
+          "before": "if(!ov.classList.contains(\"full\")&&!COP&&window.__RF_INTRO&&!(e.target&&e.target.closest&&e.target.closest(\"input,textarea,select\"))){if(e.key==\"ArrowRight\")window.__RF_INTRO.nudge(1);if(e.key==\"ArrowLeft\")window.__RF_INTRO.nudge(-1)}",
+          "after": ""
+        }
+      ]
+    },
+    "runtime/index.html": {
+      "sha256": "2f8ddfeb75718cbc3f5184ddd4c0ecd41b33f7439a4ec2817a39cdfaacbad2c5",
+      "edits": [
+        {
+          "start": 2124,
+          "before": "72d3f429ca8b335171ddfa019f78c5effe39addf4e94f4c193e6be9de84da1bd",
+          "after": "175f037b4f7e741ea16dce3bb2b024837a2e63e9a3b1289ac53265cb4ef425c8"
+        },
+        {
+          "start": 27512,
+          "before": "05bdf68c58168517a691be036db4c5d549116ed5d1797b579d49d5dfab6f500e",
+          "after": "4a28c7bb54ac6ff4d7b90c41ca3bf7d3fcd731311bf8ea517a2880b1b1eeac5c"
+        }
+      ]
+    }
+  }
+}

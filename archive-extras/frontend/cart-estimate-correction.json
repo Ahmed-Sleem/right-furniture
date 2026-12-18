@@ -1,0 +1,66 @@
+{
+  "commit": "43c56ed234ef37cce4a4c4b9c4321d4410811062",
+  "purpose": "Truthful empty current-cart charge visibility and estimate labels; no server fee or receipt authority change. Provenance reversal only, never runtime/semantic source.",
+  "files": {
+    "archive-extras/frontend/scripts/storefront.js": {
+      "sha256": "172cb88ae7147ffe1c9d576da647f63740f4b21b11b95dec83c37a829d8a8002",
+      "edits": [
+        {
+          "start": 44111,
+          "before": "",
+          "after": ";$$(\"[data-rf-cart-shipping]\").forEach(row=>row.hidden=!cart.length)"
+        }
+      ]
+    },
+    "archive-extras/frontend/styles/product-checkout.css": {
+      "sha256": "a29d98b511d23bfb359da9da54d7065edbab63b2c4f8968dce925571010b816c",
+      "edits": [
+        {
+          "start": 32270,
+          "before": "",
+          "after": "\n/* Empty-cart charge rows are inapplicable; authored flex must not override native hidden. */\n[data-rf-cart-shipping][hidden]{display:none!important}\n"
+        }
+      ]
+    },
+    "runtime/index.html": {
+      "sha256": "3e3ea1fd41be87dd6b4c8cdec14c2cc3e9321c60c21be5439612a7deacfb45e5",
+      "edits": [
+        {
+          "start": 1961,
+          "before": "a29d98b511d23bfb359da9da54d7065edbab63b2c4f8968dce925571010b816c",
+          "after": "c75fcce278fc6bdd37f09d7a67a37431a3762865726e1cba56ebeb9c073bb633"
+        },
+        {
+          "start": 23593,
+          "before": "aria-label=\"Order summary\"",
+          "after": "aria-label=\"Cart estimate\""
+        },
+        {
+          "start": 23652,
+          "before": "<h2>Order summary</h2>",
+          "after": "<h2>Cart estimate</h2>"
+        },
+        {
+          "start": 23886,
+          "before": "<div class=\"co-row\"><span>Fixed shipping",
+          "after": "<div class=\"co-row\" data-rf-cart-shipping hidden><span>Fixed shipping"
+        },
+        {
+          "start": 24010,
+          "before": "<span>Total</span>",
+          "after": "<span>Estimated total</span>"
+        },
+        {
+          "start": 26239,
+          "before": "<div class=\"dt cart-shipping\">",
+          "after": "<div class=\"dt cart-shipping\" data-rf-cart-shipping hidden>"
+        },
+        {
+          "start": 27512,
+          "before": "172cb88ae7147ffe1c9d576da647f63740f4b21b11b95dec83c37a829d8a8002",
+          "after": "05bdf68c58168517a691be036db4c5d549116ed5d1797b579d49d5dfab6f500e"
+        }
+      ]
+    }
+  }
+}

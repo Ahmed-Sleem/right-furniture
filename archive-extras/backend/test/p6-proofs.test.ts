@@ -98,7 +98,7 @@ test("P6 issues an attempt-bound 24-hour HMAC capability and accepts exactly one
   }
 });
 
-test("P6 reconciliation finalizes a matching interrupted private object and abandons/purges a missing reservation without replacement", async () => {
+test("P6 reconciliation finalizes a matching interrupted private object and fences/abandons a missing reservation without replacement", async () => {
   const first = await createP6SyntheticStore();
   try {
     const issued = await first.workflow.issueUploadCapability(P6_ATTEMPT_ID, P6_ORDER_REFERENCE);
@@ -108,6 +108,7 @@ test("P6 reconciliation finalizes a matching interrupted private object and aban
     const image = await validateSingleP6ProofImage([p6Png()]);
     const reservation = await first.repository.reserveProof(verified.claims, image);
     await first.objects.put({ objectKey: reservation.objectKey, bytes: image.bytes, mediaType: image.mediaType });
+    first.advance(86_400_000 + 15 * 60_000);
     assert.deepEqual(await first.workflow.reconcileReservations(1), { finalized: 1, abandoned: 0, deferred: 0 });
     assert.equal((await first.repository.getPrivateProof(P6_ATTEMPT_ID)).objectKey, reservation.objectKey);
   } finally {
@@ -123,9 +124,10 @@ test("P6 reconciliation finalizes a matching interrupted private object and aban
     const image = await validateSingleP6ProofImage([p6Png()]);
     const reservation = await second.repository.reserveProof(verified.claims, image);
     assert.equal(second.objects.has(reservation.objectKey), false);
+    second.advance(86_400_000 + 15 * 60_000);
     assert.deepEqual(await second.workflow.reconcileReservations(1), { finalized: 0, abandoned: 1, deferred: 0 });
     assert.equal(second.objects.has(reservation.objectKey), false);
-    await assert.rejects(() => second.workflow.submitProof(issued.capability, [p6Png()]), /capability_(?:used|invalid)/);
+    await assert.rejects(() => second.workflow.submitProof(issued.capability, [p6Png()]), /capability_(?:used|invalid|expired)/);
     const retry = await second.workflow.issueUploadCapability(P6_ATTEMPT_ID, P6_ORDER_REFERENCE);
     assert.deepEqual(await second.workflow.submitProof(retry.capability, [p6Png()]), { paymentState: "awaiting_manual_check" });
   } finally {

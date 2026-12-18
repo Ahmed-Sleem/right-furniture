@@ -29,11 +29,11 @@ export interface P6AdminHandlerOptions {
 
 interface MappedError {
   readonly code: SafeErrorCode;
-  readonly status: number;
+  readonly status: 400 | 404 | 409 | 422 | 503 | 500;
   readonly message: string;
 }
 
-function mapError(error: unknown): MappedError {
+export function mapP6OperationError(error: unknown): MappedError {
   if (error instanceof InputValidationError || error instanceof P4ValidationError) {
     return { code: "bad_request", status: 400, message: "The request could not be accepted." };
   }
@@ -65,7 +65,7 @@ export function createP6AdminRequestHandler(
       safeErrorEnvelope("unauthorized", "The request is not authorized.", context.get("requestId")), 403,
     );
     const operationError = (context: { json: (object: unknown, status: number) => Response; get: (key: "requestId") => string }, error: unknown): Response => {
-      const mapped = mapError(error);
+      const mapped = mapP6OperationError(error);
       return context.json(safeErrorEnvelope(mapped.code, mapped.message, context.get("requestId")), mapped.status);
     };
 

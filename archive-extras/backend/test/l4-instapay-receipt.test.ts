@@ -236,11 +236,12 @@ test("L4 interrupted private-store recovery remains support-only and cannot reis
     await assert.rejects(() => store.workflow.submitProof(initial.proofUpload.capability, [p6Png()]), /private-store interruption/);
     put.mock.restore();
     assert.deepEqual((await store.submit()).instapay, { kind: "support_required" });
+    store.advance(60_000 + 15 * 60_000);
     assert.deepEqual(await store.workflow.reconcileReservations(1), { finalized: 0, abandoned: 1, deferred: 0 });
     const before = await persisted(store.database);
     assert.deepEqual((await store.submit()).instapay, { kind: "support_required" });
     await assert.rejects(() => store.workflow.issueUploadCapability(verified.claims.attemptId, receipt.reference), /revision_conflict/);
-    await assert.rejects(() => store.workflow.submitProof(initial.proofUpload.capability, [p6Png()]), /capability_used/);
+    await assert.rejects(() => store.workflow.submitProof(initial.proofUpload.capability, [p6Png()]), /capability_expired/);
     assert.deepEqual(await persisted(store.database), before, "neither replay nor recovery mints newer claims");
   } finally { await store.database.close(); }
 });

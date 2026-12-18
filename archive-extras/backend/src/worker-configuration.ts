@@ -49,7 +49,7 @@ export interface WorkerHyperdriveBinding {
  * direct object-delivery operation in the application-owned proof-storage contract.
  */
 export interface WorkerPrivateObjectBinding {
-  put(key: string, value: Uint8Array, options?: { readonly httpMetadata?: { readonly contentType?: string } }): Promise<unknown>;
+  put(key: string, value: Uint8Array, options?: { readonly httpMetadata?: { readonly contentType?: string }; readonly onlyIf?: { readonly etagDoesNotMatch: string } }): Promise<unknown>;
   get(key: string): Promise<{
     readonly httpMetadata?: { readonly contentType?: string };
     readonly size: number;
