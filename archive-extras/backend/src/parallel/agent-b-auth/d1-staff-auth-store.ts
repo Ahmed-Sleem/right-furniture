@@ -119,7 +119,8 @@ function parseSessionRow(raw: Record<string, unknown> | undefined): StaffSession
   return { sessionHash, githubAccountId, actorId, sessionVersion, createdAt, lastSeenAt, expiresAt, revokedAt, nowSeconds };
 }
 
-function changesOf(result: StaffD1Result | undefined): number {
+/** Shared strict affected-row metadata parser for auth commands; never projects stored row values. */
+export function staffAuthD1Changes(result: StaffD1Result | undefined): number {
   const checked = requireNoError(result);
   if (typeof checked.meta?.changes !== "number" || !Number.isSafeInteger(checked.meta.changes) || checked.meta.changes < 0) {
     throw new StaffAuthStoreError();
@@ -158,7 +159,7 @@ export function createD1StaffAuthStore(database: StaffD1Database): StaffAuthStor
     }
     try {
       const result = await statement(INSERT_ATTEMPT_SQL, input.stateHash, input.bindingHash, input.codeVerifier, ttl).run();
-      if (changesOf(result) !== 1) throw new StaffAuthStoreError();
+      if (staffAuthD1Changes(result) !== 1) throw new StaffAuthStoreError();
     } catch (error) {
       if (error instanceof StaffAuthStoreError) throw error;
       throw new StaffAuthStoreError();
@@ -197,7 +198,7 @@ export function createD1StaffAuthStore(database: StaffD1Database): StaffAuthStor
       const results = await batch(statements);
       if (!Array.isArray(results) || results.length !== statements.length) throw new StaffAuthStoreError();
       const inserted = requireNoError(results[results.length - 1]);
-      if (changesOf(inserted) !== 1) throw new StaffAuthStoreError();
+      if (staffAuthD1Changes(inserted) !== 1) throw new StaffAuthStoreError();
       if (input.replaceSessionHash !== undefined) requireNoError(results[0]);
       requireNoError(results[statements.length - 2]);
     } catch (error) {
@@ -256,7 +257,7 @@ export function createD1StaffAuthStore(database: StaffD1Database): StaffAuthStor
   async function revokeSessionsForAccount(githubAccountId: number): Promise<number> {
     if (!isPositiveSafeInteger(githubAccountId) || githubAccountId > MAX_SQL_SAFE_INTEGER) throw new StaffAuthStoreError();
     try {
-      return changesOf(await statement(REVOKE_ACCOUNT_SQL, githubAccountId).run());
+      return staffAuthD1Changes(await statement(REVOKE_ACCOUNT_SQL, githubAccountId).run());
     } catch (error) {
       if (error instanceof StaffAuthStoreError) throw error;
       throw new StaffAuthStoreError();
@@ -265,7 +266,7 @@ export function createD1StaffAuthStore(database: StaffD1Database): StaffAuthStor
 
   async function revokeAllSessions(): Promise<number> {
     try {
-      return changesOf(await statement(REVOKE_ALL_SQL).run());
+      return staffAuthD1Changes(await statement(REVOKE_ALL_SQL).run());
     } catch (error) {
       if (error instanceof StaffAuthStoreError) throw error;
       throw new StaffAuthStoreError();
