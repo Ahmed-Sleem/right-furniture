@@ -819,10 +819,10 @@ Merge-preparation verification: central PASS168project/342backend/TS/build/audit
 
 - Summary: completed the native D1 guard/schema/projection review and fixed P7 exact replay so a persisted callback is read-only before revision guards; added deterministic max-revision, outcome-binding, transition-rejected, and concurrent callback coverage. Added P4/P5 runtime malformed-input/no-write guards and preserved P4 opaque references and P6 private metadata exclusions.
 - Tests/validation: native D1 glob **36/36 passed**, focused orders/P4 suites **11/11**, TypeScript `npm run check` exit `0`, focused card **6/6**, and deliberate mutation matrix **21/21 caught** with exact restoration and green focused reruns.
-- Parity review: native P6 exact-code/amount confirmation is tested; the existing PG HTTP adapter still forwards only its boolean and remains an open adapter-parity item. Native mobile checks are stricter than the historical PG table `CHECK`; no historical migration was changed. Pre-existing `runtime/` asset changes are outside this patch.
+- Parity review: the PG P6 adapter now forwards and binds exact code/amount. Native mobile prefixes remain `10`, `11`, `12`, and `15`; the historical PG table `CHECK` remains broader and unchanged as deliberate non-parity pending owner review. The read-only runtime review is complete and runtime assets were not edited.
 - Source handoff status: source-only and unmounted; current-branch commit/push is for leader review, with no merge, remote migration, secret access, deployment, provider activation, or owner acceptance.
 - Central verification: `python3 archive-extras/development/scripts/verify_project.py` exited `0` with **202/202 project**, **496/496 backend**, **1/1 public-browser**, **11/11 checkout-browser**, **3/3 package-browser**, and npm audit **0 vulnerabilities** (`/tmp/agent-a-final-central-v2.log`).
-- Remaining next steps: source branch handoff review (credential/diff scans passed: **32 Agent A text files, 0 findings**) and the P6/mobile parity decisions, then hosted D1/Worker, distributed concurrency, real provider/Telegram, restore, and owner acceptance remain separate open gates.
+- Remaining next steps: local source handoff and the P6/mobile classification are complete; hosted D1/Worker, distributed concurrency, real provider/Telegram, restore, and owner acceptance remain separate external gates.
 
 ## 2026-12-17 — Agent A full local completion follow-up
 
