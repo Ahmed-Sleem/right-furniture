@@ -21,13 +21,13 @@ const CONFIG: P5WorkflowConfigInput = {
   },
 };
 function key(seed: string): string { return `p5-native-${seed}-${"k".repeat(32)}`; }
-function submission(paymentMethod: "cod" | "instapay" | "card" = "cod", name = "Synthetic Order Customer") {
+function submission(paymentMethod: "cod" | "instapay" | "card" = "cod", name = "Synthetic Order Customer", mobile = "010 1234 5678") {
   return parseP5OrderSubmission({
     quote_token: "q".repeat(32), catalog_version: "native-catalog-v1",
     items: [{ product_id: "right-sofa", variant_id: "standard", quantity: 1 }],
     governorate_city: "Cairo", district: "Maadi", address: "12 Synthetic Street, Maadi",
-    name, primary_mobile: "010 1234 5678", email: "synthetic.customer@example.test",
-    spare_mobiles: ["011 1234 5678"], delivery_notes: "Synthetic delivery", payment_method: paymentMethod,
+    name, primary_mobile: mobile, email: "synthetic.customer@example.test",
+    spare_mobiles: [mobile === "011 1234 5678" ? "012 1234 5678" : "011 1234 5678"], delivery_notes: "Synthetic delivery", payment_method: paymentMethod,
     turnstile_token: "t".repeat(32),
   });
 }
@@ -49,7 +49,7 @@ async function create(repo: D1OrderRepository, value: P5OrderSubmission, idempot
 }
 async function counts(db: D1DatabaseLike): Promise<Record<string, number>> {
   const result: Record<string, number> = {};
-  for (const table of ["orders", "order_lines", "payment_attempts", "order_events", "audit_events", "idempotency_keys"]) {
+  for (const table of ["customers", "orders", "order_lines", "payment_attempts", "order_events", "audit_events", "idempotency_keys"]) {
     const rows = await db.prepare(`SELECT count(*) AS n FROM ${table}`).all<{ n: number }>();
     result[table] = Number(rows.results?.[0]?.n);
   }
@@ -214,5 +214,93 @@ test("native D1 concurrent same-key order creation writes once and replays the o
     const rows = await counts(db);
     assert.equal(rows.orders, 1); assert.equal(rows.order_lines, 1); assert.equal(rows.payment_attempts, 1);
     assert.equal(rows.order_events, 1); assert.equal(rows.audit_events, 1); assert.equal(rows.idempotency_keys, 1);
+  } finally { await mf.dispose(); }
+});
+
+test("native D1 public-reference collisions retry five times and roll back every dependent write", async () => {
+  const { mf, db } = await createD1Fixture();
+  try {
+    let ids = 0;
+    let referenceCalls = 0;
+    const repo = new D1OrderRepository(db, validateP5WorkflowConfig(CONFIG), {
+      now: () => NOW,
+      idFactory: () => `11000000-0000-7000-8000-${String(++ids).padStart(12, "0")}`,
+      publicReferenceFactory: () => { referenceCalls += 1; return `RF-ORDER-${String(1).padStart(20, "0")}`; },
+    });
+    const firstValue = submission("cod", "Reference Collision First", "010 1234 5678");
+    const first = await create(repo, firstValue, key("reference-first"), quote(firstValue));
+    const before = await counts(db);
+    referenceCalls = 0;
+    const secondValue = submission("cod", "Reference Collision Second", "011 1234 5678");
+    await assert.rejects(() => create(repo, secondValue, key("reference-second"), quote(secondValue)), (error: unknown) =>
+      (error as { code?: string }).code === "service_unavailable");
+    assert.equal(referenceCalls, 5);
+    assert.deepEqual(await counts(db), before);
+    assert.equal((await db.prepare("SELECT count(*) AS n FROM customers WHERE primary_mobile_e164 = '+201112345678'").first())!.n, 0);
+    assert.deepEqual(await create(repo, firstValue, key("reference-first"), quote(firstValue)), { ...first, replayed: true });
+    assert.deepEqual(await counts(db), before);
+  } finally { await mf.dispose(); }
+});
+
+test("native D1 transfer exhaustion and invalid generators are bounded and leave retryable clean state", async () => {
+  const { mf, db } = await createD1Fixture();
+  try {
+    const factory = factories();
+    let calls = 0;
+    let code = "RF-23456789ABCD";
+    const repo = repository(db, factory, () => NOW, () => { calls += 1; return code; });
+    const firstValue = submission("instapay", "Transfer Exhaustion First", "010 1234 5678");
+    await create(repo, firstValue, key("transfer-exhaustion-first"), quote(firstValue));
+    const before = await counts(db);
+
+    calls = 0;
+    const secondValue = submission("instapay", "Transfer Exhaustion Second", "011 1234 5678");
+    await assert.rejects(() => create(repo, secondValue, key("transfer-exhausted"), quote(secondValue)), (error: unknown) =>
+      (error as { code?: string }).code === "service_unavailable");
+    assert.equal(calls, 5);
+    assert.deepEqual(await counts(db), before);
+    assert.equal((await db.prepare("SELECT count(*) AS n FROM customers WHERE primary_mobile_e164 = '+201112345678'").first())!.n, 0);
+
+    for (const [index, generate] of [
+      () => "RF-000000000000",
+      () => { throw new Error("synthetic entropy failure must not leak"); },
+    ].entries()) {
+      calls = 0;
+      const invalidRepo = repository(db, factory, () => NOW, () => { calls += 1; return generate(); });
+      const value = submission("instapay", `Invalid Generator ${index}`, index === 0 ? "012 1234 5678" : "015 1234 5678");
+      await assert.rejects(() => create(invalidRepo, value, key(`invalid-generator-${index}`), quote(value)), (error: unknown) =>
+        (error as { code?: string }).code === "service_unavailable");
+      assert.equal(calls, 1);
+      assert.deepEqual(await counts(db), before);
+    }
+
+    code = "RF-23456789ABCE";
+    const retry = await create(repo, secondValue, key("transfer-exhausted"), quote(secondValue));
+    assert.equal(retry.replayed, false);
+    assert.equal((await db.prepare("SELECT count(*) AS n FROM orders").first())!.n, 2);
+  } finally { await mf.dispose(); }
+});
+
+test("native D1 concurrent changed fingerprints have one writer and one conflict without partial rows", async () => {
+  const { mf, db } = await createD1Fixture();
+  try {
+    const repo = repository(db, factories());
+    const firstValue = submission("cod", "Concurrent First", "010 1234 5678");
+    const secondValue = submission("cod", "Concurrent Second", "011 1234 5678");
+    const sharedKey = key("concurrent-changed-fingerprint");
+    const results = await Promise.allSettled([
+      create(repo, firstValue, sharedKey, quote(firstValue)),
+      create(repo, secondValue, sharedKey, quote(secondValue)),
+    ]);
+    const fulfilled = results.filter((result) => result.status === "fulfilled");
+    const rejected = results.filter((result) => result.status === "rejected");
+    assert.equal(fulfilled.length, 1);
+    assert.equal(rejected.length, 1);
+    assert.equal((rejected[0]!.reason as { code?: string }).code, "idempotency_conflict");
+    assert.equal((await db.prepare("SELECT count(*) AS n FROM orders").first())!.n, 1);
+    assert.equal((await db.prepare("SELECT count(*) AS n FROM customers").first())!.n, 1);
+    assert.equal((await db.prepare("SELECT count(*) AS n FROM idempotency_keys").first())!.n, 1);
+    assert.equal((await db.prepare("SELECT count(*) AS n FROM order_lines").first())!.n, 1);
+    assert.equal((await db.prepare("SELECT count(*) AS n FROM payment_attempts").first())!.n, 1);
   } finally { await mf.dispose(); }
 });

@@ -4,7 +4,7 @@ import test from "node:test";
 import { createD1Fixture } from "../support/d1.js";
 import { batch } from "../../src/parallel/agent-a-d1/binding.js";
 import { idempotencyClaim, nativeObject, oneRow } from "../../src/parallel/agent-a-d1/common.js";
-import { newUuid } from "../../src/parallel/agent-a-d1/identity.js";
+import { dateMilliseconds, decodeCursor, encodeCursor, epoch, iso, newUuid } from "../../src/parallel/agent-a-d1/identity.js";
 
 const NOW = Date.parse("2027-09-01T00:00:00.000Z");
 const ID = "70000000-0000-7000-8000-000000000001";
@@ -60,4 +60,30 @@ test("native object shape rejects arrays, nulls, and primitives without coercion
   }
   const value = { nested: [] };
   assert.equal(nativeObject(value), value);
+});
+
+test("native UTC and cursor codecs reject noncanonical or unsafe values", () => {
+  const lastCanonical = Date.parse("9999-12-31T23:59:59.999Z");
+  assert.equal(iso(lastCanonical), "9999-12-31T23:59:59.999Z");
+  assert.equal(epoch(iso(lastCanonical)), lastCanonical);
+  for (const value of [lastCanonical + 1, 8_640_000_000_000_000, -1, Number.MAX_SAFE_INTEGER]) {
+    assert.throws(() => iso(value), (error: unknown) => (error as { code?: string }).code === "service_unavailable");
+    assert.throws(() => dateMilliseconds(new Date(value)), (error: unknown) => (error as { code?: string }).code === "invalid_submission");
+  }
+  for (const value of [
+    "2027-02-30T10:00:00.000Z", "2027-01-01T24:00:00.000Z", "2027-01-01T00:00:00Z",
+    "+010000-01-01T00:00:00.000Z", "0001-01-01T00:00:00.000Z", "not-a-date",
+  ]) {
+    assert.throws(() => epoch(value), (error: unknown) => (error as { code?: string }).code === "invalid_submission");
+  }
+  const cursor = encodeCursor({ at: NOW, id: ID });
+  assert.deepEqual(decodeCursor(cursor), { at: NOW, id: ID });
+  for (const value of [
+    null, [], { at: NOW, id: ID, extra: true }, { at: Number.MAX_SAFE_INTEGER + 1, id: ID },
+    { at: NOW, id: "not-a-uuid" }, { at: 1.5, id: ID },
+  ]) {
+    const encoded = btoa(JSON.stringify(value)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+    assert.throws(() => decodeCursor(encoded), (error: unknown) => (error as { code?: string }).code === "invalid_submission");
+  }
+  assert.throws(() => decodeCursor(`${cursor}=`), (error: unknown) => (error as { code?: string }).code === "invalid_submission");
 });

@@ -245,3 +245,59 @@ test("native dormant P7 refuses an unsafe revision increment without persisting 
     assert.equal((await db.prepare("SELECT count(*) AS n FROM payment_provider_callbacks").first())!.n, 0);
   } finally { await mf.dispose(); }
 });
+
+test("native dormant P7 applies every legal callback outcome and exact replay without provider I/O", async () => {
+  const { mf, db } = await createD1Fixture();
+  try {
+    const repo = repository(db);
+    const cases = [
+      { outcome: "pending", expected: "awaiting_gateway", overrides: { pending: true, success: false, errorOccurred: true } },
+      { outcome: "failed", expected: "failed", overrides: { success: false, errorOccurred: true } },
+      { outcome: "expired", expected: "expired", overrides: { success: false, errorOccurred: true } },
+      { outcome: "voided", expected: "voided", overrides: { isVoided: true, success: false } },
+    ] as const;
+    for (const [index, item] of cases.entries()) {
+      const { orderId } = await seedCardOrder(db, 10 + index);
+      const created = await repo.createGatewayAttempt(orderId, REQUEST_ID);
+      const providerOrderId = `provider_order_${item.outcome}`;
+      await repo.bindCreatedIntention(created.attemptId, providerOrderId, `provider_intention_${item.outcome}`, REQUEST_ID);
+      const event = callback(created.merchantReference, {
+        providerOrderId, transactionId: `txn_${item.outcome}`, ...item.overrides,
+      });
+      const verifiedCallback = verified(event, item.outcome, String.fromCharCode(97 + index));
+      assert.deepEqual(await repo.applyVerifiedCallback(verifiedCallback, REQUEST_ID), { replayed: false, outcome: item.outcome });
+      assert.equal((await repo.getGatewayAttempt(created.attemptId)).state, item.expected);
+      assert.deepEqual(await repo.applyVerifiedCallback(verifiedCallback, REQUEST_ID), { replayed: true });
+    }
+  } finally { await mf.dispose(); }
+});
+
+test("native dormant P7 rejects every correlation mutation without persisting raw provider data", async () => {
+  const { mf, db } = await createD1Fixture();
+  try {
+    const { orderId } = await seedCardOrder(db, 30);
+    const repo = repository(db);
+    const created = await repo.createGatewayAttempt(orderId, REQUEST_ID);
+    await repo.bindCreatedIntention(created.attemptId, "provider_order_native", "provider_intention_native", REQUEST_ID);
+    const mutations = [
+      { amountCents: TOTAL - 1 },
+      { currency: "USD" },
+      { integrationId: INTEGRATION_ID + 1 },
+      { providerOrderId: "provider_order_other" },
+      { merchantReference: "RF-CARD-FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF" },
+    ] as const;
+    for (const [index, override] of mutations.entries()) {
+      const event = callback(created.merchantReference, {
+        ...override, transactionId: `txn_correlation_${index}`,
+      });
+      assert.deepEqual(await repo.applyVerifiedCallback(verified(event, "paid", ["a", "b", "c", "d", "e"][index]!), REQUEST_ID), { replayed: false });
+      assert.equal((await repo.getGatewayAttempt(created.attemptId)).state, "awaiting_gateway");
+    }
+    const records = await db.prepare("SELECT * FROM payment_provider_callbacks").all();
+    assert.equal(records.results?.length, mutations.length);
+    const serialized = JSON.stringify(records.results);
+    for (const forbidden of ["synthetic", "owner_123456", "sourceData", "pan"]) {
+      assert.equal(serialized.includes(forbidden), false, forbidden);
+    }
+  } finally { await mf.dispose(); }
+});

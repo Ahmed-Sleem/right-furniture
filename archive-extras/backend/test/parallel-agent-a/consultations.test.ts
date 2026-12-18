@@ -5,7 +5,7 @@ import { createD1Fixture, duplicateRows } from "../support/d1.js";
 import { D1ConsultationRepository } from "../../src/parallel/agent-a-d1/consultations.js";
 import type { D1DatabaseLike } from "../../src/parallel/agent-a-d1/binding.js";
 import { validateP4WorkflowConfig, type P4WorkflowConfigInput } from "../../src/workflows/p4-config.js";
-import type { P4ConsultationSubmission, P4SubscriberSubmission } from "../../src/workflows/p4-validation.js";
+import { parseAppointment, parseFollowUp, type P4ConsultationSubmission, type P4SubscriberSubmission } from "../../src/workflows/p4-validation.js";
 
 const NOW = Date.parse("2027-03-10T09:00:00.000Z");
 const DAY = 86_400_000;
@@ -273,5 +273,127 @@ test("native D1 P4 appointment activity failure rolls back booking and revision 
     const booked = await repo.createOrRescheduleAppointment(id, 2, new Date(NOW + 2 * DAY), undefined, "Book", CONTEXT);
     assert.equal(booked.lifecycle, "booked");
     assert.equal((await db.prepare("SELECT count(*) AS n FROM consultation_appointments WHERE state = 'active'").first())!.n, 1);
+  } finally { await mf.dispose(); }
+});
+
+test("native D1 P4 lost closure, export, workflow aggregates, and invalid mutation bounds fail closed", async () => {
+  const { mf, db } = await createD1Fixture();
+  try {
+    const repo = repository(db);
+    const first = await repo.createConsultation(consultation, key("lost-closure"), CONTEXT.requestId);
+    const firstId = (await repo.listConsultations(10, undefined)).items.find((item) => item.reference === first.reference)!.id;
+    const closed = await repo.closeConsultation(firstId, 0, "lost", "No answer", CONTEXT);
+    assert.equal(closed.lifecycle, "closed_lost");
+    await repo.submitSubscriber(subscriber, key("aggregate-subscriber"), CONTEXT.requestId);
+    const day = new Date("2027-03-10T00:00:00.000Z");
+    const aggregates = await repo.aggregateWorkflow(day, day);
+    assert.equal(aggregates.consultationCounts.closed_lost, 1);
+    assert.equal(aggregates.consultationCounts.requested, 0);
+    assert.equal(aggregates.subscriberRecordsUpdated, 1);
+    const exported = await repo.exportSubscribers(day, day, "site_newsletter");
+    assert.equal(exported.length, 1);
+    assert.equal(exported[0]?.primaryMobile, "+201112345678");
+    assert.deepEqual(await repo.exportSubscribers(new Date(day.getTime() + 86_400_000), new Date(day.getTime() + 86_400_000), undefined), []);
+
+    const second = await repo.createConsultation({ ...consultation, name: "Second Synthetic Customer" }, key("invalid-book"), CONTEXT.requestId);
+    const secondId = (await repo.listConsultations(10, undefined)).items.find((item) => item.reference === second.reference)!.id;
+    await repo.contactConsultation(secondId, 0, undefined, CONTEXT);
+    await repo.scheduleFollowUp(secondId, 1, new Date(NOW + 86_400_000), undefined, CONTEXT);
+    await assert.rejects(() => repo.createOrRescheduleAppointment(secondId, 2, new Date(NOW + 2 * 86_400_000), new Date(NOW + 86_400_000), "Bad interval", CONTEXT),
+      (error: unknown) => (error as { code?: string }).code === "invalid_submission");
+    await assert.rejects(() => repo.addConsultationNote(secondId, 2, undefined as never, CONTEXT),
+      (error: unknown) => (error as { code?: string }).code === "invalid_submission");
+    assert.equal((await repo.getConsultation(secondId)).revision, 2);
+    assert.equal((await db.prepare("SELECT count(*) AS n FROM consultation_appointments").first())!.n, 0);
+  } finally { await mf.dispose(); }
+});
+
+test("native D1 P4 keeps public requests unbooked and updates canonical subscriber source and copy versions", async () => {
+  const { mf, db } = await createD1Fixture();
+  try {
+    const config = {
+      ...CONFIG_INPUT,
+      allowedSubscriberSources: ["site_newsletter", "product_page"],
+      allowedSubscriberCopyVersions: ["newsletter_v1", "newsletter_v2"],
+    };
+    const repo = repository(db, config);
+    const created = await repo.createConsultation(consultation, key("unbooked"), CONTEXT.requestId);
+    assert.equal(created.status, "requested");
+    const createdId = (await repo.listConsultations(10, undefined)).items.find((item) => item.reference === created.reference)!.id;
+    const detail = await repo.getConsultation(createdId);
+    assert.equal(detail.lifecycle, "requested");
+    assert.equal(detail.appointment, null);
+    assert.equal(detail.activities.length, 1);
+
+    await repo.submitSubscriber(subscriber, key("subscriber-source-first"), CONTEXT.requestId);
+    const laterRepo = new D1ConsultationRepository(db, validateP4WorkflowConfig(config), {
+      now: () => NOW + DAY, idFactory: sequenceFactory(), publicReferenceFactory: referenceFactory(),
+    });
+    const updated = await laterRepo.submitSubscriber({
+      ...subscriber, primaryMobile: "٠١١ ١٢٣٤-٥٦٧٨", source: "product_page", displayedCopyVersion: "newsletter_v2",
+    }, key("subscriber-source-second"), CONTEXT.requestId);
+    assert.deepEqual(updated, { status: "updated", replayed: false });
+    const found = await laterRepo.searchSubscribers("2011", 10, undefined);
+    assert.equal(found.items.length, 1);
+    assert.equal(found.items[0]?.primaryMobile, "+201112345678");
+    assert.equal(found.items[0]?.submitCount, 2);
+    assert.equal(found.items[0]?.source, "product_page");
+    assert.equal(found.items[0]?.displayedCopyVersion, "newsletter_v2");
+    assert.equal(Date.parse(found.items[0]!.firstSubmittedAt), NOW);
+    assert.equal(Date.parse(found.items[0]!.lastSubmittedAt), NOW + DAY);
+
+    const tables = ["phone_list_subscribers", "idempotency_keys", "audit_events"] as const;
+    const counts = async () => Object.fromEntries(await Promise.all(tables.map(async (table) => [
+      table, (await db.prepare(`SELECT count(*) AS n FROM ${table}`).first())!.n,
+    ])));
+    const before = await counts();
+    for (const [index, value] of [
+      { ...subscriber, source: "untrusted-source" },
+      { ...subscriber, displayedCopyVersion: "untrusted-copy" },
+    ].entries()) {
+      await assert.rejects(() => laterRepo.submitSubscriber(value, key(`invalid-subscriber-source-${index}`), CONTEXT.requestId),
+        (error: unknown) => (error as { code?: string }).code === "invalid_transition");
+      assert.deepEqual(await counts(), before);
+    }
+  } finally { await mf.dispose(); }
+});
+
+test("native D1 P4 rejects calendar-normalized staff instants without scheduling drift", async () => {
+  for (const invalid of ["2027-02-30T10:00:00+02:00", "2027-04-31T10:00:00+02:00", "2027-01-01T24:00:00+02:00"]) {
+    assert.throws(() => parseFollowUp({ expected_revision: 0, follow_up_at: invalid }, NOW), /valid future instant/);
+    assert.throws(() => parseAppointment({ expected_revision: 0, starts_at: invalid, time_zone: "Africa/Cairo" }, NOW),
+      /valid future instant/);
+  }
+  const { mf, db } = await createD1Fixture();
+  try {
+    const repo = repository(db);
+    const before = await db.prepare("SELECT count(*) AS n FROM consultation_requests").first();
+    await assert.rejects(() => repo.scheduleFollowUp("20000000-0000-7000-8000-000000000100", 0, new Date("invalid"), undefined, CONTEXT),
+      (error: unknown) => (error as { code?: string }).code === "invalid_submission");
+    assert.deepEqual(await db.prepare("SELECT count(*) AS n FROM consultation_requests").first(), before);
+    assert.equal((await db.prepare("SELECT count(*) AS n FROM consultation_activities").first())!.n, 0);
+    assert.equal((await db.prepare("SELECT count(*) AS n FROM audit_events").first())!.n, 0);
+  } finally { await mf.dispose(); }
+});
+
+test("native D1 P4 subscriber export enforces exact day/source and bounded row results", async () => {
+  const { mf, db } = await createD1Fixture();
+  try {
+    const config = {
+      ...CONFIG_INPUT, allowedSubscriberSources: ["site_newsletter", "product_page"], subscriberExportMaxRows: 1,
+    };
+    const repo = repository(db, config);
+    await repo.submitSubscriber(subscriber, key("export-first"), CONTEXT.requestId);
+    await repo.submitSubscriber({ ...subscriber, primaryMobile: "012 1234 5678", source: "product_page" }, key("export-second"), CONTEXT.requestId);
+    const day = new Date("2027-03-10T00:00:00.000Z");
+    await assert.rejects(() => repo.exportSubscribers(day, day, undefined),
+      (error: unknown) => (error as { code?: string }).code === "export_too_large");
+    const narrowed = await repo.exportSubscribers(day, day, "product_page");
+    assert.equal(narrowed.length, 1);
+    assert.equal(narrowed[0]?.primaryMobile, "+201212345678");
+    await assert.rejects(() => repo.exportSubscribers(day, new Date("2027-03-09T00:00:00.000Z"), undefined),
+      (error: unknown) => (error as { code?: string }).code === "invalid_submission");
+    await assert.rejects(() => repo.exportSubscribers(day, day, "untrusted-source"),
+      (error: unknown) => (error as { code?: string }).code === "invalid_submission");
   } finally { await mf.dispose(); }
 });

@@ -785,6 +785,7 @@ export class D1InstaPayRepository {
     context: P6MutationContext,
   ): Promise<{ readonly paymentState: "rejected"; readonly revision: number }> {
     assertMutationContext(context);
+    if (typeof reason !== "string") throw new D1DomainError("invalid_submission");
     let normalized: string;
     try { normalized = normalizeBoundedPlainText(reason, 1, 500, "InstaPay reconciliation rejection reason"); }
     catch (error) { return invalidSubmission(error); }

@@ -50,7 +50,9 @@ export function newObjectKey(): string {
 export function iso(milliseconds: number): string {
   if (!Number.isSafeInteger(milliseconds) || milliseconds < 0) throw new D1DomainError("service_unavailable");
   try {
-    return new Date(milliseconds).toISOString();
+    const value = new Date(milliseconds).toISOString();
+    if (!ISO_MILLISECONDS_PATTERN.test(value)) throw new D1DomainError("service_unavailable");
+    return value;
   } catch {
     throw new D1DomainError("service_unavailable");
   }
@@ -63,7 +65,8 @@ export function dateMilliseconds(value: Date, label = "timestamp"): number {
     throw new D1DomainError("invalid_submission");
   }
   try {
-    new Date(milliseconds).toISOString();
+    const serialized = new Date(milliseconds).toISOString();
+    if (!ISO_MILLISECONDS_PATTERN.test(serialized)) throw new D1DomainError("invalid_submission");
   } catch {
     throw new D1DomainError("invalid_submission");
   }

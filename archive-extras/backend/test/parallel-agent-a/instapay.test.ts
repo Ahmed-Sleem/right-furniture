@@ -156,6 +156,11 @@ test("native D1 P6 reservation replay, accepted metadata, and exact staff confir
     assert.equal(paidPage.items.length, 1);
     assert.equal(paidPage.items[0]!.attemptId, seed.attemptId);
     assert.equal((await repo.listReviewAttempts({ state: "awaiting_manual_check", limit: 20 })).items.length, 0);
+    const beforePaidReplay = await counts(db);
+    const paidReplay = await repo.reserveProof(claims, METADATA, submission);
+    assert.equal(paidReplay.submission, "accepted");
+    assert.equal(paidReplay.proofId, first.proofId);
+    assert.deepEqual(await counts(db), beforePaidReplay);
     assert.equal((await counts(db)).proof_objects, 1);
   } finally {
     await mf.dispose();
@@ -338,5 +343,165 @@ test("native D1 P6 concurrent reservations have exactly one durable winner", asy
     assert.equal((await db.prepare("SELECT capability_version FROM payment_attempts WHERE id = ?").bind(seed.attemptId).first())!.capability_version, 2);
     assert.equal((await db.prepare("SELECT count(*) AS n FROM order_events").first())!.n, 1);
     assert.equal((await db.prepare("SELECT count(*) AS n FROM audit_events").first())!.n, 1);
+  } finally { await mf.dispose(); }
+});
+
+test("native D1 P6 malformed and stale exact matches cannot change payment or proof state", async () => {
+  const { mf, db } = await createD1Fixture();
+  try {
+    const seed = await seedAttempt(db, 20);
+    const repo = repository(db);
+    const claims = await repo.prepareCapability(seed.attemptId, seed.reference, new Date(NOW + 60_000).toISOString());
+    const reservation = await repo.reserveProof(claims, METADATA);
+    await repo.finalizeProof(reservation.proofId, METADATA);
+    const review = await repo.getReviewAttempt(seed.attemptId);
+    const before = await counts(db);
+    const malformed: unknown[] = [
+      null, [], {},
+      { externalMatchConfirmed: true, transferCode: CODE },
+      { externalMatchConfirmed: true, transferCode: CODE, amountPiastres: 0 },
+      { externalMatchConfirmed: true, transferCode: CODE, amountPiastres: -1 },
+      { externalMatchConfirmed: true, transferCode: CODE, amountPiastres: Number.MAX_SAFE_INTEGER + 1 },
+      { externalMatchConfirmed: true, transferCode: CODE, amountPiastres: Number.NaN },
+      { externalMatchConfirmed: true, transferCode: CODE, amountPiastres: Number.POSITIVE_INFINITY },
+      { externalMatchConfirmed: true, transferCode: CODE, amountPiastres: String(TOTAL) },
+      { externalMatchConfirmed: true, transferCode: "bad code", amountPiastres: TOTAL },
+      { externalMatchConfirmed: false, transferCode: CODE, amountPiastres: TOTAL },
+      { externalMatchConfirmed: true, external_match_confirmed: false, transferCode: CODE, amountPiastres: TOTAL },
+      { externalMatchConfirmed: true, transferCode: CODE, transfer_code: "RF-99999999ZZZZ", amountPiastres: TOTAL },
+    ];
+    for (const body of malformed) {
+      await assert.rejects(() => repo.confirmInstapay(seed.attemptId, review.revision, body, CONTEXT), (error: unknown) =>
+        (error as { code?: string }).code === "invalid_submission");
+      assert.deepEqual(await counts(db), before);
+    }
+    for (const body of [
+      { externalMatchConfirmed: true, transferCode: "RF-99999999ZZZZ", amountPiastres: TOTAL },
+      { externalMatchConfirmed: true, transferCode: CODE, amountPiastres: TOTAL - 1 },
+    ]) {
+      await assert.rejects(() => repo.confirmInstapay(seed.attemptId, review.revision, body, CONTEXT), (error: unknown) =>
+        (error as { code?: string }).code === "invalid_transition");
+      assert.deepEqual(await counts(db), before);
+    }
+    await assert.rejects(() => repo.confirmInstapay(seed.attemptId, review.revision + 1, {
+      externalMatchConfirmed: true, transferCode: CODE, amountPiastres: TOTAL,
+    }, CONTEXT), (error: unknown) => (error as { code?: string }).code === "revision_conflict");
+    assert.deepEqual(await counts(db), before);
+    assert.equal((await repo.getReviewAttempt(seed.attemptId)).paymentState, "awaiting_manual_check");
+  } finally { await mf.dispose(); }
+});
+
+test("native D1 P6 review filters and cursors reject hostile or mismatched inputs", async () => {
+  const { mf, db } = await createD1Fixture();
+  try {
+    await seedAttempt(db, 30, { code: CODE, createdAt: NOW });
+    await seedAttempt(db, 31, { code: "RF-23456789ABCE", createdAt: NOW + 1_000 });
+    await seedAttempt(db, 32, { code: null, createdAt: NOW + 2_000 });
+    const repo = repository(db);
+    const first = await repo.listReviewAttempts({ state: "all", limit: 1 });
+    assert.equal(first.items.length, 1);
+    assert.ok(first.nextCursor);
+    const second = await repo.listReviewAttempts({ state: "all", limit: 1, cursor: first.nextCursor });
+    const third = await repo.listReviewAttempts({ state: "all", limit: 1, cursor: second.nextCursor });
+    assert.equal(third.items.length, 1);
+    assert.equal(third.nextCursor, undefined);
+    assert.equal(new Set([...first.items, ...second.items, ...third.items].map((item) => item.attemptId)).size, 3);
+    assert.equal((await repo.listReviewAttempts({ state: "all", code: CODE, limit: 10 })).items.length, 1);
+    assert.equal((await repo.listReviewAttempts({ state: "awaiting_proof", limit: 10 })).items.length, 3);
+    for (const input of [
+      null, [], { state: "all", limit: 0 }, { state: "all", limit: 51 },
+      { state: "all", code: "bad code" }, { state: "all", cursor: "bad" },
+      { state: "paid", cursor: first.nextCursor },
+    ]) {
+      await assert.rejects(() => repo.listReviewAttempts(input as never), (error: unknown) =>
+        (error as { code?: string }).code === "invalid_submission");
+    }
+  } finally { await mf.dispose(); }
+});
+
+test("native D1 P6 expired and altered capability claims cannot revive accepted or fresh metadata", async () => {
+  const { mf, db } = await createD1Fixture();
+  try {
+    const seed = await seedAttempt(db, 40);
+    const repo = repository(db);
+    const beforeIssuance = await counts(db);
+    await assert.rejects(() => repo.prepareCapability(seed.attemptId, "RF-ORDER-99999999999999999999", new Date(NOW + 60_000).toISOString()),
+      (error: unknown) => (error as { code?: string }).code === "invalid_transition");
+    await assert.rejects(() => repo.prepareCapability(seed.attemptId, seed.reference, new Date(NOW).toISOString()),
+      (error: unknown) => (error as { code?: string }).code === "capability_expired");
+    await assert.rejects(() => repo.prepareCapability(seed.attemptId, seed.reference, new Date(NOW + 86_400_001).toISOString()),
+      (error: unknown) => (error as { code?: string }).code === "invalid_submission");
+    assert.deepEqual(await counts(db), beforeIssuance);
+
+    const claims = await repo.prepareCapability(seed.attemptId, seed.reference, new Date(NOW + 60_000).toISOString());
+    const submission = { orderReference: seed.reference, idempotencyKey: key("accepted-expiry") };
+    const reservation = await repo.reserveProof(claims, METADATA, submission);
+    await repo.finalizeProof(reservation.proofId, METADATA);
+    const before = await counts(db);
+    const laterRepo = repository(db, () => NOW + 60_001);
+    await assert.rejects(() => laterRepo.reserveProof(claims, METADATA, submission),
+      (error: unknown) => (error as { code?: string }).code === "capability_expired");
+    assert.deepEqual(await counts(db), before);
+    await assert.rejects(() => repo.reserveProof({ ...claims, capabilityVersion: claims.capabilityVersion + 1 }, METADATA, submission),
+      (error: unknown) => (error as { code?: string }).code === "idempotency_conflict");
+    assert.deepEqual(await counts(db), before);
+    await assert.rejects(() => repo.reserveProof(claims, METADATA, { ...submission, idempotencyKey: key("accepted-new-key") }),
+      (error: unknown) => (error as { code?: string }).code === "capability_used");
+    assert.deepEqual(await counts(db), before);
+
+    const fresh = await seedAttempt(db, 41, { code: "RF-23456789ABCE" });
+    const freshRepo = repository(db);
+    const freshClaims = await freshRepo.prepareCapability(fresh.attemptId, fresh.reference, new Date(NOW + 60_000).toISOString());
+    const afterFreshIssuance = await counts(db);
+    await assert.rejects(() => laterRepo.reserveProof(freshClaims, METADATA),
+      (error: unknown) => (error as { code?: string }).code === "capability_expired");
+    assert.deepEqual(await counts(db), afterFreshIssuance);
+    assert.equal((await db.prepare("SELECT state FROM payment_attempts WHERE id = ?").bind(fresh.attemptId).first())!.state, "awaiting_proof");
+  } finally { await mf.dispose(); }
+});
+
+test("native D1 P6 rejection reasons are bounded and leave accepted evidence unchanged on failure", async () => {
+  const { mf, db } = await createD1Fixture();
+  try {
+    const seed = await seedAttempt(db, 42);
+    const repo = repository(db);
+    const claims = await repo.prepareCapability(seed.attemptId, seed.reference, new Date(NOW + 60_000).toISOString());
+    const reservation = await repo.reserveProof(claims, METADATA);
+    await repo.finalizeProof(reservation.proofId, METADATA);
+    const review = await repo.getReviewAttempt(seed.attemptId);
+    const before = await counts(db);
+    for (const reason of ["", "x".repeat(501), null, []]) {
+      await assert.rejects(() => repo.rejectInstapay(seed.attemptId, review.revision, reason as string, CONTEXT),
+        (error: unknown) => (error as { code?: string }).code === "invalid_submission");
+      assert.deepEqual(await counts(db), before);
+    }
+    const rejected = await repo.rejectInstapay(seed.attemptId, review.revision, "  Synthetic unmatched transfer  ", CONTEXT);
+    assert.deepEqual(rejected, { paymentState: "rejected", revision: review.revision + 1 });
+    assert.equal((await repo.getReviewAttempt(seed.attemptId)).hasProof, true);
+  } finally { await mf.dispose(); }
+});
+
+test("native D1 P6 reserved-proof admission honors exact capability and creation grace boundaries", async () => {
+  const { mf, db } = await createD1Fixture();
+  try {
+    const grace = 15 * 60 * 1_000;
+    const first = await seedAttempt(db, 43);
+    const repo = repository(db);
+    const claims = await repo.prepareCapability(first.attemptId, first.reference, new Date(NOW + 60_000).toISOString());
+    await repo.reserveProof(claims, METADATA);
+    assert.equal(await repository(db, () => NOW + 60_000 + grace - 1).claimReservedProof(), undefined);
+    const due = await repository(db, () => NOW + 60_000 + grace).claimReservedProof();
+    assert.equal(due?.attemptId, first.attemptId);
+    assert.equal(await repository(db, () => NOW + 60_000 + grace).claimReservedProof(), undefined);
+    assert.equal((await db.prepare("SELECT state FROM payment_attempts WHERE id = ?").bind(first.attemptId).first())!.state, "proof_reserved");
+
+    const fresh = await seedAttempt(db, 44, { code: "RF-23456789ABCE" });
+    const freshClaims = await repo.prepareCapability(fresh.attemptId, fresh.reference, new Date(NOW + 60_000).toISOString());
+    await repo.reserveProof(freshClaims, METADATA);
+    await db.prepare("UPDATE payment_attempts SET capability_expires_at = ? WHERE id = ?").bind(NOW - 1, fresh.attemptId).run();
+    assert.equal(await repository(db, () => NOW + grace - 1).claimReservedProof(), undefined);
+    const createdDue = await repository(db, () => NOW + grace).claimReservedProof();
+    assert.equal(createdDue?.attemptId, fresh.attemptId);
+    assert.equal((await db.prepare("SELECT state FROM payment_attempts WHERE id = ?").bind(fresh.attemptId).first())!.state, "proof_reserved");
   } finally { await mf.dispose(); }
 });
