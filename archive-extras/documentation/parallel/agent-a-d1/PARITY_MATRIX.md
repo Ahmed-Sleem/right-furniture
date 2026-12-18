@@ -85,14 +85,15 @@ This is a design/traceability matrix, not evidence that a remote migration or ho
 
 ## E. Current local evidence and remaining coverage gaps
 
-The 44-test native Miniflare/D1 glob and the follow-up 13-case exact-match mutation matrix directly exercise the schema constraints, legal/illegal transitions, atomic commands, replay/conflict/rollback behavior, malformed-input/no-write boundaries, keyset projections, analytics, P6 reconciliation, and P7 callback cases described in [EVIDENCE.md](EVIDENCE.md). The eight boundary cases additionally cover quantity/unit-price limits, every correlation identifier, concurrent appointment/attempt winners, complete order/payment/consultation/proof transition matrices, snapshot/instruction/callback drift, and the P6 queue query plan. The earlier 21-case matrix remains valid historical evidence. These are executed local tests, not hosted assertions.
+The 45-test native Miniflare/D1 glob, the final 22-case native guard matrix, and the 13-case exact-match mutation matrix directly exercise the schema constraints, legal/illegal transitions, atomic commands, replay/conflict/rollback behavior, malformed-input/no-write boundaries, keyset projections, analytics, P6 reconciliation, and P7 callback cases described in [EVIDENCE.md](EVIDENCE.md). The eight boundary cases additionally cover quantity/unit-price limits, every correlation identifier, concurrent appointment/attempt winners, complete order/payment/consultation/proof transition matrices, snapshot/instruction/callback drift, and the P6 queue query plan. The earlier 21-case matrix remains valid historical evidence. These are executed local tests, not hosted assertions.
 
-The following items remain open or require additional evidence; they are not silently treated as complete:
+The following external items remain open or require separate authorization; they are not silently treated as complete:
 
-- exhaustive guard/parity coverage beyond the executed mutation matrices;
 - hosted/distributed concurrency rehearsal; the local concurrent tests are not hosted proof;
-- separate ownership review of pre-existing `runtime/` hashed-asset changes; no Agent A runtime asset edit is included.
+- owner disposition of pre-existing `runtime/` hashed-asset changes. The read-only Agent A scope review is complete, and no runtime asset was edited.
+
+The final local completion checklist is closed: the 22-case native matrix and 13-case exact-match matrix cover the listed guards, and the direct `nativeObject` boundary test covers arrays, nulls, and primitives. No claim is made of exhaustive coverage beyond those executed matrices.
 
 The P6 adapter forwarding item is resolved in this follow-up. The native-versus-PG mobile `CHECK` difference is intentionally documented non-parity, not an unfinished native test: the historical PG migration remains unchanged, and any PG tightening requires a separate forward migration and owner review.
 
-Sections B and C are implementation/traceability tables; their local command coverage is summarized here, while the gaps above remain open. Hosted D1/Worker behavior, real providers/Telegram, deployment, restore, and owner acceptance remain separate gates.
+Sections B and C are implementation/traceability tables; their local command coverage is summarized here, while the external gaps above remain open. Hosted D1/Worker behavior, real providers/Telegram, deployment, restore, and owner acceptance remain separate gates.

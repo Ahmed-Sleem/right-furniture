@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createD1Fixture } from "../support/d1.js";
 import { batch } from "../../src/parallel/agent-a-d1/binding.js";
-import { idempotencyClaim, oneRow } from "../../src/parallel/agent-a-d1/common.js";
+import { idempotencyClaim, nativeObject, oneRow } from "../../src/parallel/agent-a-d1/common.js";
 import { newUuid } from "../../src/parallel/agent-a-d1/identity.js";
 
 const NOW = Date.parse("2027-09-01T00:00:00.000Z");
@@ -51,4 +51,13 @@ test("native UUIDv7 rejects timestamps outside its 48-bit millisecond field", ()
   for (const value of [-1, 0x1000000000000, Number.MAX_SAFE_INTEGER, Number.NaN, 1.5]) {
     assert.throws(() => newUuid(value), (error: unknown) => (error as { code?: string }).code === "service_unavailable");
   }
+});
+
+test("native object shape rejects arrays, nulls, and primitives without coercion", () => {
+  for (const value of [null, [], "synthetic", 1, true]) {
+    assert.throws(() => nativeObject(value), (error: unknown) =>
+      (error as { code?: string }).code === "invalid_submission");
+  }
+  const value = { nested: [] };
+  assert.equal(nativeObject(value), value);
 });

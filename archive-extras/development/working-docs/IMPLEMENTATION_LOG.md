@@ -1141,3 +1141,13 @@ Merge-preparation verification: central PASS168project/342backend/TS/build/audit
 - **Central verification:** `python3 archive-extras/development/scripts/verify_project.py` exited `0` with **202/202 project**, **496/496 backend**, **1/1 public-browser**, **11/11 checkout-browser**, **3/3 package-browser**, and npm audit **0 vulnerabilities** (`/tmp/agent-a-final-central-v2.log`, exit sentinel `0`).
 - **Scope/credential review:** 32 Agent A text files scanned with **0 findings**; no active imports, tracked historical migration diff, unrelated staged files, debug markers, or diff-check errors. Pre-existing unrelated worktree changes are not represented as clean.
 - **Remaining gates:** source branch handoff review, the P6 adapter and mobile-CHECK parity decisions, hosted D1/Worker and distributed concurrency, real providers/Telegram, deployment/restore, and owner acceptance. Pre-existing `runtime/` asset changes are outside this patch and need separate ownership review. No merge, deployment, secret access, or historical PostgreSQL migration edit is claimed. The current-branch source handoff does not imply runtime acceptance.
+
+## 2026-12-17 — Agent A full local completion follow-up (source-only)
+
+Current status: this follow-up supersedes the P6 adapter status in the preceding checkpoint section.
+
+- **Gap ID:** `GAP-D1-P6-ADAPTER` closed; `GAP-D1-EXTERNAL` remains explicitly external.
+- **Implementation/evidence:** exact code/amount parsing, admin/P8/workflow forwarding, guarded SQL binding, negative no-write tests, direct native object-shape coverage, and the remaining boundary matrices are complete. Final isolated results: **45/45 native**, **48/48 focused**, **4/4 browser**, TypeScript exit `0`; **22/22 native** and **13/13 exact-match** mutations caught/restored.
+- **Scope review:** historical PostgreSQL migrations and unrelated worktree changes were preserved. The read-only runtime review found only pre-existing storefront/intro/product-checkout hashed-asset/index changes with no Agent A reference; no runtime file was edited.
+- **Central verification:** `python3 archive-extras/development/scripts/verify_project.py` exited `0` with **202/202 project**, **498/498 backend**, **1/1 public-browser**, **11/11 checkout-browser**, **3/3 package-browser**, and npm audit **0 vulnerabilities** (`/tmp/agent-a-full-completion-central.log`).
+- **Remaining external gates:** hosted D1/Worker behavior, distributed concurrency, real providers/Telegram, deployment/remote migration/restore, owner acceptance, and any PostgreSQL mobile-`CHECK` tightening. No merge, deployment, secret access, provider activation, or owner approval is claimed.

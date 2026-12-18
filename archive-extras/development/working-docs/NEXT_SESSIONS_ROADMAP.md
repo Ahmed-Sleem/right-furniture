@@ -523,3 +523,12 @@ Merge-preparation verification: central PASS168project/342backend/TS/build/audit
 - Central verification: `python3 archive-extras/development/scripts/verify_project.py` exited `0` with **202/202 project**, **496/496 backend**, **1/1 public-browser**, **11/11 checkout-browser**, **3/3 package-browser**, and npm audit **0 vulnerabilities** (`/tmp/agent-a-final-central-v2.log`).
 - Scope/credential review: **32 Agent A text files, 0 findings**, with no active imports, tracked historical migration diff, unrelated staged files, debug markers, or diff-check errors. Pre-existing unrelated worktree changes are not represented as clean.
 - Next gates: complete the source branch handoff review and resolve the recorded P6/mobile parity decisions; then separately prove hosted D1/Worker behavior, distributed concurrency, real providers/Telegram, restore, and owner acceptance. No deployment or runtime acceptance is claimed.
+
+## 2026-12-17 — Agent A full local completion follow-up
+
+Current status: this follow-up supersedes the P6 adapter status in the preceding checkpoint section.
+
+- All items in the authorized Agent A source-only full-completion checklist are closed: P6 exact-code/amount forwarding and SQL binding, mobile boundary classification, order/correlation/concurrency/transition/snapshot/callback/review-queue coverage, final tests, mutation restoration, permanent evidence, and scope review.
+- Final observed results: **45/45 native**, **48/48 focused**, **4/4 browser**, TypeScript exit `0`, **22/22 native** and **13/13 exact-match** mutations caught/restored; central verification **202/202 project**, **498/498 backend**, browser suites green, audit **0**.
+- The read-only runtime scope review is complete and runtime assets remain untouched. The historical PostgreSQL mobile `CHECK` remains unchanged deliberate non-parity pending a separate forward migration and owner review.
+- Next gates are external: hosted D1/Worker behavior, distributed concurrency, real providers/Telegram, deployment/remote migration/restore, and owner acceptance. No merge, deployment, secret access, provider activation, or owner approval is claimed.

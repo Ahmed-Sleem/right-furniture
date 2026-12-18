@@ -46,8 +46,18 @@ Baseline: branch `arena/19f379d0-right-furniture`, commit `6ade86e8718888949d8b1
 - [x] Bound analytics result integers and report scan/write metadata without returning customer/order rows.
 - [x] Add native Miniflare/D1 tests for schema, constraints, commands, rollback, replay, collisions, revisions, and concurrency.
 - [x] Include negative and boundary tests, malformed binding results, zero-row CAS cases, and induced mid-command failures.
-- [x] Break each new exact-match guard, observe the intended failure, restore it byte-for-byte, and rerun the focused suite. The follow-up matrix caught **13/13** mutations; the earlier 21-case matrix remains representative, while exhaustive guard/parity coverage is tracked in `PARITY_MATRIX.md` section E.
-- [x] Run TypeScript, focused tests, the central verification command, and relevant existing regression checks at the final checkpoint. Follow-up shared-worktree central result: **202/202 project**, **498/498 backend**, **1/1 public-browser**, **11/11 checkout-browser**, **3/3 package-browser**, and npm audit **0 vulnerabilities**, exit `0`; the isolated scoped tree also passed its focused/native/browser gates.
-- [x] Perform a whole-diff and requirement-by-requirement review; record any unproved hosted/runtime/owner gate explicitly. The P6 adapter parity is implemented, mobile-CHECK is a documented deliberate non-parity, and exhaustive guard/parity plus separate runtime ownership remain named in the parity matrix.
+- [x] Break every newly added guard/check, observe the intended failure, restore it byte-for-byte, and rerun the focused suite. The final isolated matrices caught **22/22 native** and **13/13 exact-match** mutations; a direct `nativeObject` array/null/primitive test closes the initially indirect coverage gap.
+- [x] Run TypeScript, focused tests, the central verification command, and relevant existing regression checks at the final checkpoint. Final shared-worktree central result: **202/202 project**, **498/498 backend**, **1/1 public-browser**, **11/11 checkout-browser**, **3/3 package-browser**, and npm audit **0 vulnerabilities**, exit `0`; the isolated final tree also passed **48/48 focused**, **45/45 native**, **4/4 browser**, and TypeScript gates.
+- [x] Perform a whole-diff and requirement-by-requirement review; record any unproved hosted/runtime/owner gate explicitly. All local completion-checklist items are closed, the read-only runtime scope review is complete, P6 adapter parity is implemented, and mobile-CHECK is a documented deliberate non-parity.
 - [x] Update the permanent audit, implementation log, changelog, roadmap, and repository map with evidence rather than overclaiming.
 - [x] Scan changed text for credentials and verify no secrets, real customer data, provider calls, remote migrations, deployment, or unauthorized push occurred. The Agent A scan found no findings; pre-existing unrelated worktree changes remain outside this draft.
+
+## Full completion comparison
+
+- [x] P6 exact-code/amount parsing, admin/P8/workflow forwarding, SQL binding, and negative no-write coverage.
+- [x] Mobile prefix boundaries and preservation of the historical PostgreSQL migration.
+- [x] Order-line, correlation, concurrency, transition, snapshot/instruction/callback, and P6 review-queue boundaries.
+- [x] Final native, focused, browser, TypeScript, central verification, and byte-for-byte mutation restoration.
+- [x] Permanent records, repository map, credential/scope review, and current-branch publication handoff.
+
+External gates not claimed complete: hosted D1/Worker behavior, distributed concurrency, real providers/Telegram, deployment/remote migration/restore, and owner acceptance. PostgreSQL mobile-`CHECK` tightening requires a separate forward migration and owner review.
