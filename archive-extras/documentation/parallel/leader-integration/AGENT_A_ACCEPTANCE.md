@@ -1,5 +1,7 @@
 # Leader review of Agent A — native business source, not selected runtime acceptance
 
+> Chunk58 historical acceptance boundary below. Chunk59 adds the [native delivery-ledger prerequisite](NATIVE_TELEGRAM_LEDGER.md); full A2 receipt/recovery/runtime gates remain open.
+
 ## Provenance and disposition
 
 Reviewed immutable worker `99f86c418ed22cefc7ea5baf3abfcf2c38e3a0c7` from `arena/19f379d0-right-furniture`, based on `6ade86e8718888949d8b181eebeba3462ad4bdee`, against leader `0009c43f262aa64c9e5aff5bd57f5b2107ac934a`. No worker/main merge or wholesale shared-file replacement. Adopted only **37 previously absent owned files**: eight native modules, ten SQL sources, twelve nested native suites, two native test supports, five historical worker documents. Leader separately owns the new lifetime adapter, central suite registrar and acceptance tests. No dependency/configuration/default application changes.

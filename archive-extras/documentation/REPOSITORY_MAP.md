@@ -1293,3 +1293,13 @@ Existing checkout/verification.ts exports mountHandoff(create|redeem), reusing o
 - `documentation/parallel/agent-a-d1/`: annotated historical worker contracts/evidence, not current acceptance. `documentation/parallel/leader-integration/AGENT_A_ACCEPTANCE.md`: immutable provenance, reviewed fixes,14faults+registrar sentinel, two ordinary reviews, bounded integration and explicit A2/P6/runtime/operations/Free/restore/owner gaps.
 
 Only37absent worker-owned files adopted; shared worker PG/P6/P8/UI/global changes not copied, no merge/active application/config/dependency/cloud/security/secret/schema/provider/deploy change. Native corrected78/78PASS; central/focused/publication evidence in four records. Owner22 unchanged/pending; no full readiness/formal audit/launch claim.
+
+## Chunk59 — hidden native Telegram delivery ledger, shared policy and work estimate
+
+- `backend/parallel/agent-a-d1/extensions/0011_telegram_delivery_ledger.sql`: explicit opt-in metadata extension;10A1migrations/exact attestation unchanged. No full receipt schema/remote application.
+- `backend/src/parallel/agent-a-d1/telegram-ledger.ts`: native atomic manifest statement participant/enqueue/claim/fencedfinish/status/retry; bounded lazy terminalization; single sendability view blocks receipt-forwarding pending native authority.
+- `backend/src/notifications/telegram-delivery-policy.ts`: shared finite policy+runtime acknowledgement validation. Existing `telegram-ledger.ts` PG implementation and structural shared sender port reuse it; no second transport/retry authority.
+- `backend/test/native-telegram-ledger.test.ts`:17new centrally registered native/contract tests; `test/support/d1.ts` disk-persistence/reopen options, unchanged defaults.
+- `documentation/parallel/leader-integration/NATIVE_TELEGRAM_LEDGER.md`: source contract/parity/faults/two ordinary reviews/explicit unclosed A2gates; `REMAINING_WORK_STATUS.md`: grouped9–17further focused sessions to owner-test readiness and4–8+later, uncertainty/approvals/owner time separated, no guarantee.
+
+No active profile/routes/config/dependency/provider/cloud/secret/remote migration/deploy/main merge/formal audit/launch. Receipt/history/recovery/handoff/admission/manual UI/native runtime/resource/primary/cleanup/restore/Free/hosted/phone/owner22 remain tracked; not newly owner-test-ready.

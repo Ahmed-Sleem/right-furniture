@@ -1,8 +1,9 @@
 /** SQL metadata-only delivery ledger. Methods use one request-scoped executor, never await Telegram in a transaction. */
+import { TELEGRAM_DELIVERY_POLICY as POLICY, TELEGRAM_GROUP_SPACING_MS, telegramDeliveryDecision } from "./telegram-delivery-policy.js";
 import type { SqlExecutor } from "../database-boundary.js";
 import { TELEGRAM_LIMITS, splitTelegramText, telegramDestination, type TelegramOutcome, type TelegramSender } from "./telegram-transport.js";
 
-export const TELEGRAM_GROUP_SPACING_MS = 3100;
+export { TELEGRAM_GROUP_SPACING_MS } from "./telegram-delivery-policy.js";
 
 export interface TelegramPart {
   readonly eventId: string; readonly destination: string; readonly part: number;
@@ -19,7 +20,7 @@ export class TelegramDeliveryLedger {
   /** Called INSIDE the order-event transaction. No nested BEGIN, network or bytes parameter. */
   public async enqueue(eventId: string, destination: string, texts: readonly string[], documentCaption?: string): Promise<void> {
     uuid(eventId); telegramDestination(destination);
-    if (!texts.length || texts.length > 63) throw new Error("Invalid delivery parts.");
+    if (!texts.length || texts.length > POLICY.maxTextParts) throw new Error("Invalid delivery parts.");
     const parts = texts.map((content) => ({ kind: "text" as "text" | "document", content }));
     if (documentCaption !== undefined) parts.push({ kind: "document", content: documentCaption });
     for (const part of parts) {
@@ -51,14 +52,14 @@ export class TelegramDeliveryLedger {
     const now = this.now(); const timestamp = new Date(now).toISOString();
     // A fifth attempt whose sender died becomes a visible terminal failure, not an endless spinner.
     await this.database.query(`UPDATE telegram_delivery_parts SET state = 'dead', lease_id = NULL, lease_until = NULL
-      WHERE destination = $1 AND attempts = 5 AND state NOT IN ('accepted', 'dead')
+      WHERE destination = $1 AND attempts = ${POLICY.maxAttempts} AND state NOT IN ('accepted', 'dead')
       AND rf_telegram_event_sendable(event_id)
       AND (lease_until IS NULL OR lease_until <= $2) AND ($3::uuid IS NULL OR event_id = $3);`, [destination, timestamp, eventId ?? null]);
     const leaseId = crypto.randomUUID();
     const result = await this.database.query<{ event_id: string; destination: string; part: number; kind: "text" | "document"; content: string }>(`
       WITH candidate AS (
         SELECT event_id, destination, part FROM telegram_delivery_parts
-        WHERE destination = $1 AND ($2::uuid IS NULL OR event_id = $2) AND attempts < 5
+        WHERE destination = $1 AND ($2::uuid IS NULL OR event_id = $2) AND attempts < ${POLICY.maxAttempts}
           AND rf_telegram_event_sendable(event_id)
           AND (kind = 'text' OR ($3 AND $2::uuid IS NOT NULL))
           AND ((state IN ('pending', 'retry', 'unknown') AND due_at <= $4) OR (state = 'sending' AND lease_until <= $4))
@@ -72,32 +73,27 @@ export class TelegramDeliveryLedger {
       FROM candidate c, slot s WHERE p.event_id = c.event_id AND p.destination = c.destination AND p.part = c.part
         AND s.destination = p.destination
       RETURNING p.event_id, p.destination, p.part, p.kind, p.content;
-    `, [destination, eventId ?? null, withDocument, timestamp, new Date(now + TELEGRAM_GROUP_SPACING_MS).toISOString(), leaseId, new Date(now + 60_000).toISOString()]);
+    `, [destination, eventId ?? null, withDocument, timestamp, new Date(now + TELEGRAM_GROUP_SPACING_MS).toISOString(), leaseId, new Date(now + POLICY.leaseMs).toISOString()]);
     const row = result.rows[0];
     return row === undefined ? undefined : { eventId: row.event_id, destination: row.destination, part: row.part, kind: row.kind, content: row.content, leaseId };
   }
 
   /** Fenced acknowledgement: an old sender cannot overwrite a newer lease or accepted result. */
   public async finish(part: TelegramPart, outcome: TelegramOutcome): Promise<boolean> {
-    if (outcome.kind === "accepted" && (!Number.isSafeInteger(outcome.messageId) || outcome.messageId <= 0
-      || (part.kind === "document" && (typeof outcome.fileId !== "string" || !/^[A-Za-z0-9_-]{1,512}$/u.test(outcome.fileId))))) throw new Error("Invalid acknowledgement.");
+    const decision = telegramDeliveryDecision(part.kind, outcome);
     const now = this.now();
-    const retry = outcome.kind === "rejected" && outcome.reason === "rate_limit" ? outcome.retryAfterSeconds : undefined;
-    if (retry !== undefined && (!Number.isSafeInteger(retry) || retry < 1 || retry > 86_400)) throw new Error("Invalid retry delay.");
-    const state = outcome.kind === "accepted" ? "accepted" : outcome.kind === "unknown" ? "unknown"
-      : outcome.reason === "rate_limit" ? "retry" : "dead";
-    const due = new Date(now + Math.max(10_000, (retry ?? 0) * 1000)).toISOString();
+    const retry = decision.retrySeconds;
+    const due = new Date(now + Math.max(POLICY.retryFloorMs, (retry ?? 0) * 1000)).toISOString();
     const result = await this.database.query<{ part: number }>(`WITH finished AS (
       UPDATE telegram_delivery_parts
-      SET state = CASE WHEN attempts = 5 AND $1 IN ('retry', 'unknown') THEN 'dead' ELSE $1 END,
+      SET state = CASE WHEN attempts = ${POLICY.maxAttempts} AND $1 IN ('retry', 'unknown') THEN 'dead' ELSE $1 END,
         due_at = $2, lease_id = NULL, lease_until = NULL, message_id = $3, file_id = $4
       WHERE event_id = $5 AND destination = $6 AND part = $7 AND state = 'sending' AND lease_id = $8
       RETURNING part, destination
     ), cooldown AS (
       UPDATE telegram_destinations d SET next_send_at = GREATEST(d.next_send_at, $9)
       FROM finished f WHERE d.destination = f.destination AND $10 RETURNING d.destination
-    ) SELECT part FROM finished;`, [state, due, outcome.kind === "accepted" ? outcome.messageId : null,
-      outcome.kind === "accepted" && part.kind === "document" ? outcome.fileId : null, part.eventId, part.destination, part.part, part.leaseId,
+    ) SELECT part FROM finished;`, [decision.state, due, decision.messageId, decision.fileId, part.eventId, part.destination, part.part, part.leaseId,
       new Date(now + (retry ?? 0) * 1000).toISOString(), retry !== undefined]);
     return result.rows.length === 1;
   }
@@ -118,7 +114,7 @@ export class TelegramDeliveryLedger {
     uuid(eventId); telegramDestination(destination);
     const result = await this.database.query<{ state: TelegramEventStatus["state"] | null; count: string; part_count: number }>(`
       SELECT CASE WHEN p.state = 'sending' AND p.lease_until <= $3
-        THEN CASE WHEN p.attempts = 5 THEN 'dead' ELSE 'unknown' END ELSE p.state END AS state,
+        THEN CASE WHEN p.attempts = ${POLICY.maxAttempts} THEN 'dead' ELSE 'unknown' END ELSE p.state END AS state,
         count(p.part)::text AS count, e.part_count FROM telegram_delivery_events e
       LEFT JOIN telegram_delivery_parts p ON p.event_id = e.event_id AND p.destination = e.destination
       WHERE e.event_id = $1 AND e.destination = $2 GROUP BY 1, e.part_count;`, [eventId, destination, new Date(this.now()).toISOString()]);
@@ -132,8 +128,10 @@ export class TelegramDeliveryLedger {
   }
 }
 
+export type TelegramDeliveryPort = Pick<TelegramDeliveryLedger, "claim" | "finish">;
+
 /** One admitted part per call. Caller supplies transient bytes only during the customer's live upload. */
-export async function deliverTelegramPart(ledger: TelegramDeliveryLedger, sender: TelegramSender, destination: string,
+export async function deliverTelegramPart(ledger: TelegramDeliveryPort, sender: TelegramSender, destination: string,
   options: { readonly eventId?: string; readonly bytes?: Uint8Array; readonly signal?: AbortSignal } = {}): Promise<"idle" | "accepted" | "incomplete"> {
   if (sender.destination !== destination) throw new Error("Delivery destination mismatch.");
   if (options.bytes !== undefined && (!options.eventId || !options.bytes.length || options.bytes.length > TELEGRAM_LIMITS.fileBytes)) throw new Error("Invalid transient document.");

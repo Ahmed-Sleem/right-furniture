@@ -103,7 +103,7 @@ export function duplicateRows(database: D1DatabaseLike): D1DatabaseLike {
   };
 }
 
-export async function createD1Fixture(): Promise<{
+export async function createD1Fixture(options: { readonly persist?: string; readonly migrate?: boolean } = {}): Promise<{
   readonly mf: Miniflare;
   readonly db: Awaited<ReturnType<Miniflare["getD1Database"]>>;
 }> {
@@ -112,8 +112,9 @@ export async function createD1Fixture(): Promise<{
     script: "export default {fetch(){return new Response('synthetic')}}",
     compatibilityDate: "2026-11-29",
     d1Databases: ["BUSINESS"],
+    ...(options.persist === undefined ? {} : { resourcePersistencePath: options.persist }),
   }));
   const db = await mf.getD1Database("BUSINESS");
-  await applyAgentAD1Migrations(db);
+  if (options.migrate !== false) await applyAgentAD1Migrations(db);
   return { mf, db };
 }
