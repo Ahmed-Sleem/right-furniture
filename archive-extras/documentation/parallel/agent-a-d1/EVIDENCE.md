@@ -7,7 +7,7 @@
 ## Executed native gates
 
 - `npm ci --no-audit --no-fund` in `archive-extras/backend` installed the locked **161 packages** after the sandbox dependency directory was absent. The pre-existing `package.json`/`package-lock.json` edits were retained.
-- `npx tsx --test test/parallel-agent-a/*.test.ts` — **36/36 passed**, exit `0`.
+- `npx tsx --test test/parallel-agent-a/*.test.ts` — **44/44 passed**, exit `0`, in the isolated checkpoint-plus-follow-up tree.
 - `npx tsx --test test/parallel-agent-a/orders.test.ts test/parallel-agent-a/consultations.test.ts` — **11/11 passed**, exit `0`.
 - `npm run check` (`tsc --noEmit -p tsconfig.json`) — exit `0`.
 - `npx tsx --test test/parallel-agent-a/card.test.ts` — **6/6 passed**, exit `0`.
@@ -26,11 +26,11 @@ The native suite executes deterministic same-timestamp competing-revision cases 
 
 The P6 private proof projection remains metadata-only: `getPrivateProof` returns the attempt ID and validated proof metadata, not an object locator, bytes, URL, or capability material. P4 public references remain opaque identifiers rather than lookup credentials.
 
-The P4/P5 malformed-input regressions cover arrays, nulls, and missing fields in public submissions, plus non-string cursor/search inputs. They require stable `invalid_submission` domain errors and verify that the affected tables remain unchanged. Native P6 confirmation tests also require explicit exact transfer-code and amount match data; the existing PostgreSQL HTTP adapter's failure to forward that data remains an open API-parity item, not a claimed fix.
+The P4/P5 malformed-input regressions cover arrays, nulls, and missing fields in public submissions, plus non-string cursor/search inputs. They require stable `invalid_submission` domain errors and verify that the affected tables remain unchanged. Native and PostgreSQL P6 confirmation paths now require explicit exact transfer-code and positive safe-integer amount data, forward it through the HTTP/command adapters, and bind it in the guarded update. Wrong, missing, and malformed matches fail without writes.
 
 ## Deliberate mutation evidence
 
-The final focused mutation matrix reported **21/21 mutations caught**. Every mutation was restored byte-for-byte and its focused suite was rerun green. The covered guards were:
+The earlier focused mutation matrix reported **21/21 mutations caught**. The follow-up exact-match matrix reported **13/13 mutations caught**: optional code/amount parsing, wrong-code/wrong-amount workflow guards, both SQL predicates, positive-amount validation, HTTP/workflow forwarding, admin missing-code/amount handling, and P8 code/amount forwarding. Every mutation was restored byte-for-byte and the focused suite was rerun green. The earlier covered guards were:
 
 1. `oneRow` ambiguity;
 2. native object shape;
@@ -61,7 +61,7 @@ The P5/P4 CAS mutations remove the actual guard, the P7 replay mutation removes 
 - Native migrations `0001`–`0010` are present under `backend/parallel/agent-a-d1/migrations/`; the tracked historical PostgreSQL migration diff is empty.
 - No Agent A import occurs from the active backend composition, and the native layer contains no provider client, interactive transaction statements, ambient environment access, or production logging.
 - The schema retains append-only history, immutable snapshots, legal state families, one attempt per order, accepted-proof uniqueness, and metadata-only private-proof storage. Telegram and `d1-admission` concerns remain separate.
-- Central verification `python3 archive-extras/development/scripts/verify_project.py` completed **exit `0`**: **202/202 project**, **496/496 backend**, **1/1 public-browser**, **11/11 checkout-browser**, **3/3 package-browser**, and npm audit **0 vulnerabilities**. Log: `/tmp/agent-a-final-central-v2.log`; exit sentinel: `/tmp/agent-a-final-central-v2.exit`. This is local verification, not hosted acceptance.
+- Follow-up central verification `python3 archive-extras/development/scripts/verify_project.py` completed **exit `0`** in the shared worktree: **202/202 project**, **498/498 backend**, **1/1 public-browser**, **11/11 checkout-browser**, **3/3 package-browser**, and npm audit **0 vulnerabilities**. Log: `/tmp/agent-a-followup-central.log`; exit sentinel: `/tmp/agent-a-followup-central.exit`. The isolated scoped tree separately passed **48/48** focused tests, **44/44** native tests, **4/4** browser tests, and TypeScript. These are local verification results, not hosted acceptance.
 - Final scans covered **32 Agent A text files** with **0 credential/private-material findings**, no debug markers or mutation sentinels, no active Agent A imports outside the native layer, no native ambient/provider/interactive-transaction statements, no tracked historical migration diff, no unrelated staged files, and a clean `git diff --check`. Publication remains a separate gate; the broader pre-existing worktree is not represented as clean.
-- Local review leaves two explicit parity decisions open: the existing PostgreSQL P6 confirmation adapter does not forward the exact code/amount fields required by the native command, and the native mobile `CHECK` is stricter than the historical PostgreSQL constraint. No historical schema or PostgreSQL route was changed to hide either difference. Pre-existing `runtime/` asset changes are outside this Agent A patch and remain a separate ownership review.
+- The P6 exact-code/amount adapter item is implemented and covered by focused HTTP/Worker/browser tests. The native mobile `CHECK` is intentionally stricter than the unchanged historical PostgreSQL constraint and is recorded as deliberate non-parity, not owner-approved schema parity; any PG tightening requires a separate forward migration and owner review. Pre-existing `runtime/` asset changes are outside this Agent A patch and remain a separate ownership review.
 - Hosted D1/Worker behavior, distributed concurrency, real providers/Telegram, deployment, restore, and owner acceptance remain unproved.

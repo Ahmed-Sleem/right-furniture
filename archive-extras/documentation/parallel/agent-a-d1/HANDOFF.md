@@ -21,15 +21,15 @@ The temporary `development/working-docs/thinking/` checklist and unrelated pre-e
 
 ## Verified local results
 
-- Native D1 glob: **36/36 passed**.
+- Native D1 glob: **44/44 passed** in the isolated checkpoint-plus-follow-up tree.
 - Focused orders/P4 suites: **11/11 passed**; focused card suite: **6/6 passed**.
 - TypeScript `npm run check`: exit **0**.
-- Deliberate mutation matrix: **21/21 caught**, exact byte restoration, and green focused reruns.
-- An isolated base-commit-plus-Agent-A copy also passed **36/36** tests and TypeScript, without the unrelated shared worktree changes.
-- Central verification passed twice with exit **0**: **202/202 project**, **496/496 backend**, **1/1 public-browser**, **11/11 checkout-browser**, **3/3 package-browser**, and **0 npm audit vulnerabilities**.
+- Deliberate mutation matrices: the earlier **21/21** native cases and the follow-up **13/13** exact-match cases were caught, with byte-for-byte restoration and green focused reruns.
+- The isolated checkpoint-plus-follow-up copy passed **48/48** focused P6/P8/admin/worker tests, **44/44** native D1 tests, **4/4** browser tests, and TypeScript, without the unrelated shared worktree changes.
+- Follow-up full verification in the shared worktree exited `0`: **202/202 project**, **498/498 backend**, **1/1 public-browser**, **11/11 checkout-browser**, **3/3 package-browser**, and **0 npm audit vulnerabilities**. Log: `/tmp/agent-a-followup-central.log`.
 - Agent A credential/private-material scan: **0 findings**. No active composition import, tracked historical PostgreSQL migration diff, staged unrelated files, or debug markers were found.
 
-Local logs used during verification were `/tmp/agent-a-final-central-v2.log` and `/tmp/agent-a-final-central-v3.log`; the results are recorded here and in `EVIDENCE.md`, while the temporary logs are not committed.
+Earlier local logs were `/tmp/agent-a-final-central-v2.log` and `/tmp/agent-a-final-central-v3.log`; the follow-up log is `/tmp/agent-a-followup-central.log`. Results are recorded here and in `EVIDENCE.md`, while temporary logs are not committed.
 
 ## Leader next steps
 
@@ -40,9 +40,9 @@ Local logs used during verification were `/tmp/agent-a-final-central-v2.log` and
 
 ## Open gates for the leader
 
-- The existing PostgreSQL P6 confirmation adapter forwards only its confirmation boolean; it does not forward the exact code/amount fields required by the native command.
-- Native mobile checks restrict Egyptian prefixes to `10`, `11`, `12`, and `15`; the historical PostgreSQL table constraint is broader. This needs an explicit parity decision.
-- The exhaustive guard/parity matrix remains open; the executed 21-case matrix is representative, not exhaustive.
+- Follow-up resolved the PostgreSQL P6 adapter's exact-code/amount forwarding and guarded binding; native tests and the affected HTTP/Worker/browser callers pass.
+- Native mobile checks restrict Egyptian prefixes to `10`, `11`, `12`, and `15`; the historical PostgreSQL table constraint is broader and unchanged. This is documented deliberate non-parity, not owner-approved schema parity; any PG tightening needs a separate forward migration and owner review.
+- The exhaustive guard/parity matrix remains open; the executed 21-case and 13-case matrices are representative, not exhaustive.
 - Pre-existing `runtime/` hashed-asset changes are outside this handoff and need separate ownership review.
 - Hosted D1/Worker behavior, distributed concurrency, real providers/Telegram, deployment/restore, and owner acceptance remain unproved.
 

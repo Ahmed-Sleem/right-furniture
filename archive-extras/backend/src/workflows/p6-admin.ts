@@ -112,6 +112,7 @@ export function createP6AdminRequestHandler(
         const result = await dependencies.workflow.confirmInstapay(
           requireUuid(context.req.param("attemptId"), "payment attempt ID"), input.expectedRevision,
           { actorId: actor.actorId, requestId: context.get("requestId") },
+          { transferCode: input.transferCode, amountPiastres: input.amountPiastres },
         );
         return context.json({ data: { payment_state: result.paymentState, revision: result.revision }, request_id: context.get("requestId") });
       } catch (error) {

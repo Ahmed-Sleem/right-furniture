@@ -155,7 +155,7 @@ test("P6 protected proof read/review reuses the P3 shell, requires external reco
     assert.deepEqual(new Uint8Array(await proof.arrayBuffer()), p6Png());
 
     assert.equal((await node(adminRequest(assertion, `${path}/confirm`, { expected_revision: 2 }))).status, 400);
-    const confirmed = await node(adminRequest(assertion, `${path}/confirm`, { expected_revision: 2, external_match_confirmed: true }));
+    const confirmed = await node(adminRequest(assertion, `${path}/confirm`, { expected_revision: 2, external_match_confirmed: true, transfer_code: "RF-SYNTHETIC-TRANSFER-0001", amount_piastres: 350000 }));
     assert.equal(confirmed.status, 200);
     assert.deepEqual((await confirmed.json() as { data: unknown }).data, { payment_state: "paid", revision: 3 });
     const after = await store.database.query<{ payment_state: string; status: string }>(`SELECT payment_state, status FROM orders WHERE id = '${P6_ORDER_ID}';`);

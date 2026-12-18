@@ -87,7 +87,7 @@ test("P8 maps only current P4–P6 protected reads and commands to bounded same-
   for (const kind of ["order_contact", "order_confirm", "order_complete"] as const) {
     assert.equal(p8AdminCommandRequest({ kind, orderId: ID, expectedRevision: 3 }, { csrfToken: CSRF }).path, `/api/v1/admin/orders/${ID}/${kind.replace("order_", "")}`);
   }
-  assert.deepEqual(p8AdminCommandRequest({ kind: "instapay_confirm", attemptId: ID, expectedRevision: 3, externalMatchConfirmed: true }, { csrfToken: CSRF }).body, { expected_revision: 3, external_match_confirmed: true });
+  assert.deepEqual(p8AdminCommandRequest({ kind: "instapay_confirm", attemptId: ID, expectedRevision: 3, externalMatchConfirmed: true, transferCode: "RF-EXACT+CODE", amountPiastres: 3590000 }, { csrfToken: CSRF }).body, { expected_revision: 3, external_match_confirmed: true, transfer_code: "RF-EXACT+CODE", amount_piastres: 3590000 });
   assert.deepEqual(p8AdminCommandRequest({ kind: "instapay_reject", attemptId: ID, expectedRevision: 3, reason: "No matching transfer" }, { csrfToken: CSRF }).body, { expected_revision: 3, rejection_reason: "No matching transfer" });
   assert.deepEqual(p8AdminCommandRequest({ kind: "consultation_note", consultationId: ID, expectedRevision: 3, note: "Call after lunch" }, { csrfToken: CSRF }), {
     method: "POST",

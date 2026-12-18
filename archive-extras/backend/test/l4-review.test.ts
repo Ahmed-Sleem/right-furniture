@@ -15,6 +15,8 @@ import { pgliteExecutor } from "./support/pglite.js";
 type Store = Awaited<ReturnType<typeof createP6SyntheticStore>>;
 const base = "/api/v1/admin/instapay/attempts";
 const code = "RF-SYNTHETIC-TRANSFER-0001";
+const externalMatch = { transferCode: code, amountPiastres: 350000 };
+const confirmationBody = (expectedRevision: number) => ({ expected_revision: expectedRevision, external_match_confirmed: true, transfer_code: code, amount_piastres: 350000 });
 const fields = ["attempt_id", "order_id", "reference", "order_status", "revision", "transfer_code", "expected_amount_piastres", "currency", "payment_state", "created_at", "has_proof", "can_confirm", "can_reject"].sort();
 const orderId = (n: number) => `20000000-0000-7000-8000-${String(n).padStart(12, "0")}`;
 const attemptId = (n: number) => `30000000-0000-7000-8000-${String(n).padStart(12, "0")}`;
@@ -209,9 +211,40 @@ test("L4 review projection and mutation agree: explicit match/revision required 
     const node = createNodeP6AdminHandler(TEST_ADMIN_SECURITY_INPUT, { workflow: store.workflow }, { admin: { assertionVerifier: access.verifier, now: () => P6_NOW } });
     const detail = await store.workflow.getReviewAttempt(P6_ATTEMPT_ID);
     assert.equal(detail.canConfirm, true); assert.equal(detail.canReject, true);
-    for (const body of [{ expected_revision: 2 }, { expected_revision: 2, external_match_confirmed: false }]) assert.equal((await node(request(`${base}/${P6_ATTEMPT_ID}/confirm`, token, body))).status, 400);
-    assert.equal((await node(request(`${base}/${P6_ATTEMPT_ID}/confirm`, token, { expected_revision: 1, external_match_confirmed: true }))).status, 409);
-    assert.equal((await node(request(`${base}/${P6_ATTEMPT_ID}/confirm`, token, { expected_revision: detail.revision, external_match_confirmed: true }))).status, 200);
+    const beforeMatchAttempts = await snapshot(store);
+    const validMatch = { transfer_code: code, amount_piastres: 350000 };
+    for (const body of [
+      { expected_revision: 2 },
+      { expected_revision: 2, external_match_confirmed: true },
+      { expected_revision: 2, external_match_confirmed: true, amount_piastres: 350000 },
+      { expected_revision: 2, external_match_confirmed: true, transfer_code: code },
+      { expected_revision: 2, external_match_confirmed: false, ...validMatch },
+      { expected_revision: 2, external_match_confirmed: true, transfer_code: "bad code", amount_piastres: 350000 },
+      { expected_revision: 2, external_match_confirmed: true, transfer_code: code, amount_piastres: 0 },
+      { expected_revision: 2, external_match_confirmed: true, transfer_code: code, amount_piastres: 1.5 },
+    ]) {
+      assert.equal((await node(request(`${base}/${P6_ATTEMPT_ID}/confirm`, token, body))).status, 400);
+      assert.equal(await snapshot(store), beforeMatchAttempts);
+    }
+    for (const body of [
+      { expected_revision: 2, external_match_confirmed: true, transfer_code: "RF-WRONG-CODE", amount_piastres: 350000 },
+      { expected_revision: 2, external_match_confirmed: true, transfer_code: code, amount_piastres: 349999 },
+    ]) {
+      assert.equal((await node(request(`${base}/${P6_ATTEMPT_ID}/confirm`, token, body))).status, 422);
+      assert.equal(await snapshot(store), beforeMatchAttempts);
+    }
+    const actor = { actorId: "staff-synthetic", requestId: "rf_reviewmatch00001" };
+    for (const match of [
+      { transferCode: "RF-WRONG-CODE", amountPiastres: 350000 },
+      { transferCode: code, amountPiastres: 349999 },
+    ]) {
+      await assert.rejects(() => store.workflow.confirmInstapay(P6_ATTEMPT_ID, detail.revision, actor, match), /invalid_transition/u);
+      assert.equal(await snapshot(store), beforeMatchAttempts);
+    }
+    await assert.rejects(() => store.workflow.confirmInstapay(P6_ATTEMPT_ID, detail.revision, actor, { transferCode: code, amountPiastres: 0 }), /invalid_submission/u);
+    assert.equal(await snapshot(store), beforeMatchAttempts);
+    assert.equal((await node(request(`${base}/${P6_ATTEMPT_ID}/confirm`, token, confirmationBody(1)))).status, 409);
+    assert.equal((await node(request(`${base}/${P6_ATTEMPT_ID}/confirm`, token, confirmationBody(detail.revision)))).status, 200);
     const paid = await store.workflow.getReviewAttempt(P6_ATTEMPT_ID);
     assert.equal(paid.paymentState, "paid"); assert.equal(paid.revision, 3); assert.equal(paid.orderStatus, "new"); assert.equal(paid.hasProof, true); assert.equal(paid.canConfirm, false); assert.equal(paid.canReject, false);
     assert.equal((await store.workflow.listReviewAttempts(parseP6ReviewInput({}))).items.length, 0);
@@ -231,7 +264,7 @@ test("L4 unmatched legacy NULL codes cannot confirm, but accepted evidence can b
     assert.equal(detail.transferCode, null); assert.equal(detail.canConfirm, false); assert.equal(detail.canReject, true); assert.equal(detail.hasProof, true);
     const before = await snapshot(store);
     const actor = { actorId: "staff-synthetic", requestId: "rf_reviewlegacy00001" };
-    await assert.rejects(() => store.workflow.confirmInstapay(attemptId(2), detail.revision, actor), /invalid_transition/u);
+    await assert.rejects(() => store.workflow.confirmInstapay(attemptId(2), detail.revision, actor, externalMatch), /invalid_transition/u);
     assert.equal(await snapshot(store), before);
     await store.workflow.rejectInstapay(attemptId(2), detail.revision, "Unmatched synthetic legacy proof", actor);
     const rejected = await store.workflow.getReviewAttempt(attemptId(2));
@@ -242,8 +275,56 @@ test("L4 unmatched legacy NULL codes cannot confirm, but accepted evidence can b
       VALUES ('90000000-0000-7000-8000-888888888888', $1, 'proof/synthetic-reserved-not-accepted', 'image/png', 58, 2, 2, $2, 'reserved')`, [attemptId(3), "a".repeat(64)]);
     const missing = await store.workflow.getReviewAttempt(attemptId(3));
     assert.equal(missing.canConfirm, false); assert.equal(missing.canReject, false); assert.equal(missing.hasProof, false);
-    await assert.rejects(() => store.workflow.confirmInstapay(attemptId(3), 0, actor), /invalid_transition/u);
+    await assert.rejects(() => store.workflow.confirmInstapay(attemptId(3), 0, actor, externalMatch), /invalid_transition/u);
     await assert.rejects(() => store.workflow.rejectInstapay(attemptId(3), 0, "No proof", actor), /invalid_transition/u);
+  } finally { await store.database.close(); }
+});
+
+test("L4 confirmation binds the exact match in SQL as well as in the workflow guard", async () => {
+  const store = await createP6SyntheticStore();
+  try {
+    await acceptProof(store);
+    const before = await snapshot(store);
+    const executor = pgliteExecutor(store.database);
+    const inconsistentRead = new P6ProofRepository({
+      async exec(script) { await executor.exec(script); },
+      async query<Row extends Record<string, unknown>>(statement: string, values?: readonly unknown[]) {
+        const result = await executor.query<Row>(statement, values);
+        if (!statement.includes("FOR UPDATE OF a, o")) return result;
+        // Simulate a stale/corrupt read: the workflow sees the submitted match,
+        // while the guarded UPDATE still sees the persisted different code.
+        return { rows: result.rows.map((row) => ({ ...row, manual_reference: "RF-EXTERNAL-MATCH" }) as Row) };
+      },
+    });
+    await assert.rejects(() => inconsistentRead.confirmInstapay(
+      P6_ATTEMPT_ID, 2, { actorId: "staff-synthetic", requestId: "rf_review_sqlmatch" },
+      { transferCode: "RF-EXTERNAL-MATCH", amountPiastres: 350000 },
+    ), /revision_conflict/u);
+    assert.equal(await snapshot(store), before);
+  } finally { await store.database.close(); }
+});
+
+test("L4 confirmation binds the exact amount in SQL when a stale projection differs", async () => {
+  const store = await createP6SyntheticStore();
+  try {
+    await acceptProof(store);
+    const before = await snapshot(store);
+    const executor = pgliteExecutor(store.database);
+    const inconsistentRead = new P6ProofRepository({
+      async exec(script) { await executor.exec(script); },
+      async query<Row extends Record<string, unknown>>(statement: string, values?: readonly unknown[]) {
+        const result = await executor.query<Row>(statement, values);
+        if (!statement.includes("FOR UPDATE OF a, o")) return result;
+        // Keep the projection internally consistent, but make its amount differ
+        // from the persisted row so only the SQL amount predicate can stop the write.
+        return { rows: result.rows.map((row) => ({ ...row, amount_piastres: "349999", total_piastres: "349999" }) as Row) };
+      },
+    });
+    await assert.rejects(() => inconsistentRead.confirmInstapay(
+      P6_ATTEMPT_ID, 2, { actorId: "staff-synthetic", requestId: "rf_review_sqlamount" },
+      { transferCode: code, amountPiastres: 349999 },
+    ), /revision_conflict/u);
+    assert.equal(await snapshot(store), before);
   } finally { await store.database.close(); }
 });
 

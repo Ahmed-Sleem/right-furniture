@@ -12,10 +12,10 @@ This is a design/traceability matrix, not evidence that a remote migration or ho
 | 0001 orders | Status and payment method/state families must agree | compound `CHECK` for COD, InstaPay, and dormant card states | schema negative tests | LOCAL |
 | 0001 orders | Indexed customer and status/created-at history | customer/created-at and status/created-at indexes plus analytics leading-date covering index | keyset and query-plan tests | LOCAL |
 | 0001 order_lines | Order FK; immutable product/variant/label/price/quantity/catalogue snapshots | FK, checks, append-only update/delete trigger | create/rollback/immutability tests | LOCAL |
-| 0001 order_lines | Quantity 1–20 and nonnegative unit price | strict integer checks | boundary tests | PLANNED |
+| 0001 order_lines | Quantity 1–20 and nonnegative unit price | strict integer checks | boundary tests | LOCAL |
 | 0001 order_events | Append-only order event with actor/request/note/time | FK and append-only trigger | event/audit atomicity tests | LOCAL |
 | 0001 payment_attempts | Order FK; method/amount/currency/state consistency | FK, unique attempt per order, method/state checks | create and transition tests | LOCAL |
-| 0001 payment_attempts | Unique manual, merchant, provider order/intention/transaction identifiers when present | unique constraints/indexes; nulls remain distinct | collision/correlation tests | PLANNED |
+| 0001 payment_attempts | Unique manual, merchant, provider order/intention/transaction identifiers when present | unique constraints/indexes; nulls remain distinct | collision/correlation tests | LOCAL |
 | 0001 payment_attempts | Capability version nonnegative; expiry/consumed metadata bounded | integer checks and command guards | capability tests | LOCAL |
 | 0001 payment_callbacks | Paymob-only callback metadata, digest, verification/decision; no raw body | FK, provider check, payload digest checks, append-only trigger | dormant P7 schema tests | LOCAL |
 | 0001 payment_callbacks | Unique provider/event identity when supplied | partial unique index | replay test | LOCAL |
@@ -24,7 +24,7 @@ This is a design/traceability matrix, not evidence that a remote migration or ho
 | 0001 consultations | Unique reference; optional customer FK; immutable source/product/contact snapshots | FK, unique reference, snapshot trigger | consultation tests | LOCAL |
 | 0001 consultations | Lifecycle family and nonnegative revision | lifecycle check and revision check | transition tests | LOCAL |
 | 0001 appointments | Request FK; start/end ordering; active/cancelled state | FK and check constraints | appointment boundary tests | LOCAL |
-| 0001 appointments | At most one active appointment per consultation | partial unique index | concurrent booking test | PLANNED |
+| 0001 appointments | At most one active appointment per consultation | partial unique index | concurrent booking test | LOCAL |
 | 0001 activities | Append-only consultation activity | FK and append-only trigger | activity/audit tests | LOCAL |
 | 0001 subscribers | Unique canonical mobile, first/last times, positive count, source/copy version | unique mobile and strict checks | subscriber/replay tests | LOCAL |
 | 0001 audit | Append-only actor/action/entity/request/safe metadata | append-only trigger; JSON text safe metadata | audit atomicity/immutability tests | LOCAL |
@@ -79,22 +79,20 @@ This is a design/traceability matrix, not evidence that a remote migration or ho
 | Telegram delivery/receipt/recovery/handoff tables and functions | Separate A2/T0–T3 scope; no claim of completion in A1. |
 | Private proof bytes, object fences, image inspection, staff file viewer | Not selected for the current Telegram target; no file store or byte persistence added here. |
 | `d1-admission` request budgets | Separate existing concern; not copied into business migrations. |
-| P6 confirmation HTTP adapter | Native `confirmInstapay` requires explicit exact transfer code and amount. The existing PG schema/adapter currently forwards only `external_match_confirmed:true`; native tests prove the native guard, but PG adapter forwarding remains an open parity fix outside this source-only patch. |
-| Mobile `CHECK` | Native tables restrict Egyptian prefixes to `10`, `11`, `12`, and `15`, matching the shared validator; the historical PG table check is broader (`^\\+20[0-9]{10}$`). This is an explicit parity decision, not silently approved or “fixed” by editing the historical migration. |
+| P6 confirmation HTTP adapter | Resolved in this follow-up: native and PostgreSQL HTTP/command paths require explicit exact transfer code and positive safe-integer amount, forward both fields, and bind them in the guarded update. Wrong/missing/malformed matches fail without writes; historical migrations are unchanged. |
+| Mobile `CHECK` | Documented deliberate non-parity: native tables restrict Egyptian prefixes to `10`, `11`, `12`, and `15`, matching the shared validator; the historical PG table check is broader (`^\\+20[0-9]{10}$`) and remains unchanged. This draft does not claim identical PG accepted domains or owner approval; PostgreSQL tightening requires a separate forward migration and owner review. |
 | Hosted Free quotas, CPU, PITR, independent encrypted backup, real provider/Telegram/owner acceptance | Explicitly unproved and gated to later A5–A9/owner work. |
 
 ## E. Current local evidence and remaining coverage gaps
 
-The 36-test native Miniflare/D1 glob and 21-case focused mutation matrix at the 2026-12-17 checkpoint directly exercise the schema constraints, representative legal/illegal transitions, atomic commands, replay/conflict/rollback behavior, malformed-input/no-write boundaries, keyset projections, analytics, P6 reconciliation, and the P7 callback cases described in [EVIDENCE.md](EVIDENCE.md). In particular, the P5/P4 same-timestamp CAS tests and P6/P7 revision/replay/outcome-binding tests are executed tests, not source-only assertions.
+The 44-test native Miniflare/D1 glob and the follow-up 13-case exact-match mutation matrix directly exercise the schema constraints, legal/illegal transitions, atomic commands, replay/conflict/rollback behavior, malformed-input/no-write boundaries, keyset projections, analytics, P6 reconciliation, and P7 callback cases described in [EVIDENCE.md](EVIDENCE.md). The eight boundary cases additionally cover quantity/unit-price limits, every correlation identifier, concurrent appointment/attempt winners, complete order/payment/consultation/proof transition matrices, snapshot/instruction/callback drift, and the P6 queue query plan. The earlier 21-case matrix remains valid historical evidence. These are executed local tests, not hosted assertions.
 
-The following items remain `PLANNED` or otherwise require additional evidence; they are not silently treated as complete:
+The following items remain open or require additional evidence; they are not silently treated as complete:
 
-- quantity/unit-price boundary cases and every unique manual/merchant/provider correlation identifier;
-- concurrent active-appointment booking and concurrent one-attempt-per-order creation;
-- the complete order, payment, consultation, and dormant-card state-pair matrices;
-- direct negative coverage for consultation snapshot mutation, manual-instruction method/JSON shape, and callback append-only update/delete;
-- the P6 review-queue query plan and any hosted/distributed concurrency rehearsal;
-- the existing PG P6 confirmation adapter's exact-code/amount forwarding and the native-versus-PG mobile `CHECK` decision;
+- exhaustive guard/parity coverage beyond the executed mutation matrices;
+- hosted/distributed concurrency rehearsal; the local concurrent tests are not hosted proof;
 - separate ownership review of pre-existing `runtime/` hashed-asset changes; no Agent A runtime asset edit is included.
+
+The P6 adapter forwarding item is resolved in this follow-up. The native-versus-PG mobile `CHECK` difference is intentionally documented non-parity, not an unfinished native test: the historical PG migration remains unchanged, and any PG tightening requires a separate forward migration and owner review.
 
 Sections B and C are implementation/traceability tables; their local command coverage is summarized here, while the gaps above remain open. Hosted D1/Worker behavior, real providers/Telegram, deployment, restore, and owner acceptance remain separate gates.

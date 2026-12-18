@@ -137,7 +137,10 @@ export function p8AdminCommandRequest(command: P8AdminCommand, options: P8AdminC
       return mutation(`/api/v1/admin/orders/${command.orderId}/cod/confirm-collected`, { expected_revision: revision, collection_confirmed: true, ...safeOptionalNote(command.note) }, options.csrfToken);
     case "instapay_confirm": {
       assertP8Uuid(command.attemptId, "payment attempt ID");
-      const body = { expected_revision: revision, external_match_confirmed: command.externalMatchConfirmed };
+      const body = {
+        expected_revision: revision, external_match_confirmed: command.externalMatchConfirmed,
+        transfer_code: command.transferCode, amount_piastres: command.amountPiastres,
+      };
       parseP6Confirmation(body);
       return mutation(`/api/v1/admin/instapay/attempts/${command.attemptId}/confirm`, body, options.csrfToken);
     }

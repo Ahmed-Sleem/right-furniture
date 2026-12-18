@@ -58,7 +58,7 @@ export type P8AdminCommand =
   | ({ readonly kind: "order_contact" | "order_confirm" | "order_complete"; readonly orderId: string; readonly expectedRevision: number } & P8OptionalNote)
   | { readonly kind: "order_cancel"; readonly orderId: string; readonly expectedRevision: number; readonly reason: string }
   | ({ readonly kind: "cod_confirm_collected"; readonly orderId: string; readonly expectedRevision: number } & P8OptionalNote)
-  | { readonly kind: "instapay_confirm"; readonly attemptId: string; readonly expectedRevision: number; readonly externalMatchConfirmed: true }
+  | { readonly kind: "instapay_confirm"; readonly attemptId: string; readonly expectedRevision: number; readonly externalMatchConfirmed: true; readonly transferCode: string; readonly amountPiastres: number }
   | { readonly kind: "instapay_reject"; readonly attemptId: string; readonly expectedRevision: number; readonly reason: string }
   | ({ readonly kind: "consultation_contact" | "consultation_complete"; readonly consultationId: string; readonly expectedRevision: number } & P8OptionalNote)
   | { readonly kind: "consultation_note"; readonly consultationId: string; readonly expectedRevision: number; readonly note: string }

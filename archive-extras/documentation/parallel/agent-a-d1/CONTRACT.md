@@ -66,7 +66,7 @@ The command API returns domain values and errors, not raw D1 rows. Typical error
 - Consultation lifecycle follows `requested → contacting → follow_up → booked → completed → closed_won/closed_lost`, with the existing early-lost paths. Booking requires an active appointment in the same atomic command. Appointments have one active row per request and valid start/end ordering.
 - Staff mutations require expected revisions and append activity/audit in the same command. Queries are bounded keyset pages; customer history is bounded.
 - Runtime callers that bypass TypeScript shapes must still receive stable domain errors for arrays, nulls, missing fields, and non-string cursor/search values; malformed submissions perform no writes.
-- Native mobile checks restrict Egyptian prefixes to `10`, `11`, `12`, and `15`, matching the shared validator. The historical PostgreSQL table constraint is broader; that difference remains an explicit parity decision and the historical migration was not edited.
+- Native mobile checks restrict Egyptian prefixes to `10`, `11`, `12`, and `15`, matching the shared validator. This is the intentional source-only D1 rule; the historical PostgreSQL table constraint remains broader and unchanged. The difference is documented as deliberate non-parity, not owner approval; any PostgreSQL tightening requires a separate forward migration and owner review.
 
 ### P5 catalogue, orders, and payments
 
@@ -83,7 +83,7 @@ The command API returns domain values and errors, not raw D1 rows. Typical error
 - Reservation consumes exactly the expected version and unexpired awaiting-proof state, updates the order revision, and inserts reserved metadata atomically. A retry with the same idempotency context returns only the original safe reservation/acceptance result; changed content or an expired/consumed capability fails closed.
 - Finalization requires the reserved proof and matching metadata, then moves attempt/order to `awaiting_manual_check`. Abandonment is limited to a known reserved state and returns to awaiting proof without deleting history.
 - Accepted proof metadata is immutable and at most one accepted proof exists per attempt. A1 stores metadata only; no bytes are read or written.
-- Staff review/search is protected by the later composition adapter. Paid/rejected requires `awaiting_manual_check`, expected order revision, and the existing external exact-code plus exact-amount reconciliation rule. The native confirmation command requires those match fields explicitly. The existing PostgreSQL HTTP adapter currently forwards only its confirmation boolean, so that adapter parity remains an open follow-up; no PG route was changed in this Agent A slice. A proof or delivery acknowledgement never itself marks payment paid.
+- Staff review/search is protected by the later composition adapter. Paid/rejected requires `awaiting_manual_check`, expected order revision, and the existing external exact-code plus exact-amount reconciliation rule. Both the native command and the PostgreSQL HTTP adapter now require and forward explicit exact transfer code and positive safe-integer amount; the guarded SQL update binds both values. A proof or delivery acknowledgement never itself marks payment paid.
 
 ### Dormant P7 card state
 

@@ -20,7 +20,7 @@ async function noPageOverflow(page: Page) { assert.equal(await page.evaluate(() 
 async function accepted(f: Awaited<ReturnType<typeof createL5BrowserFixture>>, key: string, image: Uint8Array = l5BrowserPng()) {
   const receipt = await f.fixture.order("instapay", key); assert.equal(receipt.response.status, 201);
   await f.fixture.workflow.submitProof(receipt.receipt.instapay!.proof_upload!.capability, [image]);
-  const attempt = (await f.fixture.database.query<{ id: string; order_id: string }>("SELECT id,order_id FROM payment_attempts WHERE manual_reference=$1", [receipt.receipt.instapay!.transfer_code])).rows[0]!;
+  const attempt = (await f.fixture.database.query<{ id: string; order_id: string; amount_piastres: number }>("SELECT id,order_id,amount_piastres FROM payment_attempts WHERE manual_reference=$1", [receipt.receipt.instapay!.transfer_code])).rows[0]!;
   return { ...attempt, code: receipt.receipt.instapay!.transfer_code!, reference: receipt.receipt.reference };
 }
 async function openAttempt(page: Page, id: string) { await activate(page, button(page, `View attempt ${id}`)); await state(page, "attempt_detail"); }
@@ -59,9 +59,9 @@ test("L5 browser enforces real HTTPS cookies, protected assets, header CSP and d
     assert.equal(await page.evaluate(() => "rfUnexpectedInline" in window || "rfUnexpectedHandler" in window), false);
     const violations = await page.evaluate(() => (window as unknown as { rfBrowserObservations: { violations: string[] } }).rfBrowserObservations.violations);
     for (const directive of ["script-src-elem", "script-src-attr", "img-src", "connect-src"]) assert.ok(violations.includes(directive), directive);
-    const csrfDenied = await page.evaluate(async (id) => {
-      const response = await fetch(`/api/v1/admin/instapay/attempts/${id}/confirm`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ expected_revision: 2, external_match_confirmed: true }) }); return response.status;
-    }, record.id);
+    const csrfDenied = await page.evaluate(async (attempt) => {
+      const response = await fetch(`/api/v1/admin/instapay/attempts/${attempt.id}/confirm`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ expected_revision: 2, external_match_confirmed: true, transfer_code: attempt.code, amount_piastres: attempt.amount_piastres }) }); return response.status;
+    }, record);
     assert.equal(csrfDenied, 403); assert.equal(f.wire.at(-1)!.hasCookie, true); assert.equal(f.wire.at(-1)!.hasCsrf, false);
     assert.deepEqual(pageErrors, []); assert.deepEqual(f.errors, []); assert.deepEqual(await f.fixture.state(), before);
     f.controls.assertion = await f.access.issueAssertion({ email: "outsider@example.test" });
