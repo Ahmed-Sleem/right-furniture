@@ -78,6 +78,7 @@ export class D1TelegramDeliveryLedger implements TelegramDeliveryPort {
         ) RETURNING event_id, destination, part, kind, content, lease_id;`, [lease, until, until, target, event, event, now, withDocument ? 1 : 0, event, now, now]),
       statement(this.database, `UPDATE telegram_destinations SET next_send_at = ? WHERE destination = ? AND EXISTS (
         SELECT 1 FROM telegram_delivery_parts WHERE destination = ? AND state = 'sending' AND lease_id = ?
+          AND EXISTS (SELECT 1 FROM telegram_sendable_events s WHERE s.event_id=telegram_delivery_parts.event_id)
       );`, [next, target, target, lease]),
     ]);
     const rows = resultRows(results[1]);
@@ -106,10 +107,12 @@ export class D1TelegramDeliveryLedger implements TelegramDeliveryPort {
     const results = await batch(this.database, [
       statement(this.database, `UPDATE telegram_destinations SET next_send_at = max(next_send_at, ?) WHERE destination = ? AND ? = 1 AND EXISTS (
         SELECT 1 FROM telegram_delivery_parts WHERE event_id = ? AND destination = ? AND part = ? AND kind = ? AND state = 'sending' AND lease_id = ?
+          AND EXISTS (SELECT 1 FROM telegram_sendable_events s WHERE s.event_id=telegram_delivery_parts.event_id)
       );`, [cooldown, target, retry === undefined ? 0 : 1, id, target, part.part, part.kind, lease]),
       statement(this.database, `UPDATE telegram_delivery_parts SET state = CASE WHEN attempts = ${POLICY.maxAttempts} AND ? IN ('retry', 'unknown') THEN 'dead' ELSE ? END,
         due_at = ?, lease_id = NULL, lease_until = NULL, message_id = ?, file_id = ?
-        WHERE event_id = ? AND destination = ? AND part = ? AND kind = ? AND state = 'sending' AND lease_id = ? RETURNING part;`,
+        WHERE event_id = ? AND destination = ? AND part = ? AND kind = ? AND state = 'sending' AND lease_id = ?
+          AND EXISTS (SELECT 1 FROM telegram_sendable_events s WHERE s.event_id=telegram_delivery_parts.event_id) RETURNING part;`,
       [decision.state, decision.state, due, decision.messageId, decision.fileId, id, target, part.part, part.kind, lease]),
     ]);
     const rows = resultRows(results[1]);

@@ -1303,3 +1303,16 @@ Only37absent worker-owned files adopted; shared worker PG/P6/P8/UI/global change
 - `documentation/parallel/leader-integration/NATIVE_TELEGRAM_LEDGER.md`: source contract/parity/faults/two ordinary reviews/explicit unclosed A2gates; `REMAINING_WORK_STATUS.md`: grouped9–17further focused sessions to owner-test readiness and4–8+later, uncertainty/approvals/owner time separated, no guarantee.
 
 No active profile/routes/config/dependency/provider/cloud/secret/remote migration/deploy/main merge/formal audit/launch. Receipt/history/recovery/handoff/admission/manual UI/native runtime/resource/primary/cleanup/restore/Free/hosted/phone/owner22 remain tracked; not newly owner-test-ready.
+
+
+## Chunk60 — native Telegram receipt/recovery + safe business-schema registry
+
+Canonical feature/code-owner map: [native receipt/recovery contract](parallel/leader-integration/NATIVE_TELEGRAM_RECEIPT_RECOVERY.md).
+
+- `backend/parallel/agent-a-d1/extensions/0012_telegram_receipt_mode.sql`: native child-first parent+both-FK-child reconstruction/value+count/FK checks/restored indexes+triggers; original private/COD/dormant-card/proof/callback history preserved.0013owns immutable generation/recovery/current+complete views/send/ack/capability guards;0014owns browser-secret scoped challenge/DB clock;0015owns fixed global admission and bounded expired cleanup. Original10A1+0011unchanged.
+- `backend/src/parallel/agent-a-d1/schema{,-manifest,-checkpoints,-upgrade}.ts`: Node-only fixed source checksum/parser/measured exact-schema deltas/explicit contiguous immutable receipt runner, in-batch pre/post equality/FKs, explicit exact-prefix adoption, one-source rollback/multi-source resume/replay. BUSINESS-only, refuses unknown/auth-co-resident schema, no automatic or remote application.
+- `backend/src/parallel/agent-a-d1/telegram-receipt.ts`: capability-bound transient submit/status/reserve/finalize/reconcile/staff recovery and handoff delegation. `telegram-recovery-handoff.ts`: random secret/hash-only storage/scoped DB-paced redeem/post-sign check/atomic bind/prune. Existing native ledger finish now fences superseded ack+cooldown. Reuses shared signer/validators/formatter/transport/policy/native helpers/request lifetime.
+- Native `orders.ts` explicit new-attempt `receiptDelivery: "telegram"`; native `instapay.ts` explicit installed-schema `telegramReceipts: true` review projection+atomic real-evidence mutation; actual funds/exact code+amount remain necessary, no fake private proof. No active routes or selected composition.
+- `backend/test/native-telegram-{schema,receipt,admission}.test.ts`:21tests;31meaningful assertion faults/exact copy restoration/two ordinary reviews. Existing fixture reuses Node-only parser, preserves default10A1behavior and actual disk-reopen options.
+
+Local requested rules/schema milestone complete; full selected A2/native A+B+C application remains gated on atomic initial continuation/capture/manual HTTP/no-file UI/combined schema/operations/resource/primary/Free/cleanup/restore/hosted/phone/owner evidence. No new provider/dependency/remote migration/deploy/secrets/security/main merge/formal audit/launch.

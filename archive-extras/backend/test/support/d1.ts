@@ -11,74 +11,8 @@ const MIGRATIONS = [
   "0010_p6_reconciliation_admission.sql",
 ] as const;
 
-/**
- * Split SQLite statements without splitting trigger bodies. D1's local exec
- * surface is deliberately not used as a fake transaction/migration adapter.
- */
-export function splitSqlStatements(sql: string): string[] {
-  const statements: string[] = [];
-  let start = 0;
-  let quote: string | null = null;
-  let lineComment = false;
-  let blockComment = false;
-  let parentheses = 0;
-  let lastWord = "";
-  let trigger = false;
-  for (let index = 0; index < sql.length; index += 1) {
-    const character = sql[index]!;
-    const next = sql[index + 1];
-    if (lineComment) {
-      if (character === "\n") lineComment = false;
-      continue;
-    }
-    if (blockComment) {
-      if (character === "*" && next === "/") { blockComment = false; index += 1; }
-      continue;
-    }
-    if (quote !== null) {
-      if (character === quote) {
-        if (quote === "'" && next === "'") index += 1;
-        else quote = null;
-      }
-      continue;
-    }
-    if (character === "-" && next === "-") { lineComment = true; index += 1; continue; }
-    if (character === "/" && next === "*") { blockComment = true; index += 1; continue; }
-    if (character === "'" || character === '"' || character === "`") { quote = character; continue; }
-    if (character === "(") parentheses += 1;
-    if (character === ")") parentheses -= 1;
-    if (/[A-Za-z_]/u.test(character)) {
-      let end = index + 1;
-      while (end < sql.length && /[A-Za-z0-9_]/u.test(sql[end]!)) end += 1;
-      lastWord = sql.slice(index, end).toUpperCase();
-      if (lastWord === "TRIGGER") trigger = true;
-      index = end - 1;
-      continue;
-    }
-    if (character === ";" && parentheses === 0 && (!trigger || lastWord === "END")) {
-      statements.push(sql.slice(start, index + 1));
-      start = index + 1;
-      trigger = false;
-      lastWord = "";
-    }
-  }
-  if (sql.slice(start).trim().length > 0) statements.push(sql.slice(start));
-  return statements.map((statement) => stripLeadingComments(statement)).filter((statement) => statement.length > 0);
-}
-
-function stripLeadingComments(statement: string): string {
-  let value = statement.trim();
-  while (value.startsWith("--") || value.startsWith("/*")) {
-    if (value.startsWith("--")) {
-      const newline = value.indexOf("\n");
-      value = newline < 0 ? "" : value.slice(newline + 1).trim();
-    } else {
-      const end = value.indexOf("*/");
-      value = end < 0 ? "" : value.slice(end + 2).trim();
-    }
-  }
-  return value;
-}
+export { splitSqlStatements } from "../../src/parallel/agent-a-d1/schema.js";
+import { splitSqlStatements } from "../../src/parallel/agent-a-d1/schema.js";
 
 export async function applyAgentAD1Migrations(database: D1DatabaseLike): Promise<void> {
   for (const name of MIGRATIONS) {

@@ -15,7 +15,7 @@ import { isP6OrderReference } from "../../workflows/p6-reference.js";
 import type { P6ProofMediaType, P6ProofMetadata } from "../../workflows/p6-image.js";
 import {
   decodeP6ReviewCursor, encodeP6ReviewCursor, isP6ReviewCode, parseP6ReviewInput,
-  p6ReviewEligibility, P6_REVIEW_STATES, type P6ReviewInput, type P6ReviewState,
+  p6ReviewEligibility, p6ReceiptEvidence, P6_REVIEW_STATES, type P6ReviewInput, type P6ReviewState,
   type P6ReviewSummary,
 } from "../../workflows/p6-review.js";
 import type { P5OrderStatus } from "../../workflows/p5-repository.js";
@@ -38,6 +38,8 @@ function isProofMediaType(value: unknown): value is P6ProofMediaType {
 export interface D1InstaPayRepositoryOptions extends D1RepositoryOptions {
   /** Synthetic/test key factory only; the native layer has no object store. */
   readonly objectKeyFactory?: () => string;
+  /** Explicit installed-schema profile, never a fallback or an active UI selector. */
+  readonly telegramReceipts?: true;
 }
 
 export interface D1ProofReservation extends P6ProofMetadata {
@@ -145,6 +147,9 @@ const REVIEW_SELECT = `
   FROM payment_attempts a JOIN orders o ON o.id = a.order_id
 `;
 
+const TELEGRAM_REVIEW_SELECT = REVIEW_SELECT.replace("a.receipt_delivery_mode", `EXISTS(SELECT 1 FROM telegram_current_receipts r JOIN telegram_complete_manifests c
+  ON c.event_id=r.event_id AND c.destination=r.destination WHERE r.payment_attempt_id=a.id AND r.state='accepted') AS telegram_forwarded, a.receipt_delivery_mode`);
+
 function sameMetadata(left: P6ProofMetadata, right: P6ProofMetadata): boolean {
   return left.mediaType === right.mediaType && left.byteSize === right.byteSize
     && left.width === right.width && left.height === right.height
@@ -220,7 +225,7 @@ function reservedProof(proof: StoredProof): D1ReservedProof {
   };
 }
 
-function reviewFromRow(row: ReviewRow): { readonly summary: P6ReviewSummary; readonly createdAt: number } {
+function reviewFromRow(row: ReviewRow, telegram = false): { readonly summary: P6ReviewSummary; readonly createdAt: number } {
   const id = storedUuid(row.id);
   const orderId = storedUuid(row.order_id);
   const reference = stringField(row, "public_reference");
@@ -239,19 +244,22 @@ function reviewFromRow(row: ReviewRow): { readonly summary: P6ReviewSummary; rea
   if (
     !isP6OrderReference(reference) || !(ORDER_STATUSES as readonly string[]).includes(orderStatus)
     || attemptMethod !== "instapay" || paymentMethod !== "instapay" || currency !== "EGP"
-    || receiptMode !== "private" || state !== paymentState
+    || (!telegram ? receiptMode !== "private" : !["private", "telegram"].includes(receiptMode)) || state !== paymentState
     || !(P6_REVIEW_STATES as readonly string[]).includes(state)
     || amount <= 0 || amount !== total || (manualReference !== null && !isP6ReviewCode(manualReference))
     || (row.has_proof !== 0 && row.has_proof !== 1)
   ) throw new D1ServiceUnavailableError();
   const hasProof = row.has_proof === 1;
-  const eligibility = p6ReviewEligibility(state, paymentState, hasProof, manualReference);
+  if (telegram && row.telegram_forwarded !== 0 && row.telegram_forwarded !== 1) throw new D1ServiceUnavailableError();
+  const forwarded = telegram && row.telegram_forwarded === 1;
+  const eligibility = p6ReviewEligibility(state, paymentState, p6ReceiptEvidence(receiptMode, hasProof, forwarded), manualReference);
   return {
     createdAt,
     summary: {
       attemptId: id, orderId, reference, orderStatus: orderStatus as P5OrderStatus, revision,
       transferCode: manualReference, expectedAmountPiastres: amount, currency: "EGP",
       paymentState: state as P6ReviewState, createdAt: reviewIso(createdAt), hasProof,
+      ...(receiptMode === "telegram" ? { telegramReceiptForwarded: forwarded } : {}),
       ...eligibility,
     },
   };
@@ -298,8 +306,11 @@ export class D1InstaPayRepository {
   private readonly now: () => number;
   private readonly idFactory: ((now: number) => string) | undefined;
   private readonly objectKeyFactory: (() => string) | undefined;
+  private readonly telegramReceipts: boolean;
 
   public constructor(private readonly database: D1DatabaseLike, options: D1InstaPayRepositoryOptions = {}) {
+    if (options.telegramReceipts !== undefined && options.telegramReceipts !== true) throw new D1DomainError("service_unavailable");
+    this.telegramReceipts = options.telegramReceipts === true;
     this.now = options.now ?? Date.now;
     this.idFactory = options.idFactory;
     this.objectKeyFactory = options.objectKeyFactory;
@@ -725,11 +736,11 @@ export class D1InstaPayRepository {
       clauses.push("(a.created_at < ? OR (a.created_at = ? AND a.id < ?))");
     }
     values.push(input.limit + 1);
-    const rows = await query<ReviewRow>(this.database, `${REVIEW_SELECT}
+    const rows = await query<ReviewRow>(this.database, `${this.telegramReceipts ? TELEGRAM_REVIEW_SELECT : REVIEW_SELECT}
       WHERE ${clauses.join(" AND ")}
       ORDER BY a.created_at DESC, a.id DESC LIMIT ?;
     `, values);
-    const projected = rows.slice(0, input.limit).map(reviewFromRow);
+    const projected = rows.slice(0, input.limit).map((row) => reviewFromRow(row, this.telegramReceipts));
     const last = projected.at(-1);
     const rawLast = rows[input.limit - 1];
     if (rows.length > input.limit && last !== undefined && rawLast !== undefined) {
@@ -747,11 +758,11 @@ export class D1InstaPayRepository {
     let attemptId: string;
     try { attemptId = requireUuid(attemptIdValue); }
     catch (error) { return invalidSubmission(error); }
-    const rows = await query<ReviewRow>(this.database, `${REVIEW_SELECT}
+    const rows = await query<ReviewRow>(this.database, `${this.telegramReceipts ? TELEGRAM_REVIEW_SELECT : REVIEW_SELECT}
       WHERE a.id = ? AND a.method = 'instapay' AND o.payment_method = 'instapay';`, [attemptId]);
     if (rows.length === 0) throw new D1DomainError("not_found");
     if (rows.length !== 1) throw new D1ServiceUnavailableError();
-    return reviewFromRow(rows[0]!).summary;
+    return reviewFromRow(rows[0]!, this.telegramReceipts).summary;
   }
 
   /** Internal metadata lookup only; no locator, bytes, object read, URL, or staff file response. */
@@ -792,6 +803,14 @@ export class D1InstaPayRepository {
     return await this.reviewInstapay(attemptId, expectedRevision, "rejected", context, undefined, normalized);
   }
 
+  private reviewEvidence(alias: "a" | "payment_attempts"): string {
+    const proof = `EXISTS(SELECT 1 FROM proof_objects p WHERE p.payment_attempt_id=${alias}.id AND p.state='accepted')`;
+    const privateEvidence = `(${alias}.receipt_delivery_mode='private' AND ${proof})`;
+    return !this.telegramReceipts ? privateEvidence : `(${privateEvidence} OR (${alias}.receipt_delivery_mode='telegram' AND NOT ${proof}
+      AND EXISTS(SELECT 1 FROM telegram_current_receipts r JOIN telegram_complete_manifests c ON c.event_id=r.event_id AND c.destination=r.destination
+        WHERE r.payment_attempt_id=${alias}.id AND r.state='accepted')))`;
+  }
+
   private async reviewInstapay<State extends "paid" | "rejected">(
     attemptIdValue: string,
     expectedRevisionValue: number,
@@ -807,7 +826,7 @@ export class D1InstaPayRepository {
     assertIncrementable(expectedRevisionValue, "invalid_submission");
     const expectedRevision = expectedRevisionValue;
     const review = await this.getReviewAttempt(attemptId);
-    if (review.paymentState !== "awaiting_manual_check" || !review.hasProof || !review.canReject) {
+    if (review.paymentState !== "awaiting_manual_check" || !review.canReject) {
       throw new D1DomainError("invalid_transition");
     }
     if (nextState === "paid") {
@@ -830,7 +849,7 @@ export class D1InstaPayRepository {
         WHERE id = ? AND method = 'instapay' AND state = 'awaiting_manual_check'
           ${matchPredicate}
           AND currency = 'EGP'
-          AND EXISTS (SELECT 1 FROM proof_objects p WHERE p.payment_attempt_id = payment_attempts.id AND p.state = 'accepted')
+          AND ${this.reviewEvidence("payment_attempts")}
           AND EXISTS (SELECT 1 FROM orders o WHERE o.id = payment_attempts.order_id
             AND o.payment_method = 'instapay' AND o.payment_state = 'awaiting_manual_check'
             AND o.revision = ? AND o.total_piastres = ?)
@@ -856,7 +875,7 @@ export class D1InstaPayRepository {
         NOT EXISTS (
           SELECT 1 FROM payment_attempts a JOIN orders o ON o.id = a.order_id
           WHERE a.id = ? AND a.state = ? AND o.id = ? AND o.payment_state = ? AND o.revision = ?
-            AND EXISTS (SELECT 1 FROM proof_objects p WHERE p.payment_attempt_id = a.id AND p.state = 'accepted')
+            AND ${this.reviewEvidence("a")}
         )
       `, [attemptId, nextState, review.orderId, nextState, nextRevision]),
       statement(this.database, "SELECT revision FROM orders WHERE id = ?;", [review.orderId]),

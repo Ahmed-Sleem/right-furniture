@@ -36,6 +36,8 @@ import { isRequestId } from "../../request-id.js";
 export interface D1OrderRepositoryOptions extends D1RepositoryOptions {
   readonly publicReferenceFactory?: () => string;
   readonly transferCodeFactory?: () => string;
+  /** Explicit new-attempt opt-in only; requires the separately installed native Telegram schema. */
+  readonly receiptDelivery?: "telegram";
 }
 
 interface OrderRow extends Record<string, unknown> {
@@ -123,12 +125,15 @@ export class D1OrderRepository {
   private readonly idFactory: ((now: number) => string) | undefined;
   private readonly publicReferenceFactory: () => string;
   private readonly transferCodeFactory: () => string;
+  private readonly receiptDelivery: "private" | "telegram";
 
   public constructor(
     private readonly database: D1DatabaseLike,
     private readonly config: P5WorkflowConfig,
     options: D1OrderRepositoryOptions = {},
   ) {
+    if (options.receiptDelivery !== undefined && options.receiptDelivery !== "telegram") throw new D1DomainError("service_unavailable");
+    this.receiptDelivery = options.receiptDelivery ?? "private";
     this.now = options.now ?? Date.now;
     this.idFactory = options.idFactory;
     this.publicReferenceFactory = options.publicReferenceFactory ?? (() => newPublicReference("order"));
@@ -225,6 +230,7 @@ export class D1OrderRepository {
     const fingerprint = JSON.stringify({
       catalog_version: normalized.catalogVersion, items: normalized.items,
       contact: normalized.contact, delivery: normalized.delivery, payment_method: normalized.paymentMethod,
+      ...(normalized.paymentMethod === "instapay" && this.receiptDelivery === "telegram" ? { receipt_delivery_mode: "telegram" } : {}),
     });
     for (let attempt = 0; attempt < L4_TRANSFER_CODE_MAX_ATTEMPTS; attempt += 1) {
       try {
@@ -354,11 +360,11 @@ export class D1OrderRepository {
     }
     statements.push(statement(this.database, `
       INSERT INTO payment_attempts(
-        id, order_id, method, amount_piastres, currency, state, manual_reference, created_at, updated_at
+        id, order_id, method, amount_piastres, currency, state, manual_reference, created_at, updated_at, receipt_delivery_mode
       )
-      SELECT ?, ?, ?, ?, 'EGP', ?, ?, ?, ?
+      SELECT ?, ?, ?, ?, 'EGP', ?, ?, ?, ?, ?
       WHERE EXISTS (SELECT 1 FROM idempotency_keys WHERE id = ?);
-    `, [attemptId, orderId, submission.paymentMethod, quote.totalPiastres, paymentState, transferCode, now, now, claim.id]));
+    `, [attemptId, orderId, submission.paymentMethod, quote.totalPiastres, paymentState, transferCode, now, now, submission.paymentMethod === "instapay" ? this.receiptDelivery : "private", claim.id]));
     statements.push(guard(this.database, "service_unavailable", `
       EXISTS (SELECT 1 FROM idempotency_keys WHERE id = ?)
       AND NOT EXISTS (

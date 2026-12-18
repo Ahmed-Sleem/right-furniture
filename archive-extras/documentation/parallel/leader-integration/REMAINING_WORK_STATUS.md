@@ -1,5 +1,13 @@
 # Remaining work and session estimate
 
+## Current update — Chunk60
+
+The requested local **native receipt/recovery/handoff/admission and history-preserving schema runner** milestone is now implemented/tested. See [feature owners, safety contract and limitations](NATIVE_TELEGRAM_RECEIPT_RECOVERY.md).21new real-native/contract tests and31meaningful assertion faults/exact restoration/two ordinary reviews; final full verification/publication recorded in working records. No selected runtime or remote migration/deployment.
+
+Next is cohesive integration: atomic native fresh-order continuation/snapshot issuance, automatic all-event capture, no-file customer/staff UI+DTO and exact-code/amount manual HTTP chain; actual native A+B/combined installed-schema/lifetime/error mapping, then gated C/P4. Business-only upgrader currently refuses auth-co-resident/unknown schema rather than pretending combined attestation. Native resource/primary/cleanup/retention/Free/independent encrypted business restore and separately approved hosted+phone evidence still precede owner testing. No new owner chores now; all22owner checks pending.
+
+The9–17session estimate **below is the historical Chunk59 range**, not an unchanged countdown after this milestone or a guaranteed date. Remaining integration/operations/approval uncertainty still prevents a reliable fixed session count. Owner findings/fixes, explicit formal audit, late approved products/recommendations/Collections, regression and separately approved launch remain.
+
 ## Where the project stands after Chunk59
 
 This is an engineering estimate, not a deadline, percentage-complete claim, launch approval or list of new owner chores. A session means a substantial focused work block with implementation, meaningful fault checks, regression, documentation and publication—not every historical numbered chunk. Several chunks can fit in one conversation; conversely a difficult migration or device defect can need multiple blocks.

@@ -1,0 +1,18 @@
+/** Pinned source/checkpoint receipts from actual local workerd D1; immutable history, not remote installation. */
+export const NATIVE_SCHEMA_MANIFEST = Object.freeze([
+  Object.freeze({"name": "migrations/0001_core.sql", "sha256": "bdd6ab836d6972e71e2ca2ca47e1a68a7c5c59e52bbe01a0122194ec720e3186", "schemaSha256": "89f4e52e41579b0ca147be3b9406964742362c4fd8307883422025ac8b0eedbd"}),
+  Object.freeze({"name": "migrations/0002_invariants.sql", "sha256": "7ca85f5b24ad550fa4a107841e514bcff082fb993f57ffbb484967da3b25b14b", "schemaSha256": "9528f18eeae12f246b83de566d5b7051f007d149cd95266d8bc36d8ec00dfef0"}),
+  Object.freeze({"name": "migrations/0003_analytics.sql", "sha256": "e7a4f0fad26bc5de42dd0faebb0ad2a2a757a0402d73d3638c426a62238344ef", "schemaSha256": "3bb1368c1da3d0d1707b84b265acafdc0307924cd5f1fd2698b2d3ef02da4703"}),
+  Object.freeze({"name": "migrations/0004_consultation_workflow_invariants.sql", "sha256": "8acf63fdbde55c1254e7b5fa0df2e8c69c8f2990a04696543c2351f284862b17", "schemaSha256": "314834c4f2b3d9da293545e693954759b558becbcf8a8899e035b698769ebe78"}),
+  Object.freeze({"name": "migrations/0005_p6_proof_invariants.sql", "sha256": "5e6399c9a584ee11b69d04e1b4dce582a98c4c525bdb65285a8086e7ee40971d", "schemaSha256": "f1080fff5f7f2816ca16ac03f8183644743daf281545a0af59d26319717967b0"}),
+  Object.freeze({"name": "migrations/0006_p7_card_gateway_invariants.sql", "sha256": "12ef00ffe0fc53e315cc3166879661617e1e35c017e802022b179791042e62d2", "schemaSha256": "13f7e30602d30f60e4acee7c1fe618432b5e4bf43c5577754b25614949f3015e"}),
+  Object.freeze({"name": "migrations/0007_l4_transfer_reference_immutable.sql", "sha256": "3e7732853d4a8c9de5807d66fcf34a058f2e4747c8131cb78035a9bb08c7784b", "schemaSha256": "432e893a6e65440cf9261d21243b013d5c7b410b5e5349b3f0ab927465199bc8"}),
+  Object.freeze({"name": "migrations/0008_l4_manual_instructions_snapshot.sql", "sha256": "9495a14a8071916135d12cbb8ca2937fad3d1f082a361abb0bfcbff9c4ddddce", "schemaSha256": "8ddc647c7dc987730387d150c55ae8149728a8a7fac9df1100068cafa8b659bc"}),
+  Object.freeze({"name": "migrations/0009_l4_instapay_review_queue.sql", "sha256": "e521fc2f2a41960948bde8753857f26d1f2ee879b39da075c082e117257f68de", "schemaSha256": "1d4ed8a1514b4be22d747ca240242b67c616691564e77e2b96928f19615e0927"}),
+  Object.freeze({"name": "migrations/0010_p6_reconciliation_admission.sql", "sha256": "6aed142cd640ae6abea7fb55fb09f39e4e301d46f9c910f634b8fc6829eb39d4", "schemaSha256": "e712bbeb3faa7a2cbb876e114c400c6e8eb294c6f237d7ca022ea7a326148a83"}),
+  Object.freeze({"name": "extensions/0011_telegram_delivery_ledger.sql", "sha256": "cdc00f445aab6b7999844cbae8d5ed55f922a1f15fb0ad3e50e48b47d2d2ca9a", "schemaSha256": "1a388e04f354fb2ef15173a1a1cd25f624bfcfd0fc40bbe66350f6f1b27bf94f"}),
+  Object.freeze({"name": "extensions/0012_telegram_receipt_mode.sql", "sha256": "08a04646654f094c06fd374f3f301bdc0145c998c40743a77c13f57e309bda8c", "schemaSha256": "5d4f1237fe64b54897d0b1041b05d685acddfbba60d20c1873f3541de9e4fd8d"}),
+  Object.freeze({"name": "extensions/0013_telegram_receipt_recovery.sql", "sha256": "ea765df02e04b43ee0aa7154a1f60a96f84df7d3c7b272ed6bfde6f49b3db9f5", "schemaSha256": "333fbbde1779fae45ab6b93adaa5400b27cfc0d8a58ab75d15f51278facf37b4"}),
+  Object.freeze({"name": "extensions/0014_telegram_recovery_handoff.sql", "sha256": "3673dcb7847b04d7500c1c18f744563256d540fbf8ba18d75f2c92c0b699da7a", "schemaSha256": "5c35840de8cff2ffa43bf2d189653fafcc5f1f377b1b6ac29d39c4283d22203f"}),
+  Object.freeze({"name": "extensions/0015_telegram_handoff_admission.sql", "sha256": "b1d2d006e59ed9570a9f7bcb6f6bdf0dae401a13c1a420616d8c7b84af7ace2e", "schemaSha256": "d2d6b5faf71dc5fbbfc30434b628a46b3626802478cb64c0b4716846db0717c5"}),
+] as const);
