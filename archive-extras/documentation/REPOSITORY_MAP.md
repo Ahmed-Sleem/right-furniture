@@ -1275,3 +1275,11 @@ Existing checkout/verification.ts exports mountHandoff(create|redeem), reusing o
 - `archive-extras/backend/src/parallel/agent-b-auth/d1-staff-auth-store.ts`: existing single strict metadata owner now exports `staffAuthD1Changes`; other semantics unchanged.
 - `archive-extras/backend/test/staff-auth-cleanup.test.ts`:10central-glob nativeD1/unit/structuraltests; real rollback/order/concurrency/preservation and finiteabort.
 - `archive-extras/documentation/parallel/leader-integration/STAFF_AUTH_CLEANUP.md`: currentcontract/research/faultindex/twoordinaryreviews/verification+operationalgates. This is not a schedule, rowcap, retention SLA, secureerase, Free/restore or selectedruntime acceptance. A/C paths and active profile remain unchanged.
+
+## Chunk57 — hidden native staff-auth row ceilings
+
+- `archive-extras/backend/parallel/agent-b-auth/0002_staff_auth_row_caps.sql`: three forward-only INSERT guards, proposed64 actor/256 attempt/1024 session total ceilings. Original0001 unchanged; no remote application.
+- `archive-extras/backend/src/parallel/agent-b-auth/schema.ts`: frozen full file registry/ordered reader, reusing original base reader/parser and preserving old APIs; Node-only, not an active installer.
+- `archive-extras/backend/test/parallel-agent-b/support.ts`: fresh native fixtures use full registered source; persisted reopen does not reseed.
+- `archive-extras/backend/test/staff-auth-row-caps.test.ts`: eleven native/structural tests for boundaries/concurrency/rollback/raw modes/upgrade/cleanup/restart/HTTP refusal. Existing central glob includes them.
+- `archive-extras/documentation/parallel/leader-integration/STAFF_AUTH_ROW_CAPS.md`: current contract, provisional policy, fault index, two ordinary reviews and verification/gates. Not approval/installation, byte quota, Free/retention/restore or full selected-runtime acceptance.

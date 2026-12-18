@@ -5,7 +5,7 @@ import { validateStaffAuthConfig, type StaffAuthConfigInput } from "../../src/pa
 import { createD1StaffAuthStore, type StaffD1Database } from "../../src/parallel/agent-b-auth/d1-staff-auth-store.js";
 import { createGithubStaffIdentityClient, type GithubOAuthFetch, type GithubStaffIdentityClient } from "../../src/parallel/agent-b-auth/github-oauth.js";
 import type { StaffAuthStore } from "../../src/parallel/agent-b-auth/store.js";
-import { readStaffAuthSchemaStatements } from "../../src/parallel/agent-b-auth/schema.js";
+import { readStaffAuthMigrationStatements } from "../../src/parallel/agent-b-auth/schema.js";
 import {
   GITHUB_TOKEN_URL,
   GITHUB_USER_URL,
@@ -44,7 +44,7 @@ export interface LocalStaffD1 {
   dispose(): Promise<void>;
 }
 
-/** Applies the single owned schema file statement list to a fresh local D1 database. */
+/** Applies the ordered owned schema/extension statement list to a fresh local D1 database. */
 export async function createLocalStaffD1(options: { readonly persistencePath?: string; readonly initialize?: boolean } = {}): Promise<LocalStaffD1> {
   const miniflare = new Miniflare(convertV4MiniflareOptions({
     modules: true,
@@ -57,7 +57,7 @@ export async function createLocalStaffD1(options: { readonly persistencePath?: s
     const raw = await miniflare.getD1Database("STAFF_AUTH");
     const db = raw as unknown as StaffD1Database;
     if (options.initialize !== false) {
-      for (const statement of await readStaffAuthSchemaStatements()) {
+      for (const statement of await readStaffAuthMigrationStatements()) {
         await db.prepare(statement).run();
       }
     }

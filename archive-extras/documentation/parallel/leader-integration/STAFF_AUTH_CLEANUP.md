@@ -1,3 +1,5 @@
+> Subsequent Chunk57: [native row-ceiling source](STAFF_AUTH_ROW_CAPS.md) now exists as a separate forward-only local extension. This supersedes only the missing source-cap prerequisite, not operational cap approval/installed-schema/cleanup/Free/primary/restore/full-runtime gates. No automatic invocation or remote migration.
+
 # Hidden expired staff-auth cleanup — Chunk56
 
 ## Status and ownership

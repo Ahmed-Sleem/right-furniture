@@ -1,10 +1,12 @@
-/** Node-only reader for the single isolated rf_staff_* D1 schema file. Worker request code must never import this
+/** Node-only readers for the isolated rf_staff_* D1 schema and ordered extensions. Worker request code must never import this
  * module; no active code applies the schema and no remote migration is performed here. */
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const STAFF_AUTH_SCHEMA_FILE = "0001_staff_auth.sql";
+/** Forward-only local source order; no discovery, automatic application or remote migration. */
+export const STAFF_AUTH_SCHEMA_FILES: readonly string[] = Object.freeze([STAFF_AUTH_SCHEMA_FILE, "0002_staff_auth_row_caps.sql"]);
 
 /** Resolves the package schema in both source (src/parallel/...) and compiled (dist/parallel/...) layouts. */
 export function defaultStaffAuthSchemaPath(): string {
@@ -50,4 +52,12 @@ export async function readStaffAuthSchemaStatements(path: string = defaultStaffA
   const statements = splitStaffAuthSchemaStatements(sql);
   if (statements.length === 0) throw new Error("Staff auth schema has no statements.");
   return statements;
+}
+
+/** Full fresh-database source list. The original single-file reader/default path stays backward-compatible.
+ * Callers own application/migration state; this Node-only helper never executes a statement. */
+export async function readStaffAuthMigrationStatements(): Promise<readonly string[]> {
+  const directory = dirname(defaultStaffAuthSchemaPath());
+  const files = await Promise.all(STAFF_AUTH_SCHEMA_FILES.map((file) => readStaffAuthSchemaStatements(resolve(directory, file))));
+  return Object.freeze(files.flat());
 }
