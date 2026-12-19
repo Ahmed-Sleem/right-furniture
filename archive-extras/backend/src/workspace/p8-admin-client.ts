@@ -1,3 +1,6 @@
+import { TELEGRAM_STAFF_RECEIPT_PATH, TELEGRAM_STAFF_RECONCILE_PATH } from "../workflows/telegram-receipt-staff-contract.js";
+import { TELEGRAM_HANDOFF_APPROVAL_PATH, isTelegramHandoffCode } from "../workflows/telegram-handoff-contract.js";
+import { parseTelegramReceiptRecovery, parseTelegramReceiptReconciliation } from "../workflows/p6-validation.js";
 import { P6_PROOF_MEDIA_TYPES } from "../workflows/p6-image.js";
 import { ADMIN_CSRF_HEADER, isAdminCsrfToken } from "../security/admin-contract.js";
 import { parseP6ReviewInput, decodeP6ReviewCursor } from "../workflows/p6-review.js";
@@ -69,6 +72,9 @@ export function assertP8CurrentDateRange(from: string, to: string, label: string
 /** Maps only exact protected read contracts; raw arbitrary admin paths are intentionally unavailable. */
 export function p8AdminReadRequest(command: P8AdminRead): P8HttpRequest {
   switch (command.kind) {
+    case "instapay_receipt_recovery":
+      assertP8Uuid(command.attemptId, "payment attempt ID");
+      return read(TELEGRAM_STAFF_RECEIPT_PATH.replace(":attemptId", command.attemptId));
     case "instapay_attempts": {
       const { kind: _kind, ...raw } = command;
       const query = parseP6ReviewInput(raw);
@@ -124,6 +130,16 @@ export function p8AdminCommandRequest(command: P8AdminCommand, options: P8AdminC
   const revision = command.expectedRevision;
   assertP8ExpectedRevision(revision);
   switch (command.kind) {
+    case "instapay_reconcile_receipt":
+      assertP8Uuid(command.attemptId, "payment attempt ID");
+      return mutation(TELEGRAM_STAFF_RECONCILE_PATH.replace(":attemptId", command.attemptId), parseTelegramReceiptReconciliation({ expected_revision: revision }), options.csrfToken);
+    case "instapay_authorize_receipt_recovery": {
+      assertP8Uuid(command.attemptId, "payment attempt ID");
+      if (!isTelegramHandoffCode(command.supportCode)) throw new Error("Invalid support code.");
+      const body = { expected_revision: revision, reason: command.reason, customer_contact_confirmed: command.customerContactConfirmed, duplicate_delivery_acknowledged: command.duplicateDeliveryAcknowledged };
+      const parsed = parseTelegramReceiptRecovery(body);
+      return mutation(TELEGRAM_HANDOFF_APPROVAL_PATH.replace(":attemptId", command.attemptId), { ...body, reason: parsed.reason, support_code: command.supportCode }, options.csrfToken);
+    }
     case "order_contact": case "order_confirm": case "order_complete": {
       assertP8Uuid(command.orderId, "order ID");
       const suffix = command.kind.replace("order_", "");

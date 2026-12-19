@@ -44,10 +44,10 @@ export interface TelegramHandoffStaffDependencies {
   readonly admission: { consume(input: { readonly actorId: string; readonly signal: AbortSignal }): Promise<boolean> };
   readonly withWorkflow: <Result>(signal: AbortSignal, work: (workflow: Pick<TelegramReceiptWorkflow, "authorizeRecoveryHandoff">) => Promise<Result>) => Promise<Result>;
 }
-class HandoffHttpError extends Error {
-  public constructor(public readonly status: number, public readonly code: SafeErrorCode) { super("The handoff operation could not be completed."); }
+export class HandoffHttpError extends Error {
+  public constructor(public readonly status: 404 | 422 | 429 | 503, public readonly code: SafeErrorCode) { super("The handoff operation could not be completed."); }
 }
-async function admitted(work: () => Promise<boolean>, signal: AbortSignal): Promise<void> {
+export async function admitted(work: () => Promise<boolean>, signal: AbortSignal): Promise<void> {
   let result: boolean;
   try { result = await work(); } catch { throw new HandoffHttpError(503, "service_unavailable"); }
   signal.throwIfAborted();

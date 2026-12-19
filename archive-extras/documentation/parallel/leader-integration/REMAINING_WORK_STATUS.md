@@ -1,6 +1,20 @@
 # Remaining work and session estimate
 
-## Current update — Chunk65
+## Current update — Chunk66
+
+The agreed hidden **staff-only receipt support/history/procedure** slice now composes existing protected session/P8/forms/theme, one bounded native current-generation/history read, existing atomic saved-delivery reconciliation and handoff approval. [Contract, owners, research, reviews and evidence](STAFF_TELEGRAM_RECEIPT_RECOVERY.md); [staff runbook](../../../backend/TELEGRAM_RECEIPT_STAFF_RUNBOOK.md). Real local HTTPS Chromium proves a lost already-committed approval response recovers through explicit history reload with one POST/one recovery, no payment confirmation or file/customer-credential exposure. This is not selected combined native/GitHub/hosted/physical-phone or real human identity acceptance.
+
+**Owner scope lock:** customers remain guests—no customer accounts/login/password/OTP/SMS/email recovery/phone-change service. Staff independently contact the established original order phone using existing protected records; codes alone are not identity. If unverified/conflicting, stop/refer to owner; no override or invented channel. Collections remain simple owner-defined item groups, illustrative roughly four/nonfixed count, attractive existing design; no extra management/bundle/coordination requirements or invented catalogue.
+
+### Next, in execution order
+
+1. **Selected application composition:** actual native A+B combined installed-schema/runtime/GitHub identity/admission/error/request-lifetime plus complete customer/staff navigation/lifecycle/localization integration. Hidden customer receipt/handoff and staff history/recovery pieces now exist; do not mistake them for a selected/hosted application or flip defaults partially.
+2. **Gated feature integration:** reconcile reviewed C to simple visitor recommendations/owner-defined Collections, P4 and analytics after native prerequisites; final owner product/group content still belongs to the late intake gate.
+3. **Operations/$0 proof:** whole-profile native/hosted CPU/query/row/primary/retention/cleanup and independent encrypted business restore/rollback.
+4. **Separately approved hosted acceptance:** authorized hosts/secrets/GitHub/Turnstile/Telegram, desktop/physical-phone/assistive review, then usable protected owner-test environment. No new setup or owner-test readiness now; all22owner checks pending.
+5. Owner notes→fixes→explicit formal audit→late approved final catalogue→delta/full regression→separate launch. No cloud/security/secrets/provision/remote migration/real provider/deploy/main merge/formal audit/launch performed in this slice.
+
+## Historical update — Chunk65
 
 The hidden customer **phone-handoff screen** now reuses the existing handoff client, shared fresh verification, native DOM/theme and in-memory continuation transfer to the receipt screen. [Contract, owners, tests and limits](CUSTOMER_TELEGRAM_HANDOFF_SCREEN.md). Support code is public, never identity or recovery authority. Explicit create/check, pending/unknown/expiry/phone/reselection guidance and lifecycle cleanup are local evidence, not live independent phone verification or selected-runtime/hosted acceptance. Default entry/profile remain unchanged.
 

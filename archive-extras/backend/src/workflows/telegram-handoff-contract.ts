@@ -1,4 +1,5 @@
 /** Browser-safe handoff wire vocabulary only. Phone code is not recovery authority; no SQL/provider/config imports. */
+export const TELEGRAM_HANDOFF_CODE_LENGTH = 14;
 export const TELEGRAM_HANDOFF_TTL_MS = 600_000;
 export const TELEGRAM_HANDOFF_POLL_MS = 5000;
 export const TELEGRAM_HANDOFF_CREATE_ACTION = "instapay_handoff_create";

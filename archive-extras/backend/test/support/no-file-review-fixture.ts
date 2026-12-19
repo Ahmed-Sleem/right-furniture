@@ -42,6 +42,6 @@ export async function createNoFileReviewFixture() {
       let progress=await submit();for(let i=0;i<64&&progress.state!=="sent";i++){time+=3100;progress=await submit();}
       if(progress.state!=="sent")throw new Error("Synthetic delivery did not complete");
     }
-    return {...f,access,assertion,admin,handler,request,base,initial,orders,repository,receipts,now,forward,config,input,quote,...row};
+    return {...f,access,assertion,admin,handler,request,base,initial,orders,repository,receipts,capabilities,now,advance:(ms:number)=>{time+=ms;},forward,config,input,quote,...row};
   }catch(error){await f.mf.dispose();throw error;}
 }

@@ -1348,3 +1348,13 @@ Owners/contract and observed test/fault/review limitations: `documentation/paral
 - `backend/src/checkout/telegram-handoff.ts`: single protocol/secret/check-budget/dual-clock expiry owner; snapshot now adds secret-free remaining expiry for local repaint only.
 - `backend/test/telegram-handoff-view{,-browser}.test.ts`:8DOM+1local real HTTPS Chromium keyboard/narrow/RTL/HTTP/receipt-view-transfer tests, synthetic widget/workflow; not hosted/device/provider acceptance.
 - `documentation/parallel/leader-integration/CUSTOMER_TELEGRAM_HANDOFF_SCREEN.md`: reuse/research/security/UX/ordinary reviews/fault evidence and remaining integration gates. Canonical discovery plan now restricts Collections to simple owner-defined groups and existing-design presentation, no fixed count or coordination-management feature.
+
+
+### Chunk66 hidden staff receipt support
+
+- `backend/src/admin/receipt-recovery.ts`: purpose-specific hidden controller over existing staff session/P8/native confirmed forms/DOM/theme; history and safe reconciliation/handoff, canonical established-phone guest procedure, no payment action or active entry.
+- `backend/src/workflows/telegram-receipt-staff-{contract,http}.ts`: strict bounded metadata/history/flag vocabulary, existing protected identity/CSRF/admission/lifetime owners and delegated existing approval endpoint; no file/raw-recovery/customer credential route.
+- `backend/src/parallel/agent-a-d1/telegram-receipt-staff.ts` + `telegram-receipt.ts::readStaffReceipt`: one coherent read-only current-generation/history statement, canonical complete/current views and P5 history bound, no schema change or side effect.
+- `backend/src/adapters/d1-telegram-staff-port.ts`: shared safe D1→P6 error mapping outside native request retirement. P8 named codecs and shared reconciliation parser reuse existing owners, not alternate auth/money/SQL authority.
+- `backend/test/staff-receipt-{recovery,view,browser}.test.ts`, `backend/test/support/staff-receipt-fixture.ts`:14new real-native/HTTP/lifetime/native-DOM/codec/HTTPS Chromium tests; existing no-file fixture reused. Synthetic staff/provider, not hosted/GitHub/phone-identity acceptance.
+- `backend/TELEGRAM_RECEIPT_STAFF_RUNBOOK.md` and `documentation/parallel/leader-integration/STAFF_TELEGRAM_RECEIPT_RECOVERY.md`: staff-only procedure, evidence/reviews and next combined-runtime gate. Customers remain guests with no new account/login/identity feature.

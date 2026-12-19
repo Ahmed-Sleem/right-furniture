@@ -55,6 +55,8 @@ export interface P8SameOriginTransport {
 type P8OptionalNote = { readonly note?: string };
 
 export type P8AdminCommand =
+  | { readonly kind: "instapay_reconcile_receipt"; readonly attemptId: string; readonly expectedRevision: number }
+  | { readonly kind: "instapay_authorize_receipt_recovery"; readonly attemptId: string; readonly expectedRevision: number; readonly supportCode: string; readonly reason: string; readonly customerContactConfirmed: true; readonly duplicateDeliveryAcknowledged: true }
   | ({ readonly kind: "order_contact" | "order_confirm" | "order_complete"; readonly orderId: string; readonly expectedRevision: number } & P8OptionalNote)
   | { readonly kind: "order_cancel"; readonly orderId: string; readonly expectedRevision: number; readonly reason: string }
   | ({ readonly kind: "cod_confirm_collected"; readonly orderId: string; readonly expectedRevision: number } & P8OptionalNote)
@@ -68,6 +70,7 @@ export type P8AdminCommand =
   | ({ readonly kind: "consultation_close"; readonly consultationId: string; readonly expectedRevision: number; readonly outcome: "won" | "lost" } & P8OptionalNote);
 
 export type P8AdminRead =
+  | { readonly kind: "instapay_receipt_recovery"; readonly attemptId: string }
   | ({ readonly kind: "instapay_attempts" } & Partial<P6ReviewInput>)
   | { readonly kind: "instapay_attempt"; readonly attemptId: string }
   | { readonly kind: "orders"; readonly limit?: number; readonly cursor?: string; readonly query?: string; readonly status?: "new" | "contacted" | "confirmed" | "completed" | "cancelled" }

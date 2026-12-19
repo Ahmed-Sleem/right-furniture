@@ -1,4 +1,5 @@
 /** Native Telegram receipt/recovery commands. Atomic D1 guards, shared transport/signer; no routes, image inspection, bytes store or payment approval. */
+import { readTelegramStaffReceipt } from "./telegram-receipt-staff.js";
 import { batch, guard, guardOneChange, query, statement, type D1DatabaseLike, type D1PreparedStatementLike } from "./binding.js";
 import { assertIncrementable, assertMutationContext, auditInsert, eventInsert, idempotencyClaim, invalidSubmission, numberField, safeNow, stringField } from "./common.js";
 import { D1DomainError, D1ServiceUnavailableError } from "./errors.js";
@@ -176,6 +177,8 @@ export class D1TelegramReceiptWorkflow {
       ...this.events(a.order_id,newUuid(at),"instapay_receipt_forwarded",at,context),
     ]); return true;
   }
+  /** Protected metadata/history read only; no status finalization, sender call or capability issuance. */
+  public async readStaffReceipt(id: string) { return await readTelegramStaffReceipt(this.database, id, this.target.destination, safeNow(this.now())); }
   public async reconcileForStaff(id: string, expectedRevision: number, context: P6MutationContext): Promise<{readonly paymentState:"awaiting_manual_check";readonly revision:number}> {
     assertMutationContext(context); assertIncrementable(expectedRevision,"invalid_submission");
     const a=await this.attempt(id); if (a.revision!==expectedRevision) throw new D1DomainError("revision_conflict");

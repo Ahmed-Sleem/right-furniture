@@ -54,3 +54,7 @@ export function parseTelegramReceiptRecovery(input: unknown): { readonly expecte
   return { expectedRevision: parsed.expected_revision,
     reason: normalizeBoundedPlainText(parsed.reason, 1, P6_REJECTION_REASON_MAX, "Telegram receipt recovery reason") };
 }
+
+/** Shared bounded reconciliation intent; no renewal or payment confirmation. */
+const receiptReconciliationSchema = z.object({ expected_revision: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER) }).strict();
+export function parseTelegramReceiptReconciliation(input: unknown): { readonly expected_revision: number } { return validateInput(receiptReconciliationSchema, input); }

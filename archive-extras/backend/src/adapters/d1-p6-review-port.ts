@@ -6,7 +6,7 @@ import { D1DomainError } from "../parallel/agent-a-d1/errors.js";
 import type { D1InstaPayRepository } from "../parallel/agent-a-d1/instapay.js";
 
 type ReviewRepository = Pick<D1InstaPayRepository, keyof P6AdminReviewWorkflow>;
-async function review<Value>(work:()=>Promise<Value>):Promise<Value> {
+export async function d1P6Operation<Value>(work:()=>Promise<Value>):Promise<Value> {
   try { return await work(); }
   catch(error) {
     if (error instanceof D1DomainError) switch(error.code) {
@@ -19,9 +19,9 @@ async function review<Value>(work:()=>Promise<Value>):Promise<Value> {
 }
 export function createD1P6ReviewPort(repository:ReviewRepository):P6AdminReviewWorkflow {
   return Object.freeze({
-    listReviewAttempts:input=>review(()=>repository.listReviewAttempts(input)),
-    getReviewAttempt:id=>review(()=>repository.getReviewAttempt(id)),
-    confirmInstapay:(id,revision,context,match)=>review(()=>repository.confirmInstapay(id,revision,context,match)),
-    rejectInstapay:(id,revision,reason,context)=>review(()=>repository.rejectInstapay(id,revision,reason,context)),
+    listReviewAttempts:input=>d1P6Operation(()=>repository.listReviewAttempts(input)),
+    getReviewAttempt:id=>d1P6Operation(()=>repository.getReviewAttempt(id)),
+    confirmInstapay:(id,revision,context,match)=>d1P6Operation(()=>repository.confirmInstapay(id,revision,context,match)),
+    rejectInstapay:(id,revision,reason,context)=>d1P6Operation(()=>repository.rejectInstapay(id,revision,reason,context)),
   });
 }
