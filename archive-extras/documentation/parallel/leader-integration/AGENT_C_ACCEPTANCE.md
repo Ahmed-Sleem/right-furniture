@@ -1,5 +1,7 @@
 # Leader acceptance — hidden recommendations and Collections
 
+**Current owner clarification — Chunk65:** Collections are simply owner-supplied item groups (perhaps four, not a fixed count), attractively presented using the existing design language. No collection-management feature, inferred compatibility or mandatory coordination rationale. The [canonical discovery plan](../../PRODUCT_DISCOVERY_AND_FINAL_CATALOG_PLAN.md) supersedes any richer draft collection requirement below; reconcile hidden C schema/content and tests before exposure after runtime gates. Do not invent owner groups or request final catalogue content now.
+
 Review date: 2026-11-29. **Hidden source acceptance only. Not integrated, owner-test ready, formally audited, deployed, or launch ready.** This record supersedes earlier C-unavailable status and the worker's acceptance/readiness claims where they differ. Worker documents have historical dates supplied by that handoff; those dates are not the review date.
 
 ## Provenance and independent baseline

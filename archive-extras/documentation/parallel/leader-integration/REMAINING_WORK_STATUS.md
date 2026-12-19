@@ -1,6 +1,21 @@
 # Remaining work and session estimate
 
-## Current update — Chunk64
+## Current update — Chunk65
+
+The hidden customer **phone-handoff screen** now reuses the existing handoff client, shared fresh verification, native DOM/theme and in-memory continuation transfer to the receipt screen. [Contract, owners, tests and limits](CUSTOMER_TELEGRAM_HANDOFF_SCREEN.md). Support code is public, never identity or recovery authority. Explicit create/check, pending/unknown/expiry/phone/reselection guidance and lifecycle cleanup are local evidence, not live independent phone verification or selected-runtime/hosted acceptance. Default entry/profile remain unchanged.
+
+**Owner Collections clarification:** only owner-supplied item groups, perhaps four (not fixed), beautifully presented in the existing design language. No extra management/bundle/coordination rationale requirement or invented memberships. [Canonical scope](../../PRODUCT_DISCOVERY_AND_FINAL_CATALOG_PLAN.md); the hidden C draft must be reconciled before exposure, after runtime gates.
+
+### Next, in execution order
+
+1. History-aware staff recovery/reconcile controls and independently established-phone verification procedure. Customer hidden views are now available for deliberate full composition, not selected/owner-ready by themselves.
+2. Selected native A+B combined installed schema/runtime/GitHub identity/admission/error/request-lifetime composition and customer/staff integration; preserve existing default profiles until complete.
+3. Gated C simple recommendations/owner-defined Collections, P4 and analytics reconciliation; no premature catalogue or owner setup task.
+4. Whole-profile native/hosted CPU/query/row/primary/retention/cleanup/$0 proof and independent encrypted business restore/rollback.
+5. Separately approved hosted auth/Turnstile/Telegram setup, desktop and physical-phone/assistive acceptance, then usable protected owner-test environment. All22 owner checks remain pending; not owner-test-ready.
+6. Owner notes → fixes → explicitly authorized formal audit → late approved final catalogue → delta/full regression → separately approved launch. No cloud/security/secrets/provision/remote migration/real provider/deploy/main merge/formal audit/launch performed in this slice.
+
+## Historical update — Chunk64
 
 The hidden **customer receipt screen** now composes the tested client, fixed fresh verification purposes, native file/reselection/status-first retry UI and safe lifecycle. [Contract, owners and limitations](CUSTOMER_TELEGRAM_RECEIPT_SCREEN.md). Local HTTPS Chromium covers keyboard/360px/LTR+RTL/HTTP/privacy, not active selected runtime or physical phone/provider acceptance. Default checkout remains private/unmodified in selection; no deployment or new owner setup.
 

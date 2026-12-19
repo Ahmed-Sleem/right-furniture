@@ -1,5 +1,7 @@
 # Final-product population validation checklist — Agent C handoff
 
+**Current owner clarification — Chunk65:** Collections are simply owner-supplied item groups (perhaps four, not a fixed count), attractively presented using the existing design language. No collection-management feature, inferred compatibility or mandatory coordination rationale. The [canonical discovery plan](../../PRODUCT_DISCOVERY_AND_FINAL_CATALOG_PLAN.md) supersedes any richer draft collection requirement below; reconcile hidden C schema/content and tests before exposure after runtime gates. Do not invent owner groups or request final catalogue content now.
+
 Status: **future owner/leader checklist; not executed**. Synthetic `alpha-*`, `beta-*`, and similar fixture records in the Agent C tests are test data only. They are not storefront products and must not be promoted into the real catalogue.
 
 ## Gate zero — authorization and provenance

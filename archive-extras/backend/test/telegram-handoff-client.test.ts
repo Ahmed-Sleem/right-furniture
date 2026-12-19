@@ -24,7 +24,7 @@ test("Handoff client canonical same-origin requests keep browser authority out o
   const responses = [envelope(created(), 201), envelope(pending(8), 202), envelope(ready(), 200)];
   const client = new TelegramHandoffClient(reference, { ...c, fetcher: async (path, init) => { sent.push({ path, init }); return responses.shift()!; } });
   assert.equal(client.snapshot().phase, "idle");
-  assert.deepEqual(await client.create(token), { phase: "waiting", supportCode: code, expiresAt: expires, checkAfterMs: 5000, canCheck: false });
+  assert.deepEqual(await client.create(token), { phase: "waiting", supportCode: code, expiresAt: expires, expiresAfterMs: TELEGRAM_HANDOFF_TTL_MS, checkAfterMs: 5000, canCheck: false });
   assert.ok(!JSON.stringify(client).includes(secret)); assert.ok(!JSON.stringify(client.snapshot()).includes(secret));
   await assert.rejects(() => client.create(token), HttpConnectionError); await assert.rejects(() => client.check(token), HttpConnectionError); assert.equal(sent.length, 1);
   c.advance(5000); assert.equal((await client.check(token)).checkAfterMs, 8000);

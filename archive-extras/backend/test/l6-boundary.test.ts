@@ -12,7 +12,7 @@ const root = resolve(import.meta.dirname, "..");
 const read = (path: string) => path === "../../runtime/index.html" ? publicDocument() : readFileSync(resolve(root, path), "utf8");
 
 test("L6 checkout graph excludes staff/server/provider/storage and has no mounted public surface or new dependency", async () => {
-  const result = await build({ absWorkingDir: root, entryPoints: ["src/checkout/view.ts", "src/checkout/telegram-receipt-view.ts", "src/checkout/verification.ts", "src/checkout/bootstrap.ts", "src/checkout/session.ts", "src/checkout/persistent-cart.ts", "src/checkout/storefront.ts", "src/checkout/entry.ts"], outdir: "dist/boundary-only", bundle: true, write: false, platform: "browser", format: "esm", target: "es2022", metafile: true });
+  const result = await build({ absWorkingDir: root, entryPoints: ["src/checkout/view.ts", "src/checkout/telegram-receipt-view.ts", "src/checkout/telegram-handoff-view.ts", "src/checkout/verification.ts", "src/checkout/bootstrap.ts", "src/checkout/session.ts", "src/checkout/persistent-cart.ts", "src/checkout/storefront.ts", "src/checkout/entry.ts"], outdir: "dist/boundary-only", bundle: true, write: false, platform: "browser", format: "esm", target: "es2022", metafile: true });
   const allowedWorkflows = new Set(["p4-validation.ts", "p5-validation.ts", "p5-quote-token.ts", "p6-image.ts", "p6-reference.ts", "p6-proof-contract.ts", "p6-capability-contract.ts", "telegram-handoff-contract.ts", "telegram-receipt-contract.ts", "p6-review.ts", "p6-validation.ts", "instapay-instructions.ts"]);
   for (const input of Object.keys(result.metafile!.inputs)) {
     if (input.startsWith("node_modules/")) { assert.ok(input.startsWith("node_modules/zod/"), input); continue; }
@@ -32,10 +32,11 @@ test("L6 checkout graph excludes staff/server/provider/storage and has no mounte
   assert.ok(result.metafile!.inputs["src/checkout/model.ts"]);
   for (const shared of ["browser/dom.ts", "browser/money.ts", "browser/validation.ts", "checkout/cart.ts", "workflows/p6-proof-contract.ts"]) assert.ok(result.metafile!.inputs[`src/${shared}`]);
   assert.ok(result.metafile!.inputs["src/checkout/telegram-receipt-view.ts"]);
+  assert.ok(result.metafile!.inputs["src/checkout/telegram-handoff-view.ts"]);
   assert.doesNotMatch(read("src/workflows/telegram-receipt-contract.ts"), /\bimport\b/u, "receipt vocabulary must remain browser-safe");
-  assert.doesNotMatch(read("src/checkout/entry.ts"), /TelegramReceiptView|telegram-receipt-view/u, "receipt UI remains unselected until full composition");
-  for (const file of ["src/checkout/view.ts", "src/checkout/telegram-receipt-view.ts"]) assert.match(read(file), /styleCheckoutButtons/u, "checkout button styling has one owner");
-  assert.equal(result.outputFiles.length, 8); assert.ok(Object.values(result.metafile!.outputs).every((out) => out.imports.length === 0));
+  assert.doesNotMatch(read("src/checkout/entry.ts"), /TelegramReceiptView|telegram-receipt-view|TelegramHandoffView|telegram-handoff-view/u, "receipt UI remains unselected until full composition");
+  for (const file of ["src/checkout/view.ts", "src/checkout/telegram-receipt-view.ts", "src/checkout/telegram-handoff-view.ts"]) assert.match(read(file), /styleCheckoutButtons/u, "checkout button styling has one owner");
+  assert.equal(result.outputFiles.length, 9); assert.ok(Object.values(result.metafile!.outputs).every((out) => out.imports.length === 0));
   for (const file of ["src/adapters/worker.ts", "src/adapters/node.ts", "src/composition.ts", "src/admin/entry.ts", "../../runtime/index.html"]) {
     assert.doesNotMatch(read(file), /CheckoutTransport|CheckoutController|CheckoutView|checkout\/(?:transport|controller|view)/u, "no hidden/default public checkout activation");
   }

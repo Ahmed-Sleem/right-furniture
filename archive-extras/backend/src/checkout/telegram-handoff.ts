@@ -14,6 +14,8 @@ export interface HandoffClientSnapshot {
   readonly phase: HandoffClientPhase;
   readonly supportCode?: string;
   readonly expiresAt?: string;
+  /** Remaining local authority lifetime; no secret/capability projection. */
+  readonly expiresAfterMs: number;
   readonly checkAfterMs: number;
   readonly canCheck: boolean;
 }
@@ -63,6 +65,8 @@ export class TelegramHandoffClient {
   public snapshot(): HandoffClientSnapshot {
     const at = this.refresh(); const challenge = this.#challenge;
     return Object.freeze({ phase: this.phase, ...(challenge ? { supportCode: challenge.code, expiresAt: challenge.expiresAt } : {}),
+      expiresAfterMs: challenge ? Math.max(0, Math.min(challenge.deadline - at, Date.parse(challenge.expiresAt) - this.now()))
+        : this.#continuation ? Math.max(0, Math.min(this.#continuation.deadline - at, Date.parse(this.#continuation.expiresAt) - this.now())) : 0,
       checkAfterMs: challenge ? Math.max(0, challenge.next - at) : 0,
       canCheck: !!challenge && (this.phase === "waiting" || this.phase === "uncertain") && at >= challenge.next && this.checks < HANDOFF_MAX_CHECKS });
   }

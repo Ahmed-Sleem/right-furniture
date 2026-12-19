@@ -614,7 +614,7 @@ test('Cloudflare only phase cards preserve executable gates and owner-test-befor
   assert.ok(cloudflareOnlyPlan.includes('smoke/security → owner tests/notes → fixes/retests → explicitly authorized formal application audit'));
 });
 
-test('owner-added product discovery preserves privacy, coordinated products and late-catalogue release ordering', () => {
+test('owner-added product discovery preserves privacy, simple owner groups and late-catalogue release ordering', () => {
   const plan = fs.readFileSync(path.join(DOCUMENTATION, 'PRODUCT_DISCOVERY_AND_FINAL_CATALOG_PLAN.md'), 'utf8');
   assert.match(plan, /GAP-PRODUCT-RECOMMENDATIONS — OPEN/);
   assert.match(plan, /GAP-PRODUCT-COLLECTIONS — OPEN/);
@@ -625,6 +625,10 @@ test('owner-added product discovery preserves privacy, coordinated products and 
   assert.match(plan, /NO customer accounts, persistent identifiers, cross-device tracking or server-side behavioural profiles/);
   assert.match(plan, /current browsing\/product\/cart context/);
   assert.match(plan, /remain individually purchasable/);
+  assert.match(plan, /Collections are simply groups of items supplied by the owner/);
+  assert.match(plan, /Four is illustrative, not a fixed count/);
+  assert.match(plan, /beautifully within the existing design language/);
+  assert.match(plan, /coordination rationale, compatibility inference, dimension\/finish matching or special recommendation logic is not required/);
   assert.match(plan, /not an AI service, new paid provider/);
   assert.match(plan, /D1 business-data\/auth, Telegram receipt\/no-file dashboard and backup\/restore work first/);
   assert.match(completeLaunchPlan, /PRODUCT_DISCOVERY_AND_FINAL_CATALOG_PLAN\.md/);

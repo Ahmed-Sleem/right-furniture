@@ -1340,3 +1340,11 @@ Owners/contract and observed test/fault/review limitations: `documentation/paral
 ### Chunk64 hidden receipt screen
 
 `backend/src/checkout/telegram-receipt-view.ts` composes explicit client+fresh fixed widget purposes, native DOM/theme and lifecycle; `checkout/presentation.ts` is the shared existing button-class owner. Two new test files prove DOM/real local HTTPS Chromium, while strengthened L6 boundary builds hidden graph without entry selection. [Contract and full remaining work](parallel/leader-integration/CUSTOMER_TELEGRAM_RECEIPT_SCREEN.md). No active profile/entry/schema/dependency/deploy change.
+
+
+### Chunk65 hidden phone-handoff view
+
+- `backend/src/checkout/telegram-handoff-view.ts`: explicitly constructed phone recovery subview using existing client/widget/DOM/theme, public support code only, one-time in-memory receipt continuation and private-lifecycle retirement; no default entry/profile selection.
+- `backend/src/checkout/telegram-handoff.ts`: single protocol/secret/check-budget/dual-clock expiry owner; snapshot now adds secret-free remaining expiry for local repaint only.
+- `backend/test/telegram-handoff-view{,-browser}.test.ts`:8DOM+1local real HTTPS Chromium keyboard/narrow/RTL/HTTP/receipt-view-transfer tests, synthetic widget/workflow; not hosted/device/provider acceptance.
+- `documentation/parallel/leader-integration/CUSTOMER_TELEGRAM_HANDOFF_SCREEN.md`: reuse/research/security/UX/ordinary reviews/fault evidence and remaining integration gates. Canonical discovery plan now restricts Collections to simple owner-defined groups and existing-design presentation, no fixed count or coordination-management feature.

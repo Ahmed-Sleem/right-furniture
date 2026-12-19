@@ -1,5 +1,7 @@
 > Leader correction (2026-11-29): this is preserved worker evidence/draft, not the final acceptance or current publication state. Actual published C head `029fd02cadf34ea680100690deb643e898dc3d38` was subsequently retrieved and corrected on the leader. Read [leader acceptance](../leader-integration/AGENT_C_ACCEPTANCE.md) for defects, final tests/faults/two reviews and limits. C remains hidden/unmounted. Historical dates and original worker results below are not the leader review date/proof; wiring proposals require separate leader review and runtime gates.
 
+**Current owner clarification — Chunk65:** Collections are simply owner-supplied item groups (perhaps four, not a fixed count), attractively presented using the existing design language. No collection-management feature, inferred compatibility or mandatory coordination rationale. The [canonical discovery plan](../../PRODUCT_DISCOVERY_AND_FINAL_CATALOG_PLAN.md) supersedes any richer draft collection requirement below; reconcile hidden C schema/content and tests before exposure after runtime gates. Do not invent owner groups or request final catalogue content now.
+
 # Agent C hidden component contract
 
 Status: implemented hidden draft contract, 2026-12-17, with local synthetic verification. Nothing in this contract mounts into `runtime/`, changes a route, or activates a feature. Leader integration remains separate.
