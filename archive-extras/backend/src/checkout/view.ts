@@ -1,5 +1,6 @@
 /** Unmounted native checkout: one controller, resolved-cart input and injected verification widget, no provider/storage owner. */
 import "../browser/validation.js";
+import { styleCheckoutButtons } from "./presentation.js";
 import { checkoutPaymentMethods, type CheckoutPaymentMethod } from "./configuration.js";
 import { actionButton, buttonElement, focusContent, tableElement, textElement } from "../browser/dom.js";
 import { formatEgp } from "../browser/money.js";
@@ -214,7 +215,7 @@ export class CheckoutView {
       case "support": this.quotedItems = undefined; this.message(`${state.reference === undefined ? "" : `Reference: ${state.reference}. `}${SUPPORT}`); break;
       case "closed": this.quotedItems = undefined; this.message(state.needsSupport ? SUPPORT : "Checkout cleared. No automatic restart is available here. If you already sent an order or transfer, contact us before starting another."); break;
     }
-    for (const button of this.content.querySelectorAll("button")) button.classList.add("btn", button.type === "submit" ? "acc" : "o");
+    styleCheckoutButtons(this.content);
     if (focus && !same) focusContent(this.heading);
   }
   public destroy(): void {

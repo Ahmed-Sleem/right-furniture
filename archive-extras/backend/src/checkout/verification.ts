@@ -2,6 +2,7 @@
 import { P8_PROOF_VERIFICATION_MAX_BYTES } from "../workspace/p8-instapay.js";
 import type { CheckoutVerification } from "./view.js";
 import { TELEGRAM_HANDOFF_CREATE_ACTION, TELEGRAM_HANDOFF_REDEEM_ACTION, isTelegramHandoffToken } from "../workflows/telegram-handoff-contract.js";
+import { TELEGRAM_RECEIPT_STATUS_ACTION, isTelegramReceiptVerificationToken } from "../workflows/telegram-receipt-contract.js";
 import { P6_PROOF_ACTION } from "../workflows/p6-proof-contract.js";
 
 export interface CheckoutTurnstileParameters {
@@ -35,7 +36,7 @@ export interface CheckoutVerificationConfig { readonly sitekey: string; readonly
 /** One validator shared by bootstrap (before network) and direct injected API binding. */
 export function validateCheckoutVerificationConfig(config: CheckoutVerificationConfig): CheckoutVerificationConfig {
   if (!config || typeof config.sitekey !== "string" || !/^[A-Za-z0-9_-]{3,100}$/u.test(config.sitekey)
-    || typeof config.orderAction !== "string" || !/^[A-Za-z0-9_-]{1,32}$/u.test(config.orderAction) || [P6_PROOF_ACTION, TELEGRAM_HANDOFF_CREATE_ACTION, TELEGRAM_HANDOFF_REDEEM_ACTION].includes(config.orderAction)) throw unavailable();
+    || typeof config.orderAction !== "string" || !/^[A-Za-z0-9_-]{1,32}$/u.test(config.orderAction) || [P6_PROOF_ACTION, TELEGRAM_HANDOFF_CREATE_ACTION, TELEGRAM_HANDOFF_REDEEM_ACTION, TELEGRAM_RECEIPT_STATUS_ACTION].includes(config.orderAction)) throw unavailable();
   return Object.freeze({ sitekey: config.sitekey, orderAction: config.orderAction });
 }
 
@@ -56,6 +57,12 @@ export class TurnstileCheckoutVerification implements CheckoutVerification {
   public mountHandoff(container: HTMLElement, operation: "create" | "redeem"): ReturnType<CheckoutVerification["mount"]> {
     if (operation !== "create" && operation !== "redeem") throw unavailable();
     return this.mountAction(container, operation === "create" ? TELEGRAM_HANDOFF_CREATE_ACTION : TELEGRAM_HANDOFF_REDEEM_ACTION, isTelegramHandoffToken);
+  }
+  /** Hidden receipt purposes reuse the same single-use lifecycle; status must never use upload/order verification. */
+  public mountReceipt(container: HTMLElement, operation: "send" | "status"): ReturnType<CheckoutVerification["mount"]> {
+    if (operation !== "send" && operation !== "status") throw unavailable();
+    return this.mountAction(container, operation === "send" ? P6_PROOF_ACTION : TELEGRAM_RECEIPT_STATUS_ACTION,
+      isTelegramReceiptVerificationToken);
   }
   private mountAction(container: HTMLElement, action: string, accept?: (token: unknown) => boolean): ReturnType<CheckoutVerification["mount"]> {
     if (!container.isConnected || container.ownerDocument.hidden || owned.has(container) || poisoned.has(container)) throw unavailable();

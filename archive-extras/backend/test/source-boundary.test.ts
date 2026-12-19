@@ -341,12 +341,14 @@ test("Hidden browser handoff owns only transient protocol state and reuses byte 
   assert.doesNotMatch(active, /checkout\/telegram-handoff|TelegramHandoffClient/u);
 });
 
-test("Handoff widgets reuse the one explicit provider lifecycle without mounting recovery in checkout", async () => {
+test("Handoff and receipt widgets reuse the one explicit provider lifecycle without mounting recovery in checkout", async () => {
   const widget = await readFile(path.join(sourceRoot, "checkout/verification.ts"), "utf8");
   assert.equal((widget.match(/api\.render\(/gu) ?? []).length, 1);
-  assert.equal((widget.match(/return this\.mountAction\(/gu) ?? []).length, 2);
+  assert.equal((widget.match(/return this\.mountAction\(/gu) ?? []).length, 3);
   assert.match(widget, /isTelegramHandoffToken\);/u);
+  assert.match(widget, /mountReceipt[\s\S]*return this\.mountAction\(container, operation === "send" \? P6_PROOF_ACTION : TELEGRAM_RECEIPT_STATUS_ACTION,/u);
+  assert.match(widget, /isTelegramReceiptVerificationToken\);/u);
   assert.doesNotMatch(widget, /fetch\(|createElement\("script"\)|localStorage|sessionStorage|setInterval/u);
   const active = (await Promise.all(["checkout/entry.ts", "checkout/view.ts", "checkout/session.ts"].map((f) => readFile(path.join(sourceRoot, f), "utf8")))).join("\n");
-  assert.doesNotMatch(active, /mountHandoff|TelegramHandoffClient/u);
+  assert.doesNotMatch(active, /mountHandoff|TelegramHandoffClient|mountReceipt|TelegramReceiptView/u);
 });

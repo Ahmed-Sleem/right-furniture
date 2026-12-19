@@ -5,7 +5,7 @@ import { isP6OrderReference } from "../workflows/p6-reference.js";
 import { requireIdempotencyKey } from "../workflows/p4-validation.js";
 import { P6_MAX_PROOF_BYTES } from "../workflows/p6-image.js";
 import { P6_CAPABILITY_MAX_TTL_SECONDS } from "../workflows/p6-capability-contract.js";
-import { TELEGRAM_RECEIPT_PATH, TELEGRAM_RECEIPT_STATUS_PATH } from "../workflows/telegram-receipt-contract.js";
+import { TELEGRAM_RECEIPT_PATH, TELEGRAM_RECEIPT_STATUS_PATH, isTelegramReceiptVerificationToken } from "../workflows/telegram-receipt-contract.js";
 import { TELEGRAM_DELIVERY_POLICY } from "../notifications/telegram-delivery-policy.js";
 import { parseStrictExplicitOffsetTimestamp } from "../timestamp.js";
 import type { HandoffContinuation } from "./telegram-handoff.js";
@@ -15,17 +15,19 @@ export type ReceiptClientPhase = "ready" | "sending" | "checking" | "pending" | 
 export interface ReceiptClientSnapshot {
   readonly phase: ReceiptClientPhase;
   readonly hasFile: boolean;
+  readonly sendLimitReached: boolean;
   readonly canSend: boolean;
   readonly canCheck: boolean;
   readonly retryRequiresAcknowledgment: boolean;
   readonly actionAfterMs: number;
+  /** Local repaint deadline only; never authority or permission to renew. */
+  readonly expiresAfterMs: number;
   readonly acceptedParts?: number;
   readonly totalParts?: number;
 }
 interface Authority { readonly capability: string; readonly expiresAt: string; readonly deadline: number }
 interface Progress { readonly state: "pending" | "sending" | "retry" | "uncertain" | "sent" | "failed"; readonly accepted: number; readonly total: number; readonly delay: number }
 const invalid = () => new HttpConnectionError("invalid_request");
-const tokenValid = (token: unknown): token is string => typeof token === "string" && /^[!-~]{1,2048}$/u.test(token);
 function exact(value: Record<string, unknown>, keys: readonly string[]): boolean { return Object.keys(value).every((key) => keys.includes(key)); }
 function parseProgress(raw: unknown, status: number, reference: string): Progress | undefined {
   if (!isHttpRecord(raw) || !exact(raw, ["reference", "delivery"]) || !isHttpRecord(raw.delivery)) throw invalid();
@@ -84,9 +86,10 @@ export class TelegramReceiptClient {
   private busy(): boolean { return this.phase === "sending" || this.phase === "checking"; }
   public snapshot(): ReceiptClientSnapshot {
     const at = this.refresh(), usable = !!this.#authority && !this.busy() && at >= this.next;
-    return Object.freeze({ phase: this.phase, hasFile: !!this.#file,
+    return Object.freeze({ phase: this.phase, sendLimitReached: this.sends >= RECEIPT_CLIENT_LIMITS.sends, hasFile: !!this.#file,
       canSend: usable && !!this.#file && this.checked && this.sends < RECEIPT_CLIENT_LIMITS.sends,
       canCheck: usable && this.checks < RECEIPT_CLIENT_LIMITS.checks,
+      expiresAfterMs: this.#authority ? Math.max(0, this.#authority.deadline - at) : 0,
       retryRequiresAcknowledgment: this.sends > 0, actionAfterMs: this.#authority ? Math.max(0, this.next - at) : 0,
       ...(this.progress ? { acceptedParts: this.progress.accepted, totalParts: this.progress.total } : {}) });
   }
@@ -101,7 +104,7 @@ export class TelegramReceiptClient {
     this.refresh(); if (this.busy()) throw invalid(); this.#file = undefined; return this.snapshot();
   }
   public async send(token: string, acknowledgePossibleDuplicate = false): Promise<ReceiptClientSnapshot> {
-    if (!this.snapshot().canSend || !tokenValid(token) || (this.sends > 0 && acknowledgePossibleDuplicate !== true)) throw invalid();
+    if (!this.snapshot().canSend || !isTelegramReceiptVerificationToken(token) || (this.sends > 0 && acknowledgePossibleDuplicate !== true)) throw invalid();
     // One stable key for this generation, including reselection; backend digest matching remains authoritative.
     const key = this.#key ?? this.keyFactory(); requireIdempotencyKey(key);
     const body = createP8ProofUploadBody(this.#authority!.capability, this.#file!, token);
@@ -109,7 +112,7 @@ export class TelegramReceiptClient {
     return await this.perform(false, body, key);
   }
   public async check(token: string): Promise<ReceiptClientSnapshot> {
-    if (!this.snapshot().canCheck || !tokenValid(token)) throw invalid();
+    if (!this.snapshot().canCheck || !isTelegramReceiptVerificationToken(token)) throw invalid();
     const body = new FormData(); body.append("capability", this.#authority!.capability); body.append("turnstile_token", token);
     this.checks++; this.checked = true;
     return await this.perform(true, body);

@@ -447,3 +447,8 @@ Owners/contract and observed test/fault/review limitations: `documentation/paral
 ### Chunk63 hidden customer receipt client seam
 
 [Canonical client contract](../parallel/leader-integration/CUSTOMER_TELEGRAM_RECEIPT_CLIENT.md): no new route or active selection; receipt HTTP path/action constants moved unchanged to browser-safe contract and re-exported. Existing multipart builder exported by alias with private call sites preserved. Explicit client send/check/status-first duplicate-consented retry/reselection, memory-only secret/file/key and whole-manifest acknowledgment reuse existing server authority. Not a payment decision, persistent recovery, UI/native combined/runtime or provider acceptance. Remaining customer+phone/staff recovery/native A+B/GitHub/resource/restore/approved hosted gates stay OPEN.
+
+
+### Chunk64 hidden receipt presentation
+
+[Receipt screen contract](../parallel/leader-integration/CUSTOMER_TELEGRAM_RECEIPT_SCREEN.md): existing submit/status HTTP routes unchanged and unselected; widget now uses fixed proof/status purposes and shared token framing. Client delivery/whole-manifest/capability/digest/expiry/budget authority is unchanged except safe UI projections. Subview cannot create/renew/recover order/payment authority. No provider/image inspection/persistence or active profile selection. Phone/staff recovery, selected native A+B/GitHub/runtime, resources/restore/approved hosted+phone gates remain OPEN.

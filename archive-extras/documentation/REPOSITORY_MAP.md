@@ -1335,3 +1335,8 @@ Owners/contract and observed test/fault/review limitations: `documentation/paral
 ### Chunk63 hidden customer receipt client
 
 `backend/src/checkout/telegram-receipt.ts`: unmounted memory-only explicit send/status-first retry/reselection client; shared `browser/http.ts`, canonical P8 form export and `workflows/telegram-receipt-contract.ts` vocabulary. `backend/test/customer-telegram-receipt.test.ts` proves bounded client/real HTTP multipart seam, not selected UI/native/provider acceptance. [Contract and remaining gates](parallel/leader-integration/CUSTOMER_TELEGRAM_RECEIPT_CLIENT.md). Default entry/profile unchanged; customer/phone/staff recovery/native combined/Free/restore/hosted gates remain OPEN.
+
+
+### Chunk64 hidden receipt screen
+
+`backend/src/checkout/telegram-receipt-view.ts` composes explicit client+fresh fixed widget purposes, native DOM/theme and lifecycle; `checkout/presentation.ts` is the shared existing button-class owner. Two new test files prove DOM/real local HTTPS Chromium, while strengthened L6 boundary builds hidden graph without entry selection. [Contract and full remaining work](parallel/leader-integration/CUSTOMER_TELEGRAM_RECEIPT_SCREEN.md). No active profile/entry/schema/dependency/deploy change.

@@ -1,6 +1,21 @@
 # Remaining work and session estimate
 
-## Current update — Chunk63
+## Current update — Chunk64
+
+The hidden **customer receipt screen** now composes the tested client, fixed fresh verification purposes, native file/reselection/status-first retry UI and safe lifecycle. [Contract, owners and limitations](CUSTOMER_TELEGRAM_RECEIPT_SCREEN.md). Local HTTPS Chromium covers keyboard/360px/LTR+RTL/HTTP/privacy, not active selected runtime or physical phone/provider acceptance. Default checkout remains private/unmodified in selection; no deployment or new owner setup.
+
+### What remains, in execution order
+
+1. **Complete recovery paths:** transient-secret customer phone handoff screen; staff recovery/reconcile/history controls and independently established-phone verification procedure. The backend/client primitives already exist; complete integration and user paths still need proof.
+2. **Compose the selected application:** native A+B installed schema/runtime, orders/receipt/staff UI and GitHub identity/admission/error/request-lifetime wiring. Prove all selected paths together before switching profiles; do not infer it from isolated tests.
+3. **Integrate gated feature scope:** reviewed recommendation/Collections components, remaining P4/public/analytics contract reconciliation, after their native prerequisites. Real catalogue population remains late, not a new owner chore now.
+4. **Prove operations/$0:** whole-profile native/hosted CPU/query/rows/primary/retention/cleanup/free limits, independent encrypted business backup/restore and release/rollback safety. No paid fallback/payment method.
+5. **Separately approved hosted acceptance:** authorized hosts/secrets/real GitHub login/Turnstile/Telegram bindings, desktop and physical-phone checks, then usable protected owner-test environment. No readiness claim today; all22owner checks pending.
+6. **Finish before launch:** owner notes→fixes/retests→explicitly authorized formal audit→late final products/recommendations/Collections acceptance→delta/full regression→separately approved launch. COD+InstaPay only; Paymob is future-only.
+
+No fixed session countdown or launch date is justified by these local milestones. Final evidence/publication is in the four working records.
+
+## Historical update — Chunk63
 
 The hidden bounded **customer receipt client** is implemented/tested locally; [contract/owners/reviews/limitations](CUSTOMER_TELEGRAM_RECEIPT_CLIENT.md). Explicit submit/status-first retry/reselection, whole-manifest acknowledgment, memory-only authority/file and finite budgets/expiry reuse existing primitives. No customer UI/phone screen is mounted; default profile/entry remains unchanged. Final observed gates/publication are in the four working records.
 
