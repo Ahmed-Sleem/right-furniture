@@ -1,5 +1,5 @@
-import { createProtectedAdminRequestHandler, type AdminShellOptions, type AdminShellRequestHandler } from "../security/admin-shell.js";
-import type { AdminSecurityConfigInput } from "../security/admin-security.js";
+import { createProtectedAdminRequestHandler, createRequestAuthenticatedAdminRequestHandler, type RequestAuthenticatedAdminShellOptions, type AdminRouteRegistrar, type AdminShellOptions, type AdminShellRequestHandler } from "../security/admin-shell.js";
+import type { AdminHostSecurityConfigInput, AdminSecurityConfigInput } from "../security/admin-security.js";
 import { ADMIN_SITE_ROOT, validatedAdminSiteBundle, type AdminSiteBundle } from "./contract.js";
 
 function documentHtml(bundle: AdminSiteBundle): string {
@@ -9,9 +9,19 @@ function documentHtml(bundle: AdminSiteBundle): string {
 
 /** Every HTML/JS/CSS read reuses P3 host/Access/logging. Not a public asset provider or filesystem router. */
 export function createAdminSiteRequestHandler(config: AdminSecurityConfigInput, options: AdminShellOptions, input: AdminSiteBundle): AdminShellRequestHandler {
+  return createSiteRoutes(input, routes => createProtectedAdminRequestHandler(config, options, routes, "workspace"));
+}
+
+/** Every code/document read must resolve the explicitly selected staff session again. */
+export function createRequestAuthenticatedAdminSiteRequestHandler(config: AdminHostSecurityConfigInput,
+  options: RequestAuthenticatedAdminShellOptions, input: AdminSiteBundle): AdminShellRequestHandler {
+  return createSiteRoutes(input, routes => createRequestAuthenticatedAdminRequestHandler(config, options, routes, "workspace"));
+}
+
+function createSiteRoutes(input: AdminSiteBundle, protect: (routes: AdminRouteRegistrar) => AdminShellRequestHandler): AdminShellRequestHandler {
   const bundle = validatedAdminSiteBundle(input);
   const html = documentHtml(bundle);
-  return createProtectedAdminRequestHandler(config, options, (app) => {
+  return protect((app) => {
     app.all("*", (context) => {
       const request = context.req.raw; const url = new URL(request.url);
       if ((request.method !== "GET" && request.method !== "HEAD") || url.search !== "") return context.notFound();
@@ -22,5 +32,5 @@ export function createAdminSiteRequestHandler(config: AdminSecurityConfigInput, 
       else return context.notFound();
       return new Response(request.method === "HEAD" ? null : body, { headers: { "Content-Type": type } });
     });
-  }, "workspace");
+  });
 }

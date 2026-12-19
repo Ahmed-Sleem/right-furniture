@@ -40,11 +40,15 @@ export class AdminOrdersController {
   private readonly onPageHide = () => this.clear(false);
   private readonly onVisibility = () => { if (this.document.hidden) this.clear(false); };
 
-  public constructor(root: HTMLElement, private readonly session: AdminOrdersSession = new AdminSession(), private readonly receiptProfile:P6ReceiptProfile = "private") {
+  public constructor(root: HTMLElement, private readonly session: AdminOrdersSession = new AdminSession(), private readonly receiptProfile:P6ReceiptProfile = "private", navigation: { readonly receiptSupport?: (id: string) => void } = {}) {
     parseP6ReceiptProfile(receiptProfile);
     if (receiptProfile === "private" && typeof session.proof !== "function") throw new Error("Private workspace requires its file session.");
     this.document = root.ownerDocument;
     this.view = new AdminOrdersView(root, {
+      ...(receiptProfile !== "telegram" || navigation.receiptSupport === undefined ? {} : { receiptSupport: (id: string) => {
+        if (this.disposed || this.busy || this.document.hidden || this.detailAttempt?.attempt_id !== id || this.session.snapshot().kind !== "ready") return;
+        navigation.receiptSupport!(id);
+      } }),
       showProof: () => { void this.showProof(); }, hideProof: () => this.hideProof(), proofError: () => this.hideProof(true),
       filterInstapay: (state, code) => { void this.filterInstapay(state, code); }, openAttempt: (id) => { void this.openAttempt(id); },
       analytics: (from, to) => { void this.analytics(from, to); },

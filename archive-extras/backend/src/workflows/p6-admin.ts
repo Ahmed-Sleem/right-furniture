@@ -2,12 +2,18 @@ import { safeErrorEnvelope, type SafeErrorCode } from "../errors.js";
 import { assertP6RouteManifestIsScoped } from "../routes.js";
 import {
   createProtectedAdminRequestHandler,
+  createRequestAuthenticatedAdminRequestHandler,
+  type RequestAuthenticatedAdminShellOptions,
+  type AdminRouteRegistrar,
   type AdminShellOptions,
   type AdminShellRequestHandler,
 } from "../security/admin-shell.js";
 import {
   validateAdminMutationRequest,
   validateAdminSecurityConfig,
+  validateAdminHostSecurityConfig,
+  type AdminHostSecurityConfigInput,
+  type AdminHostSecurityConfig,
   type AdminSecurityConfigInput,
 } from "../security/admin-security.js";
 import { InputValidationError } from "../validation.js";
@@ -59,14 +65,31 @@ export function createP6AdminRequestHandler(
   dependencies: P6AdminHandlerDependencies,
   options: P6AdminHandlerOptions = {},
 ): AdminShellRequestHandler {
-  const adminConfig = validateAdminSecurityConfig(adminConfigInput);
+  return createP6Routes(validateAdminSecurityConfig(adminConfigInput),
+    (routes) => createProtectedAdminRequestHandler(adminConfigInput, options.admin ?? {}, routes), dependencies, options);
+}
+
+/** Same routes and mutation rules, with explicitly selected request-aware staff identity; never Access fallback. */
+export function createRequestAuthenticatedP6AdminRequestHandler(
+  config: AdminHostSecurityConfigInput,
+  dependencies: P6AdminHandlerDependencies,
+  options: Omit<P6AdminHandlerOptions, "admin"> & { readonly admin: RequestAuthenticatedAdminShellOptions },
+): AdminShellRequestHandler {
+  return createP6Routes(validateAdminHostSecurityConfig(config),
+    (routes) => createRequestAuthenticatedAdminRequestHandler(config, options.admin, routes), dependencies, options);
+}
+
+function createP6Routes(adminConfig: AdminHostSecurityConfig,
+  protect: (routes: AdminRouteRegistrar) => AdminShellRequestHandler,
+  dependencies: P6AdminHandlerDependencies, options: Omit<P6AdminHandlerOptions, "admin">,
+): AdminShellRequestHandler {
   const bodyLimitBytes = options.bodyLimitBytes ?? 8192;
   if (!Number.isSafeInteger(bodyLimitBytes) || bodyLimitBytes < 128 || bodyLimitBytes > 16384) throw new Error("P6 admin body limit is invalid.");
   const profile = parseP6ReceiptProfile(options.receiptProfile === undefined ? "private" : options.receiptProfile);
   if (profile === "private" && typeof dependencies.workflow.readPrivateProof !== "function") throw new Error("Private review requires its complete file bundle.");
   const project = profile === "telegram" ? projectP6NoFileReview : projectP6Review;
   assertP6RouteManifestIsScoped();
-  return createProtectedAdminRequestHandler(adminConfigInput, options.admin ?? {}, (app) => {
+  return protect((app) => {
     const denyMutation = (context: { json: (object: unknown, status: number) => Response; get: (key: "requestId") => string }): Response => context.json(
       safeErrorEnvelope("unauthorized", "The request is not authorized.", context.get("requestId")), 403,
     );
@@ -112,7 +135,7 @@ export function createP6AdminRequestHandler(
     app.post("/api/v1/admin/instapay/attempts/:attemptId/confirm", async (context) => {
       if (!validateAdminMutationRequest(context.req.raw, adminConfig).ok) return denyMutation(context);
       try {
-        const input = parseP6Confirmation(await readBoundedJsonBody(context.req.raw, bodyLimitBytes));
+        const input = parseP6Confirmation(await readBoundedJsonBody(context.req.raw, bodyLimitBytes, { signal: context.req.raw.signal }));
         const actor = context.get("actor");
         if (actor === undefined) return denyMutation(context);
         const result = await dependencies.workflow.confirmInstapay(
@@ -128,7 +151,7 @@ export function createP6AdminRequestHandler(
     app.post("/api/v1/admin/instapay/attempts/:attemptId/reject", async (context) => {
       if (!validateAdminMutationRequest(context.req.raw, adminConfig).ok) return denyMutation(context);
       try {
-        const input = parseP6Rejection(await readBoundedJsonBody(context.req.raw, bodyLimitBytes));
+        const input = parseP6Rejection(await readBoundedJsonBody(context.req.raw, bodyLimitBytes, { signal: context.req.raw.signal }));
         const actor = context.get("actor");
         if (actor === undefined) return denyMutation(context);
         const result = await dependencies.workflow.rejectInstapay(

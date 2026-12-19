@@ -14,6 +14,7 @@ import { adminEgp, type AdminOrdersPage } from "./orders-model.js";
 export type AdminSection = "orders" | "customers" | "analytics" | "instapay";
 export type AdminOrdersViewState = "idle" | "loading" | "ready" | "empty" | "error" | "denied" | "paused" | "invalid_search" | "conflict" | "uncertain" | "rejected" | "range" | "invalid_range" | "invalid_filter";
 export interface AdminOrdersViewActions {
+  readonly receiptSupport?: (id: string) => void;
   readonly showProof: () => void;
   readonly hideProof: () => void;
   readonly proofError: () => void;
@@ -140,6 +141,7 @@ export class AdminOrdersView {
     if (this.receiptProfile === "private" && proofUrl !== undefined) this.content.append(privateProofImage(document, proofUrl, `Private receipt image for ${attempt.reference}; not confirmation of payment.`, this.actions.proofError));
     if (this.receiptProfile === "telegram") this.content.append(textElement(document, "p", "This workspace never displays or downloads receipt files. Inspect a forwarded receipt in the staff Telegram group and verify actual received funds by exact transfer code and amount. Delivery is not payment confirmation. Historical private files are not available here. If delivery is unconfirmed, use the established phone-support procedure; do not request another transfer or assume it failed."));
     if (review === undefined) {
+      if (this.receiptProfile === "telegram" && this.actions.receiptSupport) this.controls.append(actionButton(document, "Receipt history and phone support", () => this.actions.receiptSupport!(attempt.attempt_id)));
       for (const kind of attempt.allowedActions) this.controls.append(actionButton(document, P8_INSTAPAY_ACTION_LABELS[kind], () => this.actions.review(kind)));
       focusContent(this.content);
     } else {

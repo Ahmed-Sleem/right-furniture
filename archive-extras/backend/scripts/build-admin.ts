@@ -8,8 +8,9 @@ import { gzipSync } from "node:zlib";
 import { ADMIN_SITE_ASSET_PREFIX, ADMIN_SITE_GZIP_LIMIT, ADMIN_SITE_JS_LIMIT, ADMIN_SITE_CSS_LIMIT, validatedAdminSiteBundle } from "../src/admin-site/contract.js";
 
 const root = resolve(import.meta.dirname, "..");
-export async function buildAdminSite() {
-  const result = await build({ absWorkingDir: root, entryPoints: ["src/admin/entry.ts"], bundle: true, write: false,
+export async function buildAdminSite(profile: "legacy" | "native-staff" = "legacy") {
+  if (profile !== "legacy" && profile !== "native-staff") throw new Error("Unknown staff build profile.");
+  const result = await build({ absWorkingDir: root, entryPoints: [profile === "legacy" ? "src/admin/entry.ts" : "src/admin/native-entry.ts"], bundle: true, write: false,
     platform: "browser", format: "iife", target: "es2022", minify: true, sourcemap: false, metafile: true, legalComments: "eof" });
   const inputs = Object.keys(result.metafile.inputs);
   if (inputs.some((path) => path.includes("node_modules/") && !path.startsWith("node_modules/zod/"))) throw new Error("The browser build includes an unexpected runtime dependency.");

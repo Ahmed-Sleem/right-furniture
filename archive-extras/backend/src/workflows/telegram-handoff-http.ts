@@ -8,8 +8,8 @@ import { requireTelegramHandoffCode, type TelegramHandoffResult } from "../notif
 import { ReceiptOperationInterruptedError, withinReceiptLifetime } from "../notifications/telegram-receipt-session.js";
 import { requestIdFromHeader } from "../request-id.js";
 import { applyAdminResponseHeaders } from "../security/admin-headers.js";
-import { createProtectedAdminRequestHandler, type AdminShellOptions } from "../security/admin-shell.js";
-import { validateAdminMutationRequest, validateAdminSecurityConfig, type AdminSecurityConfigInput } from "../security/admin-security.js";
+import { createProtectedAdminRequestHandler, createRequestAuthenticatedAdminRequestHandler, type AdminRouteRegistrar, type AdminShellRequestHandler, type RequestAuthenticatedAdminShellOptions, type AdminShellOptions } from "../security/admin-shell.js";
+import { validateAdminMutationRequest, validateAdminSecurityConfig, validateAdminHostSecurityConfig, type AdminHostSecurityConfig, type AdminHostSecurityConfigInput, type AdminSecurityConfigInput } from "../security/admin-security.js";
 import { InputValidationError, validateInput } from "../validation.js";
 import type { P4TurnstileVerifier } from "./p4-repository.js";
 import { P4ValidationError, readBoundedJsonBody } from "./p4-validation.js";
@@ -119,7 +119,22 @@ export function createTelegramHandoffPublicRequestHandler(config: P5WorkflowConf
 
 export function createTelegramHandoffStaffRequestHandler(configInput: AdminSecurityConfigInput, dependencies: TelegramHandoffStaffDependencies,
   options: AdminShellOptions = {}): (request: Request) => Promise<Response> {
-  const config = validateAdminSecurityConfig(configInput);
+  return createTelegramHandoffStaffRoutes(validateAdminSecurityConfig(configInput), dependencies,
+    routes => createProtectedAdminRequestHandler(configInput, options, routes));
+}
+
+/** Explicit request-session variant; route/validation/admission/lifetime owners are shared with legacy Access. */
+export function createRequestAuthenticatedTelegramHandoffStaffRequestHandler(configInput: AdminHostSecurityConfigInput,
+  dependencies: TelegramHandoffStaffDependencies, options: RequestAuthenticatedAdminShellOptions): AdminShellRequestHandler {
+  // Validate/capture identity even when a route creates its protected pipeline lazily per request.
+  createRequestAuthenticatedAdminRequestHandler(configInput, options, () => {});
+  const captured = { ...options, identityPort: { resolve: options.identityPort.resolve.bind(options.identityPort) } };
+  return createTelegramHandoffStaffRoutes(validateAdminHostSecurityConfig(configInput), dependencies,
+    routes => createRequestAuthenticatedAdminRequestHandler(configInput, captured, routes));
+}
+
+function createTelegramHandoffStaffRoutes(config: AdminHostSecurityConfig, dependencies: TelegramHandoffStaffDependencies,
+  protect: (routes: AdminRouteRegistrar) => AdminShellRequestHandler): AdminShellRequestHandler {
   if (typeof dependencies?.withWorkflow !== "function" || typeof dependencies.admission?.consume !== "function") throw new Error("Incomplete staff handoff bundle.");
   return async (original) => {
     const requestId = requestIdFromHeader(original.headers.get("X-Request-ID") ?? undefined);
@@ -127,7 +142,7 @@ export function createTelegramHandoffStaffRequestHandler(configInput: AdminSecur
     const request = new Request(original, { headers });
     try {
       return await withinReceiptLifetime(request.signal, async (signal) => {
-        const handler = createProtectedAdminRequestHandler(configInput, options, (app) => {
+        const handler = protect((app) => {
           app.post(TELEGRAM_HANDOFF_APPROVAL_PATH, async (context) => {
             signal.throwIfAborted();
             if (!validateAdminMutationRequest(request, config).ok) return errorResponse(requestId, 403, "unauthorized");

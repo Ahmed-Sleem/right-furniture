@@ -1,6 +1,14 @@
 # Remaining work and session estimate
 
-## Current update — Chunk67
+## Current update — Chunk68
+
+Continued beyond schema into the **hidden native A+B staff runtime and no-file navigation**: actual GitHub session → protected assets/orders/customers/order analytics/InstaPay review/receipt history/reconcile/phone-verified handoff approval on one installed native binding, shared host/CSRF/admission/error/lifetime owners, no Access translation or fallback. Separate hidden no-file entry joins existing attempt and receipt support screens with destructive navigation/privacy lifecycle. [Contract, owners, ordinary reviews and limitations](NATIVE_STAFF_APPLICATION.md); final observed validation/publication in four records. Local combined-native/HTTPS browser evidence, not hosted/provider/physical-phone or owner acceptance. Default profile remains unchanged.
+
+**Next in order:** complete public native checkout/quote/order/receipt/handoff runtime, customer/staff navigation/sign-in+logout/localization and concrete selected admission/primary binding; then gated simple owner Collections/recommendations/P4/analytics; whole-profile primary/hosted-engine/resources/retention/cleanup/$0/independent encrypted business restore/rollback; separately approved hosted auth/Turnstile/Telegram and desktop/physical-phone/assistive/owner testing→notes/fixes→explicit formal audit→late approved catalogue→delta/full regression→separate launch. Never flip an incomplete default or apply schema in requests/startup.
+
+Guests/no customer accounts/login/password/OTP/new identity; recovery restores submission, not funds. Collections are simple owner-supplied groups/nonfixed count/existing design. All22owner checks pending/unmodified; no new setup/readiness/countdown. COD+InstaPay only, Paymob future. No cloud/security/secrets/provision/remote migration/real provider/deploy/main merge/formal audit/launch.
+
+## Historical update — Chunk67
 
 The bounded **local combined A+B installed-schema prerequisite** now has a separately named explicit Node-only fixed15business+2staff schema path. Shared existing exact schema/receipt/FK/native batch owner, both immutable source/receipt histories, exact whole-object union (no ignored auth-prefix), explicit populated adoption/no reseeding, atomic source failure/resume and independent persisted native restart. [Contract/reviews/evidence/limits](NATIVE_APPLICATION_SCHEMA.md); [local-only runbook](../../../backend/NATIVE_APPLICATION_SCHEMA_RUNBOOK.md). Original business-only API still refuses auth; immutable A/B SQL and active profiles remain unchanged. This is not runtime/hosted installation, GitHub identity→business request integration, primary/resource/restore or owner acceptance.
 

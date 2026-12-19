@@ -2,12 +2,18 @@ import { safeErrorEnvelope, type SafeErrorCode } from "../errors.js";
 import { assertP5RouteManifestIsScoped } from "../routes.js";
 import {
   createProtectedAdminRequestHandler,
+  createRequestAuthenticatedAdminRequestHandler,
+  type RequestAuthenticatedAdminShellOptions,
+  type AdminRouteRegistrar,
   type AdminShellOptions,
   type AdminShellRequestHandler,
 } from "../security/admin-shell.js";
 import {
   validateAdminMutationRequest,
   validateAdminSecurityConfig,
+  validateAdminHostSecurityConfig,
+  type AdminHostSecurityConfigInput,
+  type AdminHostSecurityConfig,
   type AdminSecurityConfigInput,
 } from "../security/admin-security.js";
 import { InputValidationError } from "../validation.js";
@@ -23,8 +29,12 @@ import {
   requireUuid,
 } from "./p5-validation.js";
 
+/** Structural staff-only port shared by native and legacy repositories; not a second domain owner. */
+export type P5AdminRepository = Pick<P5OrderRepository,
+  "listOrders" | "getOrder" | "contactOrder" | "confirmOrder" | "completeOrder" | "cancelOrder" |
+  "confirmCodCollection" | "listCustomers" | "getCustomer" | "aggregateOrders">;
 export interface P5AdminHandlerDependencies {
-  readonly repository: P5OrderRepository;
+  readonly repository: P5AdminRepository;
 }
 
 export interface P5AdminHandlerOptions {
@@ -72,12 +82,30 @@ export function createP5AdminRequestHandler(
   dependencies: P5AdminHandlerDependencies,
   options: P5AdminHandlerOptions = {},
 ): AdminShellRequestHandler {
-  const adminConfig = validateAdminSecurityConfig(adminConfigInput);
+  return createP5Routes(validateAdminSecurityConfig(adminConfigInput),
+    (routes) => createProtectedAdminRequestHandler(adminConfigInput, options.admin ?? {}, routes), workflowConfigInput, dependencies, options);
+}
+
+/** Same routes and mutation rules, with explicitly selected request-aware staff identity; never Access fallback. */
+export function createRequestAuthenticatedP5AdminRequestHandler(
+  config: AdminHostSecurityConfigInput,
+  workflowConfigInput: P5WorkflowConfigInput,
+  dependencies: P5AdminHandlerDependencies,
+  options: Omit<P5AdminHandlerOptions, "admin"> & { readonly admin: RequestAuthenticatedAdminShellOptions },
+): AdminShellRequestHandler {
+  return createP5Routes(validateAdminHostSecurityConfig(config),
+    (routes) => createRequestAuthenticatedAdminRequestHandler(config, options.admin, routes), workflowConfigInput, dependencies, options);
+}
+
+function createP5Routes(adminConfig: AdminHostSecurityConfig,
+  protect: (routes: AdminRouteRegistrar) => AdminShellRequestHandler,
+  workflowConfigInput: P5WorkflowConfigInput,
+  dependencies: P5AdminHandlerDependencies, options: Omit<P5AdminHandlerOptions, "admin">,
+): AdminShellRequestHandler {
   const workflowConfig = validateP5WorkflowConfig(workflowConfigInput);
   assertP5RouteManifestIsScoped();
-  const adminOptions = options.admin ?? {};
 
-  return createProtectedAdminRequestHandler(adminConfigInput, adminOptions, (app) => {
+  return protect((app) => {
     const mutationError = (context: {
       json: (object: unknown, status: number) => Response;
       get: (key: "requestId") => string;
@@ -131,7 +159,7 @@ export function createP5AdminRequestHandler(
         }
         try {
           const input = parseP5ExpectedRevision(
-            await readBoundedJsonBody(context.req.raw, workflowConfig.publicBodyLimitBytes),
+            await readBoundedJsonBody(context.req.raw, workflowConfig.publicBodyLimitBytes, { signal: context.req.raw.signal }),
             parseOptions,
           );
           const identity = actor(context);
