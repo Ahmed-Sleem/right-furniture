@@ -1368,3 +1368,8 @@ Owners/contract and observed test/fault/review limitations: `documentation/paral
 - `backend/src/persistence/native-staff-schema-{manifest,checkpoints,plan}.ts`: pinned existing2B source hashes/local object deltas and existing order/parser, separate immutable staff source receipts; no B command/source-policy change.
 - `backend/test/native-application-schema.test.ts`:10new actual local native integration/negative/race/rollback/restart/nonactivation tests; original native schema tests unchanged.
 - `backend/NATIVE_APPLICATION_SCHEMA_RUNBOOK.md`, `documentation/parallel/leader-integration/NATIVE_APPLICATION_SCHEMA.md`: local permission/contract/owners/research/reviews/evidence and still-open selected runtime/hosted/operations gates.
+
+
+### Hidden native guest API composition (Chunk69)
+
+- [Native customer API contract, existing owners, checks and open browser/application gates](parallel/leader-integration/NATIVE_CUSTOMER_APPLICATION.md): `backend/src/adapters/native-customer-application.ts` composes existing quote/order/receipt/status/handoff owners on installed native D1, with same-database GitHub staff support. No default/UI activation or completed customer browser-chain claim; full selected application68B remains OPEN.

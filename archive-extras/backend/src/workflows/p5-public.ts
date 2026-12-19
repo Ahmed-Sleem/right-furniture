@@ -24,8 +24,14 @@ type P5PublicEnvironment = { Variables: P5PublicVariables };
 
 export type P5PublicRequestHandler = (request: Request) => Promise<Response>;
 
+/** Public HTTP needs only these operations; neither a PG transaction nor native SQL is an HTTP authority. */
+export interface P5PublicRepository {
+  quote(...args: Parameters<P5OrderRepository["quote"]>): ReturnType<P5OrderRepository["quote"]> | Promise<ReturnType<P5OrderRepository["quote"]>>;
+  createOrder: P5OrderRepository["createOrder"];
+  hasInstapayReceiptService?: P5OrderRepository["hasInstapayReceiptService"];
+}
 export interface P5PublicHandlerDependencies {
-  readonly repository: P5OrderRepository;
+  readonly repository: P5PublicRepository;
   readonly turnstileVerifier: P4TurnstileVerifier;
   readonly quoteTokens: P5QuoteTokenService;
   /** Deliberate local/test opt-in; no runtime binding or request flag enables it. */
@@ -110,6 +116,20 @@ export function createP5PublicRequestHandler(
   configInput: P5WorkflowConfigInput,
   dependencies: P5PublicHandlerDependencies,
 ): P5PublicRequestHandler {
+  return createP5PublicRoutes(configInput, dependencies, "private-proof");
+}
+
+/** Explicit hidden Telegram profile: shares validation, tokens, idempotency, DTOs and errors with P5.
+ * The complete runtime must separately install receipt/status/handoff routes. Never substitutes a private file bundle. */
+export function createTelegramP5PublicRequestHandler(configInput: P5WorkflowConfigInput,
+  dependencies: Omit<P5PublicHandlerDependencies, "instapayProof">): P5PublicRequestHandler {
+  if ("instapayProof" in dependencies || dependencies.repository.hasInstapayReceiptService?.() !== true)
+    throw new Error("The native Telegram continuation bundle is incomplete.");
+  return createP5PublicRoutes(configInput, dependencies, "telegram");
+}
+
+function createP5PublicRoutes(configInput: P5WorkflowConfigInput, dependencies: P5PublicHandlerDependencies,
+  profile: "private-proof" | "telegram"): P5PublicRequestHandler {
   const config = validateP5WorkflowConfig(configInput);
   assertP5RouteManifestIsScoped();
   const proof = dependencies.instapayProof;
@@ -129,8 +149,8 @@ export function createP5PublicRequestHandler(
 
   app.post("/api/v1/public/checkout/quote", async (context) => {
     assertExpectedPublicRequest(context.req.raw, config);
-    const input = parseP5QuoteRequest(await readBoundedJsonBody(context.req.raw, config.publicBodyLimitBytes));
-    const quote = dependencies.repository.quote(input);
+    const input = parseP5QuoteRequest(await readBoundedJsonBody(context.req.raw, config.publicBodyLimitBytes, { signal: context.req.raw.signal }));
+    const quote = await dependencies.repository.quote(input);
     const quoteToken = await dependencies.quoteTokens.issue({
       catalogVersion: quote.catalogVersion,
       items: input.items,
@@ -162,7 +182,7 @@ export function createP5PublicRequestHandler(
 
   app.post("/api/v1/public/orders", async (context) => {
     assertExpectedPublicRequest(context.req.raw, config);
-    const submission = parseP5OrderSubmission(await readBoundedJsonBody(context.req.raw, config.publicBodyLimitBytes));
+    const submission = parseP5OrderSubmission(await readBoundedJsonBody(context.req.raw, config.publicBodyLimitBytes, { signal: context.req.raw.signal }));
     await verifyOrderTurnstile(dependencies.turnstileVerifier, submission.turnstileToken, config);
     const verifiedQuote = await dependencies.quoteTokens.verify(submission.quoteToken, submission.items);
     if (verifiedQuote === undefined) {
@@ -179,7 +199,7 @@ export function createP5PublicRequestHandler(
         reference: receipt.reference,
         status: receipt.status,
         payment_state: receipt.paymentState,
-        ...(proofHandler !== undefined && receipt.instapay !== undefined
+        ...((profile === "telegram" || proofHandler !== undefined) && receipt.instapay !== undefined
           ? { instapay: projectL4InstapayContinuation(receipt.instapay) } : {}),
       },
       request_id: context.get("requestId"),

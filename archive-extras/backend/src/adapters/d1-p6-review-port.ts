@@ -11,6 +11,7 @@ export async function d1P6Operation<Value>(work:()=>Promise<Value>):Promise<Valu
   catch(error) {
     if (error instanceof D1DomainError) switch(error.code) {
       case "not_found": case "revision_conflict": case "invalid_transition": case "invalid_submission":
+      case "capability_invalid": case "capability_expired": case "capability_used": case "object_mismatch": case "invalid_proof": case "idempotency_conflict":
         throw new P6DomainError(error.code);
     }
     // Database/constraint/unknown failures never expose native SQL or error details.

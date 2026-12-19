@@ -1,6 +1,12 @@
 # Remaining work and session estimate
 
-## Current update — Chunk68
+## Current update — Chunk69
+
+Continued68B with the **hidden native guest API runtime**: signed quote/order/COD+InstaPay initial continuation/opaque Telegram receipt+status/public browser handoff, sharing the installed native15A+2B database and existing native GitHub staff independent-contact approval. Shared P5 route/error/DTO owners, native P5/P6 error ports, aggregate+original-ingress client admission BEFORE stream transfer, abort-owned scope/JSON reader, no file fallback or default activation. [Contract/reviews/evidence/limits](NATIVE_CUSTOMER_APPLICATION.md). This is local installed-native HTTP evidence, not native customer browser-chain, hosted/provider/physical-phone or owner acceptance.
+
+**Next in order:** complete native customer checkout→receipt→handoff browser entry/navigation/lifecycle and actual browser-chain proof using existing views (old private-proof checkout is NOT the new API's complete client); full staff sign-in/logout/localization/assistive composition; concrete selected primary/trusted admission; gated simple owner Collections/recommendations/P4/analytics; whole-profile native/hosted resources/retention/cleanup/$0/independent encrypted business restore/rollback; separately approved hosted auth/Turnstile/Telegram/desktop+physical-phone/assistive/owner tests→notes/fixes→explicit formal audit→late approved catalogue→delta/full regression→separate launch.68B OPEN; no partial default flip, schema-on-request, new setup/readiness/countdown or owner-check changes. All22owner checks pending; guests/no accounts/password/OTP/new identity, recovery≠funds, COD+InstaPay/Paymob future; simple owner groups/nonfixed count/existing design. No cloud/security/secrets/provision/remote migration/real provider/deploy/main merge/formal audit/launch.
+
+## Historical update — Chunk68
 
 Continued beyond schema into the **hidden native A+B staff runtime and no-file navigation**: actual GitHub session → protected assets/orders/customers/order analytics/InstaPay review/receipt history/reconcile/phone-verified handoff approval on one installed native binding, shared host/CSRF/admission/error/lifetime owners, no Access translation or fallback. Separate hidden no-file entry joins existing attempt and receipt support screens with destructive navigation/privacy lifecycle. [Contract, owners, ordinary reviews and limitations](NATIVE_STAFF_APPLICATION.md); final observed validation/publication in four records. Local combined-native/HTTPS browser evidence, not hosted/provider/physical-phone or owner acceptance. Default profile remains unchanged.
 

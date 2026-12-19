@@ -91,7 +91,9 @@ test("P1–P8 source remains secret-free while L1 stays capability-gated and L2 
   assert.doesNotMatch(adminLoggingSource, /(?:console\.|process\.env|Deno\.env|connectionString|PAYMOB_(?:API|HMAC|SECRET|KEY))/iu, "L2 logging must have an injected safe-record-only sink and never read/log ambient configuration, connection details, or provider secrets");
   assert.doesNotMatch(l4ReceiptSource, /(?:console\.|fetch\(|process\.env|Deno\.env|localStorage|sessionStorage|presign|publicUrl|R2Bucket|S3Client|prepareCapability\()/u, "L4 receipt must reuse initial claims/signing without legacy reissue, transport, storage or ambient secrets");
   assert.doesNotMatch(p5PublicSource, /\.\.\.receipt\b/u, "L4 HTTP must never spread a library receipt");
-  assert.match(p5PublicSource, /proofHandler !== undefined && receipt\.instapay !== undefined/u, "L4 projection requires the complete injected upload handler");
+  assert.match(p5PublicSource, /return createP5PublicRoutes\(configInput, dependencies, "private-proof"\)/u, "default P5 factory must retain the private-proof profile");
+  assert.match(p5PublicSource, /\(profile === "telegram" \|\| proofHandler !== undefined\) && receipt\.instapay !== undefined/u, "continuation requires explicit Telegram selection or complete injected private-proof handler");
+  assert.match(p5PublicSource, /"instapayProof" in dependencies \|\| dependencies\.repository\.hasInstapayReceiptService\?\.\(\) !== true/u, "explicit Telegram selection must refuse mixed file bundles and missing initial capability service");
   assert.match(p5PublicSource, /projectL4InstapayContinuation\(receipt\.instapay\)/u, "L4 continuation must use its explicit allowlist");
   assert.match(p5PublicSource, /hasInstapayReceiptService/u);
   assert.doesNotMatch(p5PublicSource, /(?:submitProof\(|MultipartParser|arrayBuffer\(|formData\()/u, "P5 delegates upload parsing/storage authority, never forks P6");
