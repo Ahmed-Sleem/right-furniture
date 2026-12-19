@@ -1,6 +1,14 @@
 # Remaining work and session estimate
 
-## Current update — Chunk66
+## Current update — Chunk67
+
+The bounded **local combined A+B installed-schema prerequisite** now has a separately named explicit Node-only fixed15business+2staff schema path. Shared existing exact schema/receipt/FK/native batch owner, both immutable source/receipt histories, exact whole-object union (no ignored auth-prefix), explicit populated adoption/no reseeding, atomic source failure/resume and independent persisted native restart. [Contract/reviews/evidence/limits](NATIVE_APPLICATION_SCHEMA.md); [local-only runbook](../../../backend/NATIVE_APPLICATION_SCHEMA_RUNBOOK.md). Original business-only API still refuses auth; immutable A/B SQL and active profiles remain unchanged. This is not runtime/hosted installation, GitHub identity→business request integration, primary/resource/restore or owner acceptance.
+
+**Next in order:** selected native A+B runtime/request-aware GitHub identity + protected native business/receipt route composition, admission/error/request-lifetime and full customer/staff navigation/localization/lifecycle; then gated simple owner Collections/recommendations/P4/analytics; whole-profile primary/hosted-engine/resources/retention/cleanup/$0/independent encrypted business restore/rollback; separately approved hosted auth/Turnstile/Telegram and desktop/physical-phone/assistive/owner testing→notes/fixes→explicit formal audit→late approved catalogue→delta/full regression→separate launch. Do not flip defaults partially or import schema application into requests/startup.
+
+Strict owner scope unchanged: **guest customers, no customer accounts/login/password/OTP/new identity feature; Collections are simple owner-supplied groups/nonfixed count/beautiful existing design.** All22owner checks pending/unmodified, no new setup/readiness/countdown. COD+InstaPay only; Paymob future-only. No cloud/security/secrets/provision/remote migration/provider/deploy/main merge/formal audit/launch.
+
+## Historical update — Chunk66
 
 The agreed hidden **staff-only receipt support/history/procedure** slice now composes existing protected session/P8/forms/theme, one bounded native current-generation/history read, existing atomic saved-delivery reconciliation and handoff approval. [Contract, owners, research, reviews and evidence](STAFF_TELEGRAM_RECEIPT_RECOVERY.md); [staff runbook](../../../backend/TELEGRAM_RECEIPT_STAFF_RUNBOOK.md). Real local HTTPS Chromium proves a lost already-committed approval response recovers through explicit history reload with one POST/one recovery, no payment confirmation or file/customer-credential exposure. This is not selected combined native/GitHub/hosted/physical-phone or real human identity acceptance.
 

@@ -1358,3 +1358,13 @@ Owners/contract and observed test/fault/review limitations: `documentation/paral
 - `backend/src/adapters/d1-telegram-staff-port.ts`: shared safe D1→P6 error mapping outside native request retirement. P8 named codecs and shared reconciliation parser reuse existing owners, not alternate auth/money/SQL authority.
 - `backend/test/staff-receipt-{recovery,view,browser}.test.ts`, `backend/test/support/staff-receipt-fixture.ts`:14new real-native/HTTP/lifetime/native-DOM/codec/HTTPS Chromium tests; existing no-file fixture reused. Synthetic staff/provider, not hosted/GitHub/phone-identity acceptance.
 - `backend/TELEGRAM_RECEIPT_STAFF_RUNBOOK.md` and `documentation/parallel/leader-integration/STAFF_TELEGRAM_RECEIPT_RECOVERY.md`: staff-only procedure, evidence/reviews and next combined-runtime gate. Customers remain guests with no new account/login/identity feature.
+
+
+### Chunk67 local combined native schema prerequisite
+
+- `backend/src/persistence/native-schema-registry.ts`: one Node-only exact union schema/both-receipt/FK/metadata/immutable native source-batch owner, bootstrap/adoption/replay/resume; no ignored prefix or transaction emulator.
+- `backend/src/persistence/native-application-schema.ts`: explicit fixed Telegram15A+2B schema entry, bounded exact adoption vocabulary, no runtime/startup/env/remote application.
+- `backend/src/parallel/agent-a-d1/schema-upgrade.ts`: backward-compatible standalone business API over shared owner; still rejects B. Immutable A SQL/checkpoints and original metadata bytes preserved.
+- `backend/src/persistence/native-staff-schema-{manifest,checkpoints,plan}.ts`: pinned existing2B source hashes/local object deltas and existing order/parser, separate immutable staff source receipts; no B command/source-policy change.
+- `backend/test/native-application-schema.test.ts`:10new actual local native integration/negative/race/rollback/restart/nonactivation tests; original native schema tests unchanged.
+- `backend/NATIVE_APPLICATION_SCHEMA_RUNBOOK.md`, `documentation/parallel/leader-integration/NATIVE_APPLICATION_SCHEMA.md`: local permission/contract/owners/research/reviews/evidence and still-open selected runtime/hosted/operations gates.
